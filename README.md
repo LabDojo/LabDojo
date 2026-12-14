@@ -6,7 +6,8 @@
   </picture>
 </p>
 
-<h3 align="center">Foundry-Scale Wet Labs for AI Agent Training and Evaluation</h3>
+<h3 align="center">Foundry-scale wet lab simulation for AI agent training and evaluation</h3>
+<p align="center">面向 AI 智能体训练与评测的工厂级湿实验仿真平台</p>
 
 <p align="center">
   <a href="https://labdojo.github.io/"><img src="https://img.shields.io/badge/Website-labdojo.github.io-2658b8?style=flat-square" alt="Website"></a>
@@ -28,7 +29,7 @@
 
 ## Overview
 
-**LabDojo** is a foundry-scale wet-lab simulation platform for training and evaluating autonomous AI agents. Agents operate laboratory instruments and robotic transport systems through a structured CLI/MCP interface, interpret public instrument readings, handle hardware faults, and adapt their experimental plans on a shared simulation clock.
+**LabDojo** provides foundry-scale wet lab simulation for AI agent training and evaluation. Agents operate virtual instruments and robotic transport systems through CLI and MCP commands. They use instrument readings and fault reports to adjust their plans as the simulation clock advances.
 
 Unlike stateless tool-calling benchmarks, LabDojo tracks physical samples continuously across instruments on a unified `LabWorld` kernel. Every action is logged into a canonical transcript and deterministically replayed by an independent evaluator, keeping agent-visible observations strictly separated from hidden physical ground truth.
 
@@ -60,7 +61,7 @@ Unlike stateless tool-calling benchmarks, LabDojo tracks physical samples contin
 
 [![Foundry One replay at step 136 with the four-zone hall, plate readings and the recorded command trace](assets/screenshots/foundry-one.png)](https://labdojo.github.io/replays.html?lang=en#replay=tab=foundry_optics&step=136)
 
-**Foundry One** · [Open step 136 of 179](https://labdojo.github.io/replays.html?lang=en#replay=tab=foundry_optics&step=136) to see the readings for plate P6 alongside the agent’s decision. Select **Hall Panorama** to see the entire workcell.
+**Foundry One** groups six work islands into four functional zones. The color inspection replay uses islands B1 and D1. [Open step 136 of 179](https://labdojo.github.io/replays.html?lang=en#replay=tab=foundry_optics&step=136) to see the readings for plate P6 alongside the agent’s decision. Select **Hall Panorama** to see the entire workcell.
 
 ### Project links
 
@@ -70,7 +71,7 @@ Unlike stateless tool-calling benchmarks, LabDojo tracks physical samples contin
   - Two-plate multi-device scheduling
   - Multi-device fault detection and recovery
   - Wide-range absorbance and fluorescence quantification
-  - Foundry One colour QC and four-zone closed-loop replay
+  - Foundry One colour QC on work islands B1 and D1
 - **Documentation:** [English Developer Wiki](https://labdojo.github.io/docs/) | [中文开发者文档](https://labdojo.github.io/docs/zh/)
 
 ## Release Roadmap
