@@ -19,8 +19,6 @@
 
 [![LabDojo instrument wall with individual instruments, robotic workcells and automated lines](assets/screenshots/instrument-wall.png)](https://labdojo.github.io/)
 
-**Inside One Command** · 90 seconds · English and Chinese captions · [Download in 1080p](assets/film/inside-one-command.mp4?raw=true)
-
 https://github.com/user-attachments/assets/f7ccd4ff-28c4-4afc-94f2-8a5edf5fd50b
 
 The Foundry One sequence shows a scripted orchestration prototype. The microscopic scenes illustrate changes in sample state. For a recorded run, [open an interactive replay](https://labdojo.github.io/#replay-entries).
