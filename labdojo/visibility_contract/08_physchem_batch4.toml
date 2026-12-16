@@ -1,0 +1,284 @@
+# ---------------------------------------------------------------- batch 4 stations (simulator/physchem_devices.py)
+# Physicochemical, solid-state and formulation stations on their own PhyschemCell (catalogue physchem_assets.toml).
+# No benchmark task offers them yet; validate_physchem_devices.py checks their outputs against these surfaces.
+
+[wildcards.physchem_device]
+pattern = '^[a-z][a-z0-9_-]*$'
+description = "device ID of a batch 4 station in a PhyschemCell"
+
+[wildcards.physchem_verb]
+pattern = '^(?:cancel|determine|get_results|get_status|measure|recover|run_program|run_sequence|set_parameters|start_analysis|start_method|start_run|titrate|wait)$'
+description = "command of a batch 4 station (physchem_devices.GENERIC and Station.COMMANDS)"
+
+[wildcards.physchem_position]
+pattern = '^(?:[1-9]|[1-3][0-9]|40|aqueous|organic|dilution|collection)$'
+description = "tray position of a batch 4 station"
+
+[wildcards.physchem_container]
+pattern = '^[A-Za-z0-9_.-]+$'
+description = "container ID of a PhyschemCell"
+
+[wildcards.physchem_name]
+pattern = '^[a-z][a-z0-9_]*$'
+description = "setting, argument or command name in a batch 4 station description"
+
+[fragments.physchem_job]
+description = "Job record of a batch 4 station (dispatch result, get_results job)"
+[fragments.physchem_job.fields]
+"job_id" = { visibility = "agent", description = "job ID" }
+"device" = { visibility = "agent", description = "station" }
+"command" = { visibility = "agent", description = "start command" }
+"status" = { visibility = "agent", description = "running, completed, failed or cancelled" }
+"parameters" = { visibility = "agent", open = true, description = "arguments and the full settings of the job" }
+"started_s" = { visibility = "agent", description = "start time (s)" }
+"expected_finish_s" = { visibility = "agent", description = "planned end (s)" }
+"finished_s" = { visibility = "agent", description = "end time (s)" }
+"error" = { visibility = "agent", description = "fault name once the job failed" }
+"result" = { visibility = "agent", description = "the station's result (null on failure)" }
+"result.samples" = { visibility = "agent", description = "metrohm_omnis: one entry per position, in run order" }
+"result.samples[].position" = { visibility = "agent", description = "metrohm_omnis: rack position" }
+"result.samples[].container_id" = { visibility = "agent", description = "metrohm_omnis: beaker" }
+"result.samples[].sample_mass_mg" = { visibility = "agent", description = "metrohm_omnis: weighed sample mass (null for liquid samples)" }
+"result.samples[].status" = { visibility = "agent", description = "metrohm_omnis: ok, stop_volume (stopped before finding stop_ep EPs) or overflow (beaker full)" }
+"result.samples[].curve" = { visibility = "agent", description = "metrohm_omnis: titrate: measuring points in order" }
+"result.samples[].curve[].volume_ml" = { visibility = "agent", description = "metrohm_omnis: titrant volume dosed (mL)" }
+"result.samples[].curve[].ph" = { visibility = "agent", description = "metrohm_omnis: accepted pH reading" }
+"result.samples[].curve[].potential_mv" = { visibility = "agent", description = "metrohm_omnis: accepted electrode potential (mV)" }
+"result.samples[].curve[].time_s" = { visibility = "agent", description = "metrohm_omnis: time since the titration start (s)" }
+"result.samples[].endpoints" = { visibility = "agent", description = "metrohm_omnis: titrate: recognised equivalence points" }
+"result.samples[].endpoints[].ep" = { visibility = "agent", description = "metrohm_omnis: EP number" }
+"result.samples[].endpoints[].volume_ml" = { visibility = "agent", description = "metrohm_omnis: EP volume, curve inflection by parabolic interpolation (mL)" }
+"result.samples[].endpoints[].ph" = { visibility = "agent", description = "metrohm_omnis: pH at the EP" }
+"result.samples[].endpoints[].erc" = { visibility = "agent", description = "metrohm_omnis: equivalence point recognition criterion of the EP" }
+"result.samples[].endpoints[].titrant_mmol" = { visibility = "agent", description = "metrohm_omnis: titrant consumed to the EP: volume times concentration (mmol)" }
+"result.samples[].ph" = { visibility = "agent", description = "metrohm_omnis: measure: accepted pH" }
+"result.samples[].potential_mv" = { visibility = "agent", description = "metrohm_omnis: measure: accepted potential (mV)" }
+"result.samples[].duration_s" = { visibility = "agent", description = "metrohm_omnis: time of this sample (s)" }
+"result.titrant_concentration_mol_l" = { visibility = "agent", description = "metrohm_omnis: titrant concentration used" }
+"result.conditioning" = { visibility = "agent", description = "metrohm_899: conditioning before the first sample" }
+"result.conditioning.drift_ug_min" = { visibility = "agent", description = "metrohm_899: drift when conditioning was OK (µg/min)" }
+"result.conditioning.ok" = { visibility = "agent", description = "metrohm_899: whether the drift fell below start_drift" }
+"result.samples[].water_ug" = { visibility = "agent", description = "metrohm_899: water found after drift correction (µg)" }
+"result.samples[].water_percent" = { visibility = "agent", description = "metrohm_899: water content, water_ug over the sample mass (null for blanks)" }
+"result.samples[].charge_c" = { visibility = "agent", description = "metrohm_899: generator charge for the water titrated, 10.712 C per mg (C)" }
+"result.samples[].drift_start_ug_min" = { visibility = "agent", description = "metrohm_899: drift at the start of the determination (µg/min)" }
+"result.samples[].curve[].water_ug" = { visibility = "agent", description = "metrohm_899: cumulative water titrated (µg, without drift correction)" }
+"result.samples[].curve[].drift_ug_min" = { visibility = "agent", description = "metrohm_899: measured drift (µg/min)" }
+"result.capillaries" = { visibility = "agent", description = "mt_mp70: one entry per loaded capillary" }
+"result.capillaries[].position" = { visibility = "agent", description = "mt_mp70: capillary position 1 to 4" }
+"result.capillaries[].container_id" = { visibility = "agent", description = "mt_mp70: capillary" }
+"result.capillaries[].onset_c" = { visibility = "agent", description = "mt_mp70: furnace temperature at 10 % transmission rise (°C; null if not reached)" }
+"result.capillaries[].melting_point_c" = { visibility = "agent", description = "mt_mp70: clear point: furnace temperature at 90 % (°C; null if not reached)" }
+"result.capillaries[].melting_range_c" = { visibility = "agent", description = "mt_mp70: clear point minus onset (K; null if either is missing)" }
+"result.capillaries[].curve" = { visibility = "agent", description = "mt_mp70: transmission against furnace temperature, every 0.1 °C" }
+"result.capillaries[].curve[].temperature_c" = { visibility = "agent", description = "mt_mp70: furnace temperature (°C)" }
+"result.capillaries[].curve[].transmission" = { visibility = "agent", description = "mt_mp70: transmitted light, 0 (opaque) to 1" }
+"result.heating_rate_c_min" = { visibility = "agent", description = "mt_mp70: heating rate of the run (°C/min)" }
+"result.samples[].initial_mass_mg" = { visibility = "agent", description = "ta_tga5500: mass after taring and loading (mg)" }
+"result.samples[].residue_percent" = { visibility = "agent", description = "ta_tga5500: weight % at the end of the method" }
+"result.samples[].curve[].temperature_c" = { visibility = "agent", description = "ta_tga5500: sample temperature (°C)" }
+"result.samples[].curve[].weight_mg" = { visibility = "agent", description = "ta_tga5500: weight (mg), without buoyancy correction" }
+"result.samples[].curve[].weight_percent" = { visibility = "agent", description = "ta_tga5500: weight relative to the initial mass (%)" }
+"result.samples[].curve[].derivative_percent_c" = { visibility = "agent", description = "ta_tga5500: derivative weight, -d(weight %)/dT (%/°C; 0 while isothermal)" }
+"result.samples[].steps" = { visibility = "agent", description = "ta_tga5500: automatic step analysis on the derivative weight" }
+"result.samples[].steps[].onset_c" = { visibility = "agent", description = "ta_tga5500: temperature where the step's derivative first exceeds 10 % of its peak (°C)" }
+"result.samples[].steps[].peak_c" = { visibility = "agent", description = "ta_tga5500: temperature of the derivative maximum (°C)" }
+"result.samples[].steps[].end_c" = { visibility = "agent", description = "ta_tga5500: temperature where the step ends (°C)" }
+"result.samples[].steps[].mass_loss_percent" = { visibility = "agent", description = "ta_tga5500: weight % lost in the step" }
+"result.samples[].steps[].mass_loss_mg" = { visibility = "agent", description = "ta_tga5500: mass lost in the step (mg)" }
+"result.purge_gas" = { visibility = "agent", description = "ta_tga5500: purge gas of the run" }
+"result.reference_mass_mg" = { visibility = "agent", description = "sms_dvs: mass at the method start (mg), the dm/dt reference" }
+"result.dry_mass_mg" = { visibility = "agent", description = "sms_dvs: mass at the end of the first 0 %RH stage (mg; null without one)" }
+"result.stages" = { visibility = "agent", description = "sms_dvs: one entry per stage" }
+"result.stages[].cycle" = { visibility = "agent", description = "sms_dvs: cycle number" }
+"result.stages[].stage" = { visibility = "agent", description = "sms_dvs: stage number within the cycle" }
+"result.stages[].target_rh" = { visibility = "agent", description = "sms_dvs: target humidity (%RH)" }
+"result.stages[].measured_rh" = { visibility = "agent", description = "sms_dvs: measured humidity (%RH)" }
+"result.stages[].duration_min" = { visibility = "agent", description = "sms_dvs: stage time (min)" }
+"result.stages[].mass_mg" = { visibility = "agent", description = "sms_dvs: mass at the end of the stage (mg)" }
+"result.stages[].change_dry_percent" = { visibility = "agent", description = "sms_dvs: mass change over the dry mass (%; null without a dry stage)" }
+"result.stages[].change_reference_percent" = { visibility = "agent", description = "sms_dvs: mass change over the reference mass (%)" }
+"result.stages[].dm_dt_percent_min" = { visibility = "agent", description = "sms_dvs: dm/dt over the last window (%/min)" }
+"result.stages[].equilibrated" = { visibility = "agent", description = "sms_dvs: true if the dm/dt criterion ended the stage, false at the maximum stage time" }
+"result.isotherm" = { visibility = "agent", description = "sms_dvs: end-of-stage points by branch" }
+"result.isotherm[].branch" = { visibility = "agent", description = "sms_dvs: sorption (humidity rising) or desorption (falling)" }
+"result.isotherm[].target_rh" = { visibility = "agent", description = "sms_dvs: target humidity (%RH)" }
+"result.isotherm[].change_percent" = { visibility = "agent", description = "sms_dvs: change over the dry mass, else over the reference mass (%)" }
+"result.kinetics" = { visibility = "agent", description = "sms_dvs: mass against time" }
+"result.kinetics[].time_min" = { visibility = "agent", description = "sms_dvs: time since the method start (min)" }
+"result.kinetics[].target_rh" = { visibility = "agent", description = "sms_dvs: target humidity (%RH)" }
+"result.kinetics[].mass_mg" = { visibility = "agent", description = "sms_dvs: mass (mg)" }
+"result.hygroscopicity" = { visibility = "agent", description = "sms_dvs: classification from the 80 %RH sorption point at 25 °C (null without one)" }
+"result.hygroscopicity.class" = { visibility = "agent", description = "sms_dvs: non-hygroscopic, slightly hygroscopic, hygroscopic or very hygroscopic" }
+"result.hygroscopicity.uptake_percent" = { visibility = "agent", description = "sms_dvs: mass gain at 80 %RH over the dry (else reference) mass (%)" }
+"result.samples[].two_theta_deg" = { visibility = "agent", description = "rigaku_xrd: 2θ of every step (°)" }
+"result.samples[].intensity_counts" = { visibility = "agent", description = "rigaku_xrd: counts of every step" }
+"result.samples[].counting_time_s" = { visibility = "agent", description = "rigaku_xrd: counting time per step: step_width / scan_speed (s)" }
+"result.samples[].peaks" = { visibility = "agent", description = "rigaku_xrd: automatic peak search" }
+"result.samples[].peaks[].two_theta_deg" = { visibility = "agent", description = "rigaku_xrd: peak position (°2θ)" }
+"result.samples[].peaks[].d_spacing_a" = { visibility = "agent", description = "rigaku_xrd: d = λ / (2 sin θ) with Cu Kα1 1.5406 Å (Å)" }
+"result.samples[].peaks[].intensity_counts" = { visibility = "agent", description = "rigaku_xrd: peak counts above the local background" }
+"result.samples[].peaks[].relative_intensity_percent" = { visibility = "agent", description = "rigaku_xrd: intensity relative to the strongest peak (%)" }
+"result.wavelength_a" = { visibility = "agent", description = "rigaku_xrd: X-ray wavelength (Å)" }
+"result.log" = { visibility = "agent", description = "buchi_lyo: process values every 5 min" }
+"result.log[].time_min" = { visibility = "agent", description = "buchi_lyo: time since the method start (min)" }
+"result.log[].step" = { visibility = "agent", description = "buchi_lyo: running step number" }
+"result.log[].phase" = { visibility = "agent", description = "buchi_lyo: primary or secondary" }
+"result.log[].shelf_temperature_c" = { visibility = "agent", description = "buchi_lyo: shelf temperature (°C)" }
+"result.log[].product_temperature_c" = { visibility = "agent", description = "buchi_lyo: product sensor temperature (°C)" }
+"result.log[].condenser_temperature_c" = { visibility = "agent", description = "buchi_lyo: ice condenser temperature (°C)" }
+"result.log[].pressure_capacitive_mbar" = { visibility = "agent", description = "buchi_lyo: chamber pressure, capacitance gauge (mbar)" }
+"result.log[].pressure_pirani_mbar" = { visibility = "agent", description = "buchi_lyo: chamber pressure, Pirani gauge (mbar; reads high in water vapour)" }
+"result.events" = { visibility = "agent", description = "buchi_lyo: step changes, sample protection and endpoint events" }
+"result.events[].time_min" = { visibility = "agent", description = "buchi_lyo: time of the event (min)" }
+"result.events[].event" = { visibility = "agent", description = "buchi_lyo: step_started, sample_protection_on, sample_protection_off, pressure_difference_passed or method_end" }
+"result.events[].step" = { visibility = "agent", description = "buchi_lyo: step number of the event" }
+"result.primary_drying_end_min" = { visibility = "agent", description = "buchi_lyo: time the pressure difference test ended primary drying (min; null otherwise)" }
+"result.log[].time_s" = { visibility = "agent", description = "binder_kbf: time since the program start (s)" }
+"result.log[].temperature_c" = { visibility = "agent", description = "binder_kbf: chamber temperature (°C)" }
+"result.log[].humidity_rh" = { visibility = "agent", description = "binder_kbf: chamber humidity (%RH)" }
+"result.mean_kinetic_temperature_c" = { visibility = "agent", description = "binder_kbf: mean kinetic temperature of the logged temperatures, ΔH 83.144 kJ/mol (°C)" }
+"result.duration_s" = { visibility = "agent", description = "binder_kbf: time the program ran (s)" }
+"result.aqueous_volume_ml" = { visibility = "agent", description = "ignite: aqueous phase dispensed (mL)" }
+"result.organic_volume_ml" = { visibility = "agent", description = "ignite: organic phase dispensed (mL)" }
+"result.dilution_volume_ml" = { visibility = "agent", description = "ignite: dilution buffer added to the collected product (mL)" }
+"result.waste_volume_ml" = { visibility = "agent", description = "ignite: start and end waste (mL)" }
+"result.collected_volume_ml" = { visibility = "agent", description = "ignite: product volume in the collection tube (mL)" }
+"result.ethanol_percent" = { visibility = "agent", description = "ignite: ethanol in the collected product (% v/v)" }
+
+[surfaces.physchem_dispatch]
+side = "agent"
+description = "PhyschemCell.dispatch: the job record of one protocol step"
+[[surfaces.physchem_dispatch.mounts]]
+at = ""
+fragment = "physchem_job"
+
+[surfaces.physchem_command]
+side = "agent"
+description = "StationLayer.call result: set_parameters, get_status, get_results, wait, cancel, recover and start commands"
+[surfaces.physchem_command.fields]
+"device" = { visibility = "agent", description = "station" }
+"command" = { visibility = "agent", description = "command name" }
+"time_s" = { visibility = "agent", description = "cell clock after the command (s)" }
+"settings" = { visibility = "agent", open = true, description = "settings of the station (set_parameters: all set so far)" }
+"asset" = { visibility = "agent", description = "get_status: station type" }
+"public_state" = { visibility = "agent", description = "get_status: public station view" }
+"public_state.state" = { visibility = "agent", description = "idle, running or faulted" }
+"public_state.tray" = { visibility = "agent", description = "loaded containers by position" }
+"public_state.tray.{physchem_position}" = { visibility = "agent", description = "one container" }
+"public_state.tray.{physchem_position}.container_id" = { visibility = "agent", description = "container ID" }
+"public_state.tray.{physchem_position}.format" = { visibility = "agent", description = "container format" }
+"public_state.tray.{physchem_position}.label" = { visibility = "agent", description = "label given when the container was made" }
+"public_state.tray.{physchem_position}.sample_mass_mg" = { visibility = "agent", description = "weighed sample mass (mg; null for liquids and blanks)" }
+"public_state.tray.{physchem_position}.sealed" = { visibility = "agent", description = "whether the container is closed" }
+"public_state.chamber_temperature_c" = { visibility = "agent", description = "climate chamber: current temperature (°C)" }
+"public_state.chamber_humidity_rh" = { visibility = "agent", description = "climate chamber: current humidity (%RH)" }
+"active_job" = { visibility = "agent", description = "get_status: running job or null" }
+"active_job.job_id" = { visibility = "agent", description = "job ID" }
+"active_job.command" = { visibility = "agent", description = "start command" }
+"active_job.started_s" = { visibility = "agent", description = "start (s)" }
+"active_job.expected_finish_s" = { visibility = "agent", description = "planned end (s)" }
+"active_job.elapsed_s" = { visibility = "agent", description = "time run so far (s)" }
+"jobs" = { visibility = "agent", description = "get_status: job IDs of the station" }
+"job_id" = { visibility = "agent", description = "job started, cancelled or reported" }
+"status" = { visibility = "agent", description = "job status" }
+"started_s" = { visibility = "agent", description = "start time (s)" }
+"expected_finish_s" = { visibility = "agent", description = "planned end (s)" }
+"waited_s" = { visibility = "agent", description = "wait: time that passed (s)" }
+"state" = { visibility = "agent", description = "recover: station state" }
+"job" = { visibility = "agent", description = "get_results: the job record" }
+[[surfaces.physchem_command.mounts]]
+at = "job"
+fragment = "physchem_job"
+
+[surfaces.physchem_describe]
+side = "agent"
+description = "StationLayer.describe and StationLayer.manual: public schemas and manuals generated from the station tables"
+[surfaces.physchem_describe.fields]
+"time_s" = { visibility = "agent", description = "cell clock" }
+"devices" = { visibility = "agent", description = "stations of the cell" }
+"devices.{physchem_device}" = { visibility = "agent", open = true, description = "commands, arguments, settings, results and status fields of one station (public_spec strips evidence and sources)" }
+"errors" = { visibility = "agent", open = true, description = "SiLA 2 error classes and the station error identifiers" }
+"manual" = { visibility = "agent", open = true, description = "manual of one station: purpose, principle, operation, preconditions, commands, settings, returns, errors" }
+
+[surfaces.physchem_truth]
+side = "evaluator"
+description = "PhyschemCell.truth: true contents of every container, ledgers and hidden station draws"
+[surfaces.physchem_truth.fields]
+"time_s" = { visibility = "evaluator", leak_names = [], description = "cell clock" }
+"containers" = { visibility = "evaluator", open = true, leak_names = ["compound_A_form_I", "compound_A_form_II", "compound_A_amorphous", "impurity_B_solid", "degradant_C_solid", "sorbed_water", "solvent_S", "excipient_M", "ice", "char_residue", "headspace_water", "buffer_HB", "buffer_B", "lipid_mix_L", "cargo_P", "cargo_P_encapsulated", "ethanol"], description = "true composition of each container (component names never appear in agent output)" }
+"ledger" = { visibility = "evaluator", open = true, leak_names = ["waste", "evolved", "condenser_water_mg", "vapour_exchange_mg"], description = "waste, evolved gas, condenser and vapour exchange ledgers" }
+"stations" = { visibility = "evaluator", open = true, leak_names = ["fault_s", "background_drift_ug_min", "rh_offset"], description = "injected faults and per-instrument hidden draws" }
+
+
+# Batch 4 station types (physchem_assets.toml). They run on a PhyschemCell, not in a task workcell, so no protocol
+# action of a benchmark task offers their capabilities; their outputs are the physchem_* surfaces above.
+[device_bases.physchem_station]
+[device_bases.physchem_station.faults]
+"instrument_fault" = { visibility = "evaluator", description = "armed injected fault at half the job; observable as a failed job (JobFailed) with error instrument_fault and the partial effect" }
+
+[devices.metrohm_omnis]
+description = "Metrohm OMNIS Professional Titrator with Sample Robot (CHEM-101; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["OmnisTitrator"]
+[devices.metrohm_omnis.capabilities]
+"titrate" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+"measure" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+
+[devices.metrohm_899]
+description = "Metrohm 899 Coulometer with 885 Compact Oven SC (CHEM-102; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["KarlFischerOven"]
+[devices.metrohm_899.capabilities]
+"determine" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+
+[devices.mt_mp70]
+description = "METTLER TOLEDO MP70 automatic melting point system (CHEM-006; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["MeltingPoint"]
+[devices.mt_mp70.capabilities]
+"start_analysis" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+
+[devices.ta_tga5500]
+description = "TA Instruments TGA 5500 with autosampler (CHEM-132; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["ThermoGravimetric"]
+[devices.ta_tga5500.slots]
+"_inert_balance" = { visibility = "evaluator", description = "Optional TGA fixture pan masses, sample hook and time-stamped tare" }
+[devices.ta_tga5500.capabilities]
+"run_sequence" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+
+[devices.sms_dvs]
+description = "Surface Measurement Systems DVS Resolution (CHEM-123; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["VapourSorption"]
+[devices.sms_dvs.capabilities]
+"start_method" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+
+[devices.rigaku_xrd]
+description = "Rigaku MiniFlex600 with 8-position sample changer (CHEM-160; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["PowderDiffraction"]
+[devices.rigaku_xrd.capabilities]
+"measure" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+
+[devices.buchi_lyo]
+description = "BUCHI Lyovapor L-250 Pro freeze dryer with heatable shelves (CHEM-025; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["FreezeDryer"]
+[devices.buchi_lyo.capabilities]
+"start_method" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+
+[devices.binder_kbf]
+description = "BINDER KBF 115 constant climate chamber (CHEM-198; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["ClimateChamber"]
+[devices.binder_kbf.capabilities]
+"run_program" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }
+
+[devices.ignite]
+description = "Cytiva NanoAssemblr Ignite (CHEM-060; physchem_devices.py; no benchmark task yet)"
+bases = ["physchem_station"]
+classes = ["NanoAssemblr"]
+[devices.ignite.capabilities]
+"start_run" = { visibility = "evaluator", actions = [], description = "batch 4 station only; no benchmark protocol action offers it" }

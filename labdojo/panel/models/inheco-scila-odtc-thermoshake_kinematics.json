@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "device": "inheco-scila-odtc-thermoshake",
+  "display_name": "Inheco Scila ODTC Thermoshake",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "scila_drawer_1_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.15
+      ],
+      "home": 0.0
+    },
+    "scila_water_pan_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.095
+      ],
+      "home": 0.0
+    },
+    "odtc_sliding_lid_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.105
+      ],
+      "home": 0.0
+    },
+    "tshake_orbit_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.0015,
+        0.0015
+      ],
+      "home": 0.0
+    },
+    "tshake_orbit_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.0015,
+        0.0015
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "site_scila_nest",
+    "site_odtc_nest",
+    "site_tshake_nest"
+  ]
+}

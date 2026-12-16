@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------- instrument manual (2026-11-23)
+[surfaces.instrument_manual]
+side = "agent"
+description = "MCP instrument_manual and the labloop://workcell/instrument-manual resource (instrument_manual.py): one manual per device, built from the instrument-layer schema; identical for every seed of a task"
+[surfaces.instrument_manual.fields]
+"about" = { visibility = "agent", description = "how to read the manual" }
+"command_layers" = { visibility = "agent", description = "layers this task offers" }
+"devices" = { visibility = "agent", description = "devices of the workcell" }
+"devices.{device}" = { visibility = "agent", description = "one device" }
+"devices.{device}.asset" = { visibility = "agent", description = "asset type" }
+"devices.{device}.label" = { visibility = "agent", description = "catalogue label" }
+"devices.{device}.model" = { visibility = "agent", description = "vendor model" }
+"devices.{device}.purpose" = { visibility = "agent", description = "what the instrument is for" }
+"devices.{device}.principle" = { visibility = "agent", description = "how it measures or acts" }
+"devices.{device}.synthetic" = { visibility = "agent", description = "true for a task-defined synthetic station" }
+"devices.{device}.commands" = { visibility = "agent", description = "commands of the device in this task" }
+"devices.{device}.commands.{instrument_verb}" = { visibility = "agent", description = "one command" }
+"devices.{device}.commands.{instrument_verb}.kind" = { visibility = "agent", description = "start, query or the generic verb" }
+"devices.{device}.commands.{instrument_verb}.description" = { visibility = "agent", description = "what it does" }
+"devices.{device}.commands.{instrument_verb}.preconditions" = { visibility = "agent", description = "what must hold before the command" }
+"devices.{device}.commands.{instrument_verb}.uses_command" = { visibility = "agent", description = "whether it uses one command from the budget" }
+"devices.{device}.commands.{instrument_verb}.synchronous" = { visibility = "agent", description = "true if it finishes at once" }
+"devices.{device}.commands.{instrument_verb}.vendor_equivalent" = { visibility = "agent", description = "PyLabRobot or vendor software equivalent" }
+"devices.{device}.commands.{instrument_verb}.protocol_step" = { visibility = "agent", description = "protocol step with the same meaning in this task" }
+"devices.{device}.commands.{instrument_verb}.arguments" = { visibility = "agent", description = "arguments" }
+"devices.{device}.commands.{instrument_verb}.arguments.{instrument_argument}" = { visibility = "agent", description = "one argument" }
+"devices.{device}.commands.{instrument_verb}.returns" = { visibility = "agent", open = true, description = "returned fields with unit and meaning (generic commands: a reference to generic_returns)" }
+"devices.{device}.settings" = { visibility = "agent", description = "settings" }
+"devices.{device}.settings.{instrument_setting}" = { visibility = "agent", description = "one setting" }
+"devices.{device}.recorded_only" = { visibility = "agent", description = "settings that change no simulated result" }
+"devices.{device}.status_fields" = { visibility = "agent", open = true, description = "get_status public_state fields" }
+"devices.{device}.job_record" = { visibility = "agent", open = true, description = "fields of every job record" }
+"devices.{device}.faults" = { visibility = "agent", open = true, description = "device error identifiers with description and fix" }
+"devices.{device}.limitations" = { visibility = "agent", description = "known limits of this simulation" }
+"devices.{device}.fidelity_note" = { visibility = "agent", description = "catalogue fidelity note" }
+"devices.{device}.sources" = { visibility = "agent", description = "vendor documents" }
+"start_response" = { visibility = "agent", open = true, description = "fields of a start command's response" }
+"generic_returns" = { visibility = "agent", open = true, description = "fields of the generic commands" }
+"errors" = { visibility = "agent", open = true, description = "SiLA 2 error classes of the layer" }
+[[surfaces.instrument_manual.mounts]]
+at = "devices.{device}.commands.{instrument_verb}.arguments.{instrument_argument}"
+fragment = "instrument_spec"
+[[surfaces.instrument_manual.mounts]]
+at = "devices.{device}.settings.{instrument_setting}"
+fragment = "instrument_spec"

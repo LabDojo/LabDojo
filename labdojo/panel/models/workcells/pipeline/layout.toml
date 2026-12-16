@@ -1,0 +1,106 @@
+schema_version = 1
+id = "dye-workcell"
+
+# Coordinates are in meters, Y up and +Z toward the front.
+# Bound ports and collision boxes are local to their devices. Waypoints are world coordinates.
+# Selected with virtual_lab.tools.layout_pf400_search using the planner and posed standard PF400 meshes.
+[devices.flex]
+asset = "liquid_handler"
+position_m = [-0.417, 0.0, -0.086]
+
+[devices.arm]
+asset = "plate_mover"
+position_m = [-0.407, 0.0, 0.531]
+yaw_rad = 1.5707963267948966
+motion = { geometry = "pf400_standard", home_plate_m = [-0.04, 0.23, 0.43], elbow_sign = -1 }
+
+[devices.reader]
+asset = "absorbance_reader"
+position_m = [0.283, 0.0, 0.081]
+parameters = { seconds_per_read = 5.0, noise_sd_od = 0.0 }
+
+[ports."buffer.in"]
+label = "进板位"
+accepts = ["microplate_96"]
+capacity = 1
+position_m = [-0.167, 0.04, 0.487]
+approach_m = [[-0.167, 0.23, 0.487]]
+
+[ports."flex.destination"]
+label = "Flex D3"
+device = "flex"
+asset_port = "destination"
+position_m = [0.13, 0.17, 0.21]
+approach_m = [[-0.287, 0.23, 0.384], [-0.287, 0.23, 0.124]]
+
+[ports."reader.tray"]
+label = "CLARIOstar Plus 托盘"
+device = "reader"
+asset_port = "tray"
+position_m = [-0.105, 0.066, 0.36726]
+approach_m = [[0.178, 0.23, 0.44826]]
+
+[ports."buffer.out"]
+label = "出板位"
+accepts = ["microplate_96"]
+capacity = 1
+position_m = [0.028, 0.04, 0.666]
+approach_m = [[0.028, 0.23, 0.666]]
+
+[[routes]]
+source = "buffer.in"
+target = "flex.destination"
+mover = "arm"
+duration_s = 2.0
+waypoints_m = [[-0.04, 0.23, 0.43]]
+
+[[routes]]
+source = "flex.destination"
+target = "reader.tray"
+mover = "arm"
+duration_s = 3.0
+waypoints_m = [[-0.04, 0.23, 0.43]]
+
+[[routes]]
+source = "reader.tray"
+target = "buffer.out"
+mover = "arm"
+duration_s = 2.0
+waypoints_m = [[-0.04, 0.23, 0.43]]
+
+# Conservative envelopes for the GLB surfaces near the working height.
+[[collision_boxes]]
+device = "flex"
+id = "base"
+min_m = [-0.435, 0.00, -0.345]
+max_m = [0.435, 0.140, 0.345]
+
+[[collision_boxes]]
+device = "flex"
+id = "right-frame"
+min_m = [0.247, 0.14, -0.331]
+max_m = [0.287, 0.82, 0.331]
+
+[[collision_boxes]]
+device = "flex"
+id = "left-frame"
+min_m = [-0.427, 0.14, -0.331]
+max_m = [-0.387, 0.82, 0.331]
+
+[[collision_boxes]]
+device = "flex"
+id = "rear-frame"
+min_m = [-0.387, 0.14, -0.345]
+max_m = [0.247, 0.82, -0.315]
+
+[[collision_boxes]]
+device = "flex"
+id = "overhead"
+min_m = [-0.427, 0.626, -0.345]
+max_m = [0.295, 0.84, 0.345]
+
+[[collision_boxes]]
+device = "reader"
+id = "housing"
+min_m = [-0.225, 0.003, -0.255]
+max_m = [0.225, 0.400, 0.255]

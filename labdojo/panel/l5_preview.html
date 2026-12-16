@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foundry One · LabDojo</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- serve_panel.py adds ?v=<content hash> to every local stylesheet, script and import map value -->
+  <script type="importmap">{"imports":{
+    "three":"./vendor/three/build/three.module.min.js",
+    "./vendor/three/build/three.core.min.js":"./vendor/three/build/three.core.min.js",
+    "./vendor/three/examples/jsm/loaders/GLTFLoader.js":"./vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "./vendor/three/examples/jsm/controls/OrbitControls.js":"./vendor/three/examples/jsm/controls/OrbitControls.js",
+    "./vendor/three/examples/jsm/utils/BufferGeometryUtils.js":"./vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "./vendor/meshoptimizer/meshopt_decoder.module.js":"./vendor/meshoptimizer/meshopt_decoder.module.js",
+    "./contact_shadows.js":"./contact_shadows.js",
+    "./adaptive_render.js":"./adaptive_render.js",
+    "./workcell_lighting.js":"./workcell_lighting.js",
+    "./pf400_parts.js":"./pf400_parts.js",
+    "./l5_modular_rail.js":"./l5_modular_rail.js",
+    "./l5_maglev.js":"./l5_maglev.js",
+    "./l5_hall_scene.js":"./l5_hall_scene.js"
+  }}</script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+      background: #f5f6f8; color: #0f172a;
+    }
+    #stage { width: 100vw; height: 100vh; display: block; }
+    body[data-embedded] .hud { display: none; }
+    .hud {
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+      padding: 7px 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.90); border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 3px 14px rgba(15, 23, 42, 0.07); backdrop-filter: blur(8px);
+      font-size: 12px;
+    }
+    .hud-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+    .hud-title { font-weight: 600; color: #0f172a; white-space: nowrap; }
+    .hud-metrics {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: #475569; font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hud-controls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .hud-sep { width: 1px; height: 16px; background: #cbd5e1; margin: 0 2px; }
+    button {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #fff; color: #0f172a; font-size: 11px; font-weight: 500; cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled) { background: #eff6ff; border-color: #3b82f6; }
+    button:disabled { opacity: 0.55; cursor: progress; }
+    button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    @media (max-width: 1120px) {
+      .hud { padding: 6px 10px; gap: 5px 8px; }
+      .hud-metrics { font-size: 10.5px; }
+      button { padding: 3px 7px; font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div class="hud">
+    <div class="hud-meta">
+      <div class="hud-title">LabDojo L5 Hall Studio</div>
+      <div id="hud-metrics" class="hud-metrics">Loading L5 assets...</div>
+    </div>
+    <div class="hud-controls">
+      <button type="button" id="btn-far" class="active">Far Overview</button>
+      <button type="button" id="btn-mid">Campaign B Mid LOD</button>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <button type="button" data-cam="overview" class="active">Hall Overview</button>
+      <button type="button" data-cam="rail_closeup">Carriage &amp; Rail</button>
+      <button type="button" data-cam="maglev_docks">Maglev &amp; Docks</button>
+      <button type="button" data-cam="campaign_b_mid">Campaign B</button>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <button type="button" data-carrier="microplate_96" class="active">96-Well</button>
+      <button type="button" data-carrier="sbs_pan_tray">Pan Tray</button>
+      <button type="button" data-carrier="sbs_vial_rack_48">48-Vial</button>
+      <button type="button" data-carrier="sbs_tube_rack_24">24-Tube</button>
+    </div>
+  </div>
+  <script type="module">
+    import { mountL5HallPreview } from "./l5_hall_scene.js";
+    const embedded = new URLSearchParams(location.search).get("embedded") === "1" && window.frameElement;
+    document.body.toggleAttribute("data-embedded", Boolean(embedded));
+    const hudEl = document.getElementById("hud-metrics");
+    const btnFar = document.getElementById("btn-far");
+    const btnMid = document.getElementById("btn-mid");
+    const camBtns = Array.from(document.querySelectorAll("[data-cam]"));
+    const carrierBtns = Array.from(document.querySelectorAll("[data-carrier]"));
+    const syncModeBtns = (mode) => {
+      btnFar.classList.toggle("active", mode !== "mid_campaign_b");
+      btnMid.classList.toggle("active", mode === "mid_campaign_b");
+    };
+    const syncModeLoading = (loading) => {
+      btnFar.disabled = loading;
+      btnMid.disabled = loading;
+    };
+    const syncCamBtns = (preset) => {
+      for (const btn of camBtns) {
+        btn.classList.toggle("active", btn.dataset.cam === preset);
+      }
+    };
+    const syncCarrierBtns = (carrierType) => {
+      for (const btn of carrierBtns) {
+        btn.classList.toggle("active", btn.dataset.carrier === carrierType);
+      }
+    };
+    try {
+      const api = await mountL5HallPreview({
+        canvas: document.getElementById("stage"),
+        hudEl,
+        onModeChange: syncModeBtns,
+        onModeLoading: syncModeLoading,
+        onCameraChange: syncCamBtns,
+        onCarrierChange: syncCarrierBtns,
+      });
+      if (embedded) {
+        embedded.dispatchEvent(new CustomEvent("hall-ready", { detail: name => api.setCameraPreset(name) }));
+      }
+      btnFar.addEventListener("click", () => api.setMode("far"));
+      btnMid.addEventListener("click", () => api.setMode("mid_campaign_b"));
+      for (const btn of camBtns) {
+        btn.addEventListener("click", () => api.setCameraPreset(btn.dataset.cam));
+      }
+      for (const btn of carrierBtns) {
+        btn.addEventListener("click", () => api.setCarrierType(btn.dataset.carrier));
+      }
+    } catch (err) {
+      if (embedded) embedded.dispatchEvent(new Event("hall-failed"));
+      hudEl.textContent = `Error: ${err.message}`;
+      console.error(err);
+    }
+  </script>
+</body>
+</html>

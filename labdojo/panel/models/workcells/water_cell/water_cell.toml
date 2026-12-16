@@ -1,0 +1,89 @@
+# 官网三维布局，单位为米，Y 轴向上。
+schema_version = 1
+id = "water_cell"
+inserts = [
+  { target = "vial_arm:xarm6__j1", where = "below", names = ["pose1"], rotations = { pose1 = [0, 0, -0.4023673261, 0.9154783094] } },
+  { target = "vial_arm:xarm6__j2", where = "below", names = ["pose2"], rotations = { pose2 = [0, 0, 0.0125328412, 0.9999214609] } },
+  { target = "vial_arm:xarm6__j3", where = "below", names = ["pose3"], rotations = { pose3 = [0, 0, -0.2804683587, 0.9598632714] } },
+  { target = "vial_arm:xarm6__j5", where = "below", names = ["pose5"], rotations = { pose5 = [0, 0, 0.268416517, 0.96330295] } },
+  { target = "vial_arm:xarm6__j6", where = "below", names = ["pose6"], rotations = { pose6 = [0, 0, -0.4023673261, 0.9154783094] } },
+]
+instances = [
+# 设备面向导轨，六个样品托具随车移动。小车沿 X 轴平移，腕部垂直朝下。
+  { name = "deck_worktop", part = "deck_worktop", position_m = [-0.43, 0.14, -0.683] },
+  { name = "deck_trim", part = "deck_trim", position_m = [-0.43, 0.132, -0.683] },
+  { name = "deck_l_rail", part = "deck_l_rail", position_m = [-0.43, 0.092, -1.023] },
+  { name = "deck_l_leg0", part = "deck_l_leg0", position_m = [-1.715, 0.015, -1.023] },
+  { name = "deck_l_foot0", part = "deck_l_foot0", position_m = [-1.715, 0, -1.023] },
+  { name = "deck_l_leg1", part = "deck_l_leg0", position_m = [-0.858333, 0.015, -1.023] },
+  { name = "deck_l_foot1", part = "deck_l_foot0", position_m = [-0.858333, 0, -1.023] },
+  { name = "deck_l_leg2", part = "deck_l_leg0", position_m = [-0.001667, 0.015, -1.023] },
+  { name = "deck_l_foot2", part = "deck_l_foot0", position_m = [-0.001667, 0, -1.023] },
+  { name = "deck_l_leg3", part = "deck_l_leg0", position_m = [0.855, 0.015, -1.023] },
+  { name = "deck_l_foot3", part = "deck_l_foot0", position_m = [0.855, 0, -1.023] },
+  { name = "deck_r_rail", part = "deck_l_rail", position_m = [-0.43, 0.092, -0.343] },
+  { name = "deck_r_leg0", part = "deck_l_leg0", position_m = [-1.715, 0.015, -0.343] },
+  { name = "deck_r_foot0", part = "deck_l_foot0", position_m = [-1.715, 0, -0.343] },
+  { name = "deck_r_leg1", part = "deck_l_leg0", position_m = [-0.858333, 0.015, -0.343] },
+  { name = "deck_r_foot1", part = "deck_l_foot0", position_m = [-0.858333, 0, -0.343] },
+  { name = "deck_r_leg2", part = "deck_l_leg0", position_m = [-0.001667, 0.015, -0.343] },
+  { name = "deck_r_foot2", part = "deck_l_foot0", position_m = [-0.001667, 0, -0.343] },
+  { name = "deck_r_leg3", part = "deck_l_leg0", position_m = [0.855, 0.015, -0.343] },
+  { name = "deck_r_foot3", part = "deck_l_foot0", position_m = [0.855, 0, -0.343] },
+  { name = "shimadzu_icpms2030", part = "shimadzu_icpms2030", position_m = [-1.129, 0.175, -0.655975] },
+  { name = "shimadzu_tocl", part = "shimadzu_tocl", position_m = [-0.265, 0.175, -0.66511] },
+  { name = "thermo_dionexintegrion", part = "thermo_dionexintegrion", position_m = [0.237, 0.175, -0.624] },
+  { name = "metrohm_omnis", part = "metrohm_omnis", position_m = [0.663, 0.175, -0.532805] },
+  { name = "rail0", part = "rail", position_m = [-2, 0, 0] },
+  { name = "rail1", part = "rail", position_m = [-1, 0, 0] },
+  { name = "rail2", part = "rail", position_m = [0, 0, 0] },
+  { name = "rail3", part = "rail", position_m = [1, 0, 0] },
+  { name = "end_neg", part = "end_neg", position_m = [-2.05, 0, 0] },
+  { name = "end_pos", part = "end_pos", position_m = [2, 0, 0] },
+  { name = "cart", part = "cart", position_m = [-0.633, 0, 0] },
+  { name = "runner0", part = "runner0", position_m = [0, 0.11, 0], parent = "cart" },
+  { name = "runner1", part = "runner0", position_m = [0.98, 0.11, 0], parent = "cart" },
+  { name = "nest0", part = "nest", position_m = [0.275, 0.181, -0.069], parent = "cart" },
+  { name = "onboard0", part = "sbs_vial_rack_48", position_m = [0.275, 0.205, -0.069], parent = "cart" },
+  { name = "nest1", part = "nest", position_m = [0.275, 0.181, 0.069], parent = "cart" },
+  { name = "onboard1", part = "sbs_vial_rack_48", position_m = [0.275, 0.205, 0.069], parent = "cart" },
+  { name = "nest2", part = "nest", position_m = [0.45, 0.181, -0.069], parent = "cart" },
+  { name = "onboard2", part = "sbs_tube_rack_24", position_m = [0.45, 0.205, -0.069], parent = "cart" },
+  { name = "nest3", part = "nest", position_m = [0.45, 0.181, 0.069], parent = "cart" },
+  { name = "onboard3", part = "sbs_vial_rack_48", position_m = [0.45, 0.205, 0.069], parent = "cart" },
+  { name = "nest4", part = "nest", position_m = [0.625, 0.181, -0.069], parent = "cart" },
+  { name = "onboard4", part = "sbs_tube_rack_24", position_m = [0.625, 0.205, -0.069], parent = "cart" },
+  { name = "nest5", part = "nest", position_m = [0.625, 0.181, 0.069], parent = "cart" },
+  { name = "onboard5", part = "sbs_vial_rack_48", position_m = [0.625, 0.205, 0.069], parent = "cart" },
+  { name = "vial_arm", part = "xarm6", position_m = [0, 0.181, 0], yaw_deg = 90, parent = "cart" },
+  { name = "adapter", part = "adapter", position_m = [0, -0.028, 0.01], parent = "vial_arm:pose6" },
+  { name = "actuator", part = "actuator", position_m = [0, -0.036, 0.036], parent = "vial_arm:pose6" },
+  { name = "near_finger", part = "near_finger", position_m = [0, -0.024, 0.072], parent = "vial_arm:pose6" },
+  { name = "near_pad", part = "near_pad", position_m = [0, -0.012, 0.084], parent = "vial_arm:pose6" },
+  { name = "far_finger", part = "near_finger", position_m = [0, 0.012, 0.072], parent = "vial_arm:pose6" },
+  { name = "far_pad", part = "near_pad", position_m = [0, 0.009, 0.084], parent = "vial_arm:pose6" },
+]
+
+[parts]
+deck_worktop = { procedural = { kind = "box", size_m = [2.72, 0.035, 0.8], color = "#cad5da" }, up_axis = "Y", license = "project" }
+deck_trim = { procedural = { kind = "box", size_m = [2.712, 0.008, 0.792], color = "#397d9b" }, up_axis = "Y", license = "project" }
+deck_l_rail = { procedural = { kind = "box", size_m = [2.646, 0.04, 0.043], color = "#586a78" }, up_axis = "Y", license = "project" }
+deck_l_leg0 = { procedural = { kind = "box", size_m = [0.052, 0.077, 0.052], color = "#778995" }, up_axis = "Y", license = "project" }
+deck_l_foot0 = { procedural = { kind = "box", size_m = [0.058, 0.015, 0.058], color = "#303d49" }, up_axis = "Y", license = "project" }
+shimadzu_icpms2030 = { model = "models/shimadzu_icpms2030.glb", up_axis = "Z", license = "chemlab" }
+shimadzu_tocl = { model = "models/shimadzu_tocl.glb", up_axis = "Z", license = "chemlab" }
+thermo_dionexintegrion = { model = "models/thermo_dionexintegrion.glb", up_axis = "Z", license = "chemlab" }
+metrohm_omnis = { model = "models/metrohm_omnis.glb", up_axis = "Y", license = "chemlab" }
+xarm6 = { model = "models/xarm6.glb", up_axis = "Y", license = "ufactory" }
+adapter = { procedural = { kind = "box", size_m = [0.05, 0.056, 0.02], color = "#344050" }, up_axis = "Y", license = "project" }
+actuator = { procedural = { kind = "box", size_m = [0.044, 0.072, 0.032], color = "#157fa5" }, up_axis = "Y", license = "project" }
+near_finger = { procedural = { kind = "box", size_m = [0.018, 0.012, 0.04], color = "#354451" }, up_axis = "Y", license = "project" }
+near_pad = { procedural = { kind = "box", size_m = [0.016, 0.003, 0.016], color = "#8092a1" }, up_axis = "Y", license = "project" }
+rail = { model = "models/workcells/shared/rail_mid_1000.glb", up_axis = "Y", license = "project" }
+end_neg = { model = "models/workcells/shared/rail_end_neg.glb", up_axis = "Y", license = "project" }
+end_pos = { model = "models/workcells/shared/rail_end_pos.glb", up_axis = "Y", license = "project" }
+cart = { model = "models/workcells/shared/l5_dual_arm_6seat_deck.glb", up_axis = "Y", license = "project" }
+runner0 = { procedural = { kind = "box", size_m = [0.3, 0.041, 0.226], color = "#455f73" }, up_axis = "Y", license = "project" }
+nest = { model = "models/workcells/shared/dna_empty_seat.glb", up_axis = "Y", license = "project" }
+sbs_tube_rack_24 = { model = "models/sbs_tube_rack_24.glb", up_axis = "Y", license = "project" }
+sbs_vial_rack_48 = { model = "models/sbs_vial_rack_48.glb", up_axis = "Y", license = "project" }

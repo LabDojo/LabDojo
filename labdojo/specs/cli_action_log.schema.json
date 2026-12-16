@@ -1,0 +1,440 @@
+{
+  "description": "命令行单动作接口的动作日志 schema 草稿。只用 virtual_lab.interfaces.mcp_server.schema_errors() 支持的关键字：oneOf、type、properties、required、additionalProperties、const、enum、minimum、minLength、pattern、minItems、items。description 只作说明，不参与校验。没有用到的关键字一律不写，仓库不需要新增校验依赖。顶层按 record_type 的 const 用 oneOf 区分记录类型。",
+  "type": "object",
+  "oneOf": [
+    {
+      "description": "session_open：会话建立，记录初始预算和来源。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1, "description": "序列化版本，初版为 1"},
+        "seq": {"type": "integer", "minimum": 1, "description": "服务端给每条记录的序号，从 1 起严格递增"},
+        "record_type": {"type": "string", "const": "session_open"},
+        "event_id": {"type": "string", "minLength": 1, "description": "服务端事件 ID"},
+        "time_s": {"type": "number", "minimum": 0, "description": "记录时的仿真时点，单位秒"},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"], "description": "cli 或 mcp"},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"], "description": "区分新旧接口面"},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$", "description": "本条记录绑定的指纹"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$", "description": "产生此记录的源码提交"},
+            "seed": {"type": "integer", "description": "只在评估方日志可见"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "session_id": {"type": "string", "minLength": 1},
+        "opened_at": {"type": "string", "minLength": 1},
+        "max_batches": {"type": "integer", "minimum": 0, "description": "题目配置的批数上限，未设时省略本字段"},
+        "budget_initial": {
+          "type": "object",
+          "properties": {
+            "actions": {"type": "integer"},
+            "reads": {"type": "integer"},
+            "moves": {"type": "integer"},
+            "recovery_attempts": {"type": "integer"},
+            "time_s": {"type": "number"},
+            "tips": {"type": "integer"},
+            "inventory": {"type": "integer"},
+            "batches": {"type": "integer"}
+          },
+          "required": ["actions", "reads", "moves", "recovery_attempts", "time_s", "tips", "inventory", "batches"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "session_id", "opened_at", "budget_initial"],
+      "additionalProperties": false
+    },
+    {
+      "description": "request：服务端收下 agent 的一条请求。receive_seq 是收下这一刻的序号。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "record_type": {"type": "string", "const": "request"},
+        "event_id": {"type": "string", "minLength": 1},
+        "time_s": {"type": "number", "minimum": 0},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"]},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"]},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "seed": {"type": "integer"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "receive_seq": {"type": "integer", "minimum": 1, "description": "服务端收下这条请求的序号"},
+        "request_id": {"type": "string", "minLength": 1, "description": "调用者给的去重 ID"},
+        "command": {"type": "string", "minLength": 1},
+        "arguments": {"type": "object", "description": "规范化后的参数"},
+        "batch_text": {"type": "string", "description": "batch 请求的原文，逐字节保存"},
+        "batch_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "batch_text 原始字节的 SHA-256"},
+        "replay_of_seq": {"type": "integer", "minimum": 1, "description": "request_id 重放时指向首次请求的 seq"}
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "receive_seq", "request_id", "command"],
+      "additionalProperties": false
+    },
+    {
+      "description": "receipt：服务端对一条请求的回执。封口后拒绝记为这里的错误，不是终止原因。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "record_type": {"type": "string", "const": "receipt"},
+        "event_id": {"type": "string", "minLength": 1},
+        "time_s": {"type": "number", "minimum": 0},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"]},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"]},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "seed": {"type": "integer"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "request_seq": {"type": "integer", "minimum": 1, "description": "所回执的 request 的 seq"},
+        "request_id": {"type": "string", "minLength": 1},
+        "ok": {"type": "boolean"},
+        "exit_code": {"type": "integer", "enum": [0, 2, 3, 4, 5, 6], "description": "0 成功、2 参数错误、3 设备拒绝或执行错误、4 内部错误、5 与服务通信失败、6 动作不支持"},
+        "device": {"type": "string"},
+        "device_action": {"type": "string", "description": "设备动作名，避免与 schema 区分键 action 冲突"},
+        "job": {"type": "string", "description": "异步作业句柄"},
+        "measurement_id": {"type": "string", "description": "产生读数的作业句柄即测量 ID"},
+        "result": {"type": "object"},
+        "done": {"type": "boolean", "description": "wait 到上限时仍为 false"},
+        "release_seq": {"type": "integer", "minimum": 1, "description": "本回执释放读数时对应的 release_seq"},
+        "budget_delta": {
+          "type": "object",
+          "properties": {
+            "actions": {"type": "integer"},
+            "reads": {"type": "integer"},
+            "moves": {"type": "integer"},
+            "recovery_attempts": {"type": "integer"},
+            "time_s": {"type": "number"},
+            "tips": {"type": "integer"},
+            "inventory": {"type": "integer"},
+            "batches": {"type": "integer"}
+          },
+          "required": ["actions", "reads", "moves", "recovery_attempts", "time_s", "tips", "inventory", "batches"],
+          "additionalProperties": false
+        },
+        "budget_remaining": {
+          "type": "object",
+          "properties": {
+            "actions": {"type": "integer"},
+            "reads": {"type": "integer"},
+            "moves": {"type": "integer"},
+            "recovery_attempts": {"type": "integer"},
+            "time_s": {"type": "number"},
+            "tips": {"type": "integer"},
+            "inventory": {"type": "integer"},
+            "batches": {"type": "integer"}
+          },
+          "required": ["actions", "reads", "moves", "recovery_attempts", "time_s", "tips", "inventory", "batches"],
+          "additionalProperties": false
+        },
+        "error_class": {"type": "string", "enum": ["ValidationError", "DefinedExecutionError", "FrameworkError", "UndefinedExecutionError"]},
+        "error_id": {"type": "string"},
+        "parameter": {"type": "string"},
+        "fix": {"type": "string"},
+        "side_effects": {"type": "object", "description": "公开投影下的部分生效状态"},
+        "state_after": {"type": "object", "description": "相关设备和载具的公开状态"},
+        "replay_of_seq": {"type": "integer", "minimum": 1, "description": "重放回执引用首次回执的 seq"},
+        "rejected_after_seal": {"type": "boolean", "description": "true 表示封口后拒绝，不改变终止原因"},
+        "hidden_state": {"type": "object", "description": "仅在评估方日志可见"},
+        "error_stack": {"type": "string", "description": "内部异常栈，仅在评估方日志可见"}
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "request_seq", "request_id", "ok"],
+      "additionalProperties": false
+    },
+    {
+      "description": "batch：批次记录，保存批原文、摘要和批内每条命令的状态。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "record_type": {"type": "string", "const": "batch"},
+        "event_id": {"type": "string", "minLength": 1},
+        "time_s": {"type": "number", "minimum": 0},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"]},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"]},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "seed": {"type": "integer"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "receive_seq": {"type": "integer", "minimum": 1, "description": "整批被接收的序号，批内各步共用"},
+        "batch_text": {"type": "string", "minLength": 1, "description": "批原文，逐字节保存"},
+        "batch_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {"type": "integer", "minimum": 1},
+              "request_id": {"type": "string", "minLength": 1},
+              "command": {"type": "string", "minLength": 1},
+              "status": {"type": "string", "enum": ["ok", "failed", "not_run"]},
+              "error_class": {"type": "string", "enum": ["ValidationError", "DefinedExecutionError", "FrameworkError", "UndefinedExecutionError"]},
+              "error_id": {"type": "string"}
+            },
+            "required": ["index", "request_id", "command", "status"],
+            "additionalProperties": false
+          }
+        },
+        "budget_delta": {
+          "type": "object",
+          "properties": {
+            "actions": {"type": "integer"},
+            "reads": {"type": "integer"},
+            "moves": {"type": "integer"},
+            "recovery_attempts": {"type": "integer"},
+            "time_s": {"type": "number"},
+            "tips": {"type": "integer"},
+            "inventory": {"type": "integer"},
+            "batches": {"type": "integer"}
+          },
+          "required": ["actions", "reads", "moves", "recovery_attempts", "time_s", "tips", "inventory", "batches"],
+          "additionalProperties": false
+        },
+        "budget_remaining": {
+          "type": "object",
+          "properties": {
+            "actions": {"type": "integer"},
+            "reads": {"type": "integer"},
+            "moves": {"type": "integer"},
+            "recovery_attempts": {"type": "integer"},
+            "time_s": {"type": "number"},
+            "tips": {"type": "integer"},
+            "inventory": {"type": "integer"},
+            "batches": {"type": "integer"}
+          },
+          "required": ["actions", "reads", "moves", "recovery_attempts", "time_s", "tips", "inventory", "batches"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "receive_seq", "batch_text", "batch_sha256", "items"],
+      "additionalProperties": false
+    },
+    {
+      "description": "release：读数对 agent 可见的事件，release_seq 是可见那一刻的序号。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "record_type": {"type": "string", "const": "release"},
+        "event_id": {"type": "string", "minLength": 1},
+        "time_s": {"type": "number", "minimum": 0},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"]},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"]},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "seed": {"type": "integer"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "release_seq": {"type": "integer", "minimum": 1},
+        "job": {"type": "string"},
+        "measurement_id": {"type": "string"},
+        "readings": {"type": "object"},
+        "visible_to": {"type": "string", "const": "agent"}
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "release_seq", "job", "measurement_id"],
+      "additionalProperties": false
+    },
+    {
+      "description": "note：agent 记录的假设和判断。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "record_type": {"type": "string", "const": "note"},
+        "event_id": {"type": "string", "minLength": 1},
+        "time_s": {"type": "number", "minimum": 0},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"]},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"]},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "seed": {"type": "integer"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "note_id": {"type": "string", "minLength": 1},
+        "text": {"type": "string", "minLength": 1},
+        "kind": {"type": "string", "enum": ["hypothesis", "decision", "observation"]}
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "note_id", "text", "kind"],
+      "additionalProperties": false
+    },
+    {
+      "description": "inert_depth_draw_v1：宿主惰性微珠夹具的双高度分样。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "record_type": {"type": "string", "const": "inert_depth_draw_v1"},
+        "event_id": {"type": "string", "minLength": 1},
+        "time_s": {"type": "number", "minimum": 0},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"]},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"]},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "seed": {"type": "integer"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "plate_id": {"type": "string", "minLength": 1},
+            "source": {"type": "string", "const": "A1"},
+            "draws": {
+              "type": "array", "minItems": 2, "maxItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "height_mm": {"type": "number", "minimum": 0},
+                  "target": {"type": "string", "minLength": 1},
+                  "volume_ul": {"type": "number", "minimum": 0}
+                },
+                "required": ["height_mm", "target", "volume_ul"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["plate_id", "source", "draws"],
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "layers_at_sampling": {"type": "object"},
+            "draws": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "object"}},
+            "layers_after_draws": {"type": "object"}
+          },
+          "required": ["layers_at_sampling", "draws", "layers_after_draws"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "arguments", "result"],
+      "additionalProperties": false
+    },
+    {
+      "description": "submit：交卷原子封口。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "record_type": {"type": "string", "const": "submit"},
+        "event_id": {"type": "string", "minLength": 1},
+        "time_s": {"type": "number", "minimum": 0},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"]},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"]},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "seed": {"type": "integer"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "answer": {"type": "object"},
+        "answer_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "sealed_at": {"type": "string", "minLength": 1},
+        "outstanding_jobs": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "answer", "answer_sha256", "sealed_at"],
+      "additionalProperties": false
+    },
+    {
+      "description": "session_close：会话终止，reason 只取五种终止原因。封口后拒绝不是这里的 reason。",
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "record_type": {"type": "string", "const": "session_close"},
+        "event_id": {"type": "string", "minLength": 1},
+        "time_s": {"type": "number", "minimum": 0},
+        "source": {
+          "type": "object",
+          "properties": {
+            "interface": {"type": "string", "enum": ["cli", "mcp"]},
+            "surface": {"type": "string", "enum": ["cli_v1", "legacy_protocol", "legacy_instrument", "legacy_mixed"]},
+            "task": {"type": "string", "minLength": 1},
+            "task_version": {"type": "integer", "minimum": 1},
+            "evaluation_version": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]+$"},
+            "seed": {"type": "integer"}
+          },
+          "required": ["interface", "surface", "task", "task_version", "evaluation_version", "source_commit", "seed"],
+          "additionalProperties": false
+        },
+        "reason": {"type": "string", "enum": ["submitted", "disconnected", "timeout", "budget_exhausted", "internal_error"]},
+        "closed_at": {"type": "string", "minLength": 1},
+        "budget_remaining": {
+          "type": "object",
+          "properties": {
+            "actions": {"type": "integer"},
+            "reads": {"type": "integer"},
+            "moves": {"type": "integer"},
+            "recovery_attempts": {"type": "integer"},
+            "time_s": {"type": "number"},
+            "tips": {"type": "integer"},
+            "inventory": {"type": "integer"},
+            "batches": {"type": "integer"}
+          },
+          "required": ["actions", "reads", "moves", "recovery_attempts", "time_s", "tips", "inventory", "batches"],
+          "additionalProperties": false
+        },
+        "final_state": {"type": "object"}
+      },
+      "required": ["schema_version", "seq", "record_type", "event_id", "time_s", "source", "reason", "closed_at", "budget_remaining"],
+      "additionalProperties": false
+    }
+  ]
+}

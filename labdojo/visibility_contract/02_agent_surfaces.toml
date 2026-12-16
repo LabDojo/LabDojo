@@ -1,0 +1,348 @@
+# ---------------------------------------------------------------- agent surfaces
+
+[surfaces.inspect]
+side = "agent"
+description = "BenchmarkSession.inspect() and the MCP inspect_workcell tool"
+[surfaces.inspect.fields]
+"task" = { visibility = "agent", description = "public task view" }
+"plate_location" = { visibility = "agent", description = "plate port, or plate ID to place in multi-plate tasks" }
+"plate_location.{plate}" = { visibility = "agent", description = "place of one plate" }
+"loaded_plate_id" = { visibility = "agent", description = "plate loaded in the reader" }
+"pending_dispense" = { visibility = "agent", description = "interrupted transfer (host-injected dispense fault scenarios)" }
+"routes" = { visibility = "agent", description = "source and target port pairs" }
+"stock_remaining_ul" = { visibility = "agent", description = "nominal stock left" }
+"stock_remaining_ul.{stock}" = { visibility = "agent", description = "nominal volume left in one stock" }
+"well_volume_ul" = { visibility = "agent", description = "nominal well volumes (controller ledger; true volumes stay hidden in error-model tasks)" }
+"well_volume_ul.{well}" = { visibility = "agent", description = "nominal volume of one well" }
+"well_volume_ul.{plate}" = { visibility = "agent", description = "nominal volumes of one plate" }
+"well_volume_ul.{plate}.{well}" = { visibility = "agent", description = "nominal volume of one well" }
+"tip_mounted" = { visibility = "agent", description = "whether a tip is on the channel (not its film or contents)" }
+"devices" = { visibility = "agent", description = "public state of every plate device" }
+"devices.{device}" = { visibility = "agent", description = "public state of one plate device" }
+"plate_sealed" = { visibility = "agent", description = "seal as an operator sees it" }
+"remaining" = { visibility = "agent", description = "budget left" }
+"remaining.{budget}" = { visibility = "agent", description = "one budget item left" }
+"handoff" = { visibility = "agent", description = "always null: plate moves follow the kinematic routes and are always seated" }
+"reads" = { visibility = "agent", description = "every finished read job" }
+"captures" = { visibility = "agent", description = "every imaging capture job" }
+"last_run" = { visibility = "agent", description = "status of the latest run" }
+"notes" = { visibility = "agent", description = "idea_sampling_height: the agent's structured records so far" }
+[[surfaces.inspect.mounts]]
+at = "task"
+fragment = "task"
+[[surfaces.inspect.mounts]]
+at = "notes[]"
+fragment = "idea_note"
+[[surfaces.inspect.mounts]]
+at = "plate_location.{plate}"
+fragment = "plate_place"
+[[surfaces.inspect.mounts]]
+at = "pending_dispense"
+fragment = "pending_dispense"
+[[surfaces.inspect.mounts]]
+at = "devices.{device}"
+fragment = "device_state"
+[[surfaces.inspect.mounts]]
+at = "reads[]"
+fragment = "read_job"
+[[surfaces.inspect.mounts]]
+at = "captures[]"
+fragment = "device_job"
+[[surfaces.inspect.mounts]]
+at = "last_run"
+fragment = "run_status"
+
+[surfaces.poll]
+side = "agent"
+description = "BenchmarkSession.poll() and the MCP poll_run tool"
+[[surfaces.poll.mounts]]
+at = ""
+fragment = "run_status"
+
+[surfaces.get_results]
+side = "agent"
+description = "BenchmarkSession.get_results() and the MCP get_results tool"
+[surfaces.get_results.fields]
+"status" = { visibility = "agent", description = "run status" }
+"events" = { visibility = "agent", description = "public events of the run" }
+"reads" = { visibility = "agent", description = "read jobs of the run" }
+[[surfaces.get_results.mounts]]
+at = "status"
+fragment = "run_status"
+[[surfaces.get_results.mounts]]
+at = "events[]"
+fragment = "event"
+[[surfaces.get_results.mounts]]
+at = "reads[]"
+fragment = "read_job"
+
+[surfaces.task_instructions]
+side = "agent"
+description = "MCP task_instructions tool (and labloop://task/instructions); text numbers are checked too"
+[surfaces.task_instructions.fields]
+"instructions" = { visibility = "agent", description = "goal, budget, step format and the public task JSON" }
+"task" = { visibility = "agent", description = "public task view" }
+[[surfaces.task_instructions.mounts]]
+at = "task"
+fragment = "task"
+
+[surfaces.task_view]
+side = "agent"
+description = "the public task JSON embedded at the end of the instruction text"
+[[surfaces.task_view.mounts]]
+at = ""
+fragment = "task"
+
+[surfaces.verify_protocol]
+side = "agent"
+description = "MCP verify_protocol: a dry run on a deep copy; hidden plans are disarmed in copies"
+[surfaces.verify_protocol.fields]
+"accepted" = { visibility = "agent", description = "would complete" }
+"status" = { visibility = "agent", description = "predicted status" }
+"reason" = { visibility = "agent", description = "predicted rejection or failure reason" }
+"steps_completed" = { visibility = "agent", description = "predicted steps" }
+"steps_submitted" = { visibility = "agent", description = "steps in the protocol" }
+"note" = { visibility = "agent", description = "dry-run note" }
+"predicted_events" = { visibility = "agent", description = "events of the dry run (capture and assay results removed)" }
+"predicted_reads" = { visibility = "agent", description = "read jobs of the dry run" }
+"predicted_reads[].measurements_withheld" = { visibility = "agent", description = "always true" }
+"predicted_reads[].measurements" = { visibility = "evaluator", description = "dry-run read values come from the copy's noise streams; withheld" }
+"predicted_changes" = { visibility = "agent", description = "public state changes of the dry run" }
+"predicted_changes.plate_location" = { visibility = "agent", description = "plate location change" }
+"predicted_changes.plate_location.{plate}" = { visibility = "agent", description = "change of one plate" }
+"predicted_changes.loaded_plate_id" = { visibility = "agent", description = "reader plate change" }
+"predicted_changes.stock_remaining_ul" = { visibility = "agent", description = "stock changes" }
+"predicted_changes.stock_remaining_ul.{stock}" = { visibility = "agent", description = "one stock" }
+"predicted_changes.well_volume_ul" = { visibility = "agent", description = "nominal well volume changes" }
+"predicted_changes.well_volume_ul.{well}" = { visibility = "agent", description = "one well" }
+"predicted_changes.well_volume_ul.{plate}" = { visibility = "agent", description = "one plate" }
+"predicted_changes.well_volume_ul.{plate}.before.{well}" = { visibility = "agent", description = "well before" }
+"predicted_changes.well_volume_ul.{plate}.after.{well}" = { visibility = "agent", description = "well after" }
+"predicted_changes.remaining" = { visibility = "agent", description = "budget changes" }
+"predicted_changes.remaining.{budget}" = { visibility = "agent", description = "one budget item" }
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_events[]"
+fragment = "event"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_reads[]"
+fragment = "read_job_header"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.plate_location"
+fragment = "change"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.plate_location.{plate}"
+fragment = "change"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.plate_location.{plate}.before"
+fragment = "plate_place"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.plate_location.{plate}.after"
+fragment = "plate_place"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.loaded_plate_id"
+fragment = "change"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.stock_remaining_ul.{stock}"
+fragment = "change"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.well_volume_ul.{well}"
+fragment = "change"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.well_volume_ul.{plate}"
+fragment = "change"
+[[surfaces.verify_protocol.mounts]]
+at = "predicted_changes.remaining.{budget}"
+fragment = "change"
+
+[surfaces.dispatch_protocol]
+side = "agent"
+description = "MCP dispatch_protocol"
+[surfaces.dispatch_protocol.fields]
+"run_id" = { visibility = "agent", description = "run ID" }
+"status" = { visibility = "agent", description = "run status" }
+[[surfaces.dispatch_protocol.mounts]]
+at = "status"
+fragment = "run_status"
+
+[surfaces.submit_answer]
+side = "agent"
+description = "MCP submit_answer receipt; no score"
+[surfaces.submit_answer.fields]
+"status" = { visibility = "agent", description = "submitted" }
+"task" = { visibility = "agent", description = "task name" }
+"estimate_mM" = { visibility = "agent", description = "echo of the submitted estimate" }
+"answer" = { visibility = "agent", description = "echo of the submitted answer fields" }
+"answer.verdict" = { visibility = "agent", description = "echo" }
+"answer.cause" = { visibility = "agent", description = "echo" }
+"answer.curve_verdict" = { visibility = "agent", description = "echo (qpcr_quantification)" }
+"answer.sample_verdicts" = { visibility = "agent", description = "echo (qpcr_quantification)" }
+"answer.sample_verdicts.{well}" = { visibility = "agent", description = "echo" }
+"answer.expression_ratio" = { visibility = "agent", description = "echo (rna_relative_expression)" }
+"answer.rna_ng_ul" = { visibility = "agent", description = "echo (rna_relative_expression)" }
+"answer.rna_ng_ul.control" = { visibility = "agent", description = "echo" }
+"answer.rna_ng_ul.treated" = { visibility = "agent", description = "echo" }
+"answer.uv_range" = { visibility = "agent", description = "echo (nucleic_readout_qc)" }
+"answer.protein_like" = { visibility = "agent", description = "echo (nucleic_readout_qc)" }
+"answer.organic_like" = { visibility = "agent", description = "echo (nucleic_readout_qc)" }
+"answer.curve_quality" = { visibility = "agent", description = "echo (nucleic_readout_qc)" }
+"answer.plateau" = { visibility = "agent", description = "echo (nucleic_readout_qc)" }
+"answer.melt" = { visibility = "agent", description = "echo (nucleic_readout_qc)" }
+"answer.baseline" = { visibility = "agent", description = "echo (nucleic_readout_qc)" }
+"answer.direction" = { visibility = "agent", description = "echo (idea_sampling_height)" }
+"answer.precision" = { visibility = "agent", description = "echo (idea_sampling_height)" }
+"answer.observations" = { visibility = "agent", description = "echo (idea_sampling_height)" }
+"answer.predictions" = { visibility = "agent", description = "echo (idea_sampling_height)" }
+"answer.predictions[].height_mm" = { visibility = "agent", description = "echo" }
+"answer.predictions[].bias" = { visibility = "agent", description = "echo" }
+"answer.mixing" = { visibility = "agent", description = "echo (idea_sampling_height)" }
+"answer.mixing.effect" = { visibility = "agent", description = "echo" }
+"answer.mixing.observations" = { visibility = "agent", description = "echo" }
+"message" = { visibility = "agent", description = "receipt text" }
+"score" = { visibility = "evaluator", description = "never returned to the agent" }
+"success" = { visibility = "evaluator", description = "never returned to the agent" }
+
+[[surfaces.submit_answer.mounts]]
+at = "answer.observations[]"
+fragment = "idea_observation"
+[[surfaces.submit_answer.mounts]]
+at = "answer.mixing.observations[]"
+fragment = "idea_observation"
+
+[surfaces.record_note]
+side = "agent"
+description = "MCP record_note receipt (idea_sampling_height): the stored note, no score"
+[[surfaces.record_note.mounts]]
+at = ""
+fragment = "idea_note"
+
+[surfaces.tool_error]
+side = "agent"
+description = "structured content of an MCP tool error (isError true)"
+[surfaces.tool_error.fields]
+"error" = { visibility = "agent", description = "error message" }
+"details" = { visibility = "agent", description = "input schema violations" }
+
+[surfaces.mcp_tools_call]
+side = "agent"
+description = "tools/call result envelope (structuredContent is checked against the tool's surface)"
+[surfaces.mcp_tools_call.fields]
+"result.content" = { visibility = "agent", description = "content blocks" }
+"result.content[].type" = { visibility = "agent", description = "text or image" }
+"result.content[].text" = { visibility = "agent", description = "JSON of the structured content, or the instruction text" }
+"result.content[].mimeType" = { visibility = "agent", description = "image/png" }
+"result.content[].data" = { visibility = "agent", description = "base64 PNG of a completed RGB capture" }
+"result.isError" = { visibility = "agent", description = "tool error flag" }
+[[surfaces.mcp_tools_call.mounts]]
+at = ""
+fragment = "rpc"
+[[surfaces.mcp_tools_call.mounts]]
+at = "result"
+fragment = "modern_result"
+
+[surfaces.mcp_initialize]
+side = "agent"
+description = "initialize result (legacy handshake)"
+[surfaces.mcp_initialize.fields]
+"result.protocolVersion" = { visibility = "agent", description = "negotiated version" }
+"result.serverInfo" = { visibility = "agent", description = "server info" }
+"result.serverInfo.name" = { visibility = "agent", description = "server name" }
+"result.serverInfo.title" = { visibility = "agent", description = "server title" }
+"result.serverInfo.version" = { visibility = "agent", description = "server version" }
+[[surfaces.mcp_initialize.mounts]]
+at = ""
+fragment = "rpc"
+[[surfaces.mcp_initialize.mounts]]
+at = "result"
+fragment = "capabilities"
+
+[surfaces.mcp_discover]
+side = "agent"
+description = "server/discover result (2026-07-28)"
+[surfaces.mcp_discover.fields]
+"result.supportedVersions" = { visibility = "agent", description = "supported versions" }
+[[surfaces.mcp_discover.mounts]]
+at = ""
+fragment = "rpc"
+[[surfaces.mcp_discover.mounts]]
+at = "result"
+fragment = "capabilities"
+[[surfaces.mcp_discover.mounts]]
+at = "result"
+fragment = "modern_result"
+
+[surfaces.mcp_empty]
+side = "agent"
+description = "ping result"
+[[surfaces.mcp_empty.mounts]]
+at = ""
+fragment = "rpc"
+
+[surfaces.mcp_tools_list]
+side = "agent"
+description = "tools/list result: tool names, annotations and public input schemas"
+[surfaces.mcp_tools_list.fields]
+"result.tools" = { visibility = "agent", description = "tools" }
+"result.tools[].name" = { visibility = "agent", description = "tool name" }
+"result.tools[].title" = { visibility = "agent", description = "tool title" }
+"result.tools[].description" = { visibility = "agent", description = "tool description" }
+"result.tools[].annotations" = { visibility = "agent", description = "tool hints" }
+"result.tools[].annotations.readOnlyHint" = { visibility = "agent", description = "hint" }
+"result.tools[].annotations.destructiveHint" = { visibility = "agent", description = "hint" }
+"result.tools[].annotations.idempotentHint" = { visibility = "agent", description = "hint" }
+"result.tools[].annotations.openWorldHint" = { visibility = "agent", description = "hint" }
+"result.tools[].inputSchema" = { visibility = "agent", open = true, description = "JSON Schema of the tool input built from public step schemas; its key names are still checked against every evaluator name" }
+[[surfaces.mcp_tools_list.mounts]]
+at = ""
+fragment = "rpc"
+[[surfaces.mcp_tools_list.mounts]]
+at = "result"
+fragment = "modern_result"
+
+[surfaces.mcp_resources_list]
+side = "agent"
+description = "resources/list result"
+[surfaces.mcp_resources_list.fields]
+"result.resources" = { visibility = "agent", description = "resources" }
+"result.resources[].uri" = { visibility = "agent", description = "labloop://task/instructions" }
+"result.resources[].name" = { visibility = "agent", description = "name" }
+"result.resources[].title" = { visibility = "agent", description = "title" }
+"result.resources[].description" = { visibility = "agent", description = "description" }
+"result.resources[].mimeType" = { visibility = "agent", description = "text/plain" }
+[[surfaces.mcp_resources_list.mounts]]
+at = ""
+fragment = "rpc"
+
+[surfaces.mcp_resources_read]
+side = "agent"
+description = "resources/read result: the task instructions text"
+[surfaces.mcp_resources_read.fields]
+"result.contents" = { visibility = "agent", description = "contents" }
+"result.contents[].uri" = { visibility = "agent", description = "uri" }
+"result.contents[].mimeType" = { visibility = "agent", description = "text/plain" }
+"result.contents[].text" = { visibility = "agent", description = "task instructions" }
+[[surfaces.mcp_resources_read.mounts]]
+at = ""
+fragment = "rpc"
+
+[surfaces.mcp_resource_templates]
+side = "agent"
+description = "resources/templates/list result"
+[surfaces.mcp_resource_templates.fields]
+"result.resourceTemplates" = { visibility = "agent", description = "always empty" }
+[[surfaces.mcp_resource_templates.mounts]]
+at = ""
+fragment = "rpc"
+
+[surfaces.mcp_error]
+side = "agent"
+description = "JSON-RPC error responses"
+[surfaces.mcp_error.fields]
+"jsonrpc" = { visibility = "agent", description = "2.0" }
+"id" = { visibility = "agent", description = "request ID or null" }
+"error" = { visibility = "agent", description = "error object" }
+"error.code" = { visibility = "agent", description = "JSON-RPC code" }
+"error.message" = { visibility = "agent", description = "message" }
+"error.data" = { visibility = "agent", description = "error data" }
+"error.data.supported" = { visibility = "agent", description = "supported protocol versions" }
+"error.data.requested" = { visibility = "agent", description = "requested version" }
+"error.data.uri" = { visibility = "agent", description = "unknown resource URI" }

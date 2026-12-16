@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabDojo</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="panel.css">
+  <!-- serve_panel.py adds ?v=<content hash> to every local stylesheet, script and import map value -->
+  <script type="importmap">{"imports":{
+    "./i18n.js":"./i18n.js",
+    "./panel_labels.js":"./panel_labels.js",
+    "./instrument_notes.js":"./instrument_notes.js",
+    "three":"./vendor/three/build/three.module.min.js",
+    "./vendor/three/build/three.core.min.js":"./vendor/three/build/three.core.min.js",
+    "./vendor/three/examples/jsm/loaders/GLTFLoader.js":"./vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "./vendor/meshoptimizer/meshopt_decoder.module.js":"./vendor/meshoptimizer/meshopt_decoder.module.js",
+    "./vendor/three/examples/jsm/controls/OrbitControls.js":"./vendor/three/examples/jsm/controls/OrbitControls.js",
+    "./vendor/three/examples/jsm/utils/BufferGeometryUtils.js":"./vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "./scene.js":"./scene.js",
+    "./workcell_gallery.js":"./workcell_gallery.js",
+    "./assembly.js":"./assembly.js",
+    "./sbs96_plate.js":"./sbs96_plate.js",
+    "./sbs96_preview_models.js":"./sbs96_preview_models.js",
+    "./release_models.js":"./release_models.js",
+    "./pf400_parts.js":"./pf400_parts.js",
+    "./mechanical_replay.js":"./mechanical_replay.js",
+    "./plate_analysis_player.js":"./plate_analysis_player.js",
+    "./l5_modular_rail.js":"./l5_modular_rail.js",
+    "./l5_maglev.js":"./l5_maglev.js",
+    "./l5_hall_replay.js":"./l5_hall_replay.js",
+    "./arm_retarget.js":"./arm_retarget.js",
+    "./workcell_placements.js":"./workcell_placements.js",
+    "./instrument_overview.js":"./instrument_overview.js",
+    "./ks4000_inspection.js":"./ks4000_inspection.js",
+    "./contact_shadows.js":"./contact_shadows.js",
+    "./adaptive_render.js":"./adaptive_render.js",
+    "./workcell_lighting.js":"./workcell_lighting.js",
+    "./flex_station.js":"./flex_station.js",
+    "./official_ops_bindings.js":"./official_ops_bindings.js",
+    "./pf400_fine_replay.js":"./pf400_fine_replay.js",
+    "./world_stage.js":"./world_stage.js",
+    "./world_panel_controller.js":"./world_panel_controller.js"
+  }}</script>
+  <script type="module" src="panel.js"></script>
+</head>
+<body class="stage-page">
+  <!-- The 3D stage fills the window; the list card (left), the capsules and the detail card (right) float over it. -->
+  <main class="stage" aria-label="3D 视图">
+    <canvas id="scene" tabindex="0" aria-label="3D 模型。拖动旋转，右键或双指拖动平移，滚轮或双指缩放"></canvas>
+    <div class="stage-top">
+      <p id="plate-location" class="stage-chip material-thin" aria-live="polite" hidden></p>
+      <p id="view-warning" class="pill" data-state="warning" role="status" hidden></p>
+    </div>
+    <p id="view-notice" class="view-notice" role="status" hidden></p>
+    <p id="stage-footer" class="stage-footer">拖动旋转 · 右键拖动平移 · 滚轮缩放</p>
+    <section id="workcell-tools" class="overview-tools" aria-labelledby="workcell-title" hidden>
+      <div>
+        <h2 id="workcell-title"></h2>
+        <p id="workcell-status"></p>
+      </div>
+      <div id="workcell-actions" class="overview-actions"></div>
+    </section>
+    <section id="overview-tools" class="overview-tools" aria-labelledby="overview-title" hidden>
+      <div>
+        <h2 id="overview-title">仪器总览</h2>
+        <p id="overview-progress" role="status"></p>
+      </div>
+      <div class="overview-actions">
+        <a id="overview-detail" class="btn primary" data-route hidden>查看详情</a>
+        <button id="overview-home" class="btn" type="button">复位视角</button>
+      </div>
+    </section>
+    <div id="overview-labels" class="overview-labels" aria-hidden="true" hidden></div>
+    <div id="overview-name" class="overview-name" role="status" hidden></div>
+  </main>
+
+  <!-- quick picks right of the card: the open demo's own devices (focus chips, or the protein station) -->
+  <nav id="device-strip" class="jumps" aria-label="本演示的设备" hidden></nav>
+
+  <!-- left: the current area's list. One click on a row selects it; the selection's details are on the right. -->
+  <aside id="card" class="side-card material" data-brand-logo="true" aria-label="导航">
+    <div class="head">
+      <div class="title-row">
+        <img class="product-logo" src="labdojo-lockup.png" width="1376" height="372" alt="LabDojo">
+        <h1 id="card-title">LabDojo</h1>
+        <div class="language-switch" role="group" aria-label="界面语言">
+          <button type="button" lang="zh-CN" data-language="zh" aria-label="中文" aria-pressed="true">中</button>
+          <button type="button" lang="en" data-language="en" aria-label="English" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <p id="card-facts" class="facts"></p>
+      <nav class="segmented areas" role="tablist" aria-label="区域">
+        <span class="thumb" aria-hidden="true"></span>
+        <a id="area-lab" role="tab" href="/?view=overview" data-route aria-selected="false">实验室</a>
+        <a id="area-replay" role="tab" href="/?view=replay" data-route aria-selected="false">回放</a>
+      </nav>
+      <label id="search" class="searchbar" hidden>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="query" type="search" placeholder="搜索工作站、仪器或功能" autocomplete="off" spellcheck="false" aria-label="搜索工作站、仪器或功能">
+        <button type="button" class="clear" id="query-clear" aria-label="清除搜索" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M5.6 5.6l4.8 4.8m0-4.8l-4.8 4.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      </label>
+    </div>
+
+    <!-- the list; up and down arrow keys move the selection while focus is in it -->
+    <div class="scroll" id="scroll">
+      <div id="lists" class="tab">
+        <div id="lab-list" class="list" hidden>
+          <a id="lab-overview" class="row-link" data-route href="/?view=overview">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <rect x="1" y="1" width="5.5" height="5.5" rx="1"/><rect x="9.5" y="1" width="5.5" height="5.5" rx="1"/>
+              <rect x="1" y="9.5" width="5.5" height="5.5" rx="1"/><rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1"/>
+            </svg>
+            <b>仪器总览</b>
+          </a>
+          <details id="lab-instruments">
+            <summary class="caption"><span>仪器库</span><span class="count" id="instrument-count"></span></summary>
+            <div id="instrument-list" class="tab-flow" aria-label="仪器列表"></div>
+          </details>
+          <details id="lab-workcells" open>
+            <summary class="caption"><span>工作站与产线</span><span class="count" id="workcell-count"></span></summary>
+            <div class="group" id="workcell-list" aria-label="工作站与产线"></div>
+          </details>
+          <p class="hint" id="lab-empty" hidden>没有匹配的工作站或仪器。</p>
+        </div>
+        <div id="replay-list" class="list" aria-label="回放" hidden>
+          <p class="caption"><span>示例回放</span><span class="count">2</span></p>
+          <div class="group">
+            <a class="row-link" data-route data-replay="pipeline" href="/?view=replay&amp;id=pipeline"><span class="txt"><b>三设备流水线</b><small>从配液到第一次读数</small></span></a>
+            <a class="row-link" data-route data-replay="reader" href="/?view=replay&amp;id=reader"><span class="txt"><b>读板与恢复</b><small>查看故障和恢复后的读数</small></span></a>
+          </div>
+          <p class="caption"><span>官网回放</span><span class="count">7</span></p>
+          <div class="group">
+            <a class="row-link" data-route data-public-replay data-replay="foundry_optics" href="/?view=replay&amp;id=foundry_optics"><span class="txt"><b>Foundry One · 色板质检</b><small>179 步 · 跨区质检</small></span></a>
+            <a class="row-link" data-route data-public-replay data-replay="l5_sirna_lnp_recorded" href="/?view=replay&amp;id=l5_sirna_lnp_recorded"><span class="txt"><b>四工区闭环回放</b><small>42 步 · 多工区协作</small></span></a>
+            <a class="row-link" data-route data-public-replay data-replay="schedule_two_plates" href="/?view=replay&amp;id=schedule_two_plates"><span class="txt"><b>双板调度</b><small>33 步 · 复验不一致</small></span></a>
+            <a class="row-link" data-route data-public-replay data-replay="device_fault_recovery" href="/?view=replay&amp;id=device_fault_recovery"><span class="txt"><b>设备故障恢复</b><small>14 步 · 故障与恢复</small></span></a>
+            <a class="row-link" data-route data-public-replay data-replay="unknown_wide_range" href="/?view=replay&amp;id=unknown_wide_range"><span class="txt"><b>宽量程测量</b><small>9 步 · 缺少提交值</small></span></a>
+            <a class="row-link" data-route data-public-replay data-replay="serial_dilution_adaptive" href="/?view=replay&amp;id=serial_dilution_adaptive"><span class="txt"><b>梯度稀释 · 自适应</b><small>5 步 · 根据读数调整</small></span></a>
+            <a class="row-link" data-route data-public-replay data-replay="serial_dilution_blind" href="/?view=replay&amp;id=serial_dilution_blind"><span class="txt"><b>梯度稀释 · 盲跑对照</b><small>3 步 · 固定策略</small></span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- right: the selected item's detail card; its title row holds the view buttons, the demo controls sit under it -->
+  <div id="tools" class="map-tools">
+    <!-- the selected demo's or instrument's details; collapses to its title bar (remembered per area) -->
+    <aside id="detail" class="detail-card material" data-collapsed="false" aria-labelledby="model-title">
+      <div class="detail-head">
+        <div class="detail-heading">
+          <h2 id="model-title">加载中</h2>
+          <p id="model-id"></p>
+        </div>
+        <div id="detail-head-actions" class="detail-head-actions" role="group" aria-label="视图">
+          <button id="inspect-toggle" class="cap-btn" type="button" aria-pressed="false" title="打开部件" aria-label="打开部件" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6.5h12v6.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2.6 4.6l10.6-2.3.4 2-10.6 2.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+          <button id="inspect-toggle-secondary" class="cap-btn" type="button" aria-pressed="false" title="升起部件" aria-label="升起部件" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 12V3m-3 3 3-3 3 3m3-2v9m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="inspection-play-icon" class="cap-btn" type="button" data-icon="play" title="播放装卸与振荡" aria-label="播放装卸与振荡" hidden>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path class="icon-play" d="M4.3 3v10a.8.8 0 0 0 1.2.7l8-5a.8.8 0 0 0 0-1.4l-8-5a.8.8 0 0 0-1.2.7z"/>
+              <g class="icon-pause"><rect x="3" y="2" width="3.5" height="12" rx=".9"/><rect x="9.5" y="2" width="3.5" height="12" rx=".9"/></g>
+            </svg>
+          </button>
+          <button id="home" class="cap-btn" type="button" title="复位视角（相机回到默认角度）" aria-label="复位视角（相机回到默认角度）"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2 2.5v3.2h3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <button id="detail-toggle" class="cap-btn detail-toggle" type="button" aria-expanded="true" aria-controls="detail-body" title="收起详情" aria-label="收起详情"><svg viewBox="0 0 14 8" width="12" height="7" aria-hidden="true"><path d="M1 7l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <!-- demo run controls: a row under the title, outside the body, so they stay usable when the card is folded -->
+      <div id="demo-controls" class="detail-controls" role="group" aria-label="仿真演示控制" hidden>
+        <div class="controls-line">
+          <span id="model-state" class="pill" data-state="idle" role="status" aria-live="polite">加载中</span>
+          <p id="demo-clock" class="clock"><span class="sr-only">模拟时间</span><b id="clock">0.0 s</b></p>
+          <button id="reset" class="cap-pill" type="button" title="重置演示（回到开头）" aria-label="重置演示（回到开头）" disabled>重置</button>
+          <button id="step" class="cap-pill" type="button" disabled>单步</button>
+        </div>
+        <div id="replay-track" hidden>
+          <button id="replay-prev" type="button" class="cap-pill" disabled>上一步</button>
+          <input id="replay-seek" type="range" min="1" max="1" value="1" step="1" aria-label="回放进度" disabled>
+          <output id="replay-position" for="replay-seek"></output>
+        </div>
+        <button id="play" class="btn primary" type="button" data-icon="play" disabled><svg class="icon icon-play" viewBox="0 0 10 12" width="9" height="10" aria-hidden="true"><path d="M1.5 1.3v9.4a.7.7 0 0 0 1.07.6l7-4.7a.7.7 0 0 0 0-1.2l-7-4.7a.7.7 0 0 0-1.07.6z"/></svg><svg class="icon icon-pause" viewBox="0 0 10 12" width="9" height="10" aria-hidden="true"><rect x="1" y="1" width="3" height="10" rx=".8"/><rect x="6" y="1" width="3" height="10" rx=".8"/></svg><span id="play-label">运行</span></button>
+      </div>
+      <div id="inspection-controls" class="detail-controls" role="group" aria-label="装卸与振荡预览" hidden>
+        <div class="controls-line">
+          <span id="inspection-phase" class="pill" data-state="idle" role="status"></span>
+          <button id="inspection-restart" class="cap-pill" type="button">从头播放</button>
+        </div>
+        <button id="inspection-play" class="btn primary" type="button">播放装卸与振荡</button>
+      </div>
+      <div id="detail-body" class="detail-body">
+        <div id="protein-pipeline-case" class="detail-case" hidden>
+          <div class="segmented" style="--n: 3" role="group" aria-label="运行方式">
+            <span class="thumb" aria-hidden="true"></span>
+            <button type="button" data-policy="fixed" aria-pressed="true">固定脚本</button>
+            <button type="button" data-policy="agent" aria-pressed="false">规则 Agent</button>
+            <button type="button" data-policy="review" aria-pressed="false">留样分支</button>
+          </div>
+        </div>
+        <p id="notice" class="notice" role="alert" hidden></p>
+        <div id="sel-chips" class="chips"></div>
+        <div id="detail-actions" class="detail-actions">
+          <a id="instrument-action" class="btn primary" data-route hidden></a>
+          <a id="model-credit" class="gh" target="_blank" rel="noopener noreferrer" hidden>厂商资料</a>
+          <a id="download" class="gh" download hidden>下载 GLB</a>
+        </div>
+        <nav id="model-previews" class="detail-actions" aria-label="选择模型预览" hidden></nav>
+
+        <div id="inspect-block" class="group" hidden>
+          <label class="row switch-row"><span id="inspect-label" class="key"></span><input id="asset-inspect" class="switch" type="checkbox" role="switch"></label>
+          <label id="inspect-row-secondary" class="row switch-row" hidden><span id="inspect-label-secondary" class="key"></span><input id="asset-inspect-secondary" class="switch" type="checkbox" role="switch"></label>
+        </div>
+
+        <div>
+          <p class="caption"><span id="detail-title">状态</span></p>
+          <dl id="properties" class="group"></dl>
+        </div>
+
+        <section id="measurements" class="results" aria-labelledby="results-title" hidden>
+          <div class="card-head"><p class="caption"><span id="results-title">吸光度</span></p><div id="result-tabs" class="segmented result-tabs" role="group" aria-label="测量波长"></div></div>
+          <p id="results-empty" class="empty">读板完成后显示按孔结果。</p>
+          <div id="result-data" class="result-data" hidden>
+            <div class="plate-view"><p id="result-info" class="result-info"></p><div id="plate" class="plate" aria-label="孔位图"></div></div>
+            <div class="result-table"><table><thead><tr><th scope="col">孔位</th><th scope="col" class="num">吸光度（OD）</th><th scope="col">状态</th></tr></thead><tbody id="wells"></tbody></table></div>
+          </div>
+          <div id="protein-data" class="protein-data" hidden>
+            <canvas id="protein-plot" role="img" aria-label="模拟测量曲线"></canvas>
+            <ul id="protein-legend" class="protein-legend" aria-label="曲线图例"></ul>
+            <dl id="protein-summary" class="protein-summary" aria-label="测量摘要"></dl>
+            <details id="protein-fractions" class="protein-fractions" hidden>
+              <summary>收集到的馏分</summary>
+              <div class="result-table"><table><thead><tr><th scope="col">孔位</th><th scope="col" class="num">洗脱区间（mL）</th><th scope="col">体积（µL）</th></tr></thead><tbody id="fraction-rows"></tbody></table></div>
+            </details>
+          </div>
+        </section>
+
+        <div id="demo-events" hidden>
+          <p class="caption"><span>实验事件</span><span id="event-count" class="count"></span></p>
+          <ol id="events" class="group events" aria-label="按时间倒序排列的实验事件"></ol>
+        </div>
+
+        <div id="instrument-details" hidden>
+          <p class="caption"><span>命令</span><span id="command-count" class="count"></span></p>
+          <ul id="instrument-commands" class="chips code-chips" aria-label="设备命令"></ul>
+          <p class="caption" style="margin-top: 18px"><span>模拟故障</span><span id="fault-count" class="count"></span></p>
+          <ul id="instrument-faults" class="chips code-chips" aria-label="可模拟的故障"></ul>
+          <details id="instrument-manual" class="protein-fractions" style="margin-top: 18px" hidden>
+            <summary>说明书</summary>
+            <pre id="manual-text" style="white-space: pre-wrap; font-size: 12px; line-height: 1.45; max-height: 48vh; overflow: auto; margin: 8px 0 0"></pre>
+          </details>
+        </div>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

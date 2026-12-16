@@ -1,0 +1,344 @@
+# ---------------------------------------------------------------- analytical QC station (analytical_station.py, expansion batch 1)
+# No benchmark task offers these instruments yet, so their capabilities are evaluator here. The station's agent surfaces
+# (command results, protocol results, describe, manual, errors) are checked by tests/validate_analytical_devices.py with the
+# checker of validate_visibility.py; device truth (hidden draws, ledgers, retention truth) is evaluator only.
+
+[wildcards.analytical_position]
+pattern = '^(?:[0-9]{1,3}|[RGBY]:[A-F][1-9]|D1[FB]-[A-F][1-9]|(?:SI|SO):[A-F][1-8]|(?:BI|BO):[A-F][1-6])$'
+description = "tray position of an analytical instrument (analytical_devices position_names)"
+
+[wildcards.analytical_setting]
+pattern = '^(?:agc_target|area_reject|aux_gas|calibration|capillary_id|capillary_length_to_detector|capillary_temperature|column|column_flow|column_temperature|current_limit|dad_wavelength|data_rate|detector_wavelength|fid_temperature|final_loop_pressure|flow|gc_cycle_time|height_reject|injection_duration|injection_volume|inlet_mode|inlet_temperature|internal_calibration|ion_transfer_tube_temperature|loop_equilibration_time|loop_fill_mode|loop_ramp_rate|loop_temperature|loop_volume|mass_tolerance_ppm|max_pressure|maximum_injection_time|maximum_injection_time_mode|needle_wash|orbitrap_resolution|oven_initial_hold|oven_initial_temperature|oven_ramps|oven_temperature|peakwidth|polarity|posttime|pressure_equilibration_time|purge_time|rid_optics_temperature|sample_storage_temperature|scan_range_first_mz|scan_range_last_mz|shake_value|sheath_gas|signal|solvent_b|split_ratio|spray_voltage_negative|spray_voltage_positive|stoptime|sweep_gas|time_program|timetable|transfer_line_temperature|vaporizer_temperature|vial_equilibration_time|vial_fill_flow|vial_fill_mode|vial_fill_pressure|vial_size|wavelength|xic_targets)$'
+description = "method parameter of an analytical instrument (analytical_station.SETTINGS)"
+
+[wildcards.analytical_device]
+pattern = '^(?:agilent_hplc1260|thermo_orbitrapexploris|agilent_1290infinity|sciex_pa800|agilent_gc8890b|agilent_hs8697)$'
+description = "analytical instrument ID (the asset key)"
+
+[fragments.analytical_record]
+description = "One sequence row of an analytical job (analytical_station.RESULT_FIELDS, union over the instruments)"
+[fragments.analytical_record.fields]
+"row" = { visibility = "agent", description = "sequence row number (1-based, after expanding injections)" }
+"position" = { visibility = "agent", description = "tray position of the vial" }
+"vial_id" = { visibility = "agent", description = "label of the vial" }
+"sample_name" = { visibility = "agent", description = "label from the sequence row" }
+"status" = { visibility = "agent", description = "completed, failed, aborted, not_run or vial_not_found" }
+"injected_s" = { visibility = "agent", description = "station time of the injection" }
+"error" = { visibility = "agent", description = "fault name of a failed row" }
+"message" = { visibility = "agent", description = "why a row was skipped" }
+"injection_volume_ul" = { visibility = "agent", description = "injected volume" }
+"max_pressure_bar" = { visibility = "agent", description = "highest column pressure of the run" }
+"signal" = { visibility = "agent", description = "VWD chromatogram" }
+"signal.label" = { visibility = "agent", description = "signal name" }
+"signal.x_unit" = { visibility = "agent", description = "axis unit" }
+"signal.y_unit" = { visibility = "agent", description = "signal unit" }
+"signal.data_rate_hz" = { visibility = "agent", description = "data rate" }
+"signal.x" = { visibility = "agent", description = "axis values" }
+"signal.y" = { visibility = "agent", description = "signal values (raw, with baseline, drift and noise)" }
+"noise_mau" = { visibility = "agent", description = "baseline noise (SD) in the noise window, first 0.5 min or first tenth of the run" }
+"peaks" = { visibility = "agent", description = "peak table" }
+"peaks[].retention_time_min" = { visibility = "agent", description = "apex time" }
+"peaks[].area_mau_s" = { visibility = "agent", description = "peak area" }
+"peaks[].height_mau" = { visibility = "agent", description = "peak height" }
+"peaks[].width_50_min" = { visibility = "agent", description = "width at half height" }
+"peaks[].area_percent" = { visibility = "agent", description = "area as a share of all reported peaks (%)" }
+"peaks[].plates" = { visibility = "agent", description = "plate number N = 5.54 (t / w50)^2" }
+"peaks[].resolution" = { visibility = "agent", description = "resolution to the previous peak, 1.18 (t2 - t1) / (w50,1 + w50,2)" }
+"peaks[].tailing_factor" = { visibility = "agent", description = "USP tailing at 5 % height (W0.05 / 2f)" }
+"peaks[].signal_to_noise" = { visibility = "agent", description = "2H / h with h the peak-to-peak noise in the noise window (peaks below 3 are not reported)" }
+"scan_rate_hz" = { visibility = "agent", description = "full scans per second at the resolution setting" }
+"polarity" = { visibility = "agent", description = "ion polarity" }
+"tic" = { visibility = "agent", description = "total ion chromatogram" }
+"tic.x_unit" = { visibility = "agent", description = "axis unit" }
+"tic.y_unit" = { visibility = "agent", description = "signal unit" }
+"tic.x" = { visibility = "agent", description = "scan times" }
+"tic.y" = { visibility = "agent", description = "summed ion intensity per scan" }
+"xic" = { visibility = "agent", description = "extracted ion chromatograms, one per target" }
+"xic[].target_mz" = { visibility = "agent", description = "target m/z" }
+"xic[].tolerance_ppm" = { visibility = "agent", description = "extraction window" }
+"xic[].y" = { visibility = "agent", description = "intensity within the window per scan (same times as tic.x)" }
+"peaks[].target_mz" = { visibility = "agent", description = "target of the XIC" }
+"peaks[].area_counts_s" = { visibility = "agent", description = "XIC peak area" }
+"peaks[].height_counts" = { visibility = "agent", description = "XIC peak height" }
+"peaks[].measured_mz" = { visibility = "agent", description = "centroid m/z at the apex scan" }
+"peaks[].mass_error_ppm" = { visibility = "agent", description = "(measured - target) / target x 1e6" }
+"peaks[].neutral_mass_da" = { visibility = "agent", description = "measured m/z minus (positive) or plus (negative) one proton" }
+"spectra" = { visibility = "agent", description = "centroided full-scan spectra at the TIC peak apexes" }
+"spectra[].retention_time_min" = { visibility = "agent", description = "scan time" }
+"spectra[].centroids" = { visibility = "agent", description = "centroid list" }
+"spectra[].centroids[].mz" = { visibility = "agent", description = "centroid m/z" }
+"spectra[].centroids[].intensity" = { visibility = "agent", description = "intensity (counts/s)" }
+"spectra[].centroids[].resolution" = { visibility = "agent", description = "m / FWHM of the profile peak" }
+"signals" = { visibility = "agent", description = "DAD and RID traces against elution volume" }
+"signals[].label" = { visibility = "agent", description = "signal name" }
+"signals[].x_unit" = { visibility = "agent", description = "axis unit" }
+"signals[].y_unit" = { visibility = "agent", description = "signal unit" }
+"signals[].data_rate_hz" = { visibility = "agent", description = "data rate" }
+"signals[].x" = { visibility = "agent", description = "axis values" }
+"signals[].y" = { visibility = "agent", description = "signal values (raw, with baseline, drift and noise)" }
+"integrated_signal" = { visibility = "agent", description = "signal used for the peak table" }
+"noise" = { visibility = "agent", description = "baseline noise (SD) of that signal" }
+"rid_saturated" = { visibility = "agent", description = "true if the RID left its +-600 µRIU measurement range" }
+"peaks[].elution_volume_ml" = { visibility = "agent", description = "apex elution volume" }
+"peaks[].area" = { visibility = "agent", description = "area (mAU*s or nRIU*s)" }
+"peaks[].height" = { visibility = "agent", description = "height" }
+"peaks[].width_50_ml" = { visibility = "agent", description = "width at half height (mL)" }
+"peaks[].size_class" = { visibility = "agent", description = "HMW (before the main peak), monomer (largest peak) or LMW (after it)" }
+"peaks[].molar_mass_kda" = { visibility = "agent", description = "molar mass from the calibration line (null outside its range)" }
+"summary" = { visibility = "agent", description = "size-class shares" }
+"summary.hmw_percent" = { visibility = "agent", description = "HMW area %" }
+"summary.monomer_percent" = { visibility = "agent", description = "monomer area %" }
+"summary.lmw_percent" = { visibility = "agent", description = "LMW area %" }
+"calibration_fit" = { visibility = "agent", description = "calibration line" }
+"calibration_fit.intercept_log10_kda" = { visibility = "agent", description = "intercept of log10 M" }
+"calibration_fit.slope_per_ml" = { visibility = "agent", description = "slope of log10 M per mL" }
+"calibration_fit.r_squared" = { visibility = "agent", description = "coefficient of determination" }
+"calibration_fit.valid_range_ml" = { visibility = "agent", description = "elution volumes covered by the standards" }
+"molar_mass_averages" = { visibility = "agent", description = "slice-method averages over the integrated region" }
+"molar_mass_averages.mn_kda" = { visibility = "agent", description = "number average" }
+"molar_mass_averages.mw_kda" = { visibility = "agent", description = "weight average" }
+"molar_mass_averages.dispersity" = { visibility = "agent", description = "Mw / Mn" }
+"molar_mass_averages.quality" = { visibility = "agent", description = "estimated_relative, outside_calibration or no_signal" }
+"steps" = { visibility = "agent", description = "time-program steps as executed" }
+"steps[].type" = { visibility = "agent", description = "rinse, inject or separate" }
+"steps[].status" = { visibility = "agent", description = "completed, vial_missing or current_limit_exceeded" }
+"steps[].volume_ul" = { visibility = "agent", description = "rinse volume pushed" }
+"steps[].capillary_volumes" = { visibility = "agent", description = "rinse volume in capillary volumes" }
+"steps[].pushed_ul" = { visibility = "agent", description = "capillary content pushed out" }
+"steps[].inlet" = { visibility = "agent", description = "inlet position" }
+"steps[].outlet" = { visibility = "agent", description = "outlet position" }
+"steps[].mode" = { visibility = "agent", description = "injection mode" }
+"steps[].polarity" = { visibility = "agent", description = "polarity" }
+"steps[].volume_nl" = { visibility = "agent", description = "pressure-injected volume" }
+"steps[].current_ua" = { visibility = "agent", description = "separation current" }
+"steps[].note" = { visibility = "agent", description = "remark on the step" }
+"separation_current_ua" = { visibility = "agent", description = "separation current" }
+"capillary_filled_with" = { visibility = "agent", description = "what the capillary holds after the rinses" }
+"noise_au" = { visibility = "agent", description = "baseline noise (SD)" }
+"peaks[].migration_time_min" = { visibility = "agent", description = "apex migration time" }
+"peaks[].area_au_s" = { visibility = "agent", description = "peak area" }
+"peaks[].height_au" = { visibility = "agent", description = "peak height" }
+"peaks[].corrected_area" = { visibility = "agent", description = "time-corrected area = area / migration time" }
+"peaks[].corrected_area_percent" = { visibility = "agent", description = "corrected area as a share of all peaks (%)" }
+"calibration_fit.slope_min" = { visibility = "agent", description = "slope of log10 M per 1/min" }
+"inlet_pressure_psi" = { visibility = "agent", description = "head pressure at the initial oven temperature" }
+"noise_pa" = { visibility = "agent", description = "baseline noise (SD)" }
+"peaks[].area_pa_s" = { visibility = "agent", description = "peak area" }
+"peaks[].height_pa" = { visibility = "agent", description = "peak height" }
+"gc_device" = { visibility = "agent", description = "GC that ran the injection" }
+"vial_equilibration_min" = { visibility = "agent", description = "time the vial spent equilibrating" }
+
+[fragments.analytical_job]
+description = "Analytical job record (get_results job, JobFailed job, protocol run_sequence job)"
+[fragments.analytical_job.fields]
+"job_id" = { visibility = "agent", description = "job ID" }
+"command" = { visibility = "agent", description = "start command" }
+"status" = { visibility = "agent", description = "running, completed, failed or cancelled" }
+"parameters" = { visibility = "agent", description = "start-command arguments" }
+"parameters.rows" = { visibility = "agent", open = true, description = "sequence rows as given" }
+"method" = { visibility = "agent", open = true, description = "method parameters the job ran with (every setting)" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "planned end" }
+"finished_s" = { visibility = "agent", description = "end time" }
+"error" = { visibility = "agent", description = "fault of a failed job" }
+"injections" = { visibility = "agent", description = "one record per expanded sequence row" }
+[[fragments.analytical_job.mounts]]
+at = "injections[]"
+fragment = "analytical_record"
+
+[surfaces.analytical_command]
+side = "agent"
+description = "AnalyticalStation.call result (generic verbs and start commands)"
+[surfaces.analytical_command.fields]
+"device" = { visibility = "agent", description = "device ID" }
+"command" = { visibility = "agent", description = "command name" }
+"time_s" = { visibility = "agent", description = "station clock after the command" }
+"asset" = { visibility = "agent", description = "get_status: asset type" }
+"state" = { visibility = "agent", description = "get_status: idle, running or faulted" }
+"settings" = { visibility = "agent", open = true, description = "settings set on the instrument" }
+"effects" = { visibility = "agent", description = "set_parameters: effect of each setting just set" }
+"effects.{analytical_setting}" = { visibility = "agent", description = "modelled, or recorded with the reason" }
+"method" = { visibility = "agent", open = true, description = "get_status: current method (defaults plus settings)" }
+"positions" = { visibility = "agent", description = "get_status: occupied tray positions" }
+"positions.{analytical_position}" = { visibility = "agent", description = "one occupied position" }
+"positions.{analytical_position}.vial_id" = { visibility = "agent", description = "vial label" }
+"positions.{analytical_position}.volume_ul" = { visibility = "agent", description = "liquid volume" }
+"capillary_filled_with" = { visibility = "agent", description = "PA 800 Plus capillary content" }
+"active_job" = { visibility = "agent", description = "get_status: running job or null" }
+"active_job.job_id" = { visibility = "agent", description = "job ID" }
+"active_job.started_s" = { visibility = "agent", description = "start" }
+"active_job.expected_finish_s" = { visibility = "agent", description = "planned end" }
+"jobs" = { visibility = "agent", description = "get_status: job IDs" }
+"job_id" = { visibility = "agent", description = "job started, cancelled or reported" }
+"status" = { visibility = "agent", description = "job status" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "planned end" }
+"rows" = { visibility = "agent", description = "start: expanded sequence rows" }
+"waited_s" = { visibility = "agent", description = "wait: time that passed" }
+"job" = { visibility = "agent", description = "wait: job progress; get_results: the job record" }
+[[surfaces.analytical_command.mounts]]
+at = "job"
+fragment = "analytical_job"
+
+[surfaces.analytical_protocol]
+side = "agent"
+description = "AnalyticalStation.dispatch result (protocol layer)"
+[surfaces.analytical_protocol.fields]
+"action" = { visibility = "agent", description = "protocol action" }
+"time_s" = { visibility = "agent", description = "station clock" }
+"vial_id" = { visibility = "agent", description = "vial label" }
+"device" = { visibility = "agent", description = "instrument" }
+"position" = { visibility = "agent", description = "tray position" }
+"job_id" = { visibility = "agent", description = "job ID" }
+"status" = { visibility = "agent", description = "job status" }
+"job" = { visibility = "agent", description = "job record (as get_results)" }
+[[surfaces.analytical_protocol.mounts]]
+at = "job"
+fragment = "analytical_job"
+
+[surfaces.analytical_bench]
+side = "agent"
+description = "AnalyticalStation.bench_view: vials on the bench (label and liquid level)"
+[surfaces.analytical_bench.fields]
+"{vial}" = { visibility = "agent", open = true, description = "one bench vial: vial_id and volume_ul" }
+
+[wildcards.vial]
+pattern = '^[A-Za-z0-9_.:-]{1,64}$'
+description = "vial label"
+
+[surfaces.analytical_describe]
+side = "agent"
+description = "AnalyticalStation.describe: commands, settings with ranges, protocol actions and errors"
+[surfaces.analytical_describe.fields]
+"time_s" = { visibility = "agent", description = "station clock" }
+"devices" = { visibility = "agent", description = "instruments of the station" }
+"devices.{analytical_device}" = { visibility = "agent", description = "one instrument" }
+"devices.{analytical_device}.asset" = { visibility = "agent", description = "asset type" }
+"devices.{analytical_device}.commands" = { visibility = "agent", open = true, description = "commands with arguments" }
+"devices.{analytical_device}.settings" = { visibility = "agent", open = true, description = "method parameters with unit, range, default and effect" }
+"devices.{analytical_device}.positions" = { visibility = "agent", description = "first and last tray position" }
+"protocol_actions" = { visibility = "agent", open = true, description = "protocol actions and their fields" }
+"errors" = { visibility = "agent", open = true, description = "SiLA 2 error classes and identifiers" }
+
+[surfaces.analytical_manual]
+side = "agent"
+description = "analytical_station.manual: the agent-visible instrument manual"
+[surfaces.analytical_manual.fields]
+"asset" = { visibility = "agent", description = "asset type" }
+"purpose" = { visibility = "agent", description = "what the instrument is for" }
+"principle" = { visibility = "agent", description = "measurement principle" }
+"operation" = { visibility = "agent", description = "operation and preconditions" }
+"protocol_actions" = { visibility = "agent", open = true, description = "protocol actions" }
+"commands" = { visibility = "agent", open = true, description = "instrument commands" }
+"settings" = { visibility = "agent", open = true, description = "method parameters" }
+"returns" = { visibility = "agent", open = true, description = "returned fields and their meaning" }
+"errors" = { visibility = "agent", open = true, description = "error identifiers" }
+
+[surfaces.analytical_error]
+side = "agent"
+description = "mcp_error of an analytical station SiLA error"
+[surfaces.analytical_error.fields]
+"error" = { visibility = "agent", description = "message (Invalid arguments for a ValidationError)" }
+"details" = { visibility = "agent", description = "ValidationError: the invalid argument" }
+"sila_error" = { visibility = "agent", description = "SiLA 2 error" }
+"sila_error.type" = { visibility = "agent", description = "error class" }
+"sila_error.parameter" = { visibility = "agent", description = "ValidationError: parameter" }
+"sila_error.error_id" = { visibility = "agent", description = "DefinedExecutionError: identifier" }
+"sila_error.error_type" = { visibility = "agent", description = "FrameworkError: type" }
+"sila_error.fix" = { visibility = "agent", description = "how to fix the command" }
+"sila_error.message" = { visibility = "agent", description = "message" }
+"job" = { visibility = "agent", description = "JobFailed: the job record" }
+[[surfaces.analytical_error.mounts]]
+at = "job"
+fragment = "analytical_job"
+
+[surfaces.analytical_truth]
+side = "evaluator"
+description = "AnalyticalDevice.truth and AnalyticalStation.totals: hidden draws, injected amounts, retention truth and the material ledger"
+[surfaces.analytical_truth.fields]
+"theta" = { visibility = "evaluator", open = true, leak_names = [], description = "hidden per-instrument draws (detector drift, mass-axis calibration offset)" }
+"jobs" = { visibility = "evaluator", open = true, leak_names = [], description = "per job: armed fault, injected amounts, retention and migration truth, headspace fractions" }
+"ledger" = { visibility = "evaluator", open = true, leak_names = [], description = "material in the flow path, carry-over reservoir, waste and vented gas" }
+"initial" = { visibility = "evaluator", open = true, leak_names = [], description = "station totals: amounts loaded" }
+"vials" = { visibility = "evaluator", open = true, leak_names = [], description = "station totals: amounts in vials" }
+"devices" = { visibility = "evaluator", open = true, leak_names = [], description = "station totals: amounts booked by devices" }
+
+[device_bases.analytical_device]
+[device_bases.analytical_device.slots]
+"id" = { visibility = "agent", attribute = "id", description = "device ID" }
+"ambient_c" = { visibility = "agent", attribute = "ambient_c", description = "room temperature that bounds some setpoints (stated in the setting ranges)" }
+"state" = { visibility = "agent", attribute = "_state", description = "idle, running or faulted" }
+"time_s" = { visibility = "agent", attribute = "_time_s", description = "device clock" }
+"active_job" = { visibility = "agent", attribute = "_active", description = "running job" }
+"_jobs" = { visibility = "agent", attribute = "_jobs", description = "job records (get_results)" }
+"positions" = { visibility = "agent", attribute = "positions", description = "tray positions; the view shows vial labels and liquid levels, not compositions" }
+"method" = { visibility = "agent", attribute = "method", description = "method of the last sequence (defaults plus settings)" }
+"_truth" = { visibility = "evaluator", attribute = "_truth", description = "per-job hidden effects: armed fault, injected amounts, retention truth" }
+"_theta" = { visibility = "evaluator", attribute = "_theta", description = "hidden per-instrument draws (drift, calibration offset)" }
+"_ledger" = { visibility = "evaluator", attribute = "_ledger", description = "material ledger (flow path, carry-over, waste, vented)" }
+"_faults" = { visibility = "evaluator", attribute = "_faults", description = "armed injected faults by job number" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", description = "noise stream" }
+"_plan" = { visibility = "evaluator", attribute = "_plan", description = "planned rows with taken amounts" }
+"_column_state" = { visibility = "evaluator", attribute = "_column_state", description = "LC column equilibration carried between runs" }
+"_oven_cache" = { visibility = "evaluator", attribute = "_oven_cache", description = "GC oven profile cache" }
+"capillary_fill" = { visibility = "evaluator", attribute = "capillary_fill", description = "PA 800 Plus capillary content (public as capillary_filled_with)" }
+"gc" = { visibility = "evaluator", attribute = "gc", leak_names = [], description = "headspace: the GC object on the transfer line" }
+"_held_by" = { visibility = "evaluator", attribute = "_held_by", description = "GC: headspace job using it" }
+[device_bases.analytical_device.outputs]
+"job_id" = { visibility = "agent", description = "job ID" }
+"command" = { visibility = "agent", description = "start command" }
+"status" = { visibility = "agent", description = "running, completed, failed or cancelled" }
+"parameters" = { visibility = "agent", description = "start-command arguments" }
+"parameters.rows" = { visibility = "agent", description = "sequence rows as given" }
+"method" = { visibility = "agent", description = "method parameters the job ran with (every setting)" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "planned end" }
+"finished_s" = { visibility = "agent", description = "end time" }
+"error" = { visibility = "agent", description = "fault of a failed job" }
+"injections" = { visibility = "agent", description = "one record per expanded sequence row" }
+[device_bases.analytical_device.faults]
+"readout_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "armed failing readout; observable as a failed job (JobFailed) with error readout_failed" }
+
+[devices.agilent_hplc1260]
+description = "Agilent 1260 Infinity III LC with VWD (analytical_station.py; no benchmark task yet)"
+bases = ["analytical_device"]
+classes = ["HPLC1260"]
+[devices.agilent_hplc1260.capabilities]
+"lc_sequence" = { visibility = "evaluator", actions = [], description = "analytical station only; no benchmark protocol action offers it" }
+
+[devices.thermo_orbitrapexploris]
+description = "Orbitrap Exploris 120 with a Vanquish Horizon front end (analytical_station.py; no benchmark task yet)"
+bases = ["analytical_device"]
+classes = ["OrbitrapLCMS"]
+[devices.thermo_orbitrapexploris.slots]
+"_tune_v2" = { visibility = "evaluator", description = "Version of the Orbitrap Tune simulation enabled by an explicit CLI mode" }
+[devices.thermo_orbitrapexploris.capabilities]
+"lcms_sequence" = { visibility = "evaluator", actions = [], description = "analytical station only; no benchmark protocol action offers it" }
+
+[devices.agilent_1290infinity]
+description = "Agilent 1290 Infinity II GPC/SEC with DAD and RID (analytical_station.py; no benchmark task yet)"
+bases = ["analytical_device"]
+classes = ["GPCSEC"]
+[devices.agilent_1290infinity.capabilities]
+"sec_sequence" = { visibility = "evaluator", actions = [], description = "analytical station only; no benchmark protocol action offers it" }
+
+[devices.sciex_pa800]
+description = "SCIEX PA 800 Plus CE-SDS (analytical_station.py; no benchmark task yet)"
+bases = ["analytical_device"]
+classes = ["PA800"]
+[devices.sciex_pa800.capabilities]
+"ce_sequence" = { visibility = "evaluator", actions = [], description = "analytical station only; no benchmark protocol action offers it" }
+
+[devices.agilent_gc8890b]
+description = "Agilent 8890B GC with S/SL inlet and FID (analytical_station.py; no benchmark task yet)"
+bases = ["analytical_device"]
+classes = ["GC8890"]
+[devices.agilent_gc8890b.capabilities]
+"gc_run" = { visibility = "evaluator", actions = [], description = "analytical station only; no benchmark protocol action offers it" }
+
+[devices.agilent_hs8697]
+description = "Agilent 8697 headspace sampler feeding the GC (analytical_station.py; no benchmark task yet)"
+bases = ["analytical_device"]
+classes = ["HS8697"]
+[devices.agilent_hs8697.capabilities]
+"headspace_sequence" = { visibility = "evaluator", actions = [], description = "analytical station only; no benchmark protocol action offers it" }

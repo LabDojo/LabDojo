@@ -1,0 +1,1024 @@
+schema_version = 1
+
+# Parameters are synthetic defaults for the virtual lab. Instance overrides live in the layout.
+[instruments.liquid_handler]
+fidelity = { note = "Flex 单通道 5 至 1000 µL 移液头，配置 200 µL 枪头，本工作站限定 5 至 200 µL。液面检测在任务中禁用，挂壁、误差和流速边界为仿真假设。", source = "https://docs.opentrons.com/flex/system-description/pipettes/" }
+label = "Liquid handling workstation"
+implementation = "definition"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["pipette", "mix"]
+parameters = { channels = 1, min_transfer_ul = 5.0, max_transfer_ul = 200.0, tip_capacity_ul = 200.0 }
+view = { model = "models/opentrons_flex.glb", catalog_id = "CHEM-175", display_name = "Opentrons Flex", up_axis = "Z" }
+
+[instruments.liquid_handler.ports]
+source = { accepts = ["reagent_reservoir", "microplate_96"], capacity = 1 }
+destination = { accepts = ["microplate_96"], capacity = 1 }
+tip_rack = { accepts = ["tip_rack_96"], capacity = 1 }
+tip_waste = { accepts = ["tip_waste_bin"], capacity = 1 }
+
+[instruments.liquid_handler.commands]
+pick_up_tip = { states = ["idle"], parameters = { tip_slot = "string" }, returns = "device_state" }
+aspirate = { states = ["idle"], parameters = { source_well = "well_ref", volume_ul = "number", height_mm = "number" }, returns = "operation_status" }
+dispense = { states = ["idle"], parameters = { target_well = "well_ref", volume_ul = "number", height_mm = "number" }, returns = "operation_status" }
+mix = { states = ["idle"], parameters = { well = "well_ref", volume_ul = "number", cycles = "integer" }, returns = "operation_status" }
+discard_tip = { states = ["idle"], parameters = {}, returns = "device_state" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.liquid_handler.simulation]
+effects = ["Transfer liquid and dye between wells and the mounted tip.", "Track nominal volumes separately from simulated liquid composition."]
+constraints = ["A tip is required for liquid commands.", "The source and destination labware must be at an accessible deck position."]
+faults = ["partial_transfer", "tip_pickup_failure"]
+
+[instruments.plate_shaker]
+fidelity = { note = "2 mm 轨道。手册按载荷给出最高转速，本任务限用 200 至 1200 rpm；混匀时间与溅液系数为仿真假设。", source = "https://www.qinstruments.com/fileadmin/Article/MANUALS/2016-0017-manual-BioShake_3000_elm-en.pdf" }
+label = "Microplate shaker"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["shake_plate"]
+parameters = { min_speed_rpm = 200, max_speed_rpm = 1200, orbit_diameter_mm = 2.0 }
+specifications = { envelope_whd_mm = [142, 55.35, 99], orbit_diameter_mm = 2.0 }
+view = { model = "models/plate_shaker.glb", display_name = "QINSTRUMENTS BioShake 3000 elm", source_url = "https://www.qinstruments.com/automation/bioshake-3000-elm/", preview_labware_node = "InspectionPlate", inspection = { open_label = "松开夹板销", close_label = "合上夹板销并演示混匀", parts = [{ node = "ELMFront", translation_m = [-0.0022, 0, 0.0022] }, { node = "ELMRear", translation_m = [0.0022, 0, -0.0022] }], orbit = { node = "OrbitalDeck", diameter_m = 0.002 } } }
+
+[instruments.plate_shaker.ports]
+nest = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.plate_shaker.commands]
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+shake = { states = ["idle"], parameters = { speed_rpm = "number", duration_s = "number" }, returns = "job_id" }
+stop_shake = { states = ["running"], parameters = {}, returns = "job_record" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.plate_shaker.simulation]
+effects = ["Well inhomogeneity decays exponentially with a time constant that shortens as orbital acceleration rises.", "Above a fill-dependent speed an unsealed plate splashes: each well loses a little liquid and exchanges a small fraction with its neighbours.", "On a sealed plate shaking throws part of each well onto the underside of the film as droplets.", "An early stop or fault applies only the shaking already performed."]
+constraints = ["A plate must be seated in the nest.", "The plate cannot be moved during a shake job.", "Speed must be within min_speed_rpm and max_speed_rpm.", "Commands take the caller's simulation time; the device never advances a global clock."]
+faults = ["motion_stopped"]
+
+[instruments.incubated_shaker]
+fidelity = { note = "恒温振荡工作区自室温加 5 °C 起，升温时间和湿度模型为仿真假设。ramp_rate 仅记录。", source = "https://www.ika.com/en/Products-LabEq/Shakers-pg179/KS-4000-i-control-3510000/Technical-Data-cptd.html" }
+label = "Incubated orbital shaker"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["shake_plate", "heat_plate"]
+parameters = { min_speed_rpm = 10, max_speed_rpm = 500, min_temperature_c = 20.0, max_temperature_c = 80.0, min_duration_s = 60, max_duration_s = 3596400, orbit_diameter_mm = 20.0, ambient_temperature_c = 22.0, ambient_relative_humidity = 0.45, min_above_ambient_c = 5.0 }
+view = { model = "models/ika_ks4000.glb", catalog_id = "CHEM-009", display_name = "IKA KS 4000 i control", up_axis = "Z" }
+
+[instruments.incubated_shaker.ports]
+platform = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.incubated_shaker.commands]
+open_hood = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_hood = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+shake = { states = ["idle"], parameters = { speed_rpm = "number", duration_s = "number", temperature_c = "number" }, returns = "job_id" }
+stop_shake = { states = ["running"], parameters = {}, returns = "job_record" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.incubated_shaker.simulation]
+effects = ["Shaking follows the plate_shaker model with the 20 mm orbit.", "Evaporation runs for the job at the chamber temperature; room air heated without added water sets the chamber humidity.", "The heater cannot hold a setpoint below room temperature."]
+constraints = ["The hood must be open to load or unload and closed to shake.", "Speed 10 to 500 rpm and timer 60 to 3596400 s follow the CHEM-009 contract. Temperature from room temperature + 5 °C to 80 °C (IKA operating instructions 37 296 00a); task versions recorded before the vendor check accept 20 °C and hold the chamber at room temperature below it.", "Commands take the caller's simulation time; the device never advances a global clock."]
+faults = ["motion_stopped"]
+
+[instruments.plate_incubator]
+fidelity = { note = "控温需要室温加 4 °C；92.5% RH 是基于 37 °C 水盘条件的模拟代表值，外推到其他温度为仿真假设。", source = "https://www.eppendorf.com/product-media/doc/en/510060/CO2-Incubators_Operating-manual_CellXpert-C170i.pdf" }
+label = "Humidified plate incubator"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["incubate_plate"]
+parameters = { min_temperature_c = 22.0, max_temperature_c = 50.0, min_above_ambient_c = 4.0, relative_humidity = 0.925, ambient_temperature_c = 22.0 }
+view = { model = "models/eppendorf_cellxpertc170i.glb", catalog_id = "CHEM-166", display_name = "Eppendorf CellXpert C170i", up_axis = "Z" }
+
+[instruments.plate_incubator.ports]
+shelf = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.plate_incubator.commands]
+open_door = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_door = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+incubate = { states = ["idle"], parameters = { temperature_c = "number", duration_s = "number" }, returns = "job_id" }
+stop_incubation = { states = ["running"], parameters = {}, returns = "job_record" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.plate_incubator.simulation]
+effects = ["Hold the plate at constant temperature and high humidity, so evaporation is slow.", "A setpoint below ambient + 4 °C is not held and is reported as a warning."]
+constraints = ["The door must be open to load or unload and closed to incubate.", "Setpoint 22 to 50 °C follows the CHEM-166 contract.", "Commands take the caller's simulation time; the device never advances a global clock."]
+faults = ["power_failure"]
+
+[instruments.centrifuge]
+fidelity = { note = "S-4×750 板吊篮，平底微孔板，半径 161 mm。任务上限 3000 ×g。配重状态与液滴回收为仿真假设，加减速仅记录。", source = "https://www.eppendorf.com/product-media/doc/en/2632146/Centrifugation_Operating-manual_Centrifuge-5910Ri-compliant-2017-746-EC.pdf" }
+label = "Plate centrifuge"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["spin_plate"]
+parameters = { min_speed_rpm = 100, max_speed_rpm = 14000, min_duration_s = 10, max_duration_s = 359940, max_rcf_g = 22132, plate_rotor_radius_mm = 161.0, plate_rotor_max_rcf_g = 3000.0, droplet_recovery_g_s = 1000.0, counterbalance_loaded = true }
+view = { model = "models/eppendorf_5910ri.glb", catalog_id = "CHEM-010", display_name = "Eppendorf Centrifuge 5910 Ri", up_axis = "Y" }
+
+[instruments.centrifuge.ports]
+rotor = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.centrifuge.commands]
+open_lid = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_lid = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+load_counterbalance = { states = ["idle"], parameters = {}, returns = "device_state" }
+remove_counterbalance = { states = ["idle"], parameters = {}, returns = "device_state" }
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+spin = { states = ["idle"], parameters = { rcf_g = "number", duration_s = "number" }, returns = "job_id" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.centrifuge.simulation]
+effects = ["Return droplets on the walls or under the film to the liquid column; dye is unchanged.", "Without a counterbalance the run stops at start with an imbalance fault and the plate is unchanged."]
+constraints = ["The lid must be open to load or unload and closed to spin.", "Speed 100 to 14000 rpm and time 10 to 359940 s follow the CHEM-010 contract; the plate-rotor radius and RCF limit are assumptions.", "Commands take the caller's simulation time; the device never advances a global clock."]
+faults = ["imbalance"]
+
+[instruments.plate_sealer]
+fidelity = { note = "时间与温度可设。当前膜材的密封判据、渗漏与耗时为仿真假设。", source = "https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s" }
+label = "Plate heat sealer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["seal_plate"]
+parameters = { min_temperature_c = 100.0, max_temperature_c = 195.0, min_time_s = 0.1, max_time_s = 10.0, recommended_min_temperature_c = 160.0, recommended_min_time_s = 1.5, handling_time_s = 8.0 }
+view = { model = "models/azenta_a4s.glb", catalog_id = "CHEM-176", display_name = "Azenta Automated Roll Heat Sealer (a4S)", up_axis = "Z" }
+
+[instruments.plate_sealer.ports]
+carrier = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.plate_sealer.commands]
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+seal = { states = ["idle"], parameters = { temperature_c = "number", time_s = "number" }, returns = "job_id" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.plate_sealer.simulation]
+effects = ["The plate becomes sealed.", "Temperature or time below the recommended window gives a leaky seal; public state still reports sealed."]
+constraints = ["Sealing an already sealed plate is rejected.", "Temperature 100 to 195 °C and time 0.1 to 10 s follow the CHEM-176 contract.", "Commands take the caller's simulation time; the device never advances a global clock."]
+faults = ["film_jam"]
+
+[instruments.plate_peeler]
+fidelity = { note = "原厂参数集 1 至 8 对应位置和速度，9 为用户配置。仪器接口开放 1 至 8 组及四档黏附时间。模型只计算黏附时间对作业时长的影响，初始 6 s、速度对样品的影响及故障恢复均未经实测。", source = "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf" }
+label = "Plate seal peeler"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["peel_plate"]
+parameters = { peel_time_s = 6.0 }
+specifications = { envelope_whd_mm = [373.9, 373.4, 637.8] }
+view = { model = "models/plate_peeler.glb", display_name = "Azenta XPeel", source_url = "https://www.azenta.com/products/automated-plate-seal-remover-formerly-xpeel", preview_labware_node = "PreviewLabware", inspection = { open_label = "查看卷轴", close_label = "关闭防护罩", parts = [{ node = "SafetyCover", axis = [362, 0, 454], radians = -1.3 }] } }
+
+[instruments.plate_peeler.ports]
+nest = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.plate_peeler.commands]
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+peel = { states = ["idle"], parameters = {}, returns = "job_id" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.plate_peeler.settings]
+peel_set = { type = "integer", minimum = 1, maximum = 8, effect = "recorded", evidence = "spec", source = "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf §5 p46", description = "Fixed XPeel set. Pairs 1/2, 3/4, 5/6 and 7/8 begin at -2, 0, +2, +4 mm relative to default. Odd is fast, even slow. Set 9 requires local programming.", affects = "记录起始位置和速度组合" }
+adhere_code = { type = "integer", minimum = 1, maximum = 4, effect = "modelled", evidence = "spec", source = "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf §5 p46", description = "Adhere time selector: 1, 2, 3, 4 give 2.5, 5, 7.5, 10 s. Other travel time is simulated.", affects = "改变黏附时间" }
+
+[instruments.plate_peeler.simulation]
+effects = ["Remove the seal; droplets under the film leave with it, taking their volume and dye."]
+constraints = ["Peeling an unsealed plate is rejected.", "Commands take the caller's simulation time; the device never advances a global clock."]
+faults = ["peel_incomplete"]
+
+[instruments.rgb_imager]
+fidelity = { note = "ImageXpress Pico 支持透射光和荧光。8×8 RGB、颜色权重及噪声为染料任务仿真假设。曝光、焦面和增益仅记录。", source = "https://www.moleculardevices.com/sites/default/files/en/assets/user-guide/dd/img/imagexpress-pico-user-guide-5063667l.pdf" }
+label = "RGB plate imager"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["capture_rgb"]
+parameters = { seconds_per_capture = 3.0, white_level = 240, noise_dn = 2, red_sensitivity = 0.08, green_sensitivity = 0.35 }
+specifications = { envelope_whd_mm = [551, 453, 425] }
+view = { model = "models/rgb_imager.glb", display_name = "Molecular Devices ImageXpress Pico", source_url = "https://www.moleculardevices.com/sites/default/files/en/assets/user-guide/dd/img/imagexpress-pico-user-guide-5063667l.pdf", preview_labware_node = "InspectionPlate", workcell_access_node = "TopLoadingDoor", inspection = { open_label = "打开顶舱", close_label = "关闭顶舱", parts = [{ node = "TopLoadingDoor", translation_m = [-0.212, 0, 0], stage = 0 }, { node = "SampleStage", translation_m = [0.020, 0, 0], stage = 1 }, { node = "PicoSpringClamp", axis = [0, 1, 0], radians = -0.20, stage = 1 }] } }
+
+[instruments.rgb_imager.ports]
+nest = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.rgb_imager.commands]
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+start_capture = { states = ["idle"], parameters = { well = "string" }, returns = "job_id" }
+capture_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "rgb_observation" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.rgb_imager.simulation]
+effects = ["Produce an RGB observation per well from dye and illumination."]
+constraints = ["A plate must be seated in the nest.", "The plate cannot be moved during a capture job."]
+faults = ["capture_failed"]
+
+[instruments.cell_imager]
+fidelity = { note = "LFXW 曝光范围 5 至 4000 ms。视野采样、覆盖率和 48000 表观计数上限为仿真假设。曝光和焦面仅记录。", source = "https://www.agilent.com/cs/library/specifications/public/Lionheart-FX-technical-details-5994-3591EN-agilent.pdf" }
+label = "Synthetic cell imager"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["capture_cells"]
+parameters = { seconds_per_capture = 4.0, field_fraction = 0.08, background_count = 30.0, background_coverage = 0.015, coverage_scale_cells = 18000.0, count_limit = 48000, coverage_decimals = 3 }
+specifications = { envelope_whd_mm = [455, 358, 465], open_height_mm = 698 }
+view = { model = "models/cell_imager.glb", display_name = "Agilent BioTek Lionheart FX (LFXW)", source_url = "https://www.agilent.com/cs/library/specifications/public/Lionheart-FX-technical-details-5994-3591EN-agilent.pdf", preview_labware_node = "InspectionPlate", inspection = { open_label = "打开细胞成像舱", close_label = "关闭细胞成像舱", fit_view = true, parts = [{ node = "LionheartCover", axis = [1, 0, 0], radians = -1.082 }, { node = "CellSampleStage", translation_m = [0, 0, 0.048] }] } }
+
+[instruments.cell_imager.ports]
+nest = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.cell_imager.commands]
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+start_capture = { states = ["idle"], parameters = { wells = "list" }, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.cell_imager.simulation]
+effects = ["Return per-well confluence and apparent count from a sampled field."]
+constraints = ["The plate cannot be moved during a capture job."]
+faults = ["capture_failed"]
+
+[instruments.absorbance_reader]
+fidelity = { note = "默认 450/600 nm 为任务波长。0.1 至 10 的增益、260000 RFU 上限和水峰校正系数为仿真假设。EDR 和 kinetic 未实现。", source = "https://www.bmglabtech.com/en/clariostar-plus/" }
+label = "Microplate absorbance reader"
+implementation = "runnable_example"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["read_absorbance", "read_fluorescence"]
+parameters = { wavelengths_nm = [450, 600], seconds_per_read = 8.0, max_absorbance_od = 4.0, noise_sd_od = 0.003 }
+# 对 ChemLab 原件（CHEM-173）的示意修正：去掉托盘伸出端长边外侧高 38 mm 的挡板，
+# 原因：该挡板挡住 PF400 竖直放板且原件没有尺寸依据；
+# 依据：厂商标注 "Robot compatible"，集成用户反馈 "The nest extends and are accessible for your standard PF400"。
+view = { model = "models/bmg_clariostarplus_robot_tray.glb", catalog_id = "CHEM-173", display_name = "BMG LABTECH CLARIOstar Plus", up_axis = "Z", tray_node = "bmg_clariostarplus__plate_carrier", plate_node = "bmg_clariostarplus__microplate", lamp_node = "bmg_clariostarplus__status_led", lamp_scale = 2.35, tray_open_m = [0.0, -0.185, 0.0] }
+
+[instruments.absorbance_reader.ports]
+tray = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.absorbance_reader.commands]
+open_tray = { states = ["idle"], parameters = {}, returns = "device_state" }
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+close_tray = { states = ["idle"], parameters = {}, returns = "device_state" }
+start_read = { states = ["idle"], parameters = { wavelength_nm = "integer", wells = "array<well_id>" }, returns = "job_id" }
+start_fluorescence_read = { states = ["idle"], parameters = { excitation_nm = "integer", emission_nm = "integer", gain = "number", wells = "array<well_id>" }, returns = "job_id" }
+read_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "absorbance_observation" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.absorbance_reader.simulation]
+effects = ["Use Beer-Lambert absorbance with a path length derived from volume and well geometry.", "Add seeded instrument noise and mark saturated observations.", "Compute fluorescence from the fraction of absorbed excitation light, inner-filter attenuation and gain saturation."]
+constraints = ["The tray must be open and empty to load.", "The tray must be closed with a compatible plate loaded to read.", "A failed read retains the loaded plate and emits no absorbance values."]
+faults = ["read_failed"]
+
+[instruments.plate_mover]
+fidelity = { note = "Brooks 夹板和示教位有型号依据。五仪器路径与耗时为仿真假设；进样瓶到 ÄKTA、F9-C 卡匣进出由模拟操作员执行。", source = "https://www.brooks.com/getmedia/228f3a35-df32-42d8-882f-308a63fe534b/PreciseFlex_400_RevD_UserManual.pdf" }
+label = "Plate transfer arm"
+implementation = "definition"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["move_plate"]
+parameters = { gripper_capacity = 1 }
+[instruments.plate_mover.view]
+# The panel model and the simulation share the PF400 standard geometry (named per AGENTS.md S5a: motion.geometry =
+# "pf400_standard" in panel/models/workcells/pipeline/layout.toml), so the panel retarget is the identity.
+model = "models/pf400_standard.glb"
+display_name = "Brooks PreciseFlex 400"
+up_axis = "Y"
+
+[instruments.plate_mover.view.arm_nodes]
+joints = ["pf400__j1_z", "pf400__j2_shoulder", "pf400__j3_elbow", "pf400__j4_wrist"]
+fingers = ["pf400__finger_left_frame", "pf400__finger_right_frame"]
+tcp = "pf400__tcp"
+
+[instruments.plate_mover.ports]
+gripper = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.plate_mover.commands]
+move_plate = { states = ["idle"], parameters = { plate_id = "string", source_port = "port_ref", target_port = "port_ref" }, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.plate_mover.simulation]
+effects = ["Reserve source and destination ports for the transfer.", "The workcell updates plate location at pick and place."]
+constraints = ["The source must contain the named plate.", "The destination must accept the plate, have capacity, and be accessible."]
+faults = ["pickup_failed", "placement_failed"]
+
+[instruments.arx_x5]
+fidelity = { note = "RoboDojo 预览资产。两夹爪关节为仿真表示，年型与原厂夹爪控制映射待核，无在线设备作业。", source = "https://github.com/ARXroboticsX/X5/blob/master/readme.md" }
+label = "ARX X5 robot arm"
+implementation = "catalog_preview"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["articulated_manipulation"]
+parameters = { arm_axes = 6, gripper_joints = 2 }
+view = { display_name = "ARX X5 (RoboDojo)", model = "models/arx_x5.glb", up_axis = "Z" }
+
+# Bio-Rad CFX Opus 96, catalog 12011319. Specifications: Bio-Rad Bulletin 7299 Ver C,
+# https://www.bio-rad.com/sites/default/files/webroot/web/pdf/lsr/literature/Bulletin_7299.pdf
+[instruments.qpcr_cycler]
+fidelity = { note = "CFX Opus 96 的热程序决定循环、采集和熔解耗时。热反应系数用于合成模板，采集后可调整分析阈值和基线。", source = "https://www.bio-rad.com/sites/default/files/webroot/web/pdf/lsr/literature/10000119983.pdf" }
+legacy_fidelity_note = "CFX Opus 96 温区、热盖和速率边界有规格依据。当前热程序仅循环数参与读数；720 s、阈值、panel 与热响应简化为仿真假设。"
+label = "Real-time qPCR thermocycler"
+implementation = "behavior_model"
+states = ["idle", "running"]
+initial_state = "idle"
+capabilities = ["run_qpcr", "run_thermal_program"]
+parameters = { ct_at_reference = 25.0, reference_amount_ng = 40.0, ct_noise_sd = 0.11, cycle_limit = 40, seconds_per_run = 720.0, min_curve_points = 3, decimals = 5, auto_threshold_floor_rfu = 0.1, auto_threshold_sd = 10.0, melt_min_c = 60, melt_max_c = 96, melt_step_c = 0.5, melt_width_c = 0.5, min_curve_efficiency = 0.9, max_curve_efficiency = 1.1 }
+view = { model = "models/biorad_cfxopus.glb", catalog_id = "CHEM-167", display_name = "Bio-Rad CFX Opus 96", up_axis = "Z" }
+
+[instruments.qpcr_cycler.specifications]
+wells = 96
+min_reaction_volume_ul = 1.0
+max_reaction_volume_ul = 50.0
+min_block_temperature_c = 4.0
+max_block_temperature_c = 100.0
+max_ramp_rate_c_s = 5.0
+average_ramp_rate_c_s = 3.3
+thermal_accuracy_c = 0.2
+thermal_uniformity_c = 0.3
+min_lid_temperature_c = 30.0
+max_lid_temperature_c = 110.0
+min_gradient_temperature_c = 30.0
+max_gradient_temperature_c = 100.0
+min_gradient_span_c = 1.0
+max_gradient_span_c = 24.0
+wavelength_range_nm = [450, 730]
+multiplex_targets = 5
+scan_all_channels_s = 12.0
+scan_single_channel_s = 3.0
+
+[instruments.qpcr_cycler.ports]
+nest = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.qpcr_cycler.commands]
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+run_qpcr = { states = ["idle"], parameters = { reactions = "mapping", panel = "string", standards = "mapping", replicates = "integer" }, returns = "job_id" }
+stop_run = { states = ["running"], parameters = {}, returns = "job_record" }
+analyze = { states = ["idle", "running"], parameters = { job_id = "string", baseline_window = "array<cycle>", threshold_rfu = "number" }, returns = "qpcr_analysis" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running"], parameters = { job_id = "string" }, returns = "job_record" }
+
+[instruments.qpcr_cycler.simulation]
+effects = ["Report threshold cycles and fit a standard curve from nominal template amounts."]
+constraints = ["Reaction setup is abstracted. The optical scan uses the single-channel timing."]
+faults = []
+
+[instruments.microvolume_uv]
+fidelity = { note = "参照 NanoDrop One 基座点样，支持缓冲液调零、dsDNA 和 Protein A280 应用，读取量统一换算至 10 mm 光程。整板装载为工作站的取样抽象。", source = "https://tools.thermofisher.com/content/sfs/manuals/3091-NanoDrop-One-Help-UG-en.pdf" }
+legacy_fidelity_note = "通用集成采样服务。以 NanoDrop One 基座点样为参考，按孔扣除样品，整板装载、光路切换及省略清洁和空白操作为仿真假设。"
+label = "Microvolume UV spectrophotometer"
+implementation = "behavior_model"
+states = ["idle", "running"]
+initial_state = "idle"
+capabilities = ["measure_uv", "blank_uv"]
+parameters = { sample_ul = 1.0, dsDNA_factor = 50.0, detection_limit = 2.0, seconds_per_sample = 8.0, noise_floor_od = 0.008, noise_cv = 0.012, default_purity = 1.8, decimals = 4, spectral_readout = false, long_path_mm = 1.0, short_path_mm = 0.03, max_equivalent_od = 550.0, pedestal_repeatability_od = 0.002, pedestal_repeatability_cv = 0.01 }
+specifications = { wavelengths_nm = [260, 280], spectral_wavelengths_nm = [230, 260, 280] }
+view = { model = "models/microvolume_uv.glb", up_axis = "Y", source_url = "https://www.thermofisher.com/order/catalog/product/ND-ONE" }
+
+[instruments.microvolume_uv.ports]
+nest = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.microvolume_uv.commands]
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+measure_uv = { states = ["idle"], parameters = { wells = "array<well_id>" }, returns = "job_id" }
+blank_uv = { states = ["idle"], parameters = { well = "well_id" }, returns = "job_id" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+job_result = { states = ["idle", "running"], parameters = { job_id = "string" }, returns = "job_record" }
+
+[instruments.microvolume_uv.simulation]
+effects = ["Consume one aliquot per well and estimate dsDNA concentration and purity from noisy absorbance."]
+constraints = ["Wells must be distinct. Wells with insufficient available liquid are reported without consuming an aliquot."]
+faults = []
+
+# Agilent BioTek 405 TS with the 96-tube manifold and internal 4-buffer switching. Specifications: Agilent data
+# sheet 5994-5501EN (2024), https://www.agilent.com/cs/library/specifications/public/405-TS-technical-details-5994-5501EN-agilent.pdf
+[instruments.plate_washer]
+fidelity = { note = "405 TS 96 针头。额定残余 ≤2 µL 和 3×300 µL 用时 ≤30 s 是测试条件上界。固定残余、每轮 10 s、样品损失均为仿真假设。", source = "https://www.agilent.com/cs/library/specifications/public/405-TS-technical-details-5994-5501EN-agilent.pdf" }
+label = "Microplate washer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["wash_plate"]
+parameters = { buffer_temperature_c = 22.0, manifold_tubes = 96, min_dispense_ul = 50.0, max_dispense_ul = 3000.0, dispense_increment_ul = 1.0, min_cycles = 1, max_cycles = 250, max_residual_ul = 2.0, max_dispense_cv = 0.03, wash_time_3x300_ul_s = 30.0, max_soak_s = 3600.0, max_shake_s = 3600.0, buffers = 4 }
+view = { model = "models/biotek_405ts.glb", catalog_id = "CHEM-163", display_name = "Agilent BioTek 405 TS", up_axis = "Z" }
+
+[instruments.plate_washer.ports]
+nest = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.plate_washer.commands]
+load_plate = { states = ["idle"], returns = "device_state" }
+unload_plate = { states = ["idle", "faulted"], returns = "plate_id" }
+wash = { states = ["idle"], parameters = { cycles = "integer", volume_ul = "integer" }, returns = "job_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], returns = "device_state" }
+
+[instruments.plate_washer.simulation]
+effects = ["Reduce soluble background and remove a fraction of releasable synthetic tracer."]
+faults = ["manifold_blocked"]
+
+# Source manuals, sample carriers, and simulation boundary: docs/evidence/protein_characterization.md.
+[instruments.protein_sec]
+fidelity = { note = "方法参数包括 Superdex 柱型、流速、进样体积、洗脱体积和固定体积分馏窗口。流速和进样上限按室温水相柱规格。U9-L 返回 280 nm 色谱和超线性范围、饱和标志。未提供方法参数的历史调用使用旧演示模型。", source = "https://d3.cytivalifesciences.com/prod/IFU/29020658.pdf" }
+label = "Size-exclusion chromatography and fraction collection"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_sec"]
+parameters = {}
+specifications = { envelope_whd_mm = [535, 629, 470], collector_envelope_whd_mm = [390, 320, 585], uv_wavelength_nm = 280 }
+view = { model = "models/protein_sec.glb", display_name = "Cytiva ÄKTA pure 25 L + F9-C", up_axis = "Y", source_url = "https://d3.cytivalifesciences.com/prod/IFU/29656879.pdf", cover_node = "SampleAccess", cover_axis = "x", cover_open_rad = 1.5707963267948966, tray_node = "CassetteTray", tray_open_m = [0, 0, 0.285], tray_state = "cassette_extended", plate_node = "SampleCarrier", fraction_node = "FractionCarrier", lamp_node = "StateLamp" }
+
+[instruments.protein_sec.ports]
+sample = { accepts = ["sample_vial"], capacity = 1 }
+fractions = { accepts = ["deepwell_96"], capacity = 1 }
+
+[instruments.protein_sec.commands]
+open_tray = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_tray = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+load_fractions = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+unload_fractions = { states = ["idle"], parameters = {}, returns = "plate_id" }
+extend_cassette = { states = ["idle"], parameters = {}, returns = "device_state" }
+retract_cassette = { states = ["idle"], parameters = {}, returns = "device_state" }
+run_sec = { states = ["idle"], parameters = { column = "string", flow_rate = "number", sample_volume = "number", elution_volume = "number", fractionation = "object" }, returns = "job_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.protein_sec.simulation]
+effects = ["Generate a synthetic UV trace and settle separated material into the independent fraction collector."]
+constraints = ["A sample vial and a separate collection plate are required.", "The front access must be closed before the job starts."]
+faults = ["readout_failed"]
+
+[instruments.protein_bli]
+fidelity = { note = "方法参数包括基线、加载、结合与解离时长、振荡转速、板温与数据采集速率。返回光学位移、参比及参比扣除曲线，合成动力学参数可用真机校准。未提供方法参数的历史调用使用旧演示模型。", source = "https://www.sartorius.com/download/552454/octet-rh16-datasheet-en-sartorius-data.pdf" }
+label = "Bio-layer interferometry"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_bli"]
+parameters = {}
+specifications = { envelope_whd_mm = [800, 770, 800], simultaneous_channels = 16, plate_positions = 2, supported_wells = [96, 384] }
+view = { model = "models/protein_bli.glb", display_name = "Sartorius Octet RH16", up_axis = "Y", source_url = "https://www.sartorius.com/en/products/biolayer-interferometry/octet-rh16", tray_node = "SampleAccess", tray_open_m = [0, -0.272, 0], plate_node = "SampleCarrier", lamp_node = "StateLamp" }
+
+[instruments.protein_bli.ports]
+nest = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.protein_bli.commands]
+open_tray = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_tray = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+run_bli = { states = ["idle"], parameters = { well = "well_id", reference = "well_id", steps = "array<object>", shake_speed = "number", plate_temperature = "number", data_rate = "number" }, returns = "job_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.protein_bli.simulation]
+effects = ["Read synthetic reference and sample responses through association and dissociation."]
+constraints = ["The demonstration uses one 96-well sample plate. Two positions and 384-well support describe the vendor hardware.", "The front cover must be closed before the job starts."]
+faults = ["readout_failed"]
+
+[instruments.protein_nanodsf]
+fidelity = { note = "热扫描支持起止温度、升温速率、同速复性扫描及激发功率。返回 F330、F350、比值、浊度及其衍生转变指标。需要独立授权的 Temperature Cycling 和 Temperature Stepping 未实现。未提供方法参数的历史调用使用旧演示或热历史模型。", source = "https://support.nanotempertech.com/hc/en-us/articles/23085376340881-Measurement-setup-thermal-unfolding" }
+label = "Nano differential scanning fluorimetry"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_nanodsf"]
+parameters = {}
+specifications = { envelope_whd_mm = [350, 510, 550], capillaries_per_chip = 24, individual_capillary_capacity = 48, fluorescence_wavelengths_nm = [330, 350] }
+view = { model = "models/protein_nanodsf.glb", display_name = "NanoTemper Prometheus Panta", up_axis = "Y", source_url = "https://nanotempertech.com/prometheus-panta/", tray_node = "SampleAccess", tray_open_m = [0, 0, 0.225], plate_node = "SampleCarrier", visible_parts = { CapillaryLid = "lid_id" }, template_nodes = ["RaiPlate384"], lamp_node = "StateLamp" }
+
+[instruments.protein_nanodsf.ports]
+chip = { accepts = ["capillary_chip_24"], capacity = 1 }
+lid = { accepts = ["capillary_lid"], capacity = 1 }
+
+[instruments.protein_nanodsf.commands]
+open_tray = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_tray = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+load_plate = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+unload_plate = { states = ["idle"], parameters = {}, returns = "plate_id" }
+load_lid = { states = ["idle"], parameters = { plate_id = "string" }, returns = "device_state" }
+unload_lid = { states = ["idle"], parameters = {}, returns = "plate_id" }
+run_nanodsf = { states = ["idle"], parameters = { wells = "array<chip_slot>", start_temperature = "number", end_temperature = "number", heating_rate = "number", refolding = "boolean", excitation_power = "number", capillaries_sealed = "boolean" }, returns = "job_id" }
+job_result = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.protein_nanodsf.simulation]
+effects = ["Read fluorescence and turbidity as the chip temperature changes, and advance the thermal sample state."]
+constraints = ["The instrument accepts a capillary chip. A microplate remains at the external RA-I loading station.", "The drawer must be closed before the job starts."]
+faults = ["readout_failed"]
+
+# ---------------------------------------------------------------- instrument-layer settings (stage M5)
+# Settings that device_commands.py accepts through set_parameters on the instrument command layer
+# (simulator_fidelity_plan.md section 3.4). Only settings that change experimental results are listed.
+# effect = "modelled": the setting drives existing behaviour (a protocol step field or a device parameter).
+# effect = "pending_M2", "pending_M3" or "pending_M4": validated and recorded, no physical effect until that
+# stage of the fidelity plan; tools report these as "recorded, effect pending stage Mx".
+# range_from names the [parameters] or [specifications] entries that bound the value (instance overrides
+# apply); literal minimum, maximum, enum and default values carry evidence and source, and
+# parameter_registry.py lists them. description is shown to agents; affects goes into the evidence table.
+
+[instruments.liquid_handler.settings]
+liquid_class = { type = "string", enum = ["water", "ethanol_80", "glycerol_50"], effect = "modelled", evidence = "assumption", source = "liquid_model.LIQUID_CLASSES presets of this project", description = "default liquid class of later transfers (flow rates, delay and film of the preset)", affects = "后续转移的液体类型预设（流速、延时、挂壁）" }
+aspiration_flow_rate = { type = "number", unit = "µL/s", minimum = 1.0, maximum = 300.0, effect = "modelled", evidence = "assumption", source = "liquid_model.FLOW_RANGE, project interface limit; PyLabRobot names it flow_rates in aspirate", description = "default aspirate flow of later transfers", affects = "后续转移的吸液流速默认值" }
+dispense_flow_rate = { type = "number", unit = "µL/s", minimum = 1.0, maximum = 300.0, effect = "modelled", evidence = "assumption", source = "liquid_model.FLOW_RANGE, project interface limit; PyLabRobot names it flow_rates in dispense", description = "default dispense flow of later transfers", affects = "后续转移的排液流速默认值" }
+aspiration_liquid_height = { type = "number", unit = "mm", minimum = 0.0, maximum = 10.0, effect = "modelled", evidence = "assumption", source = "liquid_model.HEIGHT_RANGE, project interface limit; PyLabRobot names it liquid_height in aspirate", description = "default tip height above the well bottom while aspirating", affects = "后续转移的吸液高度默认值" }
+dispense_liquid_height = { type = "number", unit = "mm", minimum = 0.0, maximum = 10.0, effect = "modelled", evidence = "assumption", source = "liquid_model.HEIGHT_RANGE, project interface limit; PyLabRobot names it liquid_height in dispense", description = "default tip height above the well bottom while dispensing", affects = "后续转移的排液高度默认值" }
+mix = { type = "mix", repetitions_minimum = 0, repetitions_maximum = 20, effect = "modelled", evidence = "assumption", source = "liquid_model.MIX_REPETITIONS and the transfer limits; PyLabRobot Mix(volume, repetitions)", description = "default mix after each dispense: {volume, repetitions}; volume within the transfer limits", affects = "后续转移排液后的混匀默认值" }
+lld = { type = "boolean", enum = [false], effect = "modelled", evidence = "assumption", source = "liquid_model.validate_knobs: the task disables liquid detection on the modelled Flex channel", description = "liquid-level detection; disabled in this simulated task profile (Flex hardware supports liquid detection)", affects = "液面探测开关（本通道无传感器，只接受 false）" }
+blow_out_air_volume = { type = "number", unit = "µL", minimum = 0.0, maximum = 50.0, default = 0.0, effect = "modelled", requires = "pipetting", knob = "blow_out_air_volume", evidence = "assumption", source = "PyLabRobot aspirate and dispense argument blow_out_air_volume; range chosen by this project, no vendor value checked (pipetting.py knob.air_volume_ul)", description = "air drawn before the liquid and blown out after it; expels up to its own volume of a viscous residual", affects = "吹出空气体积：吹出粘性液体的残留，太小则吹出不完全（启用移液机制的任务，stage M2）" }
+transport_air_volume = { type = "number", unit = "µL", minimum = 0.0, maximum = 50.0, default = 0.0, effect = "modelled", requires = "pipetting", knob = "transport_air_volume", evidence = "assumption", source = "PyLabRobot STAR aspirate argument transport_air_volume; range chosen by this project (pipetting.py knob.air_volume_ul)", description = "trailing air gap drawn after the liquid; holds back a volatile liquid's vapour push", affects = "转移空气段：挡住挥发性液体被蒸气推出的液体（启用移液机制的任务）" }
+settling_time = { type = "number", unit = "s", minimum = 0.0, maximum = 30.0, effect = "modelled", requires = "pipetting", knob = "settling_time", evidence = "assumption", source = "PyLabRobot STAR aspirate argument settling_time; range chosen by this project (pipetting.py knob.settling_time_s); unset means the liquid class delay", description = "seconds in the liquid after aspirating, before the tip leaves; lets a viscous liquid catch up", affects = "吸液后停留时间：粘性液体跟上活塞（启用移液机制的任务）" }
+pre_wetting_volume = { type = "number", unit = "µL", minimum = 0.0, maximum = 200.0, default = 0.0, effect = "modelled", requires = "pipetting", knob = "pre_wetting_volume", evidence = "assumption", source = "PyLabRobot STAR aspirate argument pre_wetting_volume; up to the 200 uL tip capacity", description = "volume aspirated and returned to the source before each draw; forms the wall film and conditions the air cushion", affects = "预润湿体积：先形成管壁液膜、让气垫接近液体温度和蒸气压（启用移液机制的任务）" }
+pre_wetting_cycles = { type = "integer", unit = "cycles", minimum = 0, maximum = 10, effect = "modelled", requires = "pipetting", knob = "pre_wetting_cycles", evidence = "assumption", source = "Opentrons liquid-class pre-wet; STAR pre_wetting_volume is one cycle; interface limit (pipetting.py knob.pre_wetting_cycles); unset means 1 when pre_wetting_volume is set", description = "pre-wetting cycles before each draw", affects = "预润湿次数：每次消除一部分气垫不平衡（启用移液机制的任务）" }
+jet = { type = "boolean", enum = [false, true], default = false, effect = "modelled", requires = "pipetting", knob = "jet", evidence = "assumption", source = "PyLabRobot STAR dispense argument jet (jet or surface mode)", description = "jet dispense with a fast break-off; above the liquid it avoids the hanging drop when the flow is fast enough", affects = "喷射排液：悬空排液时流速足够则不留挂滴（启用移液机制的任务）" }
+
+[instruments.incubated_shaker.settings]
+temperature = { type = "number", unit = "°C", range_from = ["parameters.min_temperature_c", "parameters.max_temperature_c"], effect = "modelled", description = "chamber setpoint of the next shake (PyLabRobot HeaterShaker.set_temperature)", affects = "下一次振荡的箱体设定温度" }
+ramp_rate = { type = "number", unit = "°C/min", minimum = 0.1, maximum = 5.0, default = 1.0, effect = "recorded", evidence = "assumption", source = "no heating rate in the CHEM-009 contract (IKA KS 4000 i control); interface range chosen by this project", description = "heating and cooling rate of the chamber towards the setpoint (recorded only; time model 2 ramps at the fixed default)", agent_description = "heating and cooling rate of the chamber towards the setpoint (recorded only: the chamber heats at a fixed default rate)", affects = "箱体升降温速率，仅记录（M4 未建模：没有能看出差别的奖励检验；时间模型 2 按固定默认速率爬升）" }
+
+[instruments.plate_incubator.settings]
+temperature = { type = "number", unit = "°C", range_from = ["parameters.min_temperature_c", "parameters.max_temperature_c"], effect = "modelled", description = "setpoint of the next incubation (PyLabRobot Incubator.set_temperature)", affects = "下一次孵育的设定温度" }
+
+[instruments.centrifuge.settings]
+acceleration = { type = "number", unit = "1", minimum = 0.1, maximum = 1.0, default = 0.8, effect = "recorded", evidence = "assumption", source = "PyLabRobot 0.2.2 VSpinBackend.spin: acceleration as a fraction of the maximum, 0 to 1, default 0.8; the 5910 Ri ramp levels were not checked", description = "run-up as a fraction of the maximum acceleration (recorded only)", affects = "离心加速度（最大值的比例），仅记录（M4 未建模：没有能看出差别的奖励检验）" }
+deceleration = { type = "number", unit = "1", minimum = 0.1, maximum = 1.0, default = 0.8, effect = "recorded", evidence = "assumption", source = "PyLabRobot 0.2.2 VSpinBackend.spin: deceleration as a fraction of the maximum, 0 to 1, default 0.8; the 5910 Ri brake levels were not checked", description = "braking as a fraction of the maximum deceleration (recorded only)", affects = "离心刹车减速度（最大值的比例），仅记录（M4 未建模：没有能看出差别的奖励检验）" }
+
+[instruments.plate_sealer.settings]
+temperature = { type = "number", unit = "°C", range_from = ["parameters.min_temperature_c", "parameters.max_temperature_c"], effect = "modelled", description = "platen setpoint used when seal gives no temperature (PyLabRobot Sealer.set_temperature)", affects = "封膜未给温度时使用的热板设定温度" }
+
+[instruments.absorbance_reader.settings]
+gain = { type = "number", unit = "1", minimum = 0.1, maximum = 10.0, effect = "modelled", evidence = "assumption", source = "absorbance_reader.FLUORESCENCE_GAIN_RANGE, project interface limit (no CLARIOstar gain mapping)", description = "fluorescence detector gain of later fluorescence reads", affects = "后续荧光读数的检测器增益" }
+focal_height = { type = "number", unit = "mm", minimum = 0.0, maximum = 25.0, default = 13.0, effect = "modelled", evidence = "assumption", source = "PyLabRobot 0.2.2 CLARIOstar backend accepts 0 to 25 mm and defaults luminescence to 13 mm; not checked against the BMG manual", description = "optics focal height above the plate carrier for later fluorescence reads; the signal peaks just under the liquid surface", affects = "后续荧光读数的焦高，信号在液面下方略低处最高（absorbance_reader.focus_factor）" }
+flashes = { type = "integer", unit = "flash", minimum = 1, maximum = 200, default = 10, effect = "modelled", evidence = "assumption", source = "flash counts of the order offered by monochromator readers; CLARIOstar Plus limits not checked; read time from the BMG brochure (8 s at 1 flash, 19 s at 10 flashes per 96-well plate)", description = "flashes per well of later reads; noise falls as 1/sqrt(flashes), read time grows with flashes", affects = "后续读数的每孔闪光次数：噪声按 1/sqrt(flashes) 下降，读数时间随之增加" }
+read_mode = { type = "string", enum = ["endpoint", "kinetic"], default = "endpoint", effect = "pending_M3", evidence = "assumption", source = "endpoint and kinetic plate modes of microplate readers; only endpoint is simulated", description = "endpoint reads each well once; kinetic is recorded only", affects = "读数模式，记录不生效；动力学模式需要循环次数和间隔，M3 未实现" }
+read_order = { type = "string", enum = ["as_listed", "row_major", "column_major"], default = "as_listed", effect = "modelled", evidence = "assumption", source = "reading direction settings of microplate readers; per-well read time from the BMG brochure read times", description = "order in which later reads visit the wells; each well reports its read time", affects = "后续读数的读孔顺序，每孔报告读数时刻（积分时钟下按该时刻读样品状态）" }
+pathlength_correction = { type = "boolean", enum = [false, true], default = false, effect = "modelled", evidence = "assumption", source = "water-peak path length correction, OD(977) - OD(900) over K = 0.18 per cm (Promega GloMax note; Thermo SkanIt pathlength note)", description = "later absorbance reads also report the path length from the water peak (path_length_cm)", affects = "后续吸光度读数同时报告水峰法测得的光程 path_length_cm" }
+
+[instruments.rgb_imager.settings]
+exposure_time = { type = "number", unit = "ms", minimum = 1.0, maximum = 1000.0, default = 50.0, effect = "pending_M3", evidence = "assumption", source = "PyLabRobot Imager.capture argument exposure_time; range chosen by this project", description = "camera exposure", affects = "曝光时间，记录不生效，M3 实现成像曝光" }
+focal_height = { type = "number", unit = "mm", minimum = 0.0, maximum = 10.0, default = 2.0, effect = "pending_M3", evidence = "assumption", source = "PyLabRobot Imager.capture argument focal_height; range chosen by this project", description = "focal plane above the well bottom", affects = "焦面，记录不生效，M3 实现" }
+gain = { type = "number", unit = "1", minimum = 1.0, maximum = 16.0, default = 1.0, effect = "pending_M3", evidence = "assumption", source = "PyLabRobot Imager.capture argument gain; range chosen by this project", description = "camera gain", affects = "相机增益，记录不生效，M3 实现" }
+
+[instruments.cell_imager.settings]
+exposure_time = { type = "number", unit = "ms", minimum = 5.0, maximum = 4000.0, default = 50.0, effect = "pending_M3", evidence = "spec", source = "Agilent 5994-3591EN, LFXW camera exposure 5 ms to 4 s; recorded only", description = "camera exposure", affects = "曝光时间，记录不生效，M3 实现成像曝光" }
+focal_height = { type = "number", unit = "mm", minimum = 0.0, maximum = 10.0, default = 2.0, effect = "pending_M3", evidence = "assumption", source = "PyLabRobot Imager.capture argument focal_height; range chosen by this project", description = "focal plane above the well bottom", affects = "焦面，记录不生效，M3 实现" }
+
+[instruments.microvolume_uv.settings]
+sample_volume = { type = "number", unit = "µL", minimum = 1.0, maximum = 2.0, effect = "modelled", evidence = "spec", source = "pedestal volume of the NanoDrop dsDNA application (1 µL in the shared catalogue); Thermo Scientific NanoDrop One User Guide, Prepare Samples and Blanks", description = "aliquot drawn from each well (sets the device parameter sample_ul)", affects = "每孔取样体积（设置 sample_ul）" }
+application = { type = "string", enum = ["dsDNA", "protein_a280"], default = "dsDNA", effect = "modelled", evidence = "spec", source = "Thermo Scientific NanoDrop One User Guide, dsDNA and Protein A280", description = "dsDNA uses A260 in ng/µL, protein_a280 uses A280 in mg/mL", affects = "定量使用的波长和浓度单位" }
+factor = { type = "number", exclusive_minimum = 0.0, effect = "modelled", evidence = "spec", source = "Thermo Scientific NanoDrop One User Guide, Custom Factor and Protein A280", description = "positive concentration factor per 10 mm AU. Selecting an application restores its default (dsDNA 50, Protein A280 1)", affects = "10 mm 当量吸光度的浓度换算" }
+
+[instruments.qpcr_cycler.settings]
+protocol = { type = "thermal_protocol", unit = "-", hold_minimum_s = 1.0, hold_maximum_s = 3600.0, repeats_minimum = 1, repeats_maximum = 99, temperature_from = ["specifications.min_block_temperature_c", "specifications.max_block_temperature_c"], rate_from = "specifications.max_ramp_rate_c_s", effect = "modelled", evidence = "assumption", source = "PyLabRobot Protocol stages and Bio-Rad CFX Opus Guide 10000119983. Temperature and ramp ranges follow the vendor, and hold and repeat limits are simulation choices.", description = "temperature, hold_seconds, optional rate and one plate_read in the cycling stage. Optional terminal melt uses start_temperature, end_temperature, increment, hold_seconds per point and optional rate", affects = "影响作业耗时、扩增效率、非特异扩增和熔解采集", default = { stages = [{ steps = [{ temperature = 95.0, hold_seconds = 180.0 }], repeats = 1 }, { steps = [{ temperature = 95.0, hold_seconds = 10.0 }, { temperature = 60.0, hold_seconds = 30.0, plate_read = true }], repeats = 40 }] } }
+lid_temperature = { type = "number", unit = "°C", range_from = ["specifications.min_lid_temperature_c", "specifications.max_lid_temperature_c"], default = 105.0, effect = "recorded", evidence = "assumption", source = "lid range from Bio-Rad Bulletin 7299. The 105 °C default is a project choice", description = "heated lid setpoint (PyLabRobot Thermocycler.set_lid_temperature)", affects = "热盖温度，仅记录" }
+block_max_volume = { type = "number", unit = "µL", range_from = ["specifications.min_reaction_volume_ul", "specifications.max_reaction_volume_ul"], default = 20.0, effect = "modelled", evidence = "assumption", source = "reaction volume range from Bio-Rad Bulletin 7299. The 20 µL catalogue default is a project choice", description = "largest reaction volume in the block (PyLabRobot run_protocol block_max_volume)", affects = "启动作业前核对名义反应体积" }
+threshold_rfu = { type = "number", unit = "RFU", minimum = 0.0, maximum = 100.0, tasks = ["nucleic_readout_qc"], effect = "modelled", evidence = "assumption", source = "Ruijter et al. (2009) on fluorescence thresholds, with an interface range in synthetic RFU", description = "override the synthetic panel threshold (0 selects the automatic threshold)", affects = "合成荧光的 Ct 阈值，0 选择自动阈值" }
+
+# ---------------------------------------------------------------- instrument manual (agent-facing)
+# What an operator of the real instrument knows before using it: purpose, measuring principle, command
+# preconditions, the fields each command returns (with unit and meaning) and the known limits of this
+# simulation. simulator/instrument_manual.py builds the manual from these tables together with the command,
+# argument, setting and error schema of device_commands.py, so the manual and the instrument layer cannot
+# drift apart; tests/validate_instrument_manual.py checks that every command, parameter and returned field
+# of every device has an entry. Text is written for agents: no hidden parameters, instance truth or
+# development notes. returns.<command> keys are paths in the job record that get_results returns ([] marks
+# list items); status keys are device-specific fields of get_status.public_state.
+
+[instruments.liquid_handler.manual]
+purpose = "Moves liquid from stocks or wells into wells with one air-displacement pipette channel and disposable tips."
+principle = "A piston draws the set volume into the tip through an air cushion and pushes it out at the target. Accuracy depends on the liquid class, the flow rates, the tip height in the liquid and on wall films and hanging drops; a volatile, viscous or foaming liquid needs adapted settings."
+sources = ["https://docs.opentrons.com/flex/system-description/pipettes/"]
+limitations = [
+    "One channel, 5 to 200 µL per transfer with 200 µL tips (the Flex 1-channel pipette itself covers 5 to 1000 µL).",
+    "The Flex pipettes detect the liquid surface with a pressure sensor; this simulation profile disables liquid-level detection, so heights are set from the well bottom and lld only accepts false.",
+    "Calibration errors of the simulated machine are not shown anywhere; only readings reveal them.",
+    "A transfer finishes at once on the workcell clock; mixing and slow flow add simulated time.",
+]
+[instruments.liquid_handler.manual.preconditions]
+transfer = "A tip must be mounted: tip new discards the mounted tip and picks up a fresh one from the tip budget. The source must hold the volume and the target well must have room. The plate goes to flex.destination automatically."
+[instruments.liquid_handler.manual.returns.transfer]
+"parameters.stock" = { unit = "-", description = "stock the liquid came from (absent for a well-to-well transfer)" }
+"parameters.source_well" = { unit = "-", description = "source well (absent for a stock transfer)" }
+"parameters.well" = { unit = "-", description = "target well" }
+"parameters.volume_ul" = { unit = "µL", description = "commanded volume; the delivered volume may differ by the machine's errors" }
+"parameters.liquid_class" = { unit = "-", description = "liquid class used" }
+"parameters.aspirate_flow_ul_s" = { unit = "µL/s", description = "aspirate flow used" }
+"parameters.dispense_flow_ul_s" = { unit = "µL/s", description = "dispense flow used" }
+"parameters.aspirate_height_mm" = { unit = "mm", description = "tip opening above the well bottom while aspirating" }
+"parameters.dispense_height_mm" = { unit = "mm", description = "tip opening above the well bottom while dispensing" }
+"parameters.mix.repetitions" = { unit = "cycles", description = "mix cycles after the dispense" }
+"parameters.mix.volume_ul" = { unit = "µL", description = "mix volume" }
+"parameters.lld" = { unit = "-", description = "liquid-level detection flag (always false in this profile)" }
+"parameters.tip" = { unit = "-", description = "new or reuse" }
+"parameters.blow_out_air_volume" = { unit = "µL", description = "blow-out air volume" }
+"parameters.transport_air_volume" = { unit = "µL", description = "trailing air gap" }
+"parameters.settling_time" = { unit = "s", description = "time in the liquid after aspirating" }
+"parameters.pre_wetting_volume" = { unit = "µL", description = "pre-wetting volume" }
+"parameters.pre_wetting_cycles" = { unit = "cycles", description = "pre-wetting cycles" }
+"parameters.jet" = { unit = "-", description = "jet dispense" }
+[instruments.liquid_handler.manual.status]
+tip_mounted = { unit = "-", description = "a tip is on the channel (error-model tasks only)" }
+
+[instruments.plate_shaker.manual]
+purpose = "Mixes the wells of a microplate by orbital shaking."
+principle = "The plate circles on a 2 mm orbit. The orbital acceleration grows with the square of the speed and mixes the wells faster; above a speed that depends on the fill volume, liquid in open wells splashes over the rim, and under a seal it is thrown onto the film."
+sources = ["https://www.qinstruments.com/fileadmin/Article/MANUALS/2016-0017-manual-BioShake_3000_elm-en.pdf"]
+limitations = ["This workcell allows 200 to 1200 rpm; the vendor maximum depends on the load.", "Mixing times and splash thresholds are simulation assumptions."]
+[instruments.plate_shaker.manual.preconditions]
+shake = "The plate is moved into the nest automatically and stays there until the job ends; cancel stops early and keeps the shaking already done."
+[instruments.plate_shaker.manual.returns.shake]
+"parameters.speed_rpm" = { unit = "rpm", description = "commanded speed" }
+"parameters.duration_s" = { unit = "s", description = "commanded shaking time" }
+"result.shaken_s" = { unit = "s", description = "time actually shaken (shorter after cancel or a stop fault)" }
+
+[instruments.incubated_shaker.manual]
+purpose = "Shakes a plate under a heated hood at a set chamber temperature."
+principle = "Heaters bring the chamber air towards the setpoint and the plate follows the air with a lag; the orbit is 20 mm. The heater cannot cool, so a setpoint must lie above room temperature. Heated room air is dry, so open wells evaporate faster when warm."
+sources = ["https://www.ika.com/en/Products-LabEq/Shakers-pg179/KS-4000-i-control-3510000/Technical-Data-cptd.html"]
+limitations = ["ramp_rate is recorded only; the chamber heats at a fixed default rate.", "Humidity is not controlled.", "The lowest setpoint the heater holds is 5 °C above room temperature; describe_instruments gives it for this workcell, the manual gives the controller range."]
+[instruments.incubated_shaker.manual.preconditions]
+shake = "Set temperature first (set_parameters). The plate is moved onto the platform automatically; the hood opens and closes around the transfer. cancel stops early and keeps the effect so far."
+[instruments.incubated_shaker.manual.returns.shake]
+"parameters.speed_rpm" = { unit = "rpm", description = "commanded speed" }
+"parameters.duration_s" = { unit = "s", description = "commanded time" }
+"parameters.temperature_c" = { unit = "°C", description = "chamber setpoint" }
+"result.shaken_s" = { unit = "s", description = "time actually shaken" }
+"result.warning" = { unit = "-", description = "setpoint_below_ambient when the heater could not hold the setpoint" }
+"result.reference_probe_c" = { unit = "°C", description = "mean chamber temperature over the job from an independent calibrated probe (tasks with a reference probe)" }
+"result.reference_probe_end_c" = { unit = "°C", description = "that probe's reading at the end of the job (tasks with a reference probe)" }
+"result.plate_probe_c" = { unit = "°C", description = "plate thermocouple in the task's probe well at the end of the job (when that well holds liquid)" }
+"result.plate_probe_at_temperature_s" = { unit = "s", description = "time the probe well spent in the task's temperature band while shaken" }
+"result.recovery_s" = { unit = "s", description = "time the chamber needed to come back to the setpoint after loading (tasks that report it)" }
+"result.at_temperature_s" = { unit = "s", description = "time the plate was shaken at the setpoint (tasks that report it)" }
+[instruments.incubated_shaker.manual.status]
+hood_open = { unit = "-", description = "the hood is open" }
+
+[instruments.plate_incubator.manual]
+purpose = "Holds a plate at a set temperature in a humidified chamber."
+principle = "A heated chamber with a water pan keeps the air close to saturation, so open wells lose little water. Temperature control needs a setpoint at least 4 °C above room temperature."
+sources = ["https://www.eppendorf.com/product-media/doc/en/510060/CO2-Incubators_Operating-manual_CellXpert-C170i.pdf"]
+limitations = ["The 92.5 % relative humidity is a representative value at 37 °C; other temperatures extrapolate it."]
+[instruments.plate_incubator.manual.preconditions]
+incubate = "Set temperature first. The plate is moved onto the shelf automatically; the door opens and closes around the transfer. cancel stops early and keeps the time so far."
+[instruments.plate_incubator.manual.returns.incubate]
+"parameters.temperature_c" = { unit = "°C", description = "setpoint" }
+"parameters.duration_s" = { unit = "s", description = "commanded time" }
+"result.incubated_s" = { unit = "s", description = "time actually incubated" }
+"result.warning" = { unit = "-", description = "present when the setpoint could not be held (too close to room temperature)" }
+[instruments.plate_incubator.manual.status]
+door_open = { unit = "-", description = "the door is open" }
+
+[instruments.centrifuge.manual]
+purpose = "Spins a plate in a swing-bucket rotor to bring droplets on the walls or under the seal down into the wells."
+principle = "The relative centrifugal force is RCF = r·ω²/g with the plate-rotor radius r (161 mm here); the force and the time at speed decide how much of the droplets return. The rotor must be balanced: a run without a counterbalance trips the imbalance sensor at start."
+sources = ["https://www.eppendorf.com/product-media/doc/en/2632146/Centrifugation_Operating-manual_Centrifuge-5910Ri-compliant-2017-746-EC.pdf"]
+limitations = ["acceleration and deceleration are recorded only.", "The plate rotor is limited to 3000 ×g in this workcell."]
+[instruments.centrifuge.manual.preconditions]
+spin = "A counterbalance must be loaded (get_status public_state.counterbalance_loaded). The plate is moved into the rotor automatically; the lid opens and closes around the transfer. A spin cannot be cancelled."
+[instruments.centrifuge.manual.returns.spin]
+"parameters.rcf_g" = { unit = "×g", description = "commanded force" }
+"parameters.duration_s" = { unit = "s", description = "time at speed" }
+"parameters.speed_rpm" = { unit = "rpm", description = "rotor speed that gives the force" }
+"result.spun_s" = { unit = "s", description = "time actually spun (0 after an imbalance stop)" }
+[instruments.centrifuge.manual.status]
+lid_open = { unit = "-", description = "the lid is open" }
+counterbalance_loaded = { unit = "-", description = "a counterbalance sits in the opposite bucket" }
+
+[instruments.plate_sealer.manual]
+purpose = "Heat-seals a microplate with film."
+principle = "A heated platen presses the film onto the plate rim. Seal strength depends on the platen temperature and the press time: too cold or too short leaves a weak seal that can leak; very hot and long seals bond strongly and can be hard to peel."
+sources = ["https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s"]
+limitations = ["The seal criteria, leak behaviour and handling time are simulation assumptions."]
+[instruments.plate_sealer.manual.preconditions]
+seal = "The plate must be unsealed. It is moved to the carrier automatically. A seal cannot be cancelled."
+[instruments.plate_sealer.manual.returns.seal]
+"parameters.temperature_c" = { unit = "°C", description = "platen setpoint" }
+"parameters.time_s" = { unit = "s", description = "press time" }
+"result.seal" = { unit = "-", description = "sealed or none as the sealer reports it (a weak seal also reports sealed)" }
+"result.platen_temperature_c" = { unit = "°C", description = "platen temperature the sealer measured during the press (tasks that report it)" }
+
+[instruments.plate_peeler.manual]
+purpose = "Removes a heat seal from a microplate."
+principle = "A heated roller bonds to the film at one edge during the adhere time and peels it off. Peel sets 1 to 8 choose the start position and speed; liquid that splashed onto the film leaves with it."
+sources = ["https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"]
+limitations = ["peel_set is recorded only; adhere_code changes the job time.", "The 6 s base peel time and the speed effects are not measured."]
+[instruments.plate_peeler.manual.preconditions]
+peel = "The plate must be sealed. It is moved to the nest automatically. A peel cannot be cancelled."
+[instruments.plate_peeler.manual.returns.peel]
+"parameters.peel_set" = { unit = "-", description = "peel set used" }
+"parameters.adhere_time_s" = { unit = "s", description = "adhere time of the selected code" }
+"parameters.begin_offset_mm" = { unit = "mm", description = "start position offset of the peel set" }
+"parameters.speed" = { unit = "-", description = "fast or slow, from the peel set" }
+"result.seal" = { unit = "-", description = "seal state after the peel (none when the film came off)" }
+
+[instruments.plate_washer.manual]
+purpose = "Washes all 96 wells: an initial aspiration, then per cycle a buffer dispense and an aspiration."
+principle = "A 96-tube manifold dispenses volume_ul of buffer into every well and aspirates down to a small residual (rated at most 2 µL). Each cycle dilutes soluble material by the residual over the filled volume; bound material needs repeated cycles."
+sources = ["https://www.agilent.com/cs/library/specifications/public/405-TS-technical-details-5994-5501EN-agilent.pdf"]
+limitations = ["The usable dispense volume is the well capacity of the plate minus the residual; describe_instruments gives it for this plate.", "Soak, shake, aspiration and dispense heights and rates are not settable in this simulation.", "The fixed residual and the 10 s per cycle are simulation assumptions."]
+[instruments.plate_washer.manual.preconditions]
+wash = "The plate must be unsealed. It is moved to the nest automatically. A wash cannot be cancelled."
+[instruments.plate_washer.manual.returns.wash]
+"parameters.cycles" = { unit = "cycles", description = "commanded cycles" }
+"parameters.volume_ul" = { unit = "µL", description = "buffer per well and cycle" }
+"result.cycles_completed" = { unit = "cycles", description = "cycles run" }
+"result.wells_washed" = { unit = "wells", description = "wells under the manifold" }
+"result.buffer_used_ul" = { unit = "µL", description = "buffer dispensed in total" }
+
+[instruments.rgb_imager.manual]
+purpose = "Takes a colour image of one well."
+principle = "White light passes through the well onto an RGB camera; a coloured dye absorbs part of the light, so more dye lowers the channel it absorbs. Uneven liquid shows as uneven colour across the image."
+sources = ["https://www.moleculardevices.com/sites/default/files/en/assets/user-guide/dd/img/imagexpress-pico-user-guide-5063667l.pdf"]
+limitations = ["The image is 8 by 8 pixels; colour weights and noise are simulation assumptions.", "exposure_time, focal_height and gain are recorded only."]
+[instruments.rgb_imager.manual.preconditions]
+capture = "The plate is moved into the imager automatically. Some tasks limit the number of captures."
+[instruments.rgb_imager.manual.returns.capture]
+"parameters.well" = { unit = "-", description = "imaged well" }
+"result.well" = { unit = "-", description = "imaged well" }
+"result.width" = { unit = "px", description = "image width" }
+"result.height" = { unit = "px", description = "image height" }
+"result.encoding" = { unit = "-", description = "rgb8-hex-rows: each row is a hex string of 8-bit red, green and blue values" }
+"result.rows[]" = { unit = "-", description = "one hex string per image row (the MCP result also carries the image as PNG)" }
+
+[instruments.cell_imager.manual]
+purpose = "Images one field in each well and estimates cell confluence and count."
+principle = "A camera images a field of the well bottom; attached cells cover part of the field. Confluence is the covered fraction and the count is extrapolated from the field to the well."
+sources = ["https://www.agilent.com/cs/library/specifications/public/Lionheart-FX-technical-details-5994-3591EN-agilent.pdf"]
+limitations = ["Field sampling, coverage and the apparent-count ceiling are simulation assumptions.", "exposure_time and focal_height are recorded only."]
+[instruments.cell_imager.manual.preconditions]
+capture = "The plate is moved into the imager automatically."
+[instruments.cell_imager.manual.returns.capture]
+"parameters.wells[]" = { unit = "-", description = "imaged wells" }
+"result.measurements[].well" = { unit = "-", description = "well" }
+"result.measurements[].confluence" = { unit = "1", description = "covered fraction of the field" }
+"result.measurements[].apparent_count" = { unit = "cells", description = "cells per well extrapolated from the field" }
+"result.measurements[].count_saturated" = { unit = "-", description = "the count reached the counting ceiling" }
+
+[instruments.absorbance_reader.manual]
+purpose = "Reads absorbance and fluorescence of microplate wells."
+principle = "Absorbance: light passes vertically through the well, OD = -log10(I/I0) = extinction × concentration × path length (Beer-Lambert); the path length is the liquid height, so the volume, the meniscus and bubbles change the OD, and the photometer saturates near 4 OD. Fluorescence: the dye absorbs excitation light and emits at the longer wavelength; the detector gain scales the signal up to a ceiling, the focal height should sit just under the liquid surface, and very concentrated dye reabsorbs its own light (inner filter)."
+sources = ["https://www.bmglabtech.com/en/clariostar-plus/"]
+limitations = ["This workcell reads absorbance at 450 nm and fluorescence at 485/520 nm only.", "read_mode kinetic is recorded only; reads are endpoint.", "The gain range 0.1 to 10, the 260000 RFU ceiling and the water-peak constant are simulation assumptions; enhanced dynamic range is not available."]
+[instruments.absorbance_reader.manual.preconditions]
+read_absorbance = "The plate is moved onto the tray automatically and the tray closes. Each read uses one read job from the budget."
+read_fluorescence = "Set gain first. The plate is moved onto the tray automatically. Each read uses one read job from the budget."
+[instruments.absorbance_reader.manual.returns.read_absorbance]
+mode = { unit = "-", description = "absent for an absorbance read" }
+wavelength_nm = { unit = "nm", description = "absorbance wavelength" }
+"wells[]" = { unit = "-", description = "wells read, in the requested order" }
+"options.flashes" = { unit = "flash", description = "flashes per well" }
+"options.read_order" = { unit = "-", description = "well visiting order" }
+"options.pathcheck" = { unit = "-", description = "water-peak path-length correction was on" }
+"measurements[].well" = { unit = "-", description = "well" }
+"measurements[].absorbance_od" = { unit = "OD", description = "absorbance through the liquid column (None for an empty well)" }
+"measurements[].status" = { unit = "-", description = "ok, saturated (at the photometric ceiling) or empty" }
+"measurements[].read_time_s" = { unit = "s", description = "workcell time at which the well was read (timed reads)" }
+"measurements[].path_length_cm" = { unit = "cm", description = "path length from the water peak (with pathlength_correction)" }
+after_incubation_s = { unit = "s", description = "time from the end of the plate's incubation to the read (tasks with a read window)" }
+[instruments.absorbance_reader.manual.returns.read_fluorescence]
+mode = { unit = "-", description = "fluorescence" }
+excitation_nm = { unit = "nm", description = "excitation wavelength" }
+emission_nm = { unit = "nm", description = "emission wavelength" }
+gain = { unit = "1", description = "detector gain" }
+"wells[]" = { unit = "-", description = "wells read" }
+"options.flashes" = { unit = "flash", description = "flashes per well" }
+"options.read_order" = { unit = "-", description = "well visiting order" }
+"options.focal_height_mm" = { unit = "mm", description = "focal height above the plate carrier" }
+"measurements[].well" = { unit = "-", description = "well" }
+"measurements[].fluorescence_rfu" = { unit = "RFU", description = "fluorescence signal (None for an empty well)" }
+"measurements[].status" = { unit = "-", description = "ok, saturated (at the detector ceiling) or empty" }
+"measurements[].read_time_s" = { unit = "s", description = "workcell time at which the well was read (timed reads)" }
+[instruments.absorbance_reader.manual.status]
+tray_open = { unit = "-", description = "the tray is out" }
+
+[instruments.plate_mover.manual]
+purpose = "Moves the plate between ports of the workcell along taught routes."
+principle = "A SCARA arm with a plate gripper picks the plate at the source port and places it at the target; instruments open their doors, hoods or trays around the transfer. A plate that is not gripped or not seated correctly stops the workcell until it is recovered."
+sources = ["https://www.brooks.com/getmedia/228f3a35-df32-42d8-882f-308a63fe534b/PreciseFlex_400_RevD_UserManual.pdf"]
+limitations = ["Routes and their durations are simulation assumptions; only direct routes from the plate's current port can be commanded.", "Start commands of other instruments move the plate automatically; move is needed only for staging or recovery."]
+[instruments.plate_mover.manual.preconditions]
+move = "A configured route must lead from the plate's current port to the target, and the target must be free. A transfer runs at once on the workcell clock."
+recover = "Only after a failed placement on the reader tray (tasks with the physical handoff): reseats the plate."
+[instruments.plate_mover.manual.returns.move]
+"parameters.target" = { unit = "-", description = "target port" }
+[instruments.plate_mover.manual.returns.recover]
+[instruments.plate_mover.manual.status]
+plate_location = { unit = "-", description = "port that holds the plate (None while it is in transit or lost)" }
+
+[instruments.qpcr_cycler.manual]
+purpose = "Runs a thermal program on reaction wells. Cycles can amplify without a plate read. Fluorescence is collected at plate reads, and the threshold cycle (Ct) is indexed by those reads."
+legacy_purpose = "Runs a thermal program on reaction wells and reads their fluorescence once per cycle to find the threshold cycle (Ct)."
+principle = "Each cycle multiplies the target by up to two (the efficiency); the Ct is the cycle at which the fluorescence crosses a threshold above the baseline. At 100 % efficiency a tenfold larger template crosses about 3.32 cycles earlier, and a standard curve (Ct against log amount) converts Ct to amount. A melt curve after cycling shows one peak per product."
+sources = ["https://www.bio-rad.com/sites/default/files/webroot/web/pdf/lsr/literature/Bulletin_7299.pdf"]
+limitations = ["The thermal program sets the cycles, the acquisition and melt timing; its thermal response coefficients are set for the synthetic templates.", "The lid temperature is recorded only.", "The reaction panel of the task defines the reactions; reaction setup is not simulated step by step.", "The optical scan uses the single-channel timing."]
+[instruments.qpcr_cycler.manual.preconditions]
+run_protocol = "The plate is moved into the block automatically. The nominal reaction volume must not exceed block_max_volume. cancel stops the run and keeps the fluorescence of the cycles collected so far."
+analyze = "A finished run, or a stopped run with collected cycles. Reanalyses the stored fluorescence with another baseline window or threshold; uses no command and starts no run."
+[instruments.qpcr_cycler.manual.returns.run_protocol]
+"parameters.panel" = { unit = "-", description = "reaction panel" }
+"parameters.replicates" = { unit = "-", description = "replicate reactions per well" }
+"parameters.threshold_rfu" = { unit = "RFU", description = "manual threshold (None selects the automatic threshold)" }
+"parameters.baseline_window[]" = { unit = "cycles", description = "first and last baseline cycle (None: automatic)" }
+"parameters.nominal_volume_ul" = { unit = "µL", description = "largest nominal reaction volume" }
+"result.panel" = { unit = "-", description = "reaction panel" }
+"result.threshold_rfu" = { unit = "RFU", description = "threshold used" }
+"result.baseline_window[]" = { unit = "cycles", description = "baseline window used (None: uncorrected baseline)" }
+"result.cycles_completed" = { unit = "cycles", description = "cycles acquired (fewer after cancel)" }
+"result.measurements[].well" = { unit = "-", description = "well" }
+"result.measurements[].target" = { unit = "-", description = "target of the reaction" }
+"result.measurements[].status" = { unit = "-", description = "ok or undetermined (no crossing)" }
+"result.measurements[].ct" = { unit = "cycles", description = "threshold cycle (mean of the replicates)" }
+"result.measurements[].replicate_ct[]" = { unit = "cycles", description = "Ct of each replicate" }
+"result.measurements[].raw_rfu[]" = { unit = "RFU", description = "fluorescence per cycle" }
+"result.measurements[].corrected_rfu[]" = { unit = "RFU", description = "fluorescence per cycle after baseline subtraction" }
+"result.measurements[].melt_curve.temperature_c[]" = { unit = "°C", description = "melt temperatures" }
+"result.measurements[].melt_curve.negative_derivative[]" = { unit = "RFU/°C", description = "-dF/dT of the melt" }
+"result.standard_curve.status" = { unit = "-", description = "ok, or why no curve could be fitted" }
+"result.standard_curve.slope" = { unit = "cycles/decade", description = "slope of Ct against log10 amount (about -3.32 at 100 % efficiency)" }
+"result.standard_curve.intercept" = { unit = "cycles", description = "Ct at 1 unit of template" }
+"result.standard_curve.r2" = { unit = "1", description = "coefficient of determination" }
+"result.standard_curve.efficiency" = { unit = "1", description = "10^(-1/slope) - 1" }
+"result.standard_curve.efficiency_in_range" = { unit = "-", description = "efficiency within 0.9 to 1.1" }
+"result.standard_curve.points" = { unit = "-", description = "standards used in the fit" }
+
+[instruments.qpcr_cycler.manual.returns.analyze]
+panel = { unit = "-", description = "reaction panel of the run" }
+threshold_rfu = { unit = "RFU", description = "threshold used" }
+"baseline_window[]" = { unit = "cycles", description = "baseline window used" }
+cycles_completed = { unit = "cycles", description = "cycles acquired in the run" }
+"measurements[].well" = { unit = "-", description = "well" }
+"measurements[].target" = { unit = "-", description = "target of the reaction" }
+"measurements[].status" = { unit = "-", description = "ok or undetermined" }
+"measurements[].ct" = { unit = "cycles", description = "threshold cycle under this analysis" }
+"measurements[].raw_rfu[]" = { unit = "RFU", description = "fluorescence per cycle" }
+"measurements[].corrected_rfu[]" = { unit = "RFU", description = "fluorescence per cycle after baseline subtraction" }
+"measurements[].melt_curve.temperature_c[]" = { unit = "°C", description = "melt temperatures" }
+"measurements[].melt_curve.negative_derivative[]" = { unit = "RFU/°C", description = "-dF/dT of the melt" }
+"standard_curve.status" = { unit = "-", description = "ok, or why no curve could be fitted" }
+"standard_curve.slope" = { unit = "cycles/decade", description = "slope of Ct against log10 amount" }
+"standard_curve.intercept" = { unit = "cycles", description = "Ct at 1 unit of template" }
+"standard_curve.r2" = { unit = "1", description = "coefficient of determination" }
+"standard_curve.efficiency" = { unit = "1", description = "10^(-1/slope) - 1" }
+"standard_curve.efficiency_in_range" = { unit = "-", description = "efficiency within 0.9 to 1.1" }
+"standard_curve.points" = { unit = "-", description = "standards used in the fit" }
+
+[instruments.microvolume_uv.manual]
+purpose = "Measures UV absorbance of a small aliquot from each well to estimate nucleic acid concentration and purity."
+principle = "The dsDNA application reads A260 (an A260 of 1 at 10 mm path is about 50 ng/µL); the Protein A280 application reads A280 in mg/mL with a factor of 1 per AU, or a custom factor. A matched-buffer blank is subtracted from later measurements. Clean DNA gives A260/A280 near 1.8 and A260/A230 near 1.8 to 2.2; protein or phenol lowers A260/A280, salts and other organics lower A260/A230. The pedestal switches to a shorter path for concentrated samples; results are normalised to 10 mm."
+sources = ["https://tools.thermofisher.com/content/sfs/manuals/3091-NanoDrop-One-Help-UG-en.pdf"]
+limitations = ["The plate is sampled well by well by a simulated integrated sampler; pedestal cleaning is not simulated.", "Each measurement, the blank included, consumes the aliquot from the well."]
+[instruments.microvolume_uv.manual.preconditions]
+measure_uv = "The plate is moved to the sampler automatically. Without wells the task's sample wells are measured. A well with too little liquid is reported without consuming liquid."
+blank = "A well with the matched buffer. The stored blank applies to later measurements of the same application."
+[instruments.microvolume_uv.manual.returns.measure_uv]
+"parameters.wells[]" = { unit = "-", description = "wells sampled" }
+"result.sample_ul" = { unit = "µL", description = "aliquot drawn per well" }
+"result.application" = { unit = "-", description = "dsDNA or protein_a280" }
+"result.factor" = { unit = "per AU (10 mm)", description = "concentration factor used" }
+"result.blank_applied" = { unit = "-", description = "a stored matched-buffer blank was subtracted" }
+"result.measurements[].concentration_mg_ml" = { unit = "mg/mL", description = "protein concentration (protein_a280)" }
+"result.measurements[].well" = { unit = "-", description = "well" }
+"result.measurements[].status" = { unit = "-", description = "ok, below_detection, above_detection or insufficient_sample" }
+"result.measurements[].a230" = { unit = "OD (10 mm)", description = "absorbance at 230 nm" }
+"result.measurements[].a260" = { unit = "OD (10 mm)", description = "absorbance at 260 nm" }
+"result.measurements[].a280" = { unit = "OD (10 mm)", description = "absorbance at 280 nm" }
+"result.measurements[].concentration_ng_ul" = { unit = "ng/µL", description = "dsDNA concentration (None when not detected)" }
+"result.measurements[].a260_a280" = { unit = "1", description = "purity ratio A260/A280" }
+"result.measurements[].a260_a230" = { unit = "1", description = "purity ratio A260/A230" }
+"result.measurements[].path_length_mm" = { unit = "mm", description = "pedestal path length used" }
+[instruments.microvolume_uv.manual.returns.blank]
+"parameters.wells[]" = { unit = "-", description = "blank well" }
+"result.sample_ul" = { unit = "µL", description = "aliquot drawn" }
+"result.application" = { unit = "-", description = "application the blank belongs to" }
+"result.factor" = { unit = "per AU (10 mm)", description = "concentration factor of the application" }
+"result.blank_applied" = { unit = "-", description = "a previous blank was subtracted" }
+"result.measurements[].well" = { unit = "-", description = "blank well" }
+"result.measurements[].status" = { unit = "-", description = "ok or insufficient_sample" }
+"result.measurements[].a230" = { unit = "OD (10 mm)", description = "buffer absorbance at 230 nm" }
+"result.measurements[].a260" = { unit = "OD (10 mm)", description = "buffer absorbance at 260 nm" }
+"result.measurements[].a280" = { unit = "OD (10 mm)", description = "buffer absorbance at 280 nm" }
+"result.measurements[].path_length_mm" = { unit = "mm", description = "pedestal path length used" }
+
+[instruments.protein_sec.manual]
+purpose = "Size-exclusion chromatography: separates the sample by molecular size and collects fractions."
+principle = "The sample passes through a porous column; large species (aggregates) elute first, then the monomer, then small species. The UV detector records absorbance at 280 nm against the eluted volume, and the F9-C collector fills one fraction position per volume window."
+sources = ["https://cdn.cytivalifesciences.com/api/public/content/digi-16308-pdf", "https://d3.cytivalifesciences.com/prod/IFU/29656879.pdf"]
+limitations = ["Without method arguments run_sec runs the fixed demonstration method of earlier versions (fixed injection, chromatogram range and twelve fractions) with an uncalibrated mAU scale. With method arguments it runs a UNICORN-style method on one of two Superdex 200 Increase columns, with fixed-volume fractionation only (no peak-triggered collection, no pressure model).", "Peak shapes, UV response and timing are simulation assumptions; the mAU scale is not calibrated to the instrument."]
+[instruments.protein_sec.manual.preconditions]
+run_sec = "A sample vial in the sample inlet, an empty deep-well fraction plate in the collector cassette (cassette retracted) and the front access closed. With method arguments the vial must hold the sample volume, and the fraction positions of the collection window must be empty (see the fractionation argument). The job cannot be cancelled."
+[instruments.protein_sec.manual.returns.run_sec]
+"result.x_label" = { unit = "-", description = "x axis: elution volume (mL)" }
+"result.y_label" = { unit = "-", description = "y axis: UV 280 nm (mAU)" }
+"result.curves[].label" = { unit = "-", description = "curve name" }
+"result.curves[].x[]" = { unit = "mL", description = "elution volume" }
+"result.curves[].y[]" = { unit = "mAU", description = "UV 280 nm absorbance" }
+"result.fractions[].well" = { unit = "-", description = "fraction position" }
+"result.fractions[].start_ml" = { unit = "mL", description = "start of the fraction window" }
+"result.fractions[].end_ml" = { unit = "mL", description = "end of the fraction window" }
+"result.fractions[].volume_ul" = { unit = "µL", description = "collected volume" }
+"result.summary[].label" = { unit = "-", description = "summary item" }
+"result.summary[].value" = { unit = "-", description = "summary value with its unit" }
+"parameters.column" = { unit = "-", description = "method run: Superdex column" }
+"parameters.flow_rate" = { unit = "mL/min", description = "method run: pump flow" }
+"parameters.sample_volume" = { unit = "µL", description = "method run: injected volume" }
+"parameters.elution_volume" = { unit = "mL", description = "method run: eluted volume" }
+"parameters.fractionation.mode" = { unit = "-", description = "method run: fractionation mode (fixed_volume)" }
+"parameters.fractionation.fraction_volume" = { unit = "mL", description = "method run: volume per fraction position" }
+"parameters.fractionation.start_volume" = { unit = "mL", description = "method run: start of collection" }
+"parameters.fractionation.end_volume" = { unit = "mL", description = "method run: end of collection" }
+"result.elution_volume_ml[]" = { unit = "mL", description = "method run: elution volume of each chromatogram point" }
+"result.time_s[]" = { unit = "s", description = "method run: run time of each chromatogram point (elution volume over flow rate)" }
+"result.uv280_mau[]" = { unit = "mAU", description = "method run: UV 280 nm absorbance (U9-L, 2 mm path), capped at the detector's upper limit" }
+"result.above_linear_range[]" = { unit = "-", description = "method run: the point is above the detector's linear range" }
+"result.saturated[]" = { unit = "-", description = "method run: the point is at the detector's upper limit" }
+[instruments.protein_sec.manual.status]
+tray_open = { unit = "-", description = "the front access is open" }
+cassette_extended = { unit = "-", description = "the fraction cassette tray is out" }
+collector_id = { unit = "-", description = "fraction plate in the collector" }
+
+[instruments.protein_bli.manual]
+purpose = "Bio-layer interferometry: measures binding to a biosensor tip as a wavelength shift."
+principle = "White light reflected from the biosensor tip interferes; molecules binding to the tip thicken the layer and shift the interference pattern (nm). A run steps the sensor through baseline, association in the sample and dissociation in buffer; a reference well corrects drift and non-specific signal."
+sources = ["https://www.sartorius.com/en/products/biolayer-interferometry/octet-rh16"]
+limitations = ["Without method arguments run_bli runs the fixed demonstration method of earlier versions (baseline, association and dissociation of fixed length). With method arguments it runs an Octet-style 1:1 binding method with the fixed step order baseline, loading, association, dissociation on one sensor and its reference.", "Response amplitudes and kinetics are simulation assumptions."]
+[instruments.protein_bli.manual.preconditions]
+run_bli = "A 96-well sample plate in the nest with liquid in the sample and reference wells, cover closed. With method arguments both wells must hold the volume given under the well argument. The job cannot be cancelled."
+[instruments.protein_bli.manual.returns.run_bli]
+"parameters.wells[]" = { unit = "-", description = "sample well and reference well" }
+"result.x_label" = { unit = "-", description = "x axis: time (s)" }
+"result.y_label" = { unit = "-", description = "y axis: wavelength shift (nm)" }
+"result.curves[].label" = { unit = "-", description = "curve name" }
+"result.curves[].x[]" = { unit = "s", description = "time" }
+"result.curves[].y[]" = { unit = "nm", description = "wavelength shift" }
+"result.phases[].label" = { unit = "-", description = "step name (demonstration run)" }
+"result.phases[].start_s" = { unit = "s", description = "step start" }
+"result.summary[].label" = { unit = "-", description = "summary item (demonstration run)" }
+"result.summary[].value" = { unit = "-", description = "summary value with its unit (demonstration run)" }
+"parameters.steps[].type" = { unit = "-", description = "method run: step type" }
+"parameters.steps[].time_s" = { unit = "s", description = "method run: step time" }
+"parameters.steps[].shake_speed" = { unit = "rpm", description = "method run: shaking during the step (0: static)" }
+"parameters.shake_speed" = { unit = "rpm", description = "method run: plate shaking" }
+"parameters.plate_temperature" = { unit = "°C", description = "method run: plate temperature" }
+"parameters.data_rate" = { unit = "Hz", description = "method run: acquisition rate" }
+"result.phases[].type" = { unit = "-", description = "method run: step type" }
+"result.phases[].time_s" = { unit = "s", description = "method run: step time" }
+"result.phases[].shake_speed" = { unit = "rpm", description = "method run: shaking during the step" }
+"result.time_s[]" = { unit = "s", description = "method run: time of each reading (one per 1/data_rate)" }
+"result.shift_nm[]" = { unit = "nm", description = "method run: wavelength shift of the sample sensor" }
+"result.reference_shift_nm[]" = { unit = "nm", description = "method run: wavelength shift of the reference sensor" }
+"result.reference_corrected_shift_nm[]" = { unit = "nm", description = "method run: sample minus reference shift" }
+[instruments.protein_bli.manual.status]
+tray_open = { unit = "-", description = "the front cover is open" }
+
+[instruments.protein_nanodsf.manual]
+purpose = "nanoDSF: heats protein samples in capillaries and records intrinsic fluorescence to find unfolding temperatures."
+principle = "Tryptophan fluorescence shifts from 330 nm towards 350 nm as the protein unfolds; the ratio F350/F330 against temperature gives a transition whose inflection point is the unfolding temperature. Faster heating moves the apparent transition to higher temperature. Back-reflection detects aggregation."
+sources = ["https://support.nanotempertech.com/hc/en-us/articles/23085376340881-Measurement-setup-thermal-unfolding", "https://nanotempertech.com/prometheus-panta/"]
+limitations = ["Without method arguments run_nanodsf runs the fixed demonstration scan of earlier versions. With method arguments it runs a PR.Panta Control thermal unfolding ramp; Temperature Cycling, Temperature Stepping and DLS are not simulated.", "Fluorescence amplitudes and sample responses are simulation assumptions."]
+[instruments.protein_nanodsf.manual.preconditions]
+run_nanodsf = "A filled capillary chip in the drawer, the capillary lid seated and the drawer closed. With method arguments every selected capillary must hold a homogeneous sample; long or high-temperature runs need capillaries_sealed (see that argument). The job cannot be cancelled."
+[instruments.protein_nanodsf.manual.returns.run_nanodsf]
+"parameters.wells[]" = { unit = "-", description = "capillary positions" }
+"parameters.thermal_standard" = { unit = "-", description = "the capillaries hold the thermal standard samples" }
+"parameters.peak_c" = { unit = "°C", description = "highest temperature of the scan (thermal standard mode)" }
+"parameters.hold_s" = { unit = "s", description = "hold at the highest temperature (thermal standard mode)" }
+"result.x_label" = { unit = "-", description = "x axis: temperature (°C)" }
+"result.y_label" = { unit = "-", description = "y axis: fluorescence ratio F350/F330" }
+"result.curves[].label" = { unit = "-", description = "curve name" }
+"result.curves[].x[]" = { unit = "°C", description = "temperature" }
+"result.curves[].y[]" = { unit = "1", description = "F350/F330 ratio" }
+"result.summary[].label" = { unit = "-", description = "summary item" }
+"result.summary[].value" = { unit = "-", description = "summary value with its unit" }
+"parameters.start_temperature" = { unit = "°C", description = "method run: start of the thermal ramp" }
+"parameters.end_temperature" = { unit = "°C", description = "method run: end of the thermal ramp" }
+"parameters.heating_rate" = { unit = "°C/min", description = "method run: heating (and refolding) rate" }
+"parameters.refolding" = { unit = "-", description = "method run: a refolding ramp followed the unfolding ramp" }
+"parameters.excitation_power" = { unit = "%", description = "method run: excitation power" }
+"parameters.capillaries_sealed" = { unit = "-", description = "method run: the capillaries were declared sealed" }
+"result.capillaries" = { unit = "{}", description = "method run: per capillary position, the traces of each scan (unfolding, and refolding when run)" }
+"result.capillaries.<position>.<scan>.temperature_c[]" = { unit = "°C", description = "method run: temperature of each reading" }
+"result.capillaries.<position>.<scan>.time_s[]" = { unit = "s", description = "method run: time of each reading from the start of the run" }
+"result.capillaries.<position>.<scan>.f330[]" = { unit = "counts", description = "method run: fluorescence at 330 nm" }
+"result.capillaries.<position>.<scan>.f350[]" = { unit = "counts", description = "method run: fluorescence at 350 nm" }
+"result.capillaries.<position>.<scan>.ratio[]" = { unit = "1", description = "method run: F350/F330 ratio" }
+"result.capillaries.<position>.<scan>.ratio_derivative[]" = { unit = "1/°C", description = "method run: first derivative of the ratio" }
+"result.capillaries.<position>.<scan>.backreflection[]" = { unit = "mAU", description = "method run: back-reflection (turbidity)" }
+"result.capillaries.<position>.<scan>.tm_c" = { unit = "°C", description = "method run: inflection point of the ratio, or None" }
+"result.capillaries.<position>.<scan>.ip_c[]" = { unit = "°C", description = "method run: inflection points of the ratio" }
+"result.capillaries.<position>.<scan>.onset_c" = { unit = "°C", description = "method run: onset of the ratio change, or None" }
+"result.capillaries.<position>.<scan>.turbidity_onset_c" = { unit = "°C", description = "method run: onset of the back-reflection rise on heating, or None" }
+[instruments.protein_nanodsf.manual.status]
+tray_open = { unit = "-", description = "the drawer is open" }
+lid_id = { unit = "-", description = "capillary lid seated over the chip" }

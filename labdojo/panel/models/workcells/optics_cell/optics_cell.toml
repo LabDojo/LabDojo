@@ -1,0 +1,51 @@
+# 官网三维布局，单位为米，Y 轴向上。
+# 固定标准 PF400。Stunner 开位需抬板 6 mm，再沿机身前方抽出 76 mm。
+# CLARIOstar Plus 采用项目现有 185 mm 开托盘。这里仅保存官网静态装配和展示姿态。
+# 固定标准 PF400。Stunner 开位需抬板 6 mm，再沿机身前方抽出 76 mm。
+# CLARIOstar Plus 采用项目现有 185 mm 开托盘。这里仅保存官网静态装配和展示姿态。
+schema_version = 1
+id = "optics_cell"
+inserts = [
+  { target = "absorbance_reader:bmg_clariostarplus__plate_carrier", where = "above", names = ["tray_extended"], translations = { tray_extended = [0, -0.185, 0] } },
+  { target = "transfer_arm:pf400__j1_z", where = "above", names = ["raised"], translations = { raised = [0, 0, 0.179730000] } },
+  { target = "transfer_arm:pf400__j2_shoulder", where = "below", names = ["turn_j2_shoulder"], rotations = { turn_j2_shoulder = [0, 0, -0.1402806440, 0.9901117820] } },
+  { target = "transfer_arm:pf400__j3_elbow", where = "below", names = ["turn_j3_elbow"], rotations = { turn_j3_elbow = [0, 0, 0.2996911991, 0.9540362599] } },
+  { target = "transfer_arm:pf400__j4_wrist", where = "below", names = ["turn_j4_wrist"], rotations = { turn_j4_wrist = [0, 0, -0.1628949663, 0.9866434158] } },
+]
+instances = [
+  { name = "deck_worktop", part = "deck_worktop", position_m = [-0.09, 0.14, -0.193] },
+  { name = "deck_trim", part = "deck_trim", position_m = [-0.09, 0.132, -0.193] },
+  { name = "deck_l_rail", part = "deck_l_rail", position_m = [-0.09, 0.092, -0.699] },
+  { name = "deck_l_leg0", part = "deck_l_leg0", position_m = [-0.57, 0.015, -0.699] },
+  { name = "deck_l_foot0", part = "deck_l_foot0", position_m = [-0.57, 0, -0.699] },
+  { name = "deck_l_leg1", part = "deck_l_leg0", position_m = [-0.09, 0.015, -0.699] },
+  { name = "deck_l_foot1", part = "deck_l_foot0", position_m = [-0.09, 0, -0.699] },
+  { name = "deck_l_leg2", part = "deck_l_leg0", position_m = [0.39, 0.015, -0.699] },
+  { name = "deck_l_foot2", part = "deck_l_foot0", position_m = [0.39, 0, -0.699] },
+  { name = "deck_r_rail", part = "deck_l_rail", position_m = [-0.09, 0.092, 0.313] },
+  { name = "deck_r_leg0", part = "deck_l_leg0", position_m = [-0.57, 0.015, 0.313] },
+  { name = "deck_r_foot0", part = "deck_l_foot0", position_m = [-0.57, 0, 0.313] },
+  { name = "deck_r_leg1", part = "deck_l_leg0", position_m = [-0.09, 0.015, 0.313] },
+  { name = "deck_r_foot1", part = "deck_l_foot0", position_m = [-0.09, 0, 0.313] },
+  { name = "deck_r_leg2", part = "deck_l_leg0", position_m = [0.39, 0.015, 0.313] },
+  { name = "deck_r_foot2", part = "deck_l_foot0", position_m = [0.39, 0, 0.313] },
+  { name = "unchained_stunner", part = "unchained_stunner", position_m = [-0.300000, 0.175000, -0.400000], yaw_deg = 0 },
+  { name = "absorbance_reader", part = "absorbance_reader", position_m = [0.130, 0.175, -0.400], yaw_deg = 0 },
+  { name = "transfer_arm", part = "pf400", position_m = [-0.365000, 0.175000, 0.225000], yaw_deg = 0 },
+  { name = "seat0", part = "plate_seat", position_m = [-0.100000, 0.175000, 0.125000], yaw_deg = 0 },
+  { name = "plate0", part = "payload", position_m = [-0.100000, 0.199000, 0.125000], yaw_deg = 0 },
+  { name = "seat1", part = "plate_seat", position_m = [0.240000, 0.175000, 0.220000], yaw_deg = 0 },
+  { name = "plate1", part = "payload", position_m = [0.240000, 0.199000, 0.220000], yaw_deg = 0 },
+]
+
+[parts]
+deck_worktop = { procedural = { kind = "box", size_m = [1.11, 0.035, 1.132], color = "#cad5da" }, up_axis = "Y", license = "project" }
+deck_trim = { procedural = { kind = "box", size_m = [1.102, 0.008, 1.124], color = "#457ba4" }, up_axis = "Y", license = "project" }
+deck_l_rail = { procedural = { kind = "box", size_m = [1.036, 0.04, 0.043], color = "#586a78" }, up_axis = "Y", license = "project" }
+deck_l_leg0 = { procedural = { kind = "box", size_m = [0.052, 0.077, 0.052], color = "#778995" }, up_axis = "Y", license = "project" }
+deck_l_foot0 = { procedural = { kind = "box", size_m = [0.058, 0.015, 0.058], color = "#303d49" }, up_axis = "Y", license = "project" }
+unchained_stunner = { model = "models/unchained_stunner.glb", up_axis = "Y", license = "project" }
+pf400 = { model = "models/pf400_standard.glb", up_axis = "Y", license = "pylabrobot" }
+plate_seat = { model = "models/workcells/shared/dna_empty_seat.glb", up_axis = "Y", license = "project" }
+payload = { model = "models/sbs96-standard.glb", up_axis = "Y", license = "project" }
+absorbance_reader = { model = "models/bmg_clariostarplus_robot_tray.glb", up_axis = "Z", license = "chemlab" }

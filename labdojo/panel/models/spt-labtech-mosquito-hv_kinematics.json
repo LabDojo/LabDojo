@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "device": "spt-labtech-mosquito-hv",
+  "display_name": "Spt Labtech Mosquito HV",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "deck_x_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.22,
+        0.22
+      ],
+      "home": 0.0
+    },
+    "deck_y_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.036,
+        0.036
+      ],
+      "home": 0.0
+    },
+    "pipette_z_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.02,
+        0.02
+      ],
+      "home": 0.0
+    },
+    "piston_bar_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.014,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "spool_reel_spin": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -3.14159,
+        3.14159
+      ],
+      "home": 0.0
+    },
+    "spool_hood_hinge": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.3
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "microplate_384_ref_site",
+    "microplate_384_center_site"
+  ]
+}

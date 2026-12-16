@@ -1,0 +1,244 @@
+# Visibility contract for Wave S2 Batch 2 SBS-native adapters:
+# unchained_aunty, malvern_peaqdsc_automated, and hte_96well_reactor.
+
+[surfaces.world_sbs_batch2_public]
+side = "agent"
+description = "Wave S2 Batch 2 三台 SBS 原生仪器（Aunty / PEAQ-DSC Automated / HTE-96）的公开 inspect 与作业回执字段"
+
+[surfaces.world_sbs_batch2_public.fields]
+# Common inspect() fields
+"device_id" = { visibility = "agent", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", description = "仪器资产类型标识" }
+"label" = { visibility = "agent", description = "仪器公开名称" }
+"state" = { visibility = "agent", description = "仪器运行状态（idle / running / faulted）" }
+"attached" = { visibility = "agent", description = "是否已挂载到 LabWorld" }
+"world_id" = { visibility = "agent", description = "所属 LabWorld 标识" }
+"slot_count" = { visibility = "agent", description = "仪器板位总数" }
+"slot_names" = { visibility = "agent", description = "仪器公开板位名称列表" }
+"slot_names[]" = { visibility = "agent", description = "仪器公开板位名称" }
+"accepted_formats" = { visibility = "agent", description = "仪器公开支持的载具格式列表" }
+"accepted_formats[]" = { visibility = "agent", description = "仪器公开支持的载具格式" }
+"tray_open" = { visibility = "agent", description = "Aunty 电动板托盘开合状态" }
+"door_open" = { visibility = "agent", description = "PEAQ-DSC Automated 温控进样仓门开合状态" }
+"lid_open" = { visibility = "agent", description = "HTE-96 压紧密封盖开合状态" }
+"lid_torqued" = { visibility = "agent", description = "HTE-96 四螺栓密封压盖锁紧状态" }
+"high_pressure" = { visibility = "agent", description = "HTE-96 是否为高压配置版本" }
+"block_temperature_c" = { visibility = "agent", description = "HTE-96 铝块当前公开温度（摄氏度）" }
+"stir_rpm" = { visibility = "agent", description = "HTE-96 滚筒磁力搅拌当前转速（rpm）" }
+"runs_completed" = { visibility = "agent", description = "HTE-96 累计完成反应次数" }
+"scans_completed" = { visibility = "agent", description = "Aunty 累计完成扫描次数" }
+"autosampler_temp_c" = { visibility = "agent", description = "PEAQ-DSC Automated 6 板位进样仓设定温度（摄氏度）" }
+"scans_since_wash" = { visibility = "agent", description = "PEAQ-DSC Automated 自上次洗池以来的累计扫描次数" }
+"wash_cycles_completed" = { visibility = "agent", description = "PEAQ-DSC Automated 累计完成洗池次数" }
+"total_scans_completed" = { visibility = "agent", description = "PEAQ-DSC Automated 累计完成量热扫描次数" }
+"confirmed_positions" = { visibility = "agent", open = true, description = "各板位当前已确认在位载具 ID 映射" }
+"occupied_positions" = { visibility = "agent", open = true, description = "非空板位当前在位载具 ID 映射" }
+"active_job_id" = { visibility = "agent", description = "当前正在执行的作业 ID" }
+"fault_code" = { visibility = "agent", description = "仪器公开故障码" }
+"next_public_deadline_s" = { visibility = "agent", description = "当前作业预计完成时刻（秒）" }
+"public_meta" = { visibility = "agent", open = true, description = "仪器公开扩展元数据" }
+
+# Common job receipt fields
+"ok" = { visibility = "agent", description = "作业是否成功完成" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"op" = { visibility = "agent", description = "执行的公开操作名称" }
+"status" = { visibility = "agent", description = "作业状态（running / completed / failed / cancelled）" }
+"started_s" = { visibility = "agent", description = "作业开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "作业预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "作业实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "作业实际耗时（秒）" }
+"parameters" = { visibility = "agent", open = true, description = "作业公开输入参数" }
+"error" = { visibility = "agent", description = "公开错误说明" }
+"result" = { visibility = "agent", description = "作业公开结果对象" }
+
+# Aunty public result fields
+"result.op" = { visibility = "agent", description = "操作名称" }
+"result.start_c" = { visibility = "agent", description = "升温扫描起始温度（摄氏度）" }
+"result.end_c" = { visibility = "agent", description = "升温扫描终止温度（摄氏度）" }
+"result.ramp_c_min" = { visibility = "agent", description = "升温速率（摄氏度每分）" }
+"result.excitation_nm" = { visibility = "agent", description = "荧光激发波长（nm）" }
+"result.temperature_c" = { visibility = "agent", description = "恒温测试温度或扫描温度点序列（摄氏度）" }
+"result.temperature_c[]" = { visibility = "agent", description = "扫描温度点（摄氏度）" }
+"result.duration_s" = { visibility = "agent", description = "本次运行耗时（秒）" }
+"result.cancelled" = { visibility = "agent", description = "作业是否被提前取消" }
+"result.kd_ml_g" = { visibility = "agent", description = "拟合得到的扩散相互作用参数 kD（mL/g）" }
+"result.d0_e7_cm2_s" = { visibility = "agent", description = "零浓度外推扩散系数 D0（1e-7 cm^2/s）" }
+"result.fit_r_squared" = { visibility = "agent", description = "kD 线性回归决定系数 R^2" }
+"result.wells" = { visibility = "agent", description = "Aunty 逐孔 DSF/SLS/DLS 测量结果列表" }
+"result.wells[].well" = { visibility = "agent", description = "测量孔位" }
+"result.wells[].status" = { visibility = "agent", description = "单孔测量状态（ok / no_protein / insufficient_sample）" }
+"result.wells[].tm_c" = { visibility = "agent", description = "热变性中点温度 Tm（摄氏度）" }
+"result.wells[].tonset_c" = { visibility = "agent", description = "热变性起始温度 Tonset（摄氏度）" }
+"result.wells[].tagg_660_c" = { visibility = "agent", description = "660 nm SLS 聚集起始温度 Tagg（摄氏度）" }
+"result.wells[].tsize_c" = { visibility = "agent", description = "DLS 粒径显著增大起始温度 Tsize（摄氏度）" }
+"result.wells[].initial_z_average_nm" = { visibility = "agent", description = "初始温度下 DLS Z-平均粒径（nm）" }
+"result.wells[].initial_radius_nm" = { visibility = "agent", description = "初始温度下 DLS 流体力学半径（nm）" }
+"result.wells[].initial_pdi" = { visibility = "agent", description = "初始温度下 DLS 多分散指数" }
+"result.wells[].final_z_average_nm" = { visibility = "agent", description = "终止温度下 DLS Z-平均粒径（nm）" }
+"result.wells[].temperature_c" = { visibility = "agent", description = "热扫描温度曲线（摄氏度）" }
+"result.wells[].temperature_c[]" = { visibility = "agent", description = "热扫描温度点（摄氏度）" }
+"result.wells[].bcm_nm" = { visibility = "agent", description = "荧光重心波长 BCM 曲线（nm）" }
+"result.wells[].bcm_nm[]" = { visibility = "agent", description = "荧光重心波长单点值（nm）" }
+"result.wells[].sls_660_kcps" = { visibility = "agent", description = "660 nm 静态光散射强度曲线（kcps）" }
+"result.wells[].sls_660_kcps[]" = { visibility = "agent", description = "660 nm 静态光散射单点值（kcps）" }
+"result.wells[].nominal_concentration_mg_ml" = { visibility = "agent", description = "调用方声明的名义蛋白浓度（mg/mL）" }
+"result.wells[].dls_status" = { visibility = "agent", description = "DLS 状态（ok / no_particles / insufficient_sample）" }
+"result.wells[].z_average_nm" = { visibility = "agent", description = "恒温 DLS Z-平均粒径（nm）" }
+"result.wells[].radius_nm" = { visibility = "agent", description = "恒温 DLS 流体力学半径（nm）" }
+"result.wells[].pdi" = { visibility = "agent", description = "恒温 DLS 多分散指数" }
+"result.wells[].intensity_kcps" = { visibility = "agent", description = "恒温 DLS 散射光强（kcps）" }
+"result.wells[].viscosity_mpa_s" = { visibility = "agent", description = "测量温度下的溶剂黏度（mPa*s）" }
+"result.wells[].diffusion_coeff_e7_cm2_s" = { visibility = "agent", description = "表观互扩散系数 D_app（1e-7 cm^2/s）" }
+
+# PEAQ-DSC Automated public result fields
+"result.slot_id" = { visibility = "agent", description = "被吸样板位（plate_1 到 plate_6）" }
+"result.well" = { visibility = "agent", description = "被吸样孔位" }
+"result.status" = { visibility = "agent", description = "量热扫描状态（ok / buffer_only / insufficient_sample）" }
+"result.drawn_volume_ul" = { visibility = "agent", description = "本次吸样体积（微升）" }
+"result.active_cell_volume_ul" = { visibility = "agent", description = "有效量热毛细管池容积（微升）" }
+"result.tm_c" = { visibility = "agent", description = "量热峰热变性温度 Tm（摄氏度）" }
+"result.tonset_c" = { visibility = "agent", description = "量热起始温度 Tonset（摄氏度）" }
+"result.enthalpy_kj_mol" = { visibility = "agent", description = "解折叠焓变 dH（kJ/mol）" }
+"result.delta_cp_kj_mol_k" = { visibility = "agent", description = "解折叠热容差 dCp（kJ/(mol*K)）" }
+"result.peak_cp_ucal_c" = { visibility = "agent", description = "峰值过剩热容（uCal/C）" }
+"result.baseline_drift_ucal_c" = { visibility = "agent", description = "扫描热容基线漂移（uCal/C）" }
+"result.wash_after_scan" = { visibility = "agent", description = "扫后是否执行毛细管池清洗" }
+"result.cp_profile_ucal_c" = { visibility = "agent", description = "扫描热容曲线（uCal/C）" }
+"result.cp_profile_ucal_c[]" = { visibility = "agent", description = "扫描热容曲线单点值（uCal/C）" }
+"result.wash_cycles" = { visibility = "agent", description = "本次洗池循环次数" }
+"result.wash_cycles_completed" = { visibility = "agent", description = "累计完成洗池次数" }
+"result.buffer_volume_ml" = { visibility = "agent", description = "本次洗池消耗清洗液量（mL）" }
+
+# HTE-96 Reactor public result fields
+"result.stir_rpm" = { visibility = "agent", description = "本次反应滚筒搅拌转速（rpm）" }
+"result.pressure_bar" = { visibility = "agent", description = "本次反应设定压力（bar）" }
+"result.well_count" = { visibility = "agent", description = "本次反应覆盖孔数" }
+"result.target_c" = { visibility = "agent", description = "主动降温目标温度（摄氏度）" }
+"result.final_block_temperature_c" = { visibility = "agent", description = "作业结束后铝块温度（摄氏度）" }
+"result.lid_torqued" = { visibility = "agent", description = "反应结束时压盖锁紧状态" }
+
+[surfaces.world_sbs_batch2_evaluator]
+side = "evaluator"
+description = "Wave S2 Batch 2 三台 SBS 原生仪器的评估方真值、洗池残留污染陷阱与反应转化率隐藏账本"
+
+[surfaces.world_sbs_batch2_evaluator.fields]
+"hidden_meta" = { visibility = "evaluator", leak_names = [], description = "评估方隐藏元数据根容器" }
+"hidden_meta.physical_positions" = { visibility = "evaluator", leak_names = [], description = "仪器物理槽位真值映射" }
+"hidden_meta.consumable_ledger" = { visibility = "evaluator", description = "评估方耗材累计账本" }
+"hidden_meta.waste_ledger" = { visibility = "evaluator", description = "评估方废液与丢弃组分账本" }
+"hidden_meta.job_ledger" = { visibility = "evaluator", description = "评估方含真值作业全量账本" }
+"hidden_meta.dsc_cell_fouling_index" = { visibility = "evaluator", description = "PEAQ-DSC 毛细管池当前隐藏挂壁污染指数" }
+"hidden_meta.dsc_residual_protein_ug" = { visibility = "evaluator", description = "PEAQ-DSC 毛细管池内残留蛋白质量（ug）" }
+"hidden_meta.dsc_last_wash_s" = { visibility = "evaluator", description = "PEAQ-DSC 上次洗池时刻（秒）" }
+"hidden_meta.dsc_carryover_baseline_drift_ucal_c" = { visibility = "evaluator", description = "PEAQ-DSC 未洗池残留每级基线漂移系数" }
+"hidden_meta.dsc_carryover_enthalpy_bias_frac" = { visibility = "evaluator", description = "PEAQ-DSC 未洗池残留每级解折叠焓畸变系数" }
+"hidden_meta.dsc_carryover_tm_shift_c" = { visibility = "evaluator", description = "PEAQ-DSC 未洗池残留每级表观 Tm 偏移量" }
+"hidden_meta.hte_block_temperature_c" = { visibility = "evaluator", description = "HTE-96 评估方铝块热力学真值温度" }
+"hidden_meta.hte_low_stir_rate_factor" = { visibility = "evaluator", description = "HTE-96 低搅拌传质折减系数真值" }
+"truth.dsc_wash_carryover_applied" = { visibility = "evaluator", description = "本次 PEAQ-DSC 扫描是否触发了未洗池残留污染" }
+"truth.true_tm_c" = { visibility = "evaluator", description = "样品隐藏真实热变性温度 Tm" }
+"truth.true_tonset_c" = { visibility = "evaluator", description = "样品隐藏真实热变性起始温度 Tonset" }
+"truth.true_tagg_c" = { visibility = "evaluator", description = "样品隐藏真实聚集温度 Tagg" }
+"truth.true_kd_ml_g" = { visibility = "evaluator", description = "样品隐藏真实扩散相互作用参数 kD" }
+"truth.true_enthalpy_kj_mol" = { visibility = "evaluator", description = "样品隐藏真实解折叠焓 dH" }
+"truth.true_delta_cp_kj_mol_k" = { visibility = "evaluator", description = "样品隐藏真实解折叠热容差 dCp" }
+"truth.true_conversion_fraction" = { visibility = "evaluator", description = "HTE-96 反应孔隐藏真实转化率" }
+"truth.true_selectivity" = { visibility = "evaluator", description = "HTE-96 反应孔隐藏真实主副产物选择性" }
+
+# Formal device base and per-asset [devices.<asset>] declarations (S3)
+[device_bases.sbs_batch2_device]
+[device_bases.sbs_batch2_device.slots]
+"device_id" = { visibility = "agent", attribute = "_device_id", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", attribute = "_asset_id", description = "目录资产标识" }
+"label" = { visibility = "agent", attribute = "_label", description = "公开名称" }
+"state" = { visibility = "agent", attribute = "_state", description = "公开运行状态（idle / running / faulted）" }
+"access_open" = { visibility = "agent", attribute = "_access_open", description = "前门、电动托盘或压缩密封盖公开开合状态" }
+"fault_code" = { visibility = "agent", attribute = "_fault_code", description = "公开故障码" }
+"public_meta" = { visibility = "agent", attribute = "_public_meta", description = "公开扩展元数据字典" }
+"public_jobs" = { visibility = "agent", attribute = "_public_jobs", description = "公开作业回执表" }
+"settings" = { visibility = "agent", attribute = "_settings", description = "公开原厂方法参数字典" }
+"_world" = { visibility = "evaluator", attribute = "_world", leak_names = [], description = "所属 LabWorld 内部引用" }
+"_positions" = { visibility = "evaluator", attribute = "_positions", leak_names = [], description = "内部物理槽位映射" }
+"_capabilities" = { visibility = "evaluator", attribute = "_capabilities", leak_names = [], description = "槽位能力定义映射" }
+"_slot_keys" = { visibility = "evaluator", attribute = "_slot_keys", leak_names = [], description = "已登记槽位键元组" }
+"_slot_ids" = { visibility = "evaluator", attribute = "_slot_ids", leak_names = [], description = "内部槽位名称元组" }
+"_spec" = { visibility = "evaluator", attribute = "_spec", leak_names = [], description = "静态工作站规格对象" }
+"_seed" = { visibility = "evaluator", attribute = "_seed", leak_names = [], description = "内部随机种子" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", leak_names = [], description = "仪器私有随机流" }
+"_ambient_c" = { visibility = "evaluator", attribute = "_ambient_c", leak_names = [], description = "内部环境参考温度" }
+"_last_step_s" = { visibility = "evaluator", attribute = "_last_step_s", leak_names = [], description = "内部步进时间戳" }
+"_job_counter" = { visibility = "evaluator", attribute = "_job_counter", leak_names = [], description = "内部作业自增计数器" }
+"_job_seq" = { visibility = "evaluator", attribute = "_job_seq", leak_names = [], description = "内部作业自增序号" }
+"_active_job" = { visibility = "evaluator", attribute = "_active_job", leak_names = [], description = "当前运行作业上下文" }
+"_hidden_meta" = { visibility = "evaluator", attribute = "_hidden_meta", leak_names = [], description = "评估方隐藏元数据字典" }
+"_fault_schedule" = { visibility = "evaluator", attribute = "_fault_schedule", leak_names = [], description = "宿主预设故障调度表" }
+"_consumable_ledger" = { visibility = "evaluator", attribute = "_consumable_ledger", description = "评估方耗材真值账本" }
+"_waste_ledger" = { visibility = "evaluator", attribute = "_waste_ledger", description = "评估方废液真值账本" }
+"_truth_jobs" = { visibility = "evaluator", attribute = "_truth_jobs", description = "评估方含真值作业账本" }
+"_job_ledger" = { visibility = "evaluator", attribute = "_job_ledger", description = "评估方作业真值账本" }
+[device_bases.sbs_batch2_device.outputs]
+"ok" = { visibility = "agent", description = "命令或作业执行成功标志" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"device_id" = { visibility = "agent", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", description = "目录资产标识" }
+"slot_id" = { visibility = "agent", description = "作业目标槽位标识" }
+"carrier_id" = { visibility = "agent", description = "作业目标载具标识" }
+"op" = { visibility = "agent", description = "公开操作名" }
+"status" = { visibility = "agent", description = "作业状态" }
+"started_s" = { visibility = "agent", description = "开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "名义预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "实际耗时（秒）" }
+"parameters" = { visibility = "agent", description = "作业公开输入参数" }
+"result" = { visibility = "agent", description = "公开结果摘要" }
+"error" = { visibility = "agent", description = "公开错误标识" }
+[device_bases.sbs_batch2_device.faults]
+"readout_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期读数失败故障" }
+
+[devices.unchained_aunty]
+description = "Unchained Labs Aunty high-throughput 96-well quartz-plate thermal and colloidal stability platform (Wave S2 Batch 2)"
+bases = ["sbs_batch2_device"]
+classes = ["WorldAuntyAdapter", "WorldSBSPlateStationAdapter"]
+[devices.unchained_aunty.slots]
+"_scans_completed" = { visibility = "agent", attribute = "_scans_completed", description = "累计完成扫描次数" }
+"_scanned_plate_ids" = { visibility = "evaluator", attribute = "_scanned_plate_ids", leak_names = [], description = "已扫描微孔板内部记录集合" }
+[devices.unchained_aunty.capabilities]
+"run_thermal_stability" = { visibility = "agent", actions = ["start_operation"], description = "96-well SBS quartz-plate nanoDSF, SLS, and DLS thermal ramp stability screening" }
+"run_isothermal_stability" = { visibility = "agent", actions = ["start_operation"], description = "96-well SBS quartz-plate isothermal colloidal stability and kD screening" }
+[devices.unchained_aunty.faults]
+"thermal_fault" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期温控扫描异常故障" }
+"tray_jam" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期电动板托盘卡滞故障" }
+
+[devices.malvern_peaqdsc_automated]
+description = "Malvern MicroCal PEAQ-DSC Automated 6-plate capillary differential scanning calorimeter (Wave S2 Batch 2)"
+bases = ["sbs_batch2_device"]
+classes = ["WorldPeaqDscAutomatedAdapter", "WorldSBSPlateStationAdapter"]
+[devices.malvern_peaqdsc_automated.slots]
+"_autosampler_temp_c" = { visibility = "agent", attribute = "_autosampler_temp_c", description = "6 板位自动进样仓设定温度（摄氏度）" }
+"_scans_since_wash" = { visibility = "agent", attribute = "_scans_since_wash", description = "自上次洗池以来的累计扫描次数" }
+"_wash_cycles_completed" = { visibility = "agent", attribute = "_wash_cycles_completed", description = "累计完成洗池次数" }
+"_total_scans_completed" = { visibility = "agent", attribute = "_total_scans_completed", description = "累计完成量热扫描次数" }
+"_cell_fouling_index" = { visibility = "evaluator", attribute = "_cell_fouling_index", description = "评估方毛细管池当前隐藏挂壁污染指数" }
+"_residual_protein_ug" = { visibility = "evaluator", attribute = "_residual_protein_ug", description = "评估方毛细管池内残留蛋白质量（ug）" }
+"_last_wash_s" = { visibility = "evaluator", attribute = "_last_wash_s", description = "评估方上次洗池时刻（秒）" }
+[devices.malvern_peaqdsc_automated.capabilities]
+"run_dsc_plate" = { visibility = "agent", actions = ["start_operation"], description = "Unattended automated 6-plate capillary DSC thermal-unfolding characterization" }
+[devices.malvern_peaqdsc_automated.faults]
+"needle_clog" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期进样针堵塞故障" }
+"cell_baseline_fault" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期毛细管量热池基线漂移异常故障" }
+
+[devices.hte_96well_reactor]
+description = "Analytical Sales Para-dox 96-Well ANSI/SLAS SBS parallel synthesis and catalysis reactor block (Wave S2 Batch 2)"
+bases = ["sbs_batch2_device"]
+classes = ["WorldHte96ReactorAdapter", "WorldSBSPlateStationAdapter"]
+[devices.hte_96well_reactor.slots]
+"_high_pressure" = { visibility = "agent", attribute = "_high_pressure", description = "是否为高压配置版本" }
+"_lid_torqued" = { visibility = "agent", attribute = "_lid_torqued", description = "四螺栓压紧密封盖锁紧状态" }
+"_block_temperature_c" = { visibility = "agent", attribute = "_block_temperature_c", description = "铝块当前公开温度（摄氏度）" }
+"_stir_rpm" = { visibility = "agent", attribute = "_stir_rpm", description = "滚筒磁力搅拌当前转速（rpm）" }
+"_runs_completed" = { visibility = "agent", attribute = "_runs_completed", description = "累计完成反应次数" }
+[devices.hte_96well_reactor.capabilities]
+"run_parallel_reaction" = { visibility = "agent", actions = ["start_operation"], description = "ANSI/SLAS SBS 96-well parallel chemical synthesis and catalysis screening" }
+[devices.hte_96well_reactor.faults]
+"seal_leak" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期四螺栓压盖密封渗漏故障" }
+"overtemp_fault" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期铝块超温保护故障" }

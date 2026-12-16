@@ -1,0 +1,134 @@
+schema_version = 1
+module = "virtual_lab.simulator.dna_chain_devices"
+
+# 只读目录。证据出处与适用范围见 docs/surveys/dna_chain_instruments_survey.md 第 2 至 6 节。
+# envelope_whd_mm 按宽、深、高排列。用于实机选型的规格不作为仿真参数。
+
+[instruments.mermade_192e]
+label = "LGC Biosearch MerMade 192E oligonucleotide synthesizer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["oligo_synthesis", "cleave_deprotect_desalt"]
+parameters = {}
+fidelity = { note = "行为模型已实现（MerMadeStation / CLI 显式启用与 official_ops 模式）：96 柱板固相寡核苷酸合成、裂解脱保护脱盐及门盖互锁，支持单柱循环偶联效率、脱嘌呤与洗脱收率仿真；CLI 默认未启用模式保持只读预览。三维模型为项目自建预览 GLB。", source = "https://www.biosearchtech.com/mermade-192e/mermade-192e%2C-96-well-format-of-columns/p/AXMM192E" }
+view = { model = "models/mermade_192e.glb", up_axis = "Y", display_name = "MerMade 192E 寡核苷酸合成仪", preview = true, source_url = "https://www.biosearchtech.com/mermade-192e/mermade-192e%2C-96-well-format-of-columns/p/AXMM192E", preview_labware_node = "mermade_192e__column_plate_1", workcell_access_node = "mermade_192e__inner_deck", inspection = { open_label = "打开试剂盖和注液头检修门、滑台移到装载位", close_label = "滑台复位、关门合盖", fit_view = true, parts = [{ node = "mermade_192e__lid", axis = [-1, 0, 0], radians = 1.3614, stage = 0 }, { node = "mermade_192e__head_door", axis = [-1, 0, 0], radians = 1.8326, stage = 0 }, { node = "mermade_192e__inner_deck", translation_m = [0.115, 0, 0], stage = 1 }] } }
+
+[instruments.mermade_192e.specifications]
+envelope_whd_mm = [1220, 510, 610]
+mass_kg = 34
+column_format_wells = 96
+sources = { enclosure = "https://biosearchtech.a.bigcontent.io/v1/static/manual_AXMM192E_MerMade-supplement", column_format = "https://www.biosearchtech.com/mermade-192e/mermade-192e%2C-96-well-format-of-columns/p/AXMM192E" }
+
+[instruments.agilent_5400]
+label = "Agilent 5400 Fragment Analyzer (M5312AA)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["fragment_analysis", "electropherogram_qc"]
+parameters = {}
+fidelity = { note = "行为模型已实现（FragmentAnalyzer / CLI 显式启用与 official_ops 模式）：96 孔全裙边 PCR 板毛细管电泳片段大小分析、进样抽屉互锁、凝胶装填与运行进度遥测；CLI 默认未启用模式保持只读预览。三维模型为项目自建预览 GLB。", source = "https://www.agilent.com/cs/library/usermanuals/public/Fragment_Analyzer_system_manual_D0002110.pdf" }
+view = { model = "models/agilent_5400.glb", up_axis = "Y", display_name = "Agilent 5400 片段分析仪", preview = true, source_url = "https://www.agilent.com/store/en_US/Prod-M5312AA/M5312AA", preview_labware_node = "agilent_5400__sample_plate", workcell_access_node = "agilent_5400__drawer_sample", inspection = { open_label = "推出五个抽屉、掀起阵列罩、打开右侧检修门", close_label = "收回抽屉、合上阵列罩和检修门", fit_view = true, parts = [{ node = "agilent_5400__access_door", axis = [0, 1, 0], radians = 1.7453 }, { node = "agilent_5400__array_hood", axis = [-1, 0, 0], radians = 1.1868 }, { node = "agilent_5400__drawer_buffer", translation_m = [0, 0, 0.175] }, { node = "agilent_5400__drawer_waste", translation_m = [0, 0, 0.175] }, { node = "agilent_5400__drawer_marker", translation_m = [0, 0, 0.175] }, { node = "agilent_5400__drawer_storage", translation_m = [0, 0, 0.175] }, { node = "agilent_5400__drawer_sample", translation_m = [0, 0, 0.175] }] } }
+
+[instruments.agilent_5400.specifications]
+envelope_whd_mm = [360, 510, 610]
+mass_kg = 38.5
+sample_plate_wells = 96
+sources = { enclosure = "https://www.agilent.com/store/en_US/Prod-M5312AA/M5312AA", sample_plate = "https://www.agilent.com/cs/library/usermanuals/public/Fragment_Analyzer_system_manual_D0002110.pdf" }
+
+[instruments.qubit_flex]
+label = "Thermo Fisher Qubit Flex Fluorometer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["fluorometric_quantification", "standard_calibration"]
+parameters = {}
+fidelity = { note = "行为模型已实现（QubitFlex / CLI 显式启用与 official_ops 模式）：8 联管荧光核酸定量、标准品两点校准、仓盖互锁与多试剂盒切换；CLI 默认未启用模式保持只读预览。三维模型为项目自建预览 GLB。", source = "https://www.thermofisher.com/TFS-Assets/LSG/manuals/MAN0018186_Qubit_Flex_Fluorometer_UG.pdf" }
+view = { model = "models/qubit_flex.glb", up_axis = "Y", display_name = "Qubit Flex 荧光定量仪", preview = true, source_url = "https://www.thermofisher.com/us/en/home/industrial/spectroscopy-elemental-isotope-analysis/molecular-spectroscopy/fluorometers/qubit/models/qubit-flex.html", preview_labware_node = "qubit_flex__tube_strip", workcell_access_node = "qubit_flex__lid", inspection = { open_label = "掀起样品仓盖", close_label = "合上样品仓盖", fit_view = true, parts = [{ node = "qubit_flex__lid", axis = [-1, 0, 0], radians = 1.7802 }] } }
+
+[instruments.qubit_flex.specifications]
+envelope_whd_mm = [186, 282, 103]
+mass_kg = 1.7
+tube_strip_positions = 8
+approx_full_strip_acquisition_s = 3
+sources = { guide = "https://www.thermofisher.com/TFS-Assets/LSG/manuals/MAN0018186_Qubit_Flex_Fluorometer_UG.pdf" }
+
+[instruments.seqstudio]
+label = "Applied Biosystems SeqStudio Genetic Analyzer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["sanger_sequencing", "capillary_electrophoresis"]
+parameters = {}
+fidelity = { note = "行为模型已实现（SeqStudio / CLI 显式启用与 official_ops 模式）：4 联反应组 Sanger 毛细管电泳测序、卡匣余量与有效期、隔膜安装、门盖互锁与碱基质量评分；CLI 默认未启用模式保持只读预览。三维模型为项目自建预览 GLB。", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0018646_SeqStudioInstSW_UG.pdf" }
+view = { model = "models/seqstudio.glb", up_axis = "Y", display_name = "SeqStudio 遗传分析仪", preview = true, source_url = "https://assets.thermofisher.com/TFS-Assets/GSD/Specification-Sheets/SeqStudio-Specification-Sheet.pdf.pdf", preview_labware_node = "seqstudio__sample_plate", workcell_access_node = "seqstudio__sample_tray", inspection = { open_label = "打开外门、弹出进样台并掀起内盖", close_label = "合上内盖、收回进样台并关门", fit_view = true, parts = [{ node = "seqstudio__door", axis = [-1, 0, 0], radians = 1.3757, stage = 0 }, { node = "seqstudio__sample_tray", translation_m = [0, 0, 0.182], stage = 1 }, { node = "seqstudio__tray_lid", axis = [-1, 0, 0], radians = 1.7977, stage = 2 }] } }
+
+[instruments.seqstudio.specifications]
+closed_envelope_whd_mm = [495, 648, 442]
+sample_plate_wells = 96
+tube_strip_positions = 8
+reactions_per_injection_group = 4
+# 两份资料分别给出 53.6 kg 和 45.4 kg，调研未解决差异，暂不登记重量。
+sources = { enclosure_and_reaction_group = "https://assets.thermofisher.com/TFS-Assets/GSD/Specification-Sheets/SeqStudio-Specification-Sheet.pdf.pdf", sample_carriers = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0018646_SeqStudioInstSW_UG.pdf" }
+
+[instruments.gridion_mk1]
+label = "Oxford Nanopore GridION Mk1"
+implementation = "catalog_only"
+states = ["preview"]
+initial_state = "preview"
+capabilities = []
+parameters = {}
+fidelity = { note = "目录条目保留 catalog_only 静态规格与预览边界；已落地 official_ops 纳米孔测序适配器、empty_diagnostics 自检与统一世界五空槽只读监控（X1 至 X5，gridion_empty_monitor），统一世界完整含样测序适配器由轨道 D2 单独推进。", source = "https://nanoporetech.com/document/requirements/gridion-mk1-device-and-it-specifications/" }
+view = { display_name = "GridION Mk1 纳米孔测序仪", source_url = "https://nanoporetech.com/document/requirements/gridion-mk1-device-and-it-specifications/" }
+
+[instruments.gridion_mk1.specifications]
+envelope_whd_mm = [365, 370, 220]
+mass_kg = 14.4
+flow_cell_positions = 5
+sources = { device_specs = "https://nanoporetech.com/document/requirements/gridion-mk1-device-and-it-specifications/" }
+
+[instruments.liconic_stx44_dc2sa]
+label = "LiCONiC StoreX STX44-DC2SA (4 °C)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["automated_plate_storage", "temperature_controlled_storage"]
+parameters = {}
+fidelity = { note = "4 °C 为目录配置。行为模型已实现（StoreX / CLI 显式启用、storage 与 official_ops 模式）：44 位自动存取、传递站自动门互锁、箱内空气温升与含偏置显示温度及气候告警；CLI 默认未启用模式保持只读预览。三维模型为项目自建预览 GLB。", source = "https://legacysite.liconic.com/old/products/automated-incubators/stx/print/print_stx44-sa.pdf" }
+view = { model = "models/liconic_stx44_dc2sa.glb", up_axis = "Y", display_name = "LiCONiC STX44-DC2SA 冷藏柜", preview = true, source_url = "https://legacysite.liconic.com/old/products/automated-incubators/stx/print/print_stx44-sa.pdf", preview_labware_node = "liconic_stx44_dc2sa__sample_plate", inspection = { open_label = "下滑背面自动门、打开正面用户门和内玻璃门", close_label = "关内玻璃门和用户门、升起自动门", fit_view = true, parts = [{ node = "liconic_stx44_dc2sa__auto_gate", translation_m = [0, -0.076, 0], stage = 0 }, { node = "liconic_stx44_dc2sa__service_door", axis = [0, 1, 0], radians = 1.7453, stage = 0 }, { node = "liconic_stx44_dc2sa__glass_door", axis = [0, 1, 0], radians = 1.501, stage = 1 }] } }
+
+[instruments.liconic_stx44_dc2sa.specifications]
+envelope_whd_mm = [486, 514, 1223]
+adjustable_feet_height_range_mm = [20, 35]
+transfer_height_mm = 1000
+# 手册第 97 页 12.5 Weights 表只有 StoreX 40 和 StoreX 200 两列，不分落地款与台式款，
+# complete with stackers 行的 StoreX 40 为 105 kg。这里登记的是旧打印页按 STX44-SA 型号给的 125 kg。
+mass_with_cassette_kg = 125
+temperature_range_c = [4, 25]
+catalogue_setpoint_c = 4
+series_capacity_plates = 44
+series_capacity_plate_height_mm = 17
+sources = { enclosure_transfer_height = "https://www.liconic.com/download/files/STX_V0713.pdf 第 96 页 \"StoreX 40 Stand Alone\" 行。高度和传递高度都从柜底量起、不含脚：表里只有高度带脚注 add 20-35mm for feet，而第 95、96 页尺寸图上两者标注线同一条底线", temperature_capacity_mass = "https://legacysite.liconic.com/old/products/automated-incubators/stx/print/print_stx44-sa.pdf", setpoint = "项目配置，见设备调研第 7 节（assumption）" }
+
+[instruments.liconic_stx44_dfsa]
+label = "LiCONiC StoreX STX44-DFSA (-20 °C)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["automated_plate_storage", "cold_plate_storage"]
+parameters = {}
+fidelity = { note = "-20 °C 为目录配置。行为模型已实现（StoreX / CLI 显式启用、storage 与 official_ops 模式）：44 位低温自动存取、传递站自动门互锁、箱内空气温升与含偏置显示温度及气候告警；CLI 默认未启用模式保持只读预览。三维模型为项目自建预览 GLB。", source = "https://legacysite.liconic.com/old/products/automated-incubators/stx/print/print_stx44-sa.pdf" }
+view = { model = "models/liconic_stx44_dfsa.glb", up_axis = "Y", display_name = "LiCONiC STX44-DFSA 冷冻柜", preview = true, source_url = "https://legacysite.liconic.com/old/products/automated-incubators/stx/print/print_stx44-sa.pdf", preview_labware_node = "liconic_stx44_dfsa__sample_plate", inspection = { open_label = "下滑背面自动门、打开正面用户门和内玻璃门", close_label = "关内玻璃门和用户门、升起自动门", fit_view = true, parts = [{ node = "liconic_stx44_dfsa__auto_gate", translation_m = [0, -0.076, 0], stage = 0 }, { node = "liconic_stx44_dfsa__service_door", axis = [0, 1, 0], radians = 1.7453, stage = 0 }, { node = "liconic_stx44_dfsa__glass_door", axis = [0, 1, 0], radians = 1.501, stage = 1 }] } }
+
+[instruments.liconic_stx44_dfsa.specifications]
+envelope_whd_mm = [486, 514, 1223]
+adjustable_feet_height_range_mm = [20, 35]
+transfer_height_mm = 1000
+# 手册第 97 页 12.5 Weights 表只有 StoreX 40 和 StoreX 200 两列，不分落地款与台式款，
+# complete with stackers 行的 StoreX 40 为 105 kg。这里登记的是旧打印页按 STX44-SA 型号给的 125 kg。
+mass_with_cassette_kg = 125
+temperature_range_c = [-20, 0]
+catalogue_setpoint_c = -20
+series_capacity_plates = 44
+series_capacity_plate_height_mm = 17
+sources = { enclosure_transfer_height = "https://www.liconic.com/download/files/STX_V0713.pdf 第 96 页 \"StoreX 40 Stand Alone\" 行。高度和传递高度都从柜底量起、不含脚：表里只有高度带脚注 add 20-35mm for feet，而第 95、96 页尺寸图上两者标注线同一条底线", temperature_capacity_mass = "https://legacysite.liconic.com/old/products/automated-incubators/stx/print/print_stx44-sa.pdf", setpoint = "项目配置，见设备调研第 7 节（assumption）" }

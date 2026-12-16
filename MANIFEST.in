@@ -1,0 +1,13 @@
+# Source archives keep the README media. Wheels only include runtime files.
+include bin/labdojo
+include assets/film/cover-en.png
+include assets/film/cover-zh.png
+include assets/film/inside-one-command.mp4
+include assets/film/poster-zh.png
+include assets/labdojo-lockup-light.png
+include assets/labdojo-lockup.png
+include assets/screenshots/foundry-one.png
+include assets/screenshots/instrument-wall.png
+include assets/screenshots/samples.png
+include assets/screenshots/scheduling.png
+include assets/screenshots/workcells.png

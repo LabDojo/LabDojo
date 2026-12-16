@@ -1,0 +1,36 @@
+# ---------------------------------------------------------------- RNA to RT-qPCR sample chain (rna_rtqpcr_plan.md R1 to R5, 2026-11-23)
+# New sample-state fields of the opt-in RNA chain (rna_workflow.py). They live in the true well contents (the evaluator
+# "plate" slots, open); no registered task exposes them yet. Agents see them only through instrument readings: UV
+# absorbances and purity ratios, qPCR Cq of the reporter, spike RNA, spike DNA, no-RT and no-template wells.
+# leak_names = [] because the generic key names may be reused by a later task with a public meaning.
+[surfaces.rna_chain_state]
+side = "evaluator"
+description = "rna_workflow: true components and properties of the RNA chain in a well, a spin-column plate or a purification waste record"
+[surfaces.rna_chain_state.fields]
+"components" = { visibility = "evaluator", leak_names = [], description = "component name -> amount and properties" }
+"components.total_rna" = { visibility = "evaluator", leak_names = [], description = "synthetic total RNA background (ng)" }
+"components.reporter_rna" = { visibility = "evaluator", leak_names = [], description = "virtual reporter transcript (copies)" }
+"components.spike_rna" = { visibility = "evaluator", leak_names = [], description = "external RNA control (copies); goes through RT" }
+"components.genomic_dna" = { visibility = "evaluator", leak_names = [], description = "genomic DNA (ng) carrying reporter-locus copies" }
+"components.digested_dna" = { visibility = "evaluator", leak_names = [], description = "DNase fragments of genomic DNA (ng); absorb, do not amplify" }
+"components.reporter_cdna" = { visibility = "evaluator", leak_names = [], description = "reporter cDNA (copies), the qPCR template" }
+"components.spike_cdna" = { visibility = "evaluator", leak_names = [], description = "cDNA of the external RNA control (copies)" }
+"components.spike_dna" = { visibility = "evaluator", leak_names = [], description = "external DNA control added straight to qPCR (copies)" }
+"components.chaotrope_residue" = { visibility = "evaluator", leak_names = [], description = "guanidinium-like salt (µmol); public clue: A260/A230" }
+"components.ethanol_residue" = { visibility = "evaluator", leak_names = [], description = "wash ethanol (µL)" }
+"components.rnase_activity" = { visibility = "evaluator", leak_names = [], description = "RNase activity (U)" }
+"components.{rna_chain_bound}" = { visibility = "evaluator", leak_names = [], description = "nucleic acid bound to silica beads or a membrane (name ends in _on_silica)" }
+"components.{rna_chain_component}.integrity" = { visibility = "evaluator", leak_names = [], description = "intact fraction of an RNA or of genomic DNA" }
+"components.genomic_dna.locus_copies_per_ng" = { visibility = "evaluator", leak_names = [], description = "reporter-locus copies per ng of genomic DNA" }
+"components.cell_population.reporter_expression" = { visibility = "evaluator", leak_names = [], description = "optional population-average reporter copies per viable cell" }
+"rt_efficiency_theta" = { visibility = "evaluator", leak_names = [], description = "hidden per-target RT efficiency draw (draw_rt_efficiencies)" }
+"waste_record" = { visibility = "evaluator", open = true, leak_names = [], description = "purify(): flow-through, support, evaporated ethanol and added buffers (mass balance)" }
+"spin_columns" = { visibility = "evaluator", open = true, leak_names = [], description = "centrifuge truth ledger of a spin-column plate: drained volume, film and evaporated ethanol per column" }
+
+[wildcards.rna_chain_bound]
+pattern = '^(?:total_rna|reporter_rna|spike_rna|genomic_dna)_on_silica$'
+description = "silica-bound form of an RNA-chain nucleic acid"
+
+[wildcards.rna_chain_component]
+pattern = '^(?:total_rna|reporter_rna|spike_rna|genomic_dna)$'
+description = "RNA-chain component with an integrity property"

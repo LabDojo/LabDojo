@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "device": "waters-halo-aura-plus",
+  "display_name": "Waters Halo Aura Plus",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "plate_stage_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.165
+      ],
+      "home": 0.0
+    },
+    "plate_stage_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.045,
+        0.045
+      ],
+      "home": 0.0
+    },
+    "z_focus_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.025,
+        0.025
+      ],
+      "home": 0.0
+    },
+    "fmm_filter_wheel_joint": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "home": 0.0
+    },
+    "manual_service_cover_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        1.658063
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "plate_pocket_site"
+  ]
+}

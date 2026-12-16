@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------- transport display assets (transport_assets.toml)
+# Display-only transport assets (transport_assets.toml, simulator/transport_devices.py): no capability, fault or device
+# class, since no workcell, route or task uses them; their read-only preview layer answers get_status only.
+[devices.planar_motor_platform]
+description = "planar motor transport platform with a CLARIOstar Plus and a Lionheart FX at its docks and a PreciseFlex 400 loading them, display only (transport_devices.py)"
+classes = []
+[devices.planar_motor_platform.capabilities]
+[devices.planar_motor_platform.faults]
+
+[devices.rail_arm]
+description = "rail-mounted PreciseFlex 400 serving an Opentrons Flex and a CLARIOstar Plus, display only (transport_devices.py)"
+classes = []
+[devices.rail_arm.capabilities]
+[devices.rail_arm.faults]
+
+[devices.maglev_line]
+description = "planar motor plate line showing absorbance assay and cell imaging routes, display only (transport_devices.py)"
+classes = []
+[devices.maglev_line.capabilities]
+[devices.maglev_line.faults]
+
+[devices.pf400_z750]
+description = "Brooks PreciseFlex 400 plate transfer arm with 750 mm Z stroke and standard links, display only (transport_devices.py)"
+classes = []
+[devices.pf400_z750.capabilities]
+[devices.pf400_z750.faults]
+
+[devices.pf400_z1160]
+description = "Brooks PreciseFlex 400 plate transfer arm with 1160 mm Z stroke and standard links, display only (transport_devices.py)"
+classes = []
+[devices.pf400_z1160.capabilities]
+[devices.pf400_z1160.faults]
+
+[devices.pf400_ext_z1160]
+description = "Brooks PreciseFlex 400 plate transfer arm with extended arm and 1160 mm Z stroke, display only (transport_devices.py)"
+classes = []
+[devices.pf400_ext_z1160.capabilities]
+[devices.pf400_ext_z1160.faults]
+
+[devices.plate_hotel]
+description = "通用台式板库，展示货架存取和后部机器人装卸位（transport_devices.py）"
+classes = []
+[devices.plate_hotel.capabilities]
+[devices.plate_hotel.faults]
+
+[devices.ufactory_xarm6]
+description = "UFACTORY xArm 6 六轴协作机械臂，仅展示分阶段转动，不接入实验流程（transport_devices.py）"
+classes = []
+[devices.ufactory_xarm6.capabilities]
+[devices.ufactory_xarm6.faults]

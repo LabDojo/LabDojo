@@ -1,0 +1,43 @@
+# A local dye demonstration. The simulation seed is public and there is no score.
+[public]
+id = "preview_96"
+version = 1
+simulation_seed = 101
+brief = "Explore a simulated workcell with water and dye. Inspect the available instruments and observations."
+layout = "examples/multichannel_96.toml"
+start_port = "flex.destination"
+clock = "integrated"
+
+[public.plate]
+id = "plate-1"
+format = "microplate_96"
+well_area_mm2 = 32.0
+well_capacity_ul = 200.0
+extinction_per_mM_cm = { "450" = 20.0, "485" = 15.0, "520" = 2.0 }
+fluorescence = { "485/520" = { brightness_rfu = 150000.0 } }
+
+[public.environment]
+temperature_c = 22.0
+relative_humidity = 0.45
+
+[public.stocks]
+water = { volume_ul = 8000.0, dye_mM = 0.0 }
+dye = { volume_ul = 8000.0, dye_mM = 0.2 }
+
+[public.initial_wells]
+A1 = { volume_ul = 50.0, dye_nmol = 0.0 }
+A2 = { volume_ul = 50.0, dye_nmol = 2.5 }
+
+[public.budget]
+actions = 40
+reads = 12
+moves = 12
+recovery_attempts = 6
+time_s = 3600
+tips = 200
+inventory = 30
+
+[public.pricing]
+set_actions = false
+cancel_actions = true
+transfer_actions = "command"

@@ -1,0 +1,6 @@
+# Oxford Nanopore GridION Mk1 虚拟空载只读占位扩展契约。
+# 基础条目（description、classes、capabilities、faults）已声明于 18_dna_chain.toml；
+# 本文件补充空槽位与空输出表，不重复定义既有键，保持最小空载只读占位与 17_cli.toml 兼容。
+
+[devices.gridion_mk1.slots]
+[devices.gridion_mk1.outputs]

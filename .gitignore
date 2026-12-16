@@ -1,0 +1,30 @@
+# Python development
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+/build/
+/dist/
+
+# Local settings and runtime files
+.env
+.env.*
+config.config
+.DS_Store
+*.log
+*.sock
+
+# Local outputs and private development inputs
+/run.json
+/trial.json
+/trial.toml
+/benchmarks/
+/labdojo/evaluation/
+/labdojo/task_plugins/
+/labdojo/pilots/
+/labdojo/cli/scenarios/
+/labdojo/cli/layouts/
+/output/
+*.jsonl
+*.token

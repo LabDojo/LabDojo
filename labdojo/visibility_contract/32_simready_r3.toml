@@ -1,0 +1,191 @@
+# Visibility contract for Wave R3-Core SimReady bioprocess adapters:
+# unchained_big_tuna (MWCO ultrafiltration) and telesis_bioxp_9600 (DNA/mRNA synthesis).
+
+[surfaces.simready_r3_public]
+side = "agent"
+description = "Wave R3-Core 两台生物工艺仪器（Big Tuna 超滤换液仪与 BioXp 9600 合成仪）的公开 inspect 与作业回执字段"
+
+[surfaces.simready_r3_public.fields]
+# Common inspect() fields
+"device_id" = { visibility = "agent", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", description = "仪器资产类型标识" }
+"label" = { visibility = "agent", description = "仪器公开名称" }
+"state" = { visibility = "agent", description = "仪器运行状态（idle / running / faulted）" }
+"attached" = { visibility = "agent", description = "是否已挂载到 LabWorld" }
+"world_id" = { visibility = "agent", description = "所属 LabWorld 标识" }
+"slot_count" = { visibility = "agent", description = "仪器板位总数" }
+"slot_names" = { visibility = "agent", description = "仪器公开板位名称列表" }
+"slot_names[]" = { visibility = "agent", description = "仪器公开板位名称" }
+"accepted_formats" = { visibility = "agent", description = "仪器公开支持的载具格式列表" }
+"accepted_formats[]" = { visibility = "agent", description = "仪器公开支持的载具格式" }
+"door_open" = { visibility = "agent", description = "Big Tuna 前防护移门开合状态" }
+"hood_open" = { visibility = "agent", description = "BioXp 9600 前防护罩开合状态" }
+"confirmed_positions" = { visibility = "agent", open = true, description = "各板位当前已确认在位载具 ID 映射" }
+"occupied_positions" = { visibility = "agent", open = true, description = "非空板位当前在位载具 ID 映射" }
+"active_job_id" = { visibility = "agent", description = "当前正在执行的作业 ID" }
+"fault_code" = { visibility = "agent", description = "仪器公开故障码" }
+"next_public_deadline_s" = { visibility = "agent", description = "当前作业预计完成时刻（秒）" }
+"public_meta" = { visibility = "agent", open = true, description = "仪器公开扩展元数据" }
+"mwco_kda" = { visibility = "agent", description = "Big Tuna 当前配置的超滤膜截留分子量（kDa）" }
+"membrane_prewet" = { visibility = "agent", description = "Big Tuna 滤膜是否已完成预润湿" }
+"chamber_sealed" = { visibility = "agent", description = "Big Tuna 正压滤室密封盖状态" }
+"cycler_lid_locked" = { visibility = "agent", description = "BioXp 9600 内嵌热循环仪热盖锁紧状态" }
+"cartridge_lot_id" = { visibility = "agent", description = "BioXp 9600 当前试剂卡匣批号" }
+"cartridge_expiry_s" = { visibility = "agent", description = "BioXp 9600 当前试剂卡匣有效期时间戳（秒）" }
+"cartridge_reactions_remaining" = { visibility = "agent", description = "BioXp 9600 当前试剂卡匣剩余反应次数" }
+"runs_completed" = { visibility = "agent", description = "累计完成运行次数" }
+
+# Common job receipt fields
+"ok" = { visibility = "agent", description = "作业是否成功完成" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"op" = { visibility = "agent", description = "执行的公开操作名称" }
+"status" = { visibility = "agent", description = "作业状态（running / completed / failed / cancelled / stopped）" }
+"started_s" = { visibility = "agent", description = "作业开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "作业预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "作业实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "作业实际耗时（秒）" }
+"parameters" = { visibility = "agent", open = true, description = "作业公开输入参数" }
+"error" = { visibility = "agent", description = "公开错误说明" }
+"result" = { visibility = "agent", description = "作业公开结果对象" }
+
+# Big Tuna public result fields
+"result.op" = { visibility = "agent", description = "操作名称" }
+"result.cancelled" = { visibility = "agent", description = "作业是否被提前取消" }
+"result.membrane_prewet" = { visibility = "agent", description = "预润湿完成标志" }
+"result.mwco_kda" = { visibility = "agent", description = "本次运行使用的膜截留分子量（kDa）" }
+"result.pressure_psi" = { visibility = "agent", description = "本次运行设定正压（psi）" }
+"result.orbital_rpm" = { visibility = "agent", description = "本次运行轨道混匀转速（rpm）" }
+"result.cycles" = { visibility = "agent", description = "本次设定换液循环次数" }
+"result.target_factor" = { visibility = "agent", description = "本次设定浓缩目标倍率" }
+"result.total_flushed_ul" = { visibility = "agent", description = "预润湿累计冲洗体积（微升）" }
+"result.wells" = { visibility = "agent", description = "逐孔公开运行结果列表" }
+"result.wells[].well" = { visibility = "agent", description = "目标孔位" }
+"result.wells[].status" = { visibility = "agent", description = "单孔运行状态（ok / insufficient_sample / buffer_depleted / fouling_stalled / cartridge_depleted / cartridge_expired / evaporation_degraded / reagent_missing / cancelled）" }
+"result.wells[].flushed_ul" = { visibility = "agent", description = "单孔预润湿冲洗体积（微升）" }
+"result.wells[].achieved_cycles" = { visibility = "agent", description = "单孔实际完成的换液循环数" }
+"result.wells[].measured_volume_ul" = { visibility = "agent", description = "超声波或液面公开测得体积（微升）" }
+"result.wells[].permeate_removed_ul" = { visibility = "agent", description = "单孔累计跨膜滤出体积（微升）" }
+"result.wells[].buffer_added_ul" = { visibility = "agent", description = "单孔累计补入新缓冲液体积（微升）" }
+"result.wells[].estimated_exchange_fraction" = { visibility = "agent", description = "基于体积比估算的公开换液率" }
+"result.wells[].achieved_volume_factor" = { visibility = "agent", description = "浓缩操作达到的体积倍率" }
+"result.wells[].mean_flux_ul_min" = { visibility = "agent", description = "平均跨膜通量（uL/min）" }
+"result.wells[].fouling_alarm" = { visibility = "agent", description = "通量衰减或堵膜公开告警标志" }
+
+# BioXp 9600 public result fields
+"result.mode" = { visibility = "agent", description = "合成模式（dna_assembly / mrna_ivt）" }
+"result.cartridge_lot_id" = { visibility = "agent", description = "本次运行试剂卡匣批号" }
+"result.cycler_lid_locked" = { visibility = "agent", description = "运行期间热循环仪热盖是否锁紧" }
+"result.cartridge_reactions_remaining" = { visibility = "agent", description = "运行后卡匣剩余反应次数" }
+"result.wells[].target_length_bp" = { visibility = "agent", description = "DNA 组装目标长度（bp）" }
+"result.wells[].transcript_length_nt" = { visibility = "agent", description = "mRNA 转录本目标长度（nt）" }
+"result.wells[].estimated_yield_ng" = { visibility = "agent", description = "公开测得合成产率估计（ng）" }
+"result.wells[].estimated_conc_ng_ul" = { visibility = "agent", description = "公开测得产物浓度估计（ng/uL）" }
+"result.wells[].full_length_ratio" = { visibility = "agent", description = "公开全长产物比例或完整性评分" }
+"result.wells[].thermal_lid_warning" = { visibility = "agent", description = "热盖未锁紧高温蒸发公开告警" }
+"result.wells[].cartridge_warning" = { visibility = "agent", description = "试剂卡匣过期或耗尽公开告警" }
+
+[surfaces.simready_r3_evaluator]
+side = "evaluator"
+description = "Wave R3-Core 两台生物工艺仪器的评估方隐藏真值、堵膜指数、回收率与废液耗材台账"
+
+[surfaces.simready_r3_evaluator.fields]
+"hidden_meta" = { visibility = "evaluator", leak_names = [], description = "评估方隐藏元数据根容器" }
+"hidden_meta.physical_positions" = { visibility = "evaluator", leak_names = [], description = "仪器物理槽位真值映射" }
+"hidden_meta.consumable_ledger" = { visibility = "evaluator", description = "评估方耗材累计账本" }
+"hidden_meta.waste_ledger" = { visibility = "evaluator", description = "评估方内部废液与膜吸附组分账本" }
+"hidden_meta.job_ledger" = { visibility = "evaluator", description = "评估方含真值作业全量账本" }
+"hidden_meta.fouling_by_well" = { visibility = "evaluator", description = "Big Tuna 各孔隐藏累计堵膜阻力指数" }
+"hidden_meta.last_uf_truth" = { visibility = "evaluator", description = "Big Tuna 最近一次超滤各孔真值汇总" }
+"hidden_meta.last_synthesis_truth" = { visibility = "evaluator", description = "BioXp 9600 最近一次合成各孔真值汇总" }
+"truth.true_final_volume_ul" = { visibility = "evaluator", description = "超滤无噪声真实终体积" }
+"truth.true_concentration_factor" = { visibility = "evaluator", description = "超滤真实浓缩倍率" }
+"truth.true_macro_recovery" = { visibility = "evaluator", description = "大分子真实截留回收率" }
+"truth.true_small_residual_fraction" = { visibility = "evaluator", description = "小分子溶质真实残留比例" }
+"truth.true_fouling_index" = { visibility = "evaluator", description = "单孔真实堵膜指数" }
+"truth.true_yield_ng" = { visibility = "evaluator", description = "BioXp 真实无噪声合成产率" }
+"truth.true_conc_ng_ul" = { visibility = "evaluator", description = "BioXp 真实无噪声产物浓度" }
+"truth.true_full_length_ratio" = { visibility = "evaluator", description = "DNA 真实全长组装比例" }
+"truth.true_transcript_integrity" = { visibility = "evaluator", description = "mRNA 真实转录本完整性" }
+"truth.consumed_dntp_nmol" = { visibility = "evaluator", description = "DNA 组装消耗 dNTP 化学计量真值" }
+"truth.consumed_ntp_nmol" = { visibility = "evaluator", description = "mRNA IVT 消耗 NTP 化学计量真值" }
+"truth.inactivated_t7_u" = { visibility = "evaluator", description = "热失活 T7 聚合酶真值" }
+"truth.evaporated_ul" = { visibility = "evaluator", description = "热循环仪真实蒸发体积" }
+
+# Formal device base and per-asset [devices.<asset>] declarations (S3)
+[device_bases.simready_r3_device]
+[device_bases.simready_r3_device.slots]
+"device_id" = { visibility = "agent", attribute = "_device_id", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", attribute = "_asset_id", description = "目录资产标识" }
+"state" = { visibility = "agent", attribute = "_state", description = "公开运行状态（idle / running / faulted）" }
+"access_open" = { visibility = "agent", attribute = "_access_open", description = "前移门或防护罩公开开合状态" }
+"fault_code" = { visibility = "agent", attribute = "_fault_code", description = "公开故障码" }
+"public_meta" = { visibility = "agent", attribute = "_public_meta", description = "公开元数据字典" }
+"runs_completed" = { visibility = "agent", attribute = "_runs_completed", description = "累计完成运行次数" }
+"_job_receipts" = { visibility = "agent", attribute = "_job_receipts", description = "公开作业回执表" }
+"_world" = { visibility = "evaluator", attribute = "_world", leak_names = [], description = "所属 LabWorld 内部引用" }
+"_positions" = { visibility = "evaluator", attribute = "_positions", leak_names = [], description = "内部物理板位映射" }
+"_slot_caps" = { visibility = "evaluator", attribute = "_slot_caps", leak_names = [], description = "槽位能力定义" }
+"_seed" = { visibility = "evaluator", attribute = "_seed", leak_names = [], description = "内部随机种子" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", leak_names = [], description = "仪器私有随机流" }
+"_last_step_s" = { visibility = "evaluator", attribute = "_last_step_s", leak_names = [], description = "内部步进时间戳" }
+"_active_job" = { visibility = "evaluator", attribute = "_active_job", leak_names = [], description = "当前运行作业上下文" }
+"_job_counter" = { visibility = "evaluator", attribute = "_job_counter", leak_names = [], description = "内部作业自增计数器" }
+"_hidden_meta" = { visibility = "evaluator", attribute = "_hidden_meta", leak_names = [], description = "评估方隐藏元数据字典" }
+"_consumable_ledger" = { visibility = "evaluator", attribute = "_consumable_ledger", description = "评估方耗材真值账本" }
+"_job_ledger" = { visibility = "evaluator", attribute = "_job_ledger", description = "评估方含真值作业账本" }
+"_waste_volume_ul" = { visibility = "evaluator", attribute = "_waste_volume_ul", description = "评估方废液累计体积" }
+"_waste_dye_nmol" = { visibility = "evaluator", attribute = "_waste_dye_nmol", description = "评估方废液累计染料" }
+"_waste_components" = { visibility = "evaluator", attribute = "_waste_components", description = "评估方废液累计组分" }
+"_waste_events" = { visibility = "evaluator", attribute = "_waste_events", description = "评估方废液事件流水" }
+[device_bases.simready_r3_device.outputs]
+"ok" = { visibility = "agent", description = "命令或作业执行成功标志" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"op" = { visibility = "agent", description = "公开操作名" }
+"status" = { visibility = "agent", description = "作业状态" }
+"started_s" = { visibility = "agent", description = "开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "名义预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "实际耗时（秒）" }
+"result" = { visibility = "agent", description = "公开结果摘要" }
+"error" = { visibility = "agent", description = "公开错误标识" }
+[device_bases.simready_r3_device.faults]
+"NotFaulted" = { visibility = "evaluator", homonyms = ["cli_describe:result.faults.NotFaulted"], description = "设备无活动故障时拒绝恢复操作的故障码" }
+"InterlockOpen" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "前移门或前防护罩未关闭时拒绝启动生物工艺作业的互锁故障码" }
+"InterlockClosed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "前移门或前防护罩关闭时拒绝装卸 SBS 载具的互锁故障码" }
+"NoCarrierSeated" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "必需板位未就位 SBS 微孔板载具的故障码" }
+"IncompatibleCarrierFormat" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "载具格式不符合 ANSI/SLAS SBS 96 孔板规范的故障码" }
+"WrongFormat" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "目标槽位拒绝不兼容载具格式的故障码" }
+"InvalidParameter" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "超滤膜档位、压力、转速、片段长度或体积参数越界故障码" }
+"DeviceBusy" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**", "result.commands.set.schema.faults.DeviceBusy"], description = "仪器存在活动运行作业时拒绝新作业的故障码" }
+"DeviceFaulted" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "仪器处于故障态需先调用 recover 的故障码" }
+
+[devices.unchained_big_tuna]
+description = "Unchained Labs Big Tuna 96-well positive-pressure MWCO ultrafiltration and buffer exchange system (Wave R3)"
+bases = ["simready_r3_device"]
+classes = ["WorldBigTunaAdapter"]
+[devices.unchained_big_tuna.slots]
+"_mwco_kda" = { visibility = "agent", attribute = "_mwco_kda", description = "当前配置超滤膜截留分子量档位（kDa）" }
+"_membrane_prewet" = { visibility = "agent", attribute = "_membrane_prewet", description = "超滤膜预润湿公开状态" }
+"_chamber_sealed" = { visibility = "agent", attribute = "_chamber_sealed", description = "正压滤室密封盖状态" }
+"_fouling_by_well" = { visibility = "evaluator", attribute = "_fouling_by_well", description = "评估方各孔累计堵膜阻力指数" }
+"_unprewet_binding_applied" = { visibility = "evaluator", attribute = "_unprewet_binding_applied", description = "评估方各孔干膜首次吸附标记集合" }
+"_last_filter_carrier_id" = { visibility = "evaluator", attribute = "_last_filter_carrier_id", leak_names = [], description = "评估方上次装载滤板载具标识" }
+"_last_uf_truth" = { visibility = "evaluator", attribute = "_last_uf_truth", description = "评估方最近一次超滤逐孔真值" }
+[devices.unchained_big_tuna.capabilities]
+"mwco_ultrafiltration" = { visibility = "agent", actions = ["set_membrane_mwco", "prewet_membrane", "run_buffer_exchange", "concentrate_wells"], description = "Positive-pressure MWCO ultrafiltration sieving and Darcy fouling physics" }
+"buffer_exchange" = { visibility = "agent", actions = ["prewet_membrane", "run_buffer_exchange"], description = "Multi-cycle automated 96-well diafiltration buffer exchange" }
+"sample_concentration" = { visibility = "agent", actions = ["concentrate_wells"], description = "Automated 96-well ultrafiltration concentration" }
+
+[devices.telesis_bioxp_9600]
+description = "Telesis Bio BioXp 9600 automated 96-well DNA assembly and mRNA IVT synthesis workstation (Wave R3)"
+bases = ["simready_r3_device"]
+classes = ["WorldBioXp9600Adapter"]
+[devices.telesis_bioxp_9600.slots]
+"_cycler_lid_locked" = { visibility = "agent", attribute = "_cycler_lid_locked", description = "内嵌热循环仪热盖锁紧公开状态" }
+"_cartridge_lot_id" = { visibility = "agent", attribute = "_cartridge_lot_id", description = "当前装载试剂卡匣批号" }
+"_cartridge_expiry_s" = { visibility = "agent", attribute = "_cartridge_expiry_s", description = "当前装载试剂卡匣有效期时间戳（秒）" }
+"_cartridge_reactions_remaining" = { visibility = "agent", attribute = "_cartridge_reactions_remaining", description = "当前试剂卡匣剩余反应配额" }
+"_last_synthesis_truth" = { visibility = "evaluator", attribute = "_last_synthesis_truth", description = "评估方最近一次合成逐孔真值" }
+[devices.telesis_bioxp_9600.capabilities]
+"dna_assembly" = { visibility = "agent", actions = ["lock_cycler_lid", "unlock_cycler_lid", "configure_cartridge_lot", "synthesize_dna"], description = "Automated 96-well DNA fragment assembly" }
+"mrna_ivt_synthesis" = { visibility = "agent", actions = ["lock_cycler_lid", "unlock_cycler_lid", "configure_cartridge_lot", "synthesize_mrna"], description = "Automated 96-well mRNA in vitro transcription" }

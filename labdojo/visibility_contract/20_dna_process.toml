@@ -1,0 +1,8 @@
+# CFX 的公开回执复用 17_cli.toml，设备内部属性由 05_device_types.toml 的 qpcr_cycler 条目登记。
+[surfaces.dna_core_stock_configuration]
+side = "evaluator"
+description = "DNA 核心开发场景中交给 CLI 站点 configure 的隐藏储液组分"
+
+[surfaces.dna_core_stock_configuration.fields]
+"stock_components" = { visibility = "evaluator", description = "按储液名索引的组分配置" }
+"stock_components.{stock}" = { visibility = "evaluator", open = true, leak_names = [], description = "仿真组分、含量和属性" }

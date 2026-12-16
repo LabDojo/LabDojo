@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "device": "telesis-bioxp-9600",
+  "display_name": "Telesis Bioxp 9600",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "front_hood_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.08
+      ],
+      "home": 0.0
+    },
+    "tip_drawer_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.34
+      ],
+      "home": 0.0
+    },
+    "gantry_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.4,
+        0.4
+      ],
+      "home": 0.0
+    },
+    "gantry_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.21,
+        0.21
+      ],
+      "home": 0.0
+    },
+    "gantry_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.145,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "pipette_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.036
+      ],
+      "home": 0.0
+    },
+    "cycler_lid_joint": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.48
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "instrument_origin"
+  ]
+}

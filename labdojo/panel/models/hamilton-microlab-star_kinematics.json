@@ -1,0 +1,689 @@
+{
+  "schema_version": "1.0.0",
+  "device": "hamilton-microlab-star",
+  "display_name": "Hamilton Microlab Star",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "front_cover_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.48
+      ],
+      "home": 0.0
+    },
+    "cover_interlock_pin_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.012
+      ],
+      "home": 0.0
+    },
+    "autoload_carriage_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -1.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "autoload_hook_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.21,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "active_plate_carrier_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.21,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "gantry_x_arm_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.54,
+        0.52
+      ],
+      "home": 0.0
+    },
+    "ch1_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "ch1_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "ch1_oring_expand_L": {
+      "type": "slide",
+      "role": "coupled",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.0014,
+        0.0024
+      ],
+      "home": 0.0
+    },
+    "ch1_oring_expand_R": {
+      "type": "slide",
+      "role": "coupled",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.0014,
+        0.0024
+      ],
+      "home": 0.0
+    },
+    "ch1_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.06
+      ],
+      "home": 0.0
+    },
+    "ch1_core_sleeve_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.01,
+        0.006
+      ],
+      "home": 0.0
+    },
+    "ch2_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "ch2_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "ch2_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.06
+      ],
+      "home": 0.0
+    },
+    "ch2_core_sleeve_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.01,
+        0.006
+      ],
+      "home": 0.0
+    },
+    "ch3_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "ch3_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "ch3_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.06
+      ],
+      "home": 0.0
+    },
+    "ch3_core_sleeve_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.01,
+        0.006
+      ],
+      "home": 0.0
+    },
+    "ch4_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "ch4_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "ch4_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.06
+      ],
+      "home": 0.0
+    },
+    "ch4_core_sleeve_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.01,
+        0.006
+      ],
+      "home": 0.0
+    },
+    "ch5_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "ch5_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "ch5_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.06
+      ],
+      "home": 0.0
+    },
+    "ch5_core_sleeve_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.01,
+        0.006
+      ],
+      "home": 0.0
+    },
+    "ch6_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "ch6_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "ch6_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.06
+      ],
+      "home": 0.0
+    },
+    "ch6_core_sleeve_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.01,
+        0.006
+      ],
+      "home": 0.0
+    },
+    "ch7_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "ch7_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "ch7_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.06
+      ],
+      "home": 0.0
+    },
+    "ch7_core_sleeve_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.01,
+        0.006
+      ],
+      "home": 0.0
+    },
+    "ch8_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "ch8_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.215,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "ch8_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.06
+      ],
+      "home": 0.0
+    },
+    "ch8_core_sleeve_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.01,
+        0.006
+      ],
+      "home": 0.0
+    },
+    "mph96_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.14
+      ],
+      "home": 0.0
+    },
+    "mph96_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.175,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "mph96_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.045
+      ],
+      "home": 0.0
+    },
+    "iswap_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.18,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "iswap_shoulder_joint": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -1.5708,
+        1.5708
+      ],
+      "home": 0.0
+    },
+    "iswap_wrist_joint": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -1.5708,
+        1.5708
+      ],
+      "home": 0.0
+    },
+    "iswap_jaw_left_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.015,
+        0.015
+      ],
+      "home": 0.0
+    },
+    "iswap_jaw_right_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.015,
+        0.015
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "site_waste_bin_sensor",
+    "site_ch1_oring_L",
+    "site_ch1_oring_R",
+    "site_ch1_axial_seat"
+  ]
+}

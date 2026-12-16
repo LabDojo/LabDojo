@@ -1,0 +1,30 @@
+[surfaces.cli_external_actuator_reconciliation]
+side = "evaluator"
+description = "外部执行器逐笔对账和状态同步记录"
+
+[surfaces.cli_external_actuator_reconciliation.fields]
+"reconciliation" = { visibility = "evaluator", description = "当前请求的实账对账结果" }
+"reconciliation.expected_ul" = { visibility = "evaluator", description = "本次虚拟排液量" }
+"reconciliation.observed_ul" = { visibility = "evaluator", description = "本次外部实测排液量" }
+"reconciliation.delta_ul" = { visibility = "evaluator", description = "实测排液量减虚拟排液量" }
+"reconciliation.tips_used" = { visibility = "evaluator", leak_names = [], description = "本次外部耗头数" }
+"reconciliation.expected_tips" = { visibility = "evaluator", description = "本次虚拟耗头数" }
+"reconciliation.within_tolerance" = { visibility = "evaluator", homonyms = ["cli_cancel:result.positions[].within_tolerance", "cli_result:result.positions[].within_tolerance", "compound_command:result.positions[].within_tolerance", "compound_command:job.result.positions[].within_tolerance", "compound_error:job.result.positions[].within_tolerance", "compound_protocol:result.positions[].within_tolerance"], description = "实测体积在容差内" }
+"reconciliation.matched" = { visibility = "evaluator", leak_names = [], description = "体积、耗头和目标均对账成功" }
+"reconciliation.actual_dispensed_ul" = { visibility = "evaluator", description = "回调报告的排液量" }
+"reconciliation.actual_stock_ul" = { visibility = "evaluator", description = "回调报告的储液余量" }
+"reconciliation.stock_drawn_ul" = { visibility = "evaluator", description = "回调报告的本次储液扣减" }
+"reconciliation.tip_ul" = { visibility = "evaluator", description = "回调报告的枪头余液" }
+"reconciliation.waste_ul" = { visibility = "evaluator", description = "回调报告的本次弃液量" }
+"reconciliation.executor_handle" = { visibility = "evaluator", description = "执行器回执内部句柄" }
+"reconciliation.correlation_key" = { visibility = "evaluator", description = "请求与实账之间的关联键" }
+"reconciliation.transport_token" = { visibility = "evaluator", description = "保留的内部传输令牌" }
+"reconciliation.transport_kind" = { visibility = "evaluator", description = "未取得实账回执的内部异常类型" }
+"reconciliation.plate_id" = { visibility = "evaluator", leak_names = [], description = "实账载具 ID" }
+"reconciliation.well" = { visibility = "evaluator", leak_names = [], description = "实账目标孔" }
+"reconciliation.stage" = { visibility = "evaluator", leak_names = [], description = "执行阶段或同步状态" }
+
+[session.slots]
+"_actuator_station" = { visibility = "evaluator", description = "外部执行器会话级站点登记" }
+"_actuator_device" = { visibility = "evaluator", description = "绑定外部执行器的设备 ID" }
+"reconciliation" = { visibility = "evaluator", leak_names = [], description = "外部执行器与虚拟账本的对账适配器" }

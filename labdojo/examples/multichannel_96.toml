@@ -1,0 +1,50 @@
+schema_version = 1
+id = "dye-imaging-qc"
+
+# One prefilled plate. Transfers use simulated travel times in seconds.
+[devices]
+flex = { asset = "liquid_handler_96", position_m = [-0.48, 0.0, 0.0], parameters = { full_tip_racks = 2 } }
+reader = { asset = "absorbance_reader", position_m = [0.51, 0.0, 0.0], parameters = { seconds_per_read = 5.0, noise_sd_od = 0.001 } }
+imager = { asset = "rgb_imager", position_m = [1.1, 0.0, 0.0] }
+shaker = { asset = "plate_shaker", position_m = [1.7, 0.0, 0.0] }
+arm = { asset = "plate_mover", position_m = [0.6, 0.0, 0.8] }
+
+[ports]
+"flex.destination" = { device = "flex", asset_port = "destination", position_m = [0.13, 0.17, 0.21] }
+"reader.tray" = { device = "reader", asset_port = "tray", position_m = [-0.105, 0.066, 0.36726] }
+"imager.nest" = { device = "imager", asset_port = "nest", position_m = [0.141, 0.313, 0.035] }
+"shaker.nest" = { device = "shaker", asset_port = "nest", position_m = [0.0, 0.0482, 0.0] }
+
+[[routes]]
+source = "flex.destination"
+target = "reader.tray"
+mover = "arm"
+duration_s = 6.0
+
+[[routes]]
+source = "reader.tray"
+target = "imager.nest"
+mover = "arm"
+duration_s = 4.0
+waypoints_m = [[0.405, 0.52, 0.36726], [1.241, 0.52, 0.035]]
+
+[[routes]]
+source = "imager.nest"
+target = "reader.tray"
+mover = "arm"
+duration_s = 4.0
+waypoints_m = [[1.241, 0.52, 0.035], [0.405, 0.52, 0.36726]]
+
+[[routes]]
+source = "imager.nest"
+target = "shaker.nest"
+mover = "arm"
+duration_s = 4.0
+waypoints_m = [[1.241, 0.52, 0.035], [1.70, 0.52, 0.0]]
+
+[[routes]]
+source = "shaker.nest"
+target = "imager.nest"
+mover = "arm"
+duration_s = 4.0
+waypoints_m = [[1.70, 0.52, 0.0], [1.241, 0.52, 0.035]]

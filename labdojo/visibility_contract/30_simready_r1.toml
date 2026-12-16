@@ -1,0 +1,280 @@
+# Formal visibility contract for Wave R1 SimReady SBS instruments (10 assets):
+# hamilton_microlab_star, beckman_biomek_i5_i7, tecan_fluent_evo, integra_viaflo_96,
+# spt_dragonfly_discovery, spt_mosquito_hv, agilent_vspin_centrifuge,
+# bionex_hig_centrifuge, thermo_cytomat_incubator, and inheco_scila_odtc_thermoshake.
+
+[surfaces.simready_r1_public]
+side = "agent"
+description = "Wave R1 十台 SimReady SBS 仪器的公开 inspect 状态与作业回执字段"
+
+[surfaces.simready_r1_public.fields]
+# Common inspect() fields across all 10 adapters
+"device_id" = { visibility = "agent", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", description = "仪器资产类型标识" }
+"label" = { visibility = "agent", description = "仪器公开名称" }
+"state" = { visibility = "agent", description = "仪器运行状态（idle / running / faulted）" }
+"attached" = { visibility = "agent", description = "是否已挂载到 LabWorld" }
+"world_id" = { visibility = "agent", description = "所属 LabWorld 标识" }
+"slot_count" = { visibility = "agent", description = "仪器 SBS 板位总数" }
+"slot_names" = { visibility = "agent", description = "仪器公开 SBS 板位名称列表" }
+"slot_names[]" = { visibility = "agent", description = "仪器公开 SBS 板位名称" }
+"accepted_formats" = { visibility = "agent", description = "仪器公开支持的载具格式列表" }
+"accepted_formats[]" = { visibility = "agent", description = "仪器公开支持的载具格式" }
+"shield_open" = { visibility = "agent", description = "移液与分液工作站前安全护罩开合状态" }
+"door_open" = { visibility = "agent", description = "离心机、培养箱与热控模块仓门开合状态" }
+"confirmed_positions" = { visibility = "agent", open = true, description = "各板位当前已确认在位载具 ID 映射" }
+"occupied_positions" = { visibility = "agent", open = true, description = "非空板位当前在位载具 ID 映射" }
+"active_job_id" = { visibility = "agent", description = "当前正在执行的作业 ID" }
+"fault_code" = { visibility = "agent", description = "仪器公开故障码" }
+"next_public_deadline_s" = { visibility = "agent", description = "当前作业公开预计完成时刻（秒）" }
+"public_meta" = { visibility = "agent", open = true, description = "仪器公开扩展元数据" }
+
+# Liquid handler public inspect() fields (6 assets)
+"dispense_mechanism" = { visibility = "agent", description = "液体驱动机制（air_displacement / positive_displacement）" }
+"channels" = { visibility = "agent", description = "移液头或分液头并发通道数" }
+"volume_range_ul" = { visibility = "agent", description = "单次合法移液或分液体积范围（uL）" }
+"volume_range_ul[]" = { visibility = "agent", description = "体积范围边界值（uL）" }
+"consumable_kind" = { visibility = "agent", description = "对应吸头、正排量注射器或卷带耗材类型标识" }
+"consumables_used_total" = { visibility = "agent", description = "累计消耗吸头、注射器或卷带针数" }
+"consumable_remaining" = { visibility = "agent", description = "已声明有限耗材剩余数量" }
+"batches_completed" = { visibility = "agent", description = "累计完成批量移液次数" }
+"transfers_completed" = { visibility = "agent", description = "累计完成单孔移液转移次数" }
+
+# Centrifuge public inspect() fields (2 assets: VSpin & HiG)
+"max_rcf_g" = { visibility = "agent", description = "离心机转子最大允许相对离心力（g）" }
+"rcf_range_g" = { visibility = "agent", description = "离心机合法相对离心力范围（g）" }
+"rcf_range_g[]" = { visibility = "agent", description = "相对离心力边界值（g）" }
+"runs_completed" = { visibility = "agent", description = "累计正常完成的离心次数" }
+"imbalance_faults" = { visibility = "agent", description = "累计检测到的运行期失衡故障次数" }
+
+# Cytomat incubator public inspect() fields
+"setpoint_temperature_c" = { visibility = "agent", description = "培养箱温度设定值（C）" }
+"setpoint_co2_pct" = { visibility = "agent", description = "培养箱 CO2 体积分数设定值（%）" }
+"setpoint_relative_humidity" = { visibility = "agent", description = "培养箱相对湿度设定值（0 至 1）" }
+"chamber_temperature_c" = { visibility = "agent", description = "培养箱当前公开腔体温度读数（C）" }
+"chamber_relative_humidity" = { visibility = "agent", description = "培养箱当前公开腔体相对湿度读数（0 至 1）" }
+"incubations_completed" = { visibility = "agent", description = "累计完成定时培养次数" }
+
+# INHECO SCILA + ODTC + ThermoShake public inspect() fields
+"odtc_lid_closed" = { visibility = "agent", description = "ODTC 96 孔热循环模块电动热盖闭合状态" }
+"odtc_lid_temperature_c" = { visibility = "agent", description = "ODTC 电动热盖设定温度（C）" }
+"odtc_block_temperature_c" = { visibility = "agent", description = "ODTC 金属块当前公开温度（C）" }
+"thermoshake_temperature_c" = { visibility = "agent", description = "ThermoShake 振荡台当前公开温度（C）" }
+"thermoshake_rpm" = { visibility = "agent", description = "ThermoShake 当前轨道振荡转速（rpm）" }
+"scila_temperature_c" = { visibility = "agent", description = "SCILA 静音培养模块设定温度（C）" }
+"scila_relative_humidity" = { visibility = "agent", description = "SCILA 静音培养模块设定相对湿度" }
+"cycles_completed" = { visibility = "agent", description = "ODTC 累计完成热循环次数" }
+"shakes_completed" = { visibility = "agent", description = "ThermoShake 累计完成振荡重悬次数" }
+
+# Common job receipt fields
+"ok" = { visibility = "agent", description = "作业是否成功完成" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"op" = { visibility = "agent", description = "执行的公开操作名称" }
+"status" = { visibility = "agent", description = "作业状态（running / completed / failed / cancelled）" }
+"started_s" = { visibility = "agent", description = "作业开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "作业公开预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "作业实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "作业实际耗时（秒）" }
+"parameters" = { visibility = "agent", open = true, description = "作业公开输入参数" }
+"error" = { visibility = "agent", description = "公开错误或故障码" }
+"result" = { visibility = "agent", description = "作业公开结果对象" }
+
+# Job result fields across all 10 adapters
+"result.op" = { visibility = "agent", description = "作业操作名称" }
+"result.mechanism" = { visibility = "agent", description = "移液机制（air_displacement / positive_displacement）" }
+"result.channels" = { visibility = "agent", description = "并发通道数" }
+"result.waves" = { visibility = "agent", description = "移液波次数" }
+"result.transfer_count" = { visibility = "agent", description = "批量转移总次数" }
+"result.total_commanded_ul" = { visibility = "agent", description = "名义指令移液总体积（uL）" }
+"result.liquid_class" = { visibility = "agent", description = "名义液体类别" }
+"result.tip_policy" = { visibility = "agent", description = "吸头或注射器复用策略（new / reuse）" }
+"result.consumable_kind" = { visibility = "agent", description = "耗材类型标识" }
+"result.consumables_used" = { visibility = "agent", description = "本批次消耗耗材数量" }
+"result.batch_receipt" = { visibility = "agent", open = true, description = "批量移液公开名义回执" }
+"result.rcf_g" = { visibility = "agent", description = "设定相对离心力（g）" }
+"result.duration_s" = { visibility = "agent", description = "运行耗时（秒）" }
+"result.temperature_c" = { visibility = "agent", description = "运行设定温度（C）" }
+"result.buckets_spun" = { visibility = "agent", description = "参与离心的双篮板位名称列表" }
+"result.buckets_spun[]" = { visibility = "agent", description = "参与离心的吊篮名称" }
+"result.aborted_on_imbalance" = { visibility = "agent", description = "是否因加速期失衡中止" }
+"result.chamber_temperature_c" = { visibility = "agent", description = "培养结束时腔体温度（C）" }
+"result.chamber_relative_humidity" = { visibility = "agent", description = "培养结束时腔体相对湿度" }
+"result.door_open_warning" = { visibility = "agent", description = "运行期间仓门处于开启状态的公开告警" }
+"result.block_temperature_c" = { visibility = "agent", description = "ODTC 金属块目标温度（C）" }
+"result.cycles" = { visibility = "agent", description = "ODTC 运行循环数" }
+"result.odtc_lid_closed" = { visibility = "agent", description = "ODTC 电动热盖闭合状态" }
+"result.heated_lid_engaged" = { visibility = "agent", description = "ODTC 热盖是否处于压紧且加热到位状态" }
+"result.rpm" = { visibility = "agent", description = "ThermoShake 设定振荡转速（rpm）" }
+"result.shaking_accel_m_s2" = { visibility = "agent", description = "ThermoShake 轨道加速度（m/s^2）" }
+"result.cancelled" = { visibility = "agent", description = "作业是否被提前取消" }
+
+[surfaces.simready_r1_evaluator]
+side = "evaluator"
+description = "Wave R1 十台 SimReady SBS 仪器的评估方隐藏真值、机器偏差参数、耗材与废液账本及陷阱真值统计"
+
+[surfaces.simready_r1_evaluator.fields]
+"hidden_meta" = { visibility = "evaluator", leak_names = [], description = "评估方隐藏元数据根容器" }
+"hidden_meta.physical_positions" = { visibility = "evaluator", leak_names = [], description = "仪器物理槽位真值映射" }
+"hidden_meta.consumable_ledger" = { visibility = "evaluator", description = "评估方吸头、注射器与卷带耗材累计账本" }
+"hidden_meta.waste_ledger" = { visibility = "evaluator", description = "评估方挂壁液膜与丢弃废液组分账本" }
+"hidden_meta.job_ledger" = { visibility = "evaluator", description = "评估方含真值作业全量账本" }
+"hidden_meta.machine_params" = { visibility = "evaluator", description = "移液器隐藏系统偏差、随机噪声与高黏度滞后参数" }
+"hidden_meta.max_imbalance_g" = { visibility = "evaluator", description = "离心机双篮允许最大隐藏质量失衡容差（g）" }
+"hidden_meta.last_imbalance_mass_g" = { visibility = "evaluator", description = "离心机最近一次双篮真实液重失衡差值（g）" }
+"hidden_meta.door_open_total_s" = { visibility = "evaluator", description = "Cytomat 培养箱累计开门漂移总时长（秒）" }
+"hidden_meta.unsealed_odtc_runs" = { visibility = "evaluator", description = "ODTC 热盖未合或未升温到位的高温运行次数" }
+"truth.total_aspirated_ul" = { visibility = "evaluator", description = "批量移液实际吸取总液量真值（uL）" }
+"truth.total_delivered_ul" = { visibility = "evaluator", description = "批量移液实际交付总液量真值（uL）" }
+"truth.total_waste_ul" = { visibility = "evaluator", description = "批量移液挂壁与弃头废液总量真值（uL）" }
+"truth.total_overflow_ul" = { visibility = "evaluator", description = "批量移液溢出总量真值（uL）" }
+"truth.step_truths" = { visibility = "evaluator", description = "单步移液真实误差与液膜残留明细" }
+"truth.imbalance_mass_g" = { visibility = "evaluator", description = "离心加速期测得的双篮隐藏质量差真值（g）" }
+"truth.effective_temp_c" = { visibility = "evaluator", description = "培养或热控运行期施加到时钟的真实有效温度（C）" }
+"truth.effective_rh" = { visibility = "evaluator", description = "培养或热控运行期施加到时钟的真实有效相对湿度" }
+"truth.resuspension_efficiency" = { visibility = "evaluator", description = "ThermoShake 振荡重悬实际颗粒均匀化效率真值" }
+
+# Formal device base and per-asset [devices.<asset>] declarations (S3)
+[device_bases.simready_r1_device]
+[device_bases.simready_r1_device.slots]
+"device_id" = { visibility = "agent", attribute = "_device_id", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", attribute = "_asset_id", description = "目录资产标识" }
+"label" = { visibility = "agent", attribute = "_label", description = "公开名称" }
+"state" = { visibility = "agent", attribute = "_state", description = "公开运行状态（idle / running / faulted）" }
+"access_open" = { visibility = "agent", attribute = "_access_open", description = "前护罩或仓门公开开合状态" }
+"fault_code" = { visibility = "agent", attribute = "_fault_code", description = "公开故障码" }
+"public_meta" = { visibility = "agent", attribute = "_public_meta", description = "公开元数据字典" }
+"public_jobs" = { visibility = "agent", attribute = "_public_jobs", description = "公开作业回执表" }
+"_world" = { visibility = "evaluator", attribute = "_world", leak_names = [], description = "所属 LabWorld 内部引用" }
+"_positions" = { visibility = "evaluator", attribute = "_positions", leak_names = [], description = "内部物理槽位映射" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", leak_names = [], description = "仪器私有随机流" }
+"_hidden_meta" = { visibility = "evaluator", attribute = "_hidden_meta", leak_names = [], description = "评估方隐藏元数据字典" }
+"_consumable_ledger" = { visibility = "evaluator", attribute = "_consumable_ledger", description = "评估方耗材真值账本" }
+"_waste_ledger" = { visibility = "evaluator", attribute = "_waste_ledger", description = "评估方废液真值账本" }
+"_truth_jobs" = { visibility = "evaluator", attribute = "_truth_jobs", description = "评估方含真值作业账本" }
+"_armed_fault" = { visibility = "evaluator", attribute = "_armed_fault", leak_names = [], description = "宿主预设故障码" }
+[device_bases.simready_r1_device.outputs]
+"ok" = { visibility = "agent", description = "命令或作业执行成功标志" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"op" = { visibility = "agent", description = "公开操作名" }
+"status" = { visibility = "agent", description = "作业状态" }
+"started_s" = { visibility = "agent", description = "开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "名义预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "实际耗时（秒）" }
+"result" = { visibility = "agent", description = "公开结果摘要" }
+"error" = { visibility = "agent", description = "公开错误标识" }
+[device_bases.simready_r1_device.faults]
+"NotFaulted" = { visibility = "evaluator", homonyms = ["cli_describe:result.faults.NotFaulted"], description = "设备无活动故障时拒绝恢复操作的故障码" }
+"DeviceBusy" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**", "result.commands.set.schema.faults.DeviceBusy"], description = "仪器存在活动运行作业时拒绝新作业的故障码" }
+"DeviceFaulted" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "仪器处于故障态需先调用 recover 的故障码" }
+
+[device_bases.simready_r1_liquid]
+[device_bases.simready_r1_liquid.slots]
+"_machine_params" = { visibility = "evaluator", attribute = "_machine_params", description = "移液器隐藏系统偏差、随机误差与黏度滞后参数" }
+"_consumables_used" = { visibility = "agent", attribute = "_consumables_used", description = "公开累计消耗耗材计数" }
+"_consumable_capacity" = { visibility = "agent", attribute = "_consumable_capacity", description = "公开耗材容量上限" }
+[device_bases.simready_r1_liquid.faults]
+"InvalidParameter" = { visibility = "evaluator", homonyms = ["cli_describe:result.faults.InvalidParameter"], description = "公开手册列出的无效参数故障码" }
+"DoorOpen" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "移液与分液工作站前安全护罩未关闭时拒绝启动的互锁故障码" }
+"SlotEmpty" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "移液台面目标板位未就位 SBS 微孔板的故障码" }
+"ConsumableExhausted" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "吸头、正排量注射器或卷带耗材余量耗尽故障码" }
+
+[device_bases.simready_r1_centrifuge]
+[device_bases.simready_r1_centrifuge.slots]
+"_max_imbalance_g" = { visibility = "evaluator", attribute = "_max_imbalance_g", description = "离心机隐藏双篮最大允许质量差（g）" }
+"_last_imbalance_g" = { visibility = "evaluator", attribute = "_last_imbalance_g", description = "最近一次双篮真实液重差值（g）" }
+[device_bases.simready_r1_centrifuge.faults]
+"InvalidParameter" = { visibility = "evaluator", homonyms = ["cli_describe:result.faults.InvalidParameter"], description = "公开手册列出的无效参数故障码" }
+"rotor_imbalance" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:result.faults.rotor_imbalance"], description = "运行期加速度计检测到的双篮隐藏质量失衡故障" }
+"DoorOpen" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "离心机舱门未关闭时拒绝启动的互锁故障码" }
+"SlotEmpty" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "离心机双篮未装入微孔板的故障码" }
+"ImbalanceInterlock" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "离心机对侧吊篮缺少配平微孔板的互锁故障码" }
+
+[devices.hamilton_microlab_star]
+description = "Hamilton Microlab STAR automated multi-channel SBS microplate liquid handling workstation (Wave R1)"
+bases = ["simready_r1_device", "simready_r1_liquid"]
+classes = ["WorldHamiltonMicrolabStarAdapter"]
+[devices.hamilton_microlab_star.capabilities]
+"transfer_batch" = { visibility = "agent", actions = ["transfer_batch"], description = "CO-RE 96/8-channel air-displacement batch liquid transfer" }
+"air_displacement_pipetting" = { visibility = "agent", actions = ["transfer_batch"], description = "Air-displacement pipetting across 0.5 to 1000 uL" }
+
+[devices.beckman_biomek_i5_i7]
+description = "Beckman Coulter Biomek i5/i7 dual-pod SBS microplate liquid handling workstation (Wave R1)"
+bases = ["simready_r1_device", "simready_r1_liquid"]
+classes = ["WorldBeckmanBiomekI5I7Adapter"]
+[devices.beckman_biomek_i5_i7.capabilities]
+"transfer_batch" = { visibility = "agent", actions = ["transfer_batch"], description = "Span-8 and 96/384 multichannel air-displacement batch liquid transfer" }
+"air_displacement_pipetting" = { visibility = "agent", actions = ["transfer_batch"], description = "Air-displacement pipetting across 0.5 to 1000 uL" }
+
+[devices.tecan_fluent_evo]
+description = "Tecan Fluent / Freedom EVO multi-arm SBS microplate liquid handling workstation (Wave R1)"
+bases = ["simready_r1_device", "simready_r1_liquid"]
+classes = ["WorldTecanFluentEvoAdapter"]
+[devices.tecan_fluent_evo.capabilities]
+"transfer_batch" = { visibility = "agent", actions = ["transfer_batch"], description = "FCA 8-channel and MCA 96/384 air-displacement batch liquid transfer" }
+"air_displacement_pipetting" = { visibility = "agent", actions = ["transfer_batch"], description = "Air-displacement pipetting across 0.5 to 1000 uL" }
+
+[devices.integra_viaflo_96]
+description = "INTEGRA VIAFLO 96 synchronous 96-channel electronic SBS microplate pipette (Wave R1)"
+bases = ["simready_r1_device", "simready_r1_liquid"]
+classes = ["WorldIntegraViaflo96Adapter"]
+[devices.integra_viaflo_96.capabilities]
+"transfer_batch" = { visibility = "agent", actions = ["transfer_batch"], description = "96-channel synchronous GripTip air-displacement batch liquid transfer" }
+"air_displacement_pipetting" = { visibility = "agent", actions = ["transfer_batch"], description = "Air-displacement pipetting across 0.5 to 1250 uL" }
+
+[devices.spt_dragonfly_discovery]
+description = "SPT Labtech dragonfly discovery 10-channel positive-displacement non-contact dispenser (Wave R1)"
+bases = ["simready_r1_device", "simready_r1_liquid"]
+classes = ["WorldSptDragonflyDiscoveryAdapter"]
+[devices.spt_dragonfly_discovery.capabilities]
+"transfer_batch" = { visibility = "agent", actions = ["transfer_batch"], description = "10-channel positive-displacement syringe batch dispensing" }
+"positive_displacement_dispensing" = { visibility = "agent", actions = ["transfer_batch"], description = "Zero air-cushion positive-displacement dispensing across 0.2 to 4000 uL" }
+
+[devices.spt_mosquito_hv]
+description = "SPT Labtech mosquito HV 16-channel continuous spool positive-displacement liquid handler (Wave R1)"
+bases = ["simready_r1_device", "simready_r1_liquid"]
+classes = ["WorldSptMosquitoHvAdapter"]
+[devices.spt_mosquito_hv.capabilities]
+"transfer_batch" = { visibility = "agent", actions = ["transfer_batch"], description = "16-channel spool-tip positive-displacement low-volume transfer" }
+"positive_displacement_dispensing" = { visibility = "agent", actions = ["transfer_batch"], description = "Zero air-cushion positive-displacement pipetting across 0.5 to 5.0 uL" }
+
+[devices.agilent_vspin_centrifuge]
+description = "Agilent VSpin dual-bucket automated SBS microplate centrifuge up to 3120 g (Wave R1)"
+bases = ["simready_r1_device", "simready_r1_centrifuge"]
+classes = ["WorldAgilentVspinCentrifugeAdapter"]
+[devices.agilent_vspin_centrifuge.capabilities]
+"spin" = { visibility = "agent", actions = ["start_spin"], description = "Balanced dual-bucket microplate centrifugation up to 3120 g" }
+
+[devices.bionex_hig_centrifuge]
+description = "BioNex HiG dual-bucket automated high-G SBS microplate centrifuge up to 5000 g (Wave R1)"
+bases = ["simready_r1_device", "simready_r1_centrifuge"]
+classes = ["WorldBionexHigCentrifugeAdapter"]
+[devices.bionex_hig_centrifuge.capabilities]
+"spin" = { visibility = "agent", actions = ["start_spin"], description = "Balanced dual-bucket high-G microplate centrifugation up to 5000 g" }
+
+[devices.thermo_cytomat_incubator]
+description = "Thermo Scientific Cytomat automated 6-slot CO2 carousel incubator (Wave R1)"
+bases = ["simready_r1_device"]
+classes = ["WorldThermoCytomatIncubatorAdapter"]
+[devices.thermo_cytomat_incubator.slots]
+"_door_open_since_s" = { visibility = "evaluator", attribute = "_door_open_since_s", description = "转运门最近一次开启时刻（评估方漂移计时）" }
+"_door_open_total_s" = { visibility = "evaluator", attribute = "_door_open_total_s", description = "转运门累计开启漂移总时长（秒）" }
+[devices.thermo_cytomat_incubator.capabilities]
+"incubate" = { visibility = "agent", actions = ["start_incubation"], description = "Timed climate-controlled SBS incubation coupled to CultureClockHook" }
+"environment_control" = { visibility = "agent", actions = ["set_environment"], description = "Chamber temperature, CO2, and relative humidity setpoint control" }
+[devices.thermo_cytomat_incubator.faults]
+"InvalidParameter" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "培养箱温度、CO2、相对湿度或时长参数越界故障码" }
+
+[devices.inheco_scila_odtc_thermoshake]
+description = "INHECO SCILA incubator, ODTC 96 thermal cycler, and ThermoShake SBS suite (Wave R1)"
+bases = ["simready_r1_device"]
+classes = ["WorldInhecoScilaOdtcThermoshakeAdapter"]
+[devices.inheco_scila_odtc_thermoshake.slots]
+"_unsealed_odtc_runs" = { visibility = "evaluator", attribute = "_unsealed_odtc_runs", description = "ODTC 热盖未闭合或未升温到位的高温运行计数" }
+[devices.inheco_scila_odtc_thermoshake.capabilities]
+"thermal_cycle" = { visibility = "agent", actions = ["start_thermal_cycle"], description = "ODTC 96 thermal cycling with motorized heated lid" }
+"shake" = { visibility = "agent", actions = ["start_shake"], description = "ThermoShake heated orbital particulate resuspension" }
+"incubate" = { visibility = "agent", actions = ["open_access", "close_access"], description = "SCILA silent incubator chamber holding" }
+[devices.inheco_scila_odtc_thermoshake.faults]
+"SlotEmpty" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "ODTC 或 ThermoShake 目标板位未就位微孔板的故障码" }
+"InvalidParameter" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "热循环温控、热盖温度、振荡转速或时长参数越界故障码" }

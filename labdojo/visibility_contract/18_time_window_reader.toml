@@ -1,0 +1,59 @@
+# Time-window kinetic reader and TMB development workcell visibility contract
+# (tmb_time_window_workcell.toml and tmb_time_window_dev.toml).
+
+[workcell.slots]
+"_substrate_doses" = { visibility = "evaluator", attribute = "_substrate_doses", leak_names = [], description = "TMB workcell commanded initial substrate volume per well" }
+
+[devices.clariostar_kinetic]
+description = "CLARIOstar Plus CLI station with single-wavelength kinetic absorbance"
+classes = ["KineticAbsorbanceReader"]
+
+[devices.clariostar_kinetic.capabilities]
+"start_kinetic" = { visibility = "agent", actions = ["start_kinetic", "stop_kinetic"], description = "整板动力学吸光度采集" }
+
+[devices.clariostar_kinetic.slots]
+"_cell" = { visibility = "evaluator", leak_names = [], description = "工作站与真实样品" }
+"_reader" = { visibility = "evaluator", leak_names = [], description = "单次扫板内核与噪声流" }
+"_jobs" = { visibility = "evaluator", leak_names = [], description = "内部作业记录，公开回执按字段投影" }
+"_active" = { visibility = "evaluator", leak_names = [], description = "活动作业的内部记录" }
+"_sample" = { visibility = "evaluator", leak_names = [], description = "采样用的副本和积分时钟" }
+
+[fragments.cli_kinetic_reader_result.fields]
+"cycle_count" = { visibility = "agent", description = "请求的轮数" }
+"cycle_s" = { visibility = "agent", description = "相邻两轮之间的起始间隔，秒" }
+"cycles" = { visibility = "agent", description = "已采集完成的轮次" }
+"cycles[]" = { visibility = "agent", description = "一轮完整扫板" }
+"cycles[].cycle" = { visibility = "agent", description = "从 1 开始的轮号" }
+"cycles[].started_s" = { visibility = "agent", description = "读数开始时刻" }
+"cycles[].finished_s" = { visibility = "agent", description = "这一轮完成时刻" }
+"cycles[].measurements" = { visibility = "agent", description = "逐孔测量" }
+"cycles[].measurements[]" = { visibility = "agent", description = "一行测量" }
+"cycles[].measurements[].well" = { visibility = "agent", description = "孔位" }
+"cycles[].measurements[].status" = { visibility = "agent", description = "测量状态" }
+"cycles[].measurements[].absorbance_od" = { visibility = "agent", description = "带噪吸光度" }
+"cycles[].measurements[].read_time_s" = { visibility = "agent", description = "逐孔采集时刻" }
+"cycles[].measurements[].path_length_cm" = { visibility = "agent", description = "启用校正时的光程读数" }
+
+[[surfaces.cli_result.mounts]]
+at = "result"
+fragment = "cli_kinetic_reader_result"
+
+[[surfaces.cli_cancel.mounts]]
+at = "result"
+fragment = "cli_kinetic_reader_result"
+
+[surfaces.cli_cancel.fields."result.plate_id"]
+visibility = "agent"
+description = "被读的板 ID"
+
+[surfaces.cli_cancel.fields."result.wavelength_nm"]
+visibility = "agent"
+description = "吸光度波长"
+
+[surfaces.cli_cancel.fields."result.wells"]
+visibility = "agent"
+description = "被读的孔"
+
+[surfaces.cli_cancel.fields."result.wells[]"]
+visibility = "agent"
+description = "一个孔位"

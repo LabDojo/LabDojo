@@ -14,24 +14,31 @@
   <a href="https://labdojo.github.io/replays.html"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="Interactive Replays"></a>
   <a href="https://labdojo.github.io/docs/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="Documentation"></a>
   <img src="https://img.shields.io/badge/Technical_Report-Coming_Soon-b45309?style=flat-square" alt="Technical Report Coming Soon">
-  <img src="https://img.shields.io/badge/Code-Coming_Soon-64748b?style=flat-square" alt="Code Coming Soon">
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Code-v0.1.0_Research_Preview-2658b8?style=flat-square" alt="Code v0.1.0 Research Preview"></a>
 </p>
 
 [![LabDojo instrument wall with individual instruments, robotic workcells and automated lines](assets/screenshots/instrument-wall.png)](https://labdojo.github.io/)
 
+**Inside One Command** · 90 seconds · English and Chinese captions · [Download in 1080p](assets/film/inside-one-command.mp4?raw=true)
+
+https://github.com/user-attachments/assets/f7ccd4ff-28c4-4afc-94f2-8a5edf5fd50b
+
+The Foundry One sequence shows a scripted orchestration prototype. The microscopic scenes illustrate changes in sample state. For a recorded run, [open an interactive replay](https://labdojo.github.io/#replay-entries).
+
 > [!NOTE]
-> The **technical report** and **open-source code** are coming soon.
-> Watch this repository for release updates. The [interactive demos](https://labdojo.github.io/#replay-entries) and [documentation](https://labdojo.github.io/docs/) are available now.
+> **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel.
+> [Quick start](#quick-start) · [Interactive demos](https://labdojo.github.io/#replay-entries) · [Documentation](https://labdojo.github.io/docs/)
 
 ## News
 
+- **December 15, 2026** · Released **LabDojo v0.1.0 Research Preview**.
 - **December 14, 2026** · Released the [LabDojo public preview](https://labdojo.github.io/) with a 3D instrument catalog, automated workcells, and developer documentation in English and Chinese.
 
 ## Overview
 
-**LabDojo** provides foundry-scale wet lab simulation for AI agent training and evaluation. Agents operate virtual instruments and robotic transport systems through CLI and MCP commands. They use instrument readings and fault reports to adjust their plans as the simulation clock advances.
+**LabDojo** provides foundry-scale wet lab simulation for AI agent training and evaluation. Agents operate virtual instruments and robotic transport systems through the CLI. They use instrument readings and fault reports to adjust their plans as the simulation clock advances.
 
-Unlike stateless tool-calling benchmarks, LabDojo tracks physical samples continuously across instruments on a unified `LabWorld` kernel. Every action is logged into a canonical transcript and deterministically replayed by an independent evaluator, keeping agent-visible observations strictly separated from hidden physical ground truth.
+LabDojo tracks samples across instruments in a shared `LabWorld`. Samples continue to change while an agent waits. The simulator keeps the underlying sample state separate from the observations returned to the agent.
 
 ### At a Glance
 
@@ -47,7 +54,36 @@ Unlike stateless tool-calling benchmarks, LabDojo tracks physical samples contin
 - **Unified `LabWorld` Kernel & Shared Simulation Clock:** Instruments, liquid handlers, rail-mounted arms, and planar-maglev movers act on the same physical containers along a synchronized clock.
 - **End-to-End Sample Tracking & Provenance Lineage:** Tracks liquid volumes, component concentrations, physical state changes, and well-level ancestry across pipetting, shaking, centrifugation, sealing/peeling, thermal control, imaging, and optical reads.
 - **Physics-Grounded Modeling, Faults & 3D Workcells:** Supports calibration and interlock procedures (`official_ops`), fault injection and recovery workflows, and articulated 3D workcell visualization.
-- **Structured CLI / MCP Control & Deterministic Replay:** Provides a 17-command Unix CLI (with optional MCP bridge), strict public/evaluator visibility isolation, and byte-for-byte replay verification.
+- **CLI Control & Replay** let agents inspect structured responses and users follow each step in the 3D panel.
+
+## Quick Start
+
+On macOS or Linux, run these commands from the repository root with Python 3.11 or later. No API key or model download is required.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+labdojo --version
+labdojo check
+labdojo workcell > run.json
+labdojo panel
+```
+
+The example saves simulated readings to `run.json`. Open the [3D panel](http://127.0.0.1:8765/) to explore the demos, instruments, and nine replays. Two examples run locally and seven recordings from the website are included for offline playback. Press `Ctrl+C` to stop the panel.
+
+在仓库根目录运行以上命令，结果保存在 `run.json`。打开 [3D 面板](http://127.0.0.1:8765/) 可切换中英文，查看演示、仪器和回放。
+
+`labdojo check` verifies the local installation and examples. It does not measure agreement with real instruments. The official benchmark and hidden evaluation tasks are outside this preview.
+
+<details>
+<summary>Python API and instrument contributions</summary>
+
+The [Python API](labdojo/sdk.py) accepts the same arguments as the CLI. To contribute an instrument, see the [station interface](labdojo/cli/stations/common.py) and [plate hotel adapter](labdojo/cli/stations/plate_hotel.py). Include a public specification, an expected response, and a test for an invalid state.
+
+Run `python -m labdojo check cli_guard cli_core_split preview` from the source tree. Maintainers update the runtime fingerprint after review.
+
+</details>
 
 ## Explore LabDojo
 
@@ -78,4 +114,91 @@ Unlike stateless tool-calling benchmarks, LabDojo tracks physical samples contin
 
 - [x] Public website, 98-asset instrument catalog, interactive 3D replays, and bilingual developer wiki
 - [ ] **Technical Report** (Coming Soon)
-- [ ] **Open-Source Code Release** (Coming Soon)
+- [x] [LabDojo v0.1.0 Research Preview](#quick-start) with simulator source, CLI, Python API, and 3D panel
+
+## License
+
+Copyright © 2026 LabDojo.
+
+- **Software** including the simulator, CLI, Python API and panel code is licensed under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
+- **Original documentation and 3D assets** are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+- **Branding and promotional media** are reserved. No trademark rights are granted. Third-party materials retain their own terms.
+
+Commercial use beyond these permissions requires a separate written license from LabDojo. See [LICENSE](LICENSE) and the third-party notices below.
+
+<details>
+<summary>Third-party notices for the panel and film</summary>
+
+[中文横版封面](assets/film/cover-zh.png) · [中文竖版封面](assets/film/poster-zh.png) · [English cover](assets/film/cover-en.png)
+
+**Inside One Command** · LabDojo Project. Original music by LabDojo, *The Returning Signal*. LabDojo created the workcell layouts, custom geometry, animation, lighting, sound design and visualizations. The covers use generated artwork based on the film and the Foundry One layout.
+
+- [ChemLab-Assets](https://huggingface.co/datasets/MBZUAI/ChemLab-Assets/tree/3b67020dcccb22e60be3235f32b39d03da5959ab) by Zirui Song, Jiadong Zhang, Jiahao Zhang, Xiaosong Ma, Xiaojun Chang and Xiuying Chen, Mohamed bin Zayed University of Artificial Intelligence. [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Adaptations include staging, poses, finishes and selected mechanical components.
+- [SimReady-101](https://huggingface.co/datasets/antoniocao/bio-lab-simready-101) by antoniocao. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). LabDojo compressed the panel models, adjusted the Biomek model’s orientation and joint hierarchy, and relit instrument surfaces for the film.
+- [RoboDojo ARX X5](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/b4fc846/Assets/Robots/x5) under [Apache 2.0](labdojo/panel/models/LICENSE-robodojo). LabDojo converted the USD model to GLB and adjusted the pose and materials.
+
+**PreciseFlex 400**. Adapted from [PyLabRobot resource models](https://github.com/PyLabRobot/pylabrobot/tree/1e77ab11630ecd51b1704ace5008fc487795cf70/pylabrobot/brooks/precise_flex/resource_model).
+
+```text
+MIT License
+
+Copyright (c) 2018 dgretton
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+**xArm 6**. Adapted from [UFACTORY xArm ROS2](https://github.com/xArm-Developer/xarm_ros2/tree/ac736c92b02de7ca7e0be6f737d77d46707464d8).
+
+```text
+Copyright (c) 2018, UFACTORY Inc.
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
+    * Neither the name of the copyright holder nor the names of its contributors
+      may be used to endorse or promote products derived from this software
+      without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+</details>
+
+## Acknowledgments
+
+We thank the [ChemLab-Assets](https://huggingface.co/datasets/MBZUAI/ChemLab-Assets) team for sharing the 3D instrument models and reference data we used to build LabDojo’s virtual workcells.
+
+We also thank the contributors to [SimReady-101](https://huggingface.co/datasets/antoniocao/bio-lab-simready-101) and [PyLabRobot](https://github.com/PyLabRobot/pylabrobot) for the instrument and robotic arm models featured in the 3D panel.

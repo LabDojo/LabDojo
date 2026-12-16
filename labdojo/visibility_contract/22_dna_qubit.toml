@@ -1,0 +1,93 @@
+# Qubit Flex opt-in 站点。通用作业信封、盖状态和设置回执沿用 17_cli.toml。
+
+[wildcards.qubit_assay]
+pattern = '^(?:1X dsDNA HS|RNA HS)$'
+description = "两种公开 assay"
+
+[wildcards.qubit_tube]
+pattern = '^[A-H]1$'
+description = "Qubit 管条的八个管位"
+
+[wildcards.qubit_job]
+pattern = '^qubit_flex-[1-9][0-9]*$'
+description = "Qubit Flex 内核作业 ID"
+
+[devices.qubit_flex]
+bases = ["plate_device"]
+
+[devices.qubit_flex.slots]
+"_assay" = { visibility = "agent", description = "当前选择的 assay，经 CLI 设置投影" }
+"_calibrations" = { visibility = "evaluator", leak_names = [], description = "内部校准曲线，公开投影仅给是否校准及时间" }
+"_mixed_at" = { visibility = "evaluator", description = "各管结合过程的初始时间" }
+"_seated_s" = { visibility = "evaluator", description = "当前管条连续落位的起点" }
+"_acquisition" = { visibility = "evaluator", description = "采集开始时封存的管内样品" }
+"_optics" = { visibility = "evaluator", description = "每种 assay 的仿真光学参数" }
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops 内部状态对象（不向 agent 公开）" }
+
+[fragments.cli_qubit_calibration.fields]
+"calibrations" = { visibility = "agent", description = "两种 assay 各自的公开校准状态" }
+"calibrations.{qubit_assay}" = { visibility = "agent", description = "一种 assay 的校准状态" }
+"calibrations.{qubit_assay}.calibrated" = { visibility = "agent", description = "是否已校准，推演需核实时为 null" }
+"calibrations.{qubit_assay}.calibrated_s" = { visibility = "agent", description = "上次成功校准的时间，单位秒，未知时为 null" }
+
+[[fragments.cli_device_view.mounts]]
+at = "public_state"
+fragment = "cli_qubit_calibration"
+
+[[surfaces.cli_read.mounts]]
+at = "result"
+fragment = "cli_qubit_calibration"
+
+[[surfaces.cli_read.mounts]]
+at = "result.public_state"
+fragment = "cli_qubit_calibration"
+
+[surfaces.cli_result.fields]
+"result.assay" = { visibility = "agent", description = "采集所用的 assay" }
+"result.calibrated" = { visibility = "agent", description = "两点校准是否成功" }
+"result.tubes" = { visibility = "agent", description = "所选管位的采集结果" }
+"result.tubes.{qubit_tube}" = { visibility = "agent", description = "单管结果" }
+"result.tubes.{qubit_tube}.rfu" = { visibility = "agent", description = "实测荧光强度，单位 RFU" }
+"result.tubes.{qubit_tube}.tube_conc_ng_ml" = { visibility = "agent", description = "管内表观浓度，越界时为 null" }
+"result.tubes.{qubit_tube}.sample_conc_ng_ul" = { visibility = "agent", description = "按标称 200 µL 折算的原样浓度，越界时为 null" }
+"result.tubes.{qubit_tube}.range_flag" = { visibility = "agent", description = "ok、too_low 或 too_high" }
+
+[surfaces.cli_cancel.fields]
+"result.tubes" = { visibility = "agent", description = "取消 Qubit 读数时返回的空管位映射" }
+
+[surfaces.cli_qubit_truth]
+side = "evaluator"
+description = "Qubit Flex 的评估方快照"
+[surfaces.cli_qubit_truth.fields]
+"qubit_flex" = { visibility = "evaluator", description = "Qubit 内核账本" }
+"qubit_flex.jobs" = { visibility = "evaluator", description = "内核作业记录", leak_names = [] }
+"qubit_flex.jobs.{qubit_job}" = { visibility = "evaluator", description = "单一内核作业记录", leak_names = [] }
+"qubit_flex.jobs.{qubit_job}.fault" = { visibility = "evaluator", description = "作业的注入故障记录" }
+"qubit_flex.jobs.{qubit_job}.fault_s" = { visibility = "evaluator", description = "作业的注入故障时间" }
+"qubit_flex.jobs.{qubit_job}.optical_inputs" = { visibility = "evaluator", description = "逐管真实光学因素" }
+"qubit_flex.jobs.{qubit_job}.optical_inputs.{qubit_tube}" = { visibility = "evaluator", description = "单管真实光学因素" }
+"qubit_flex.jobs.{qubit_job}.optical_inputs.{qubit_tube}.binding" = { visibility = "evaluator", description = "采集时的结合比例" }
+"qubit_flex.jobs.{qubit_job}.optical_inputs.{qubit_tube}.warm_gain" = { visibility = "evaluator", description = "采集时的热漂移增益" }
+"qubit_flex.jobs.{qubit_job}.optical_inputs.{qubit_tube}.salt_quench" = { visibility = "evaluator", description = "采集时的猝灭因子" }
+"qubit_flex.jobs.{qubit_job}.optical_inputs.{qubit_tube}.equivalent_ng" = { visibility = "evaluator", description = "进入荧光模型的等效质量" }
+"qubit_flex.jobs.{qubit_job}.optical_inputs.{qubit_tube}.noise" = { visibility = "evaluator", description = "单次采集的噪声", homonyms = [
+    "analytical_command:job.injections[].noise",
+    "analytical_protocol:job.injections[].noise",
+    "analytical_error:job.injections[].noise",
+    "cli_result:result.injections[].noise",
+    "cli_cancel:result.injections[].noise",
+] }
+"qubit_flex.totals" = { visibility = "evaluator", description = "继承的样品累计量" }
+"qubit_flex.totals.spilled_ul" = { visibility = "evaluator", description = "累计溅液体积" }
+"qubit_flex.totals.spilled_dye_nmol" = { visibility = "evaluator", description = "累计溅液染料量" }
+"qubit_flex.totals.evaporated_ul" = { visibility = "evaluator", description = "累计蒸发体积" }
+"qubit_flex.totals.film_removed_ul" = { visibility = "evaluator", description = "累计移除的膜下液体积" }
+"qubit_flex.totals.film_removed_dye_nmol" = { visibility = "evaluator", description = "累计移除的膜下染料量" }
+"qubit_flex.optics" = { visibility = "evaluator", description = "按 assay 保存的隐藏参数" }
+"qubit_flex.optics.{qubit_assay}" = { visibility = "evaluator", description = "一个 assay 的隐藏参数" }
+"qubit_flex.optics.{qubit_assay}.binding_k_per_s" = { visibility = "evaluator", description = "结合速率" }
+"qubit_flex.optics.{qubit_assay}.standard_factor" = { visibility = "evaluator", description = "标准品批次偏差" }
+"qubit_flex.optics.{qubit_assay}.working_solution_factor" = { visibility = "evaluator", description = "工作液批次响应" }
+"qubit_flex.optics.{qubit_assay}.salt_quench_per_m" = { visibility = "evaluator", description = "盐猝灭系数" }
+"qubit_flex.optics.{qubit_assay}.warm_drift_fraction" = { visibility = "evaluator", description = "温漂幅度" }
+"qubit_flex.optics.{qubit_assay}.noise_cv" = { visibility = "evaluator", description = "采集噪声变异系数" }

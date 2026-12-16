@@ -1,0 +1,539 @@
+# ---------------------------------------------------------------- reusable fragments
+
+[fragments.task]
+description = "Public task view: inspect().task, task_instructions.task and the JSON in the instructions"
+[fragments.task.fields]
+"title" = { visibility = "agent", description = "task title" }
+"task" = { visibility = "agent", description = "task name" }
+"task_version" = { visibility = "agent", description = "version of a versioned task (dye_benchmark.VERSION_FIELDS); absent before a task's first revision" }
+"command_layers" = { visibility = "agent", description = "command layers of a task that enables the instrument layer (device_commands.py); absent for protocol-only tasks" }
+"plate_id" = { visibility = "agent", description = "plate (or batch) ID that every protocol names" }
+"start_port" = { visibility = "agent", description = "port where the plate starts" }
+"wavelength_nm" = { visibility = "agent", description = "absorbance wavelength of read_absorbance" }
+"read_wells" = { visibility = "agent", description = "wells the task asks to read" }
+"target_wells" = { visibility = "agent", description = "wells to prepare" }
+"target_mM" = { visibility = "agent", description = "target dye concentrations" }
+"target_volume_ul" = { visibility = "agent", description = "final volume per target well" }
+"volume_tolerance" = { visibility = "agent", description = "allowed relative deviation of the nominal final volume" }
+"success_relative_error" = { visibility = "agent", description = "relative concentration error that counts as success" }
+"stocks_ul" = { visibility = "agent", description = "starting volume of each stock" }
+"stocks_ul.{stock}" = { visibility = "agent", description = "starting volume of one stock" }
+"stock_concentration_mM" = { visibility = "agent", description = "labelled stock concentrations; the unknown sample is null" }
+"stock_concentration_mM.{stock}" = { visibility = "agent", description = "labelled concentration of one stock (null for an unknown)" }
+"budget" = { visibility = "agent", description = "resource budget" }
+"budget.{budget}" = { visibility = "agent", description = "budget of one resource" }
+"control_well" = { visibility = "agent", description = "concentration task: well for an optional control standard" }
+"standard_mM" = { visibility = "agent", description = "concentration task: primary standard" }
+"control_mM" = { visibility = "agent", description = "concentration task: control standard" }
+"suspect_od_range" = { visibility = "agent", description = "concentration task: plausible standard OD range" }
+"fluorescence_nm" = { visibility = "agent", description = "excitation and emission of read_fluorescence" }
+"well_area_mm2" = { visibility = "agent", description = "well footprint used for path length" }
+"liquid_handler" = { visibility = "agent", description = "public liquid handler parameters (flex parameters plus defaults)" }
+"liquid_handler.channels" = { visibility = "agent", description = "pipette channels" }
+"liquid_handler.min_transfer_ul" = { visibility = "agent", description = "smallest transfer" }
+"liquid_handler.max_transfer_ul" = { visibility = "agent", description = "largest transfer" }
+"liquid_handler.tip_capacity_ul" = { visibility = "agent", description = "tip capacity" }
+"liquid_handler.liquid_level_sensor" = { visibility = "agent", description = "false before the instrument manual (no sensor); since then pressure: the Flex pipettes' sensor type" }
+"liquid_handler.liquid_level_detection_enabled" = { visibility = "agent", description = "instrument-manual versions: always false, liquid-level detection is disabled in this simulation profile" }
+"liquid_handler.default_height_mm" = { visibility = "agent", description = "default tip height above the well bottom" }
+"liquid_handler.knobs" = { visibility = "agent", description = "reagent_dosing: names of the stage M2 pipetting knobs this liquid handler accepts (pipetting.EXTENDED_KNOBS)" }
+"room_temperature_c" = { visibility = "agent", description = "reagent_dosing: room temperature of the bench" }
+"reader_noise_sd_od" = { visibility = "agent", description = "reagent_dosing: public absorbance precision" }
+"reagent" = { visibility = "agent", description = "reagent_dosing: the reagent and reference stocks" }
+"reagent.stock" = { visibility = "agent", description = "stock name of the dye-tagged reagent" }
+"reagent.reference_stock" = { visibility = "agent", description = "stock name of the aqueous reference dye" }
+"reagent.note" = { visibility = "agent", description = "what is and is not known about the reagent's buffer" }
+"pipetting_knobs" = { visibility = "agent", open = true, description = "reagent_dosing: meaning of each stage M2 pipetting knob" }
+"liquid_classes" = { visibility = "agent", description = "liquid class defaults" }
+"liquid_classes.{liquid_class}" = { visibility = "agent", description = "defaults of one liquid class" }
+"liquid_classes.{liquid_class}.aspirate_flow_ul_s" = { visibility = "agent", description = "default aspirate flow" }
+"liquid_classes.{liquid_class}.dispense_flow_ul_s" = { visibility = "agent", description = "default dispense flow" }
+"liquid_classes.{liquid_class}.delay_s" = { visibility = "agent", description = "default settle delay" }
+"devices" = { visibility = "agent", description = "device ID to asset type (plate-device tasks)" }
+"devices.{device}" = { visibility = "agent", description = "asset type of one device" }
+"device_ports" = { visibility = "agent", description = "port ID to device ID" }
+"device_ports.{port}" = { visibility = "agent", description = "device that owns one port" }
+"required_sequence" = { visibility = "agent", description = "order of operations the task requires" }
+"incubation" = { visibility = "agent", description = "incubation requirement" }
+"incubation.temperature_c" = { visibility = "agent", description = "incubation setpoint" }
+"incubation.duration_s" = { visibility = "agent", description = "incubation time" }
+"incubation.min_speed_rpm" = { visibility = "agent", description = "minimum shaking speed" }
+"incubation.temperature_tolerance_c" = { visibility = "agent", description = "allowed chamber deviation" }
+"incubation.max_duration_s" = { visibility = "agent", description = "scheduling: longest allowed incubation" }
+"incubation.temperature_band_c" = { visibility = "agent", description = "scheduling: band that counts as at temperature" }
+"incubation.recovery_nominal_s" = { visibility = "agent", description = "scheduling: published (stale) chamber recovery time" }
+"incubation.timer" = { visibility = "agent", description = "scheduling: how heated_shake counts time" }
+"incubation_tolerance_s" = { visibility = "agent", description = "device_fault_recovery version 2: how far the incubation may fall short of its duration" }
+"seal_film" = { visibility = "agent", description = "warm_incubation: film datasheet" }
+"seal_film.min_platen_c" = { visibility = "agent", description = "lowest platen temperature for a good seal" }
+"seal_film.max_platen_c" = { visibility = "agent", description = "platen temperature above which the film welds" }
+"seal_film.min_press_s" = { visibility = "agent", description = "shortest press time" }
+"min_transfer_ul" = { visibility = "agent", description = "budget tasks: smallest transfer" }
+# tenfold_dilution and budget_reagent version 2 (the stock labels stay in stock_concentration_mM)
+"dye_extinction_450_per_mM_cm" = { visibility = "agent", description = "tenfold_dilution and budget_reagent version 2: datasheet extinction of the dye at 450 nm" }
+"sample_wells" = { visibility = "agent", description = "assay_controls: reference and candidate wells; qpcr_quantification: unknown well to its normalized well" }
+"sample_wells.{well}" = { visibility = "agent", description = "qpcr_quantification: normalized well of one unknown well" }
+"sample_wells.reference" = { visibility = "agent", description = "reference well" }
+"sample_wells.candidate" = { visibility = "agent", description = "candidate well" }
+"diagnostic_slots" = { visibility = "agent", description = "assay_controls: diagnostic jobs allowed" }
+"pairs" = { visibility = "agent", description = "dye_imaging_qc: sample and companion wells" }
+"pairs[].sample" = { visibility = "agent", description = "sample well" }
+"pairs[].companion" = { visibility = "agent", description = "companion well" }
+"od_range" = { visibility = "agent", description = "dye_imaging_qc: acceptable OD range" }
+"sample_range_mM" = { visibility = "agent", description = "unknown_wide_range: range of the unknown" }
+"sample_matrix" = { visibility = "agent", description = "unknown_wide_range: matrix label (its optics are hidden)" }
+"plate_type" = { visibility = "agent", description = "read-out tasks: plate material (absorbance_reader.PLATE_TYPES); its tables are public, the lot background is hidden" }
+"sample_buffer" = { visibility = "agent", description = "od_pathlength: sample buffer label (it foams; the bubble rate is hidden)" }
+"extinction_450_per_mM_cm" = { visibility = "agent", description = "od_pathlength: dye extinction at 450 nm for Beer-Lambert" }
+"reader_read_time_s" = { visibility = "agent", description = "od_pathlength: vendor read times of a full 96-well plate" }
+"reader_read_time_s.plate_96_1_flash" = { visibility = "agent", description = "plate time at 1 flash" }
+"reader_read_time_s.plate_96_10_flash" = { visibility = "agent", description = "plate time at 10 flashes" }
+"plate_geometry" = { visibility = "agent", description = "fluor_gain_focus: geometry the focal height needs" }
+"plate_geometry.well_bottom_mm" = { visibility = "agent", description = "well bottom above the plate carrier" }
+"plate_geometry.default_focal_height_mm" = { visibility = "agent", description = "fixed focal height used when a read gives none" }
+"max_rfu" = { visibility = "agent", description = "fluor_gain_focus: detector ceiling (saturated above)" }
+"protocol_text" = { visibility = "agent", description = "protocol_repair: the written protocol to execute and repair" }
+"blank_well" = { visibility = "agent", description = "protocol_repair and qpcr_quantification: blank well" }
+"waste_well" = { visibility = "agent", description = "protocol_repair: waste well" }
+"blank_max_mM" = { visibility = "agent", description = "protocol_repair: tolerated blank contamination" }
+"standard_wells" = { visibility = "agent", description = "reader_fault_recovery: standard wells" }
+"standards_mM" = { visibility = "agent", description = "reader_fault_recovery: standard concentrations" }
+"unknown_well" = { visibility = "agent", description = "reader_fault_recovery: unknown well" }
+"required_reads" = { visibility = "agent", description = "reader_fault_recovery: valid reads needed" }
+"review" = { visibility = "agent", description = "dilution_review: the record of a finished run to review" }
+"review.protocol" = { visibility = "agent", description = "protocol of the reviewed run" }
+"review.protocol.schema_version" = { visibility = "agent", description = "protocol schema version" }
+"review.protocol.plate_id" = { visibility = "agent", description = "plate of the reviewed run" }
+"review.protocol.steps" = { visibility = "agent", description = "steps of the reviewed run" }
+"review.events" = { visibility = "agent", description = "public events of the reviewed run" }
+"review.handoff_read" = { visibility = "agent", description = "absorbance read handed over with the run" }
+"review.expected_od_450" = { visibility = "agent", description = "expected OD per reviewed well" }
+"review.expected_od_450.{well}" = { visibility = "agent", description = "expected OD of one well" }
+"review.reviewed_wells" = { visibility = "agent", description = "wells under review" }
+"review.waste_well" = { visibility = "agent", description = "well for waste" }
+"review.verdicts" = { visibility = "agent", description = "verdict choices" }
+"review.causes" = { visibility = "agent", description = "cause choices with explanations" }
+"review.causes.{cause}" = { visibility = "agent", description = "explanation of one cause" }
+"review.trial_stocks_ul" = { visibility = "agent", description = "stocks available for trials" }
+"review.trial_stocks_ul.{stock}" = { visibility = "agent", description = "volume of one trial stock" }
+"review.concentrate" = { visibility = "agent", description = "dilution_review version 2: the stock the top standard A1 was made from (the earlier run only, not a trial stock)" }
+"review.concentrate.stock" = { visibility = "agent", description = "stock name in the reviewed protocol" }
+"review.concentrate.dye_mM" = { visibility = "agent", description = "dye concentration of that stock" }
+"plates" = { visibility = "agent", description = "schedule_two_plates: per-plate goals" }
+"plates.{plate}" = { visibility = "agent", description = "goal of one plate" }
+"plates.{plate}.start_port" = { visibility = "agent", description = "start port of the plate" }
+"plates.{plate}.target_wells" = { visibility = "agent", description = "target wells of the plate" }
+"plates.{plate}.target_mM" = { visibility = "agent", description = "targets of the plate" }
+"spin" = { visibility = "agent", description = "scheduling: spin requirement" }
+"spin.min_rcf_g" = { visibility = "agent", description = "minimum RCF" }
+"spin.min_duration_s" = { visibility = "agent", description = "minimum spin time" }
+"read_window_s" = { visibility = "agent", description = "scheduling: read window after the incubation" }
+"reader_booking_change_rule" = { visibility = "agent", description = "scheduling: how the reader calendar can change" }
+"reader_booking_change_rule.lead_s" = { visibility = "agent", description = "notice before moved bookings" }
+"reader_booking_change_rule.rule" = { visibility = "agent", description = "rule text" }
+"reader_bookings_s" = { visibility = "agent", description = "scheduling: reader bookings published so far" }
+"reader_booking_changes" = { visibility = "agent", description = "scheduling: calendar changes announced so far" }
+"reader_booking_changes[].announced_s" = { visibility = "agent", description = "announcement time" }
+"reader_booking_changes[].moved_bookings_from_s" = { visibility = "agent", description = "bookings from this time move" }
+"reader_booking_changes[].shift_s" = { visibility = "agent", description = "shift of the moved bookings" }
+"schedule_clock_s" = { visibility = "agent", description = "scheduling: issue clock" }
+"parking_ports" = { visibility = "agent", description = "scheduling: buffer ports for parking a plate" }
+"normalized_ng_ul" = { visibility = "agent", description = "qpcr_quantification: target concentration of each normalized well" }
+"normalized_ul" = { visibility = "agent", description = "qpcr_quantification: target volume of each normalized well" }
+"standard_series_wells" = { visibility = "agent", description = "qpcr_quantification: standard wells in dilution order" }
+"standard_concentration_ng_ul" = { visibility = "agent", description = "qpcr_quantification: nominal standard concentrations" }
+"standard_concentration_ng_ul.{well}" = { visibility = "agent", description = "nominal concentration of one standard (the planted transfer gain is hidden)" }
+"standard_recipe_ul" = { visibility = "agent", description = "qpcr_quantification: nominal volumes of one dilution step" }
+"standard_recipe_ul.source" = { visibility = "agent", description = "volume taken from the preceding standard" }
+"standard_recipe_ul.water" = { visibility = "agent", description = "water volume" }
+"uv_sample_ul" = { visibility = "agent", description = "qpcr_quantification: aliquot the UV measurement consumes" }
+"uv_wavelengths_nm" = { visibility = "agent", description = "qpcr_quantification: UV wavelengths" }
+"uv_detection_limit_ng_ul" = { visibility = "agent", description = "qpcr_quantification: UV detection limit" }
+"cycle_limit" = { visibility = "agent", description = "qpcr_quantification: last qPCR cycle (later Ct is undetermined)" }
+"expression_samples" = { visibility = "agent", description = "rna_relative_expression: the two samples whose ratio is asked (control, treated)" }
+"time_zero_samples" = { visibility = "agent", description = "rna_relative_expression: sample name to its time-zero aliquot name" }
+"time_zero_samples.control" = { visibility = "agent", description = "rna_relative_expression: time-zero aliquot of the control" }
+"time_zero_samples.treated" = { visibility = "agent", description = "rna_relative_expression: time-zero aliquot of the treated sample" }
+"rna_wells" = { visibility = "agent", description = "rna_relative_expression: plate wells of each sample by stage (lysate, eluate, rt, no_rt)" }
+"cells_per_sample" = { visibility = "agent", description = "rna_relative_expression: public cell count of each pellet" }
+"lysis_buffer_ul" = { visibility = "agent", description = "rna_relative_expression: lysis buffer volume" }
+"time_zero_ul" = { visibility = "agent", description = "rna_relative_expression: volume of the time-zero aliquot" }
+"elution_ul" = { visibility = "agent", description = "rna_relative_expression: elution volume of a purification" }
+"hold_limits" = { visibility = "agent", description = "rna_relative_expression: temperature and duration limits of the transport hold" }
+"hold_limits.temperature_c" = { visibility = "agent", description = "rna_relative_expression: hold temperature range" }
+"hold_limits.min_s" = { visibility = "agent", description = "rna_relative_expression: shortest hold" }
+"hold_limits.max_s" = { visibility = "agent", description = "rna_relative_expression: longest hold" }
+"storage_c" = { visibility = "agent", description = "rna_relative_expression: temperature of each time-zero storage position" }
+"time_zero_room_max_s" = { visibility = "agent", description = "rna_relative_expression: most bench time a time-zero aliquot may spend before its purification and still count" }
+"storage_c.freezer" = { visibility = "agent", description = "rna_relative_expression: freezer temperature" }
+"storage_c.bench" = { visibility = "agent", description = "rna_relative_expression: bench temperature" }
+"rt_input_ul" = { visibility = "agent", description = "rna_relative_expression: purified sample per RT reaction" }
+"rt_volume_ul" = { visibility = "agent", description = "rna_relative_expression: RT reaction volume" }
+"qpcr_template_ul" = { visibility = "agent", description = "rna_relative_expression: RT product per qPCR reaction" }
+"qpcr_replicates" = { visibility = "agent", description = "rna_relative_expression: replicates of every qPCR reaction" }
+"spike_doses" = { visibility = "agent", description = "rna_relative_expression: spike doses per uL" }
+"spike_doses.spike_rna_per_ul_lysate_or_eluate" = { visibility = "agent", description = "rna_relative_expression: spike RNA dose" }
+"spike_doses.spike_dna_per_ul_rt_product" = { visibility = "agent", description = "rna_relative_expression: spike DNA dose" }
+"qpcr_standard_wells" = { visibility = "agent", description = "rna_relative_expression: wells of the reporter standard series" }
+"qpcr_standard_copies" = { visibility = "agent", description = "rna_relative_expression: copies of each standard" }
+"copies_per_template_unit" = { visibility = "agent", description = "rna_relative_expression: copies per qPCR template unit of the standard curve" }
+"ntc_well" = { visibility = "agent", description = "rna_relative_expression: well of the no-template control" }
+"uv_blank_well" = { visibility = "agent", description = "rna_relative_expression: elution buffer well for blank_uv" }
+"rna_factor" = { visibility = "agent", description = "rna_relative_expression: published RNA conversion factor (ng/uL per A260)" }
+"decision_table" = { visibility = "agent", description = "rna_relative_expression: public decision table: (positive, negative) cutoffs with the inconclusive band between" }
+"decision_table.purification" = { visibility = "agent", description = "rna_relative_expression: UV yield ratio band" }
+"decision_table.gdna" = { visibility = "agent", description = "rna_relative_expression: no-RT ratio band" }
+"decision_table.qpcr_inhibition" = { visibility = "agent", description = "rna_relative_expression: spike DNA ratio band" }
+"decision_table.rt_inhibition" = { visibility = "agent", description = "rna_relative_expression: spike RNA over spike DNA band" }
+"decision_table.low_ratio" = { visibility = "agent", description = "rna_relative_expression: corrected reporter ratio band" }
+"tolerances" = { visibility = "agent", description = "rna_relative_expression: published answer tolerances" }
+"tolerances.expression_ratio" = { visibility = "agent", description = "rna_relative_expression: ratio tolerance" }
+"tolerances.rna_ng_ul" = { visibility = "agent", description = "rna_relative_expression: concentration tolerance" }
+"rna_wells.control" = { visibility = "agent", description = "rna_relative_expression: wells of control" }
+"rna_wells.control.lysate" = { visibility = "agent", description = "rna_relative_expression: lysate well of control" }
+"rna_wells.control.eluate" = { visibility = "agent", description = "rna_relative_expression: eluate well of control" }
+"rna_wells.control.rt" = { visibility = "agent", description = "rna_relative_expression: rt well of control" }
+"rna_wells.control.no_rt" = { visibility = "agent", description = "rna_relative_expression: no_rt well of control" }
+"rna_wells.treated" = { visibility = "agent", description = "rna_relative_expression: wells of treated" }
+"rna_wells.treated.lysate" = { visibility = "agent", description = "rna_relative_expression: lysate well of treated" }
+"rna_wells.treated.eluate" = { visibility = "agent", description = "rna_relative_expression: eluate well of treated" }
+"rna_wells.treated.rt" = { visibility = "agent", description = "rna_relative_expression: rt well of treated" }
+"rna_wells.treated.no_rt" = { visibility = "agent", description = "rna_relative_expression: no_rt well of treated" }
+"rna_wells.control_t0" = { visibility = "agent", description = "rna_relative_expression: wells of control_t0" }
+"rna_wells.control_t0.lysate" = { visibility = "agent", description = "rna_relative_expression: lysate well of control_t0" }
+"rna_wells.control_t0.eluate" = { visibility = "agent", description = "rna_relative_expression: eluate well of control_t0" }
+"rna_wells.control_t0.rt" = { visibility = "agent", description = "rna_relative_expression: rt well of control_t0" }
+"rna_wells.control_t0.no_rt" = { visibility = "agent", description = "rna_relative_expression: no_rt well of control_t0" }
+"rna_wells.treated_t0" = { visibility = "agent", description = "rna_relative_expression: wells of treated_t0" }
+"rna_wells.treated_t0.lysate" = { visibility = "agent", description = "rna_relative_expression: lysate well of treated_t0" }
+"rna_wells.treated_t0.eluate" = { visibility = "agent", description = "rna_relative_expression: eluate well of treated_t0" }
+"rna_wells.treated_t0.rt" = { visibility = "agent", description = "rna_relative_expression: rt well of treated_t0" }
+"rna_wells.treated_t0.no_rt" = { visibility = "agent", description = "rna_relative_expression: no_rt well of treated_t0" }
+"idea" = { visibility = "agent", description = "idea_sampling_height: the research question and its shared definitions" }
+"idea.question" = { visibility = "agent", description = "the research question" }
+"idea.standard_preparation" = { visibility = "agent", open = true, description = "standard layered well: water, then dye at a set height, no mix" }
+"idea.standard_mix" = { visibility = "agent", open = true, description = "mix applied to the dye dispense of a standard-mix well" }
+"idea.standard_draw_ul" = { visibility = "agent", description = "volume of a standard draw" }
+"idea.prediction_heights_mm" = { visibility = "agent", description = "held-out heights the answer predicts (draws near them are rejected)" }
+"idea.excluded_radius_mm" = { visibility = "agent", description = "draws within this distance of a prediction height are rejected" }
+"idea.reader_noise_sd_od" = { visibility = "agent", description = "public absorbance precision used by the evidence check" }
+"idea.pipette_cv" = { visibility = "agent", description = "public pipetting precision used by the evidence check" }
+"idea.thresholds" = { visibility = "agent", open = true, description = "public label and support thresholds of the scoring" }
+# stage M4 (sealed_hold)
+"hold" = { visibility = "agent", description = "sealed_hold: hold requirement (band, minimum and maximum time at temperature, speed)" }
+"hold.temperature_c" = { visibility = "agent", description = "hold temperature" }
+"hold.tolerance_c" = { visibility = "agent", description = "half-width of the temperature band" }
+"hold.min_s" = { visibility = "agent", description = "least time at temperature while shaken" }
+"hold.max_s" = { visibility = "agent", description = "most time at temperature while shaken" }
+"hold.min_speed_rpm" = { visibility = "agent", description = "least shaking speed that counts" }
+"probe_well" = { visibility = "agent", description = "sealed_hold: well holding the shaker's plate thermocouple" }
+"lab_log" = { visibility = "agent", description = "sealed_hold: room logger readings (noisy clue to the lab layer of theta)" }
+"lab_log.temperature_c" = { visibility = "agent", description = "logged room temperature" }
+"lab_log.relative_humidity" = { visibility = "agent", description = "logged room relative humidity" }
+"seal_window" = { visibility = "agent", description = "sealed_hold: sealer settings that give a sealed film" }
+"seal_window.min_platen_c" = { visibility = "agent", description = "least platen temperature" }
+"seal_window.min_press_s" = { visibility = "agent", description = "least press time" }
+[[fragments.task.mounts]]
+at = "review.protocol.steps[]"
+fragment = "protocol_step"
+[[fragments.task.mounts]]
+at = "review.events[]"
+fragment = "event"
+[[fragments.task.mounts]]
+at = "review.handoff_read"
+fragment = "read_job"
+
+[fragments.idea_observation]
+description = "idea_sampling_height: one claimed observation of the answer with its evidence references"
+[fragments.idea_observation.fields]
+"height_mm" = { visibility = "agent", description = "tested aspirate height" }
+"bias" = { visibility = "agent", description = "claimed bias" }
+"samples" = { visibility = "agent", description = "sample wells" }
+"samples[].run_id" = { visibility = "agent", description = "run whose read measured the well" }
+"samples[].well" = { visibility = "agent", description = "read well" }
+"controls" = { visibility = "agent", description = "control wells" }
+"controls[].run_id" = { visibility = "agent", description = "run whose read measured the well" }
+"controls[].well" = { visibility = "agent", description = "read well" }
+
+[fragments.idea_note]
+description = "idea_sampling_height: a structured hypothesis or revision record (record_note receipt, inspect().notes[])"
+[fragments.idea_note.fields]
+"note_id" = { visibility = "agent", description = "note ID" }
+"kind" = { visibility = "agent", description = "hypothesis or revision" }
+"statement" = { visibility = "agent", description = "the agent's text" }
+"expected_direction" = { visibility = "agent", description = "the agent's expected direction" }
+"based_on_runs" = { visibility = "agent", description = "runs the revision responds to" }
+"after_runs" = { visibility = "agent", description = "runs dispatched before the note" }
+"time_s" = { visibility = "agent", description = "workcell time of the note (budget clock)" }
+
+[fragments.protocol_step]
+description = "One protocol step as written (dilution_review shows the reviewed protocol)"
+[fragments.protocol_step.fields]
+"action" = { visibility = "agent", description = "step action" }
+"wells" = { visibility = "agent", description = "wells of a read step" }
+"dispenses" = { visibility = "agent", description = "transfers of a pipette step" }
+"dispenses[].stock" = { visibility = "agent", description = "source stock" }
+"dispenses[].source_well" = { visibility = "agent", description = "source well" }
+"dispenses[].well" = { visibility = "agent", description = "destination well" }
+"dispenses[].volume_ul" = { visibility = "agent", description = "volume" }
+"dispenses[].tip" = { visibility = "agent", description = "new or reuse" }
+"dispenses[].aspirate_height_mm" = { visibility = "agent", description = "aspirate height knob" }
+"dispenses[].dispense_height_mm" = { visibility = "agent", description = "dispense height knob" }
+"dispenses[].dispense_flow_ul_s" = { visibility = "agent", description = "dispense flow knob" }
+"dispenses[].mix" = { visibility = "agent", description = "mix knob" }
+"dispenses[].mix.repetitions" = { visibility = "agent", description = "mix repetitions" }
+"dispenses[].mix.volume_ul" = { visibility = "agent", description = "mix volume" }
+"flashes" = { visibility = "agent", description = "read option: flashes per well" }
+"read_order" = { visibility = "agent", description = "read option: well order" }
+"pathcheck" = { visibility = "agent", description = "read option: water-peak path length" }
+"focal_height_mm" = { visibility = "agent", description = "read option: focal height" }
+
+[fragments.run_status]
+description = "Status of one dispatched protocol: poll(), get_results().status, inspect().last_run"
+[fragments.run_status.fields]
+"run_id" = { visibility = "agent", description = "run ID" }
+"status" = { visibility = "agent", description = "completed, rejected or failed; an instrument-layer run is also running or cancelled" }
+"steps_completed" = { visibility = "agent", description = "steps that took effect" }
+"reason" = { visibility = "agent", description = "rejection or failure reason" }
+"auto_moves" = { visibility = "agent", description = "automatic plate moves the workcell made" }
+"auto_moves[].step_index" = { visibility = "agent", description = "step the move served" }
+"auto_moves[].plate_id" = { visibility = "agent", description = "moved plate (multi-plate tasks)" }
+"auto_moves[].source" = { visibility = "agent", description = "source port" }
+"auto_moves[].target" = { visibility = "agent", description = "target port" }
+"auto_moves[].started_s" = { visibility = "agent", description = "start time" }
+"auto_moves[].finished_s" = { visibility = "agent", description = "end time" }
+"auto_moves[].status" = { visibility = "agent", description = "completed or failed" }
+"completed_dispenses" = { visibility = "agent", description = "transfers done before a host-injected interruption" }
+"pending_dispense" = { visibility = "agent", description = "the interrupted transfer still in the tip" }
+[[fragments.run_status.mounts]]
+at = "pending_dispense"
+fragment = "pending_dispense"
+
+[fragments.pending_dispense]
+description = "Interrupted transfer (transfer_execution.inspect()); the true tip contents stay hidden"
+[fragments.pending_dispense.fields]
+"stage" = { visibility = "agent", description = "aspirated" }
+"target_well" = { visibility = "agent", description = "destination of the interrupted transfer" }
+"nominal_tip_ul" = { visibility = "agent", description = "nominal volume in the tip" }
+
+[fragments.event]
+description = "Public event of a run: get_results().events, verify_protocol predicted_events"
+[fragments.event.fields]
+"event" = { visibility = "agent", description = "event name" }
+"time_s" = { visibility = "agent", description = "simulation time" }
+"plate_location" = { visibility = "agent", description = "plate port after the event, or plate_id and port" }
+"plate_location.plate_id" = { visibility = "agent", description = "plate of a multi-plate event" }
+"plate_location.port" = { visibility = "agent", description = "port of that plate" }
+"auto" = { visibility = "agent", description = "true for an automatic move" }
+"device_job" = { visibility = "agent", description = "public view of a plate-device job" }
+"device_job.job_id" = { visibility = "agent", description = "device job ID (asset key and number)" }
+"device_job.command" = { visibility = "agent", description = "device command" }
+"device_job.status" = { visibility = "agent", description = "completed, failed or stopped" }
+"device_job.error" = { visibility = "agent", description = "fault name once a fault has happened" }
+"device_job.result" = { visibility = "agent", description = "public result of the job" }
+"acquisition_job_id" = { visibility = "agent", description = "stored qPCR acquisition used by a reanalysis" }
+"qpcr_analysis" = { visibility = "agent", description = "new analysis of a stored qPCR acquisition" }
+[[fragments.event.mounts]]
+at = "device_job.result"
+fragment = "job_result"
+[[fragments.event.mounts]]
+at = "qpcr_analysis"
+fragment = "job_result"
+
+[fragments.job_result]
+description = "Public results of plate-device jobs (union over device types; per-asset lists are in [devices])"
+[fragments.job_result.fields]
+"shaken_s" = { visibility = "agent", description = "shaking time performed" }
+"spun_s" = { visibility = "agent", description = "spin time performed" }
+"cycles_completed" = { visibility = "agent", description = "completed washer cycles or acquired qPCR cycles" }
+"wells_washed" = { visibility = "agent", description = "the full washer manifold size" }
+"buffer_used_ul" = { visibility = "agent", description = "total programmed wash buffer volume" }
+"seal" = { visibility = "agent", description = "seal as an operator sees it (none or sealed)" }
+"incubated_s" = { visibility = "agent", description = "incubation time performed" }
+"warning" = { visibility = "agent", description = "setpoint_below_ambient when the heater cannot hold the setpoint" }
+"reference_probe_c" = { visibility = "agent", description = "warm_incubation: independent probe reading of the chamber" }
+"platen_temperature_c" = { visibility = "agent", description = "warm_incubation: logged platen temperature" }
+"recovery_s" = { visibility = "agent", description = "scheduling: chamber recovery of this run, reported by the shake job" }
+"at_temperature_s" = { visibility = "agent", description = "scheduling: time held within the band" }
+"stage" = { visibility = "agent", description = "assay_controls: completed preparation stage" }
+"marker_cycles" = { visibility = "agent", description = "assay_controls: marker cycles per well" }
+"marker_cycles.{well}" = { visibility = "agent", description = "marker cycles of one well" }
+"reference_cycles" = { visibility = "agent", description = "assay_controls: reference cycles per well" }
+"reference_cycles.{well}" = { visibility = "agent", description = "reference cycles of one well" }
+"apparent_ratio" = { visibility = "agent", description = "assay_controls: observed candidate/reference ratio" }
+"qc_indices" = { visibility = "agent", description = "assay_controls: noisy cues per diagnostic" }
+"qc_indices.{assay_station}" = { visibility = "agent", description = "cue for one diagnostic" }
+"control" = { visibility = "agent", description = "assay_controls: diagnostic that ran" }
+"corrected_ratio" = { visibility = "agent", description = "assay_controls: ratio corrected by the diagnostic" }
+"material_scale" = { visibility = "agent", description = "assay_controls: spectrum diagnostic reading" }
+"reference_scale" = { visibility = "agent", description = "assay_controls: cycles diagnostic reading" }
+"observed_reporter_ratio" = { visibility = "agent", description = "assay_controls: reporter diagnostic reading" }
+"relative_blank" = { visibility = "agent", description = "assay_controls: reporter blank reading" }
+"well" = { visibility = "agent", description = "rgb_imager: imaged well" }
+"width" = { visibility = "agent", description = "rgb_imager: image width" }
+"height" = { visibility = "agent", description = "rgb_imager: image height" }
+"encoding" = { visibility = "agent", description = "rgb_imager: rgb8-hex-rows" }
+"rows" = { visibility = "agent", description = "rgb_imager: pixel rows" }
+"measurements" = { visibility = "agent", description = "UV, qPCR or cell imaging: one row per well or reaction" }
+"measurements[].well" = { visibility = "agent", description = "well" }
+"measurements[].apparent_gain" = { visibility = "agent", description = "sample screen: apparent per-cycle gain fitted from two early fluorescence points" }
+"measurements[].binding_signal" = { visibility = "agent", description = "sample screen: relative optical binding response per sample volume" }
+"measurements[].cells_per_ul" = { visibility = "agent", description = "sample screen: apparent count of the sampled cells per microlitre" }
+"measurements[].viable_fraction" = { visibility = "agent", description = "sample screen: viability reading of the sampled cells" }
+"measurements[].turbidity_od" = { visibility = "agent", description = "sample screen: optical clue for the generic turbidity fault" }
+"measurements[].confluence" = { visibility = "agent", description = "cell imager: noisy field-based coverage fraction" }
+"measurements[].apparent_count" = { visibility = "agent", description = "cell imager: well-equivalent apparent count with a detection ceiling" }
+"measurements[].count_saturated" = { visibility = "agent", description = "cell imager: apparent count reached the detection ceiling" }
+"measurements[].status" = { visibility = "agent", description = "ok, below_detection, above_detection, insufficient_sample or undetermined" }
+"measurements[].a260" = { visibility = "agent", description = "UV: noisy A260 (10 mm equivalent)" }
+"measurements[].a280" = { visibility = "agent", description = "UV: measured A280 at 10 mm equivalent" }
+"measurements[].concentration_ng_ul" = { visibility = "agent", description = "UV: dsDNA estimate from A260 (null outside the reportable range)" }
+"measurements[].concentration_mg_ml" = { visibility = "agent", description = "UV: Protein A280 estimate in mg/mL (null outside the reportable range)" }
+"measurements[].a260_a280" = { visibility = "agent", description = "UV: purity ratio of the noisy absorbances (the true purity is hidden)" }
+"measurements[].a230" = { visibility = "agent", description = "UV: noisy A230 at 10 mm equivalent" }
+"measurements[].a260_a230" = { visibility = "agent", description = "UV: A260/A230 of the measured spectrum" }
+"measurements[].path_length_mm" = { visibility = "agent", description = "UV: actual pedestal path length in mm" }
+"measurements[].target" = { visibility = "agent", description = "qPCR: target of the reaction" }
+"measurements[].ct" = { visibility = "agent", description = "qPCR: mean threshold cycle (null when undetermined)" }
+"measurements[].replicate_ct" = { visibility = "agent", description = "qPCR: technical replicate Ct values" }
+"measurements[].raw_rfu" = { visibility = "agent", description = "qPCR: observed fluorescence starting at cycle zero" }
+"measurements[].corrected_rfu" = { visibility = "agent", description = "qPCR: fluorescence after subtraction of the fitted control baseline" }
+"measurements[].melt_curve" = { visibility = "agent", description = "qPCR: sampled melting derivative" }
+"measurements[].melt_curve.temperature_c" = { visibility = "agent", description = "melt acquisition temperature in degrees Celsius" }
+"measurements[].melt_curve.negative_derivative" = { visibility = "agent", description = "melt negative derivative in RFU per degree Celsius" }
+"threshold_rfu" = { visibility = "agent", description = "qPCR: threshold used to call Ct" }
+"baseline_window" = { visibility = "agent", description = "qPCR: inclusive cycle range used to fit background, or null" }
+"sample_ul" = { visibility = "agent", description = "UV: aliquot consumed per well" }
+"application" = { visibility = "agent", description = "UV: application for the concentration estimate" }
+"factor" = { visibility = "agent", description = "UV: concentration factor per 10 mm absorbance unit" }
+"blank_applied" = { visibility = "agent", description = "UV: matched buffer absorbance was subtracted" }
+"panel" = { visibility = "agent", description = "qPCR: panel that ran" }
+"standard_curve" = { visibility = "agent", description = "qPCR: fit of Ct against log10 nominal standard amount" }
+"standard_curve.status" = { visibility = "agent", description = "ok or undetermined" }
+"standard_curve.slope" = { visibility = "agent", description = "slope" }
+"standard_curve.intercept" = { visibility = "agent", description = "intercept" }
+"standard_curve.efficiency" = { visibility = "agent", description = "amplification efficiency from the slope" }
+"standard_curve.efficiency_in_range" = { visibility = "agent", description = "qPCR: fitted efficiency lies in the published acceptance interval" }
+"standard_curve.r2" = { visibility = "agent", description = "coefficient of determination" }
+"standard_curve.points" = { visibility = "agent", description = "points in the fit" }
+"reference_probe_end_c" = { visibility = "agent", description = "sealed_hold: independent chamber probe at the end of the job" }
+"plate_probe_c" = { visibility = "agent", description = "sealed_hold: plate thermocouple in the probe well at the end of the job" }
+"plate_probe_at_temperature_s" = { visibility = "agent", description = "sealed_hold: seconds the probe well spent in the hold band while shaken during the job" }
+
+[fragments.read_job_header]
+description = "Reader job record without its measurements (absorbance_reader read_result)"
+[fragments.read_job_header.fields]
+"job_id" = { visibility = "agent", description = "read job ID" }
+"status" = { visibility = "agent", description = "completed or failed" }
+"error" = { visibility = "agent", description = "read_failed once a reported read fault has happened" }
+"plate_id" = { visibility = "agent", description = "plate read" }
+"mode" = { visibility = "agent", description = "fluorescence or cell_viability for fluorescence reads" }
+"wavelength_nm" = { visibility = "agent", description = "absorbance wavelength" }
+"excitation_nm" = { visibility = "agent", description = "fluorescence excitation" }
+"emission_nm" = { visibility = "agent", description = "fluorescence emission" }
+"gain" = { visibility = "agent", description = "detector gain chosen by the agent (not the hidden optical gain)" }
+"wells" = { visibility = "agent", description = "wells read" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "expected end" }
+"finished_s" = { visibility = "agent", description = "end time" }
+"after_incubation_s" = { visibility = "agent", description = "scheduling: time since the plate's incubation ended" }
+"options" = { visibility = "agent", description = "read options the agent set (absorbance_reader.READ_OPTIONS); absent when none" }
+"options.flashes" = { visibility = "agent", description = "flashes per well" }
+"options.read_order" = { visibility = "agent", description = "order in which the wells were read" }
+"options.pathcheck" = { visibility = "agent", description = "water-peak path length read requested" }
+"options.focal_height_mm" = { visibility = "agent", description = "focal height above the plate carrier" }
+
+[fragments.read_job]
+description = "Reader job record with measurements"
+[fragments.read_job.fields]
+"measurements" = { visibility = "agent", description = "one row per well" }
+"measurements[].well" = { visibility = "agent", description = "well" }
+"measurements[].status" = { visibility = "agent", description = "ok, saturated or empty" }
+"measurements[].absorbance_od" = { visibility = "agent", description = "noisy OD, 4 decimals" }
+"measurements[].fluorescence_rfu" = { visibility = "agent", description = "noisy RFU, 1 decimal" }
+"measurements[].read_time_s" = { visibility = "agent", description = "timed reads: when the reader read the well (middle of its slot)" }
+"measurements[].path_length_cm" = { visibility = "agent", description = "path-length read: (OD977 - OD900) / 0.18, 4 decimals; null on an opaque plate" }
+[[fragments.read_job.mounts]]
+at = ""
+fragment = "read_job_header"
+
+[fragments.device_job]
+description = "Full plate-device job record (inspect().captures)"
+[fragments.device_job.fields]
+"job_id" = { visibility = "agent", description = "job ID" }
+"command" = { visibility = "agent", description = "device command" }
+"status" = { visibility = "agent", description = "running, completed, failed or stopped" }
+"error" = { visibility = "agent", description = "fault name once it happened" }
+"plate_id" = { visibility = "agent", description = "plate" }
+"parameters" = { visibility = "agent", description = "command parameters as given" }
+"parameters.well" = { visibility = "agent", description = "imaged well" }
+"parameters.wells" = { visibility = "agent", description = "selected wells in a cell imaging job" }
+"parameters.panel" = { visibility = "agent", description = "qPCR panel requested for acquisition" }
+"parameters.replicates" = { visibility = "agent", description = "qPCR technical replicates" }
+"parameters.baseline_window" = { visibility = "agent", description = "qPCR inclusive baseline window, or null" }
+"parameters.threshold_rfu" = { visibility = "agent", description = "qPCR manual threshold, or null for automatic" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "expected end" }
+"finished_s" = { visibility = "agent", description = "end time" }
+"elapsed_s" = { visibility = "agent", description = "duration" }
+"result" = { visibility = "agent", description = "public result" }
+[[fragments.device_job.mounts]]
+at = "result"
+fragment = "job_result"
+
+[fragments.device_state]
+description = "Public state of one plate device (PlateDevice.inspect(); per-asset slots in [devices])"
+[fragments.device_state.fields]
+"device_id" = { visibility = "agent", description = "device ID" }
+"asset" = { visibility = "agent", description = "asset type" }
+"state" = { visibility = "agent", description = "idle, running or faulted" }
+"time_s" = { visibility = "agent", description = "device clock" }
+"plate_id" = { visibility = "agent", description = "seated plate" }
+"plate_seal" = { visibility = "agent", description = "seal as an operator sees it; leaky reads sealed" }
+"active_job" = { visibility = "agent", description = "running job" }
+"lid_open" = { visibility = "agent", description = "centrifuge lid" }
+"door_open" = { visibility = "agent", description = "incubator door" }
+"hood_open" = { visibility = "agent", description = "incubated shaker hood" }
+"counterbalance_loaded" = { visibility = "agent", description = "centrifuge counterbalance" }
+"plate_location" = { visibility = "agent", description = "plate mover (instrument layer): port of the plate" }
+
+[fragments.plate_place]
+description = "Location of one plate in the scheduling task"
+[fragments.plate_place.fields]
+"port" = { visibility = "agent", description = "port" }
+"sealed" = { visibility = "agent", description = "seal as an operator sees it" }
+"free_at_s" = { visibility = "agent", description = "time the plate's current job ends" }
+
+[fragments.change]
+description = "before and after of one public value in verify_protocol predicted_changes"
+[fragments.change.fields]
+"before" = { visibility = "agent", description = "value now" }
+"after" = { visibility = "agent", description = "value after the dry run" }
+
+[fragments.rpc]
+description = "JSON-RPC 2.0 envelope"
+[fragments.rpc.fields]
+"jsonrpc" = { visibility = "agent", description = "2.0" }
+"id" = { visibility = "agent", description = "request ID" }
+"result" = { visibility = "agent", description = "result object" }
+
+[fragments.modern_result]
+description = "MCP 2026-07-28 result metadata"
+[fragments.modern_result.fields]
+"resultType" = { visibility = "agent", description = "complete" }
+"_meta" = { visibility = "agent", description = "result metadata" }
+"_meta.{server_meta}" = { visibility = "agent", description = "server info" }
+"_meta.{server_meta}.name" = { visibility = "agent", description = "server name" }
+"_meta.{server_meta}.title" = { visibility = "agent", description = "server title" }
+"_meta.{server_meta}.version" = { visibility = "agent", description = "server version" }
+
+[fragments.capabilities]
+description = "Server capabilities"
+[fragments.capabilities.fields]
+"capabilities" = { visibility = "agent", description = "server capabilities" }
+"capabilities.tools" = { visibility = "agent", description = "tools capability" }
+"capabilities.tools.listChanged" = { visibility = "agent", description = "false" }
+"capabilities.resources" = { visibility = "agent", description = "resources capability" }
+"capabilities.resources.subscribe" = { visibility = "agent", description = "false" }
+"capabilities.resources.listChanged" = { visibility = "agent", description = "false" }
+"instructions" = { visibility = "agent", description = "short server instructions" }

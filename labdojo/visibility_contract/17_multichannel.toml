@@ -1,0 +1,27 @@
+# Independent pipetting heads from pipetting_assets.toml.
+[device_bases.multichannel.capabilities]
+"pipette" = { visibility = "evaluator", actions = [], description = "standalone core transfer before integration with a task or MCP" }
+
+[device_bases.multichannel.slots]
+"_asset" = { visibility = "agent", description = "catalogue model selected for the head" }
+"_loose_tips" = { visibility = "agent", description = "loose tip count" }
+"_full_tip_racks" = { visibility = "agent", description = "full tip rack count" }
+"_tips" = { visibility = "evaluator", description = "mounted tips and their physical liquid and film" }
+"_machine" = { visibility = "evaluator", description = "sampled base machine parameters" }
+"_faults" = { visibility = "evaluator", description = "per-channel bias factors and blockage rules" }
+"_aspiration_counts" = { visibility = "evaluator", description = "per-channel aspiration indices used by blockage rules" }
+"_lock" = { visibility = "evaluator", description = "serializes tip inventory and channel state changes" }
+
+[device_bases.multichannel.outputs]
+"agent_receipt" = { visibility = "agent", description = "nominal volume, channels, source, target, tip mode, tip counters and elapsed time" }
+"evaluator_receipt" = { visibility = "evaluator", description = "per-channel physical volume, bias factor, blockage, aspiration fraction and waste" }
+
+[devices.liquid_handler_8ch]
+description = "Opentrons Flex 8-channel head for column transfers"
+classes = ["Multichannel"]
+bases = ["multichannel"]
+
+[devices.liquid_handler_96]
+description = "Opentrons Flex 96-channel head for whole-plate transfers"
+classes = ["Multichannel"]
+bases = ["multichannel"]

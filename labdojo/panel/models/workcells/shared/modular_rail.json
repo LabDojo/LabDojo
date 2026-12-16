@@ -1,0 +1,1659 @@
+{
+  "schema": "labdojo.modular_rail_kit",
+  "version": "1.0",
+  "rail_top_y_m": 0.11,
+  "base_top_y_m": 0.08,
+  "carriage_top_y_m": 0.15,
+  "width_z_m": 0.28,
+  "bolt_pitch_m": 0.05,
+  "parts": {
+    "rail_end_neg": {
+      "file": "rail_end_neg.glb",
+      "length_m": 0.05,
+      "bolt_x_offsets_m": [],
+      "bbox_min_m": [
+        0.0,
+        0.0,
+        -0.14000000059604645
+      ],
+      "bbox_max_m": [
+        0.05000000074505806,
+        0.10999999940395355,
+        0.14000000059604645
+      ],
+      "span_m": [
+        0.05000000074505806,
+        0.10999999940395355,
+        0.2800000011920929
+      ],
+      "primitives": 4,
+      "triangles": 700,
+      "bytes": 11824,
+      "sha256": "7a570b8230176e58af5b999919879777ca5920da1c065f12aba3706dcec71bd0"
+    },
+    "rail_end_pos": {
+      "file": "rail_end_pos.glb",
+      "length_m": 0.05,
+      "bolt_x_offsets_m": [],
+      "bbox_min_m": [
+        0.0,
+        0.0,
+        -0.14000000059604645
+      ],
+      "bbox_max_m": [
+        0.05000000074505806,
+        0.10999999940395355,
+        0.14000000059604645
+      ],
+      "span_m": [
+        0.05000000074505806,
+        0.10999999940395355,
+        0.2800000011920929
+      ],
+      "primitives": 4,
+      "triangles": 700,
+      "bytes": 11800,
+      "sha256": "efb72a6d139636f31bfdecdb2cb184c0911b1ad5e3f13dd35d3382684b3698df"
+    },
+    "rail_mid_1000": {
+      "file": "rail_mid_1000.glb",
+      "length_m": 1.0,
+      "bolt_x_offsets_m": [
+        0.025,
+        0.075,
+        0.125,
+        0.175,
+        0.225,
+        0.275,
+        0.325,
+        0.375,
+        0.425,
+        0.475,
+        0.525,
+        0.575,
+        0.625,
+        0.675,
+        0.725,
+        0.775,
+        0.825,
+        0.875,
+        0.925,
+        0.975
+      ],
+      "bbox_min_m": [
+        0.0,
+        0.0,
+        -0.14000000059604645
+      ],
+      "bbox_max_m": [
+        1.0,
+        0.10999999940395355,
+        0.14000000059604645
+      ],
+      "span_m": [
+        1.0,
+        0.10999999940395355,
+        0.2800000011920929
+      ],
+      "primitives": 3,
+      "triangles": 2784,
+      "bytes": 46636,
+      "sha256": "68c60423cf8d9d376d20e00b09b5e93d56de5c9b470d30f26b742f6f75e818c5"
+    },
+    "rail_mid_250": {
+      "file": "rail_mid_250.glb",
+      "length_m": 0.25,
+      "bolt_x_offsets_m": [
+        0.025,
+        0.075,
+        0.125,
+        0.175,
+        0.225
+      ],
+      "bbox_min_m": [
+        0.0,
+        0.0,
+        -0.14000000059604645
+      ],
+      "bbox_max_m": [
+        0.25,
+        0.10999999940395355,
+        0.14000000059604645
+      ],
+      "span_m": [
+        0.25,
+        0.10999999940395355,
+        0.2800000011920929
+      ],
+      "primitives": 3,
+      "triangles": 960,
+      "bytes": 16684,
+      "sha256": "ad74368c5384c20f1729f3cacf12e85bd10a5ad4ffe49a23885172958d924913"
+    },
+    "rail_mid_50": {
+      "file": "rail_mid_50.glb",
+      "length_m": 0.05,
+      "bolt_x_offsets_m": [
+        0.025
+      ],
+      "bbox_min_m": [
+        0.0,
+        0.0,
+        -0.14000000059604645
+      ],
+      "bbox_max_m": [
+        0.05000000074505806,
+        0.10999999940395355,
+        0.14000000059604645
+      ],
+      "span_m": [
+        0.05000000074505806,
+        0.10999999940395355,
+        0.2800000011920929
+      ],
+      "primitives": 3,
+      "triangles": 456,
+      "bytes": 8512,
+      "sha256": "3b0a2e58abf440393fda1ff80464b5880e2d892f5151bbc1453cda1637eaba51"
+    },
+    "rail_trim_10": {
+      "file": "rail_trim_10.glb",
+      "length_m": 0.01,
+      "bolt_x_offsets_m": [],
+      "bbox_min_m": [
+        0.0,
+        0.0,
+        -0.14000000059604645
+      ],
+      "bbox_max_m": [
+        0.009999999776482582,
+        0.10999999940395355,
+        0.14000000059604645
+      ],
+      "span_m": [
+        0.009999999776482582,
+        0.10999999940395355,
+        0.2800000011920929
+      ],
+      "primitives": 3,
+      "triangles": 356,
+      "bytes": 6764,
+      "sha256": "1eac6ae3da95c03cdc27d977a2a42616851cd4a944f9f49b745f70501ec2b91b"
+    }
+  },
+  "plans": [
+    {
+      "target_length_m": 3.87,
+      "assembled_length_m": 3.87,
+      "error_mm": 0.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351741291171123e-07,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.05,
+          "x_end_m": 0.06,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.06,
+          "x_end_m": 1.06,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.06,
+          "x_end_m": 2.06,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.06,
+          "x_end_m": 3.06,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.06,
+          "x_end_m": 3.31,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.31,
+          "x_end_m": 3.56,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.56,
+          "x_end_m": 3.81,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 3.81,
+          "x_end_m": 3.82,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 3.82,
+          "x_end_m": 3.87,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 3.89,
+      "assembled_length_m": 3.89,
+      "error_mm": 0.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351764883410397e-07,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.05,
+          "x_end_m": 0.06,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.06,
+          "x_end_m": 0.07,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.07,
+          "x_end_m": 1.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.07,
+          "x_end_m": 2.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.07,
+          "x_end_m": 3.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.07,
+          "x_end_m": 3.32,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.32,
+          "x_end_m": 3.57,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.57,
+          "x_end_m": 3.82,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 3.82,
+          "x_end_m": 3.83,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 3.83,
+          "x_end_m": 3.84,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 3.84,
+          "x_end_m": 3.89,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 5.21,
+      "assembled_length_m": 5.21,
+      "error_mm": 0.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351720474489412e-07,
+      "max_overlap_mm": 7.450582373280668e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.05,
+          "x_end_m": 1.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.05,
+          "x_end_m": 2.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.05,
+          "x_end_m": 3.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 3.05,
+          "x_end_m": 4.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 4.05,
+          "x_end_m": 5.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_50",
+          "x_start_m": 5.05,
+          "x_end_m": 5.1,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_50",
+          "x_start_m": 5.1,
+          "x_end_m": 5.15,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 5.15,
+          "x_end_m": 5.16,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 5.16,
+          "x_end_m": 5.21,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 5.35,
+      "assembled_length_m": 5.35,
+      "error_mm": 0.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 0.0,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.05,
+          "x_end_m": 1.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.05,
+          "x_end_m": 2.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.05,
+          "x_end_m": 3.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 3.05,
+          "x_end_m": 4.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 4.05,
+          "x_end_m": 5.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 5.05,
+          "x_end_m": 5.3,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 5.3,
+          "x_end_m": 5.35,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 5.39,
+      "assembled_length_m": 5.39,
+      "error_mm": 0.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351742678949904e-07,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.05,
+          "x_end_m": 0.06,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.06,
+          "x_end_m": 0.07,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.07,
+          "x_end_m": 1.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.07,
+          "x_end_m": 2.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.07,
+          "x_end_m": 3.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 3.07,
+          "x_end_m": 4.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 4.07,
+          "x_end_m": 5.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 5.07,
+          "x_end_m": 5.32,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 5.32,
+          "x_end_m": 5.33,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 5.33,
+          "x_end_m": 5.34,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 5.34,
+          "x_end_m": 5.39,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 5.6,
+      "assembled_length_m": 5.6,
+      "error_mm": 0.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 0.0,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.05,
+          "x_end_m": 1.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.05,
+          "x_end_m": 2.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.05,
+          "x_end_m": 3.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 3.05,
+          "x_end_m": 4.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 4.05,
+          "x_end_m": 5.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 5.05,
+          "x_end_m": 5.3,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 5.3,
+          "x_end_m": 5.55,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 5.55,
+          "x_end_m": 5.6,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 3.867,
+      "assembled_length_m": 3.87,
+      "error_mm": 3.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351741291171123e-07,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.05,
+          "x_end_m": 0.06,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.06,
+          "x_end_m": 1.06,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.06,
+          "x_end_m": 2.06,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.06,
+          "x_end_m": 3.06,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.06,
+          "x_end_m": 3.31,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.31,
+          "x_end_m": 3.56,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.56,
+          "x_end_m": 3.81,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 3.81,
+          "x_end_m": 3.82,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 3.82,
+          "x_end_m": 3.87,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 3.888,
+      "assembled_length_m": 3.89,
+      "error_mm": 2.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351764883410397e-07,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.05,
+          "x_end_m": 0.06,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.06,
+          "x_end_m": 0.07,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.07,
+          "x_end_m": 1.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.07,
+          "x_end_m": 2.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.07,
+          "x_end_m": 3.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.07,
+          "x_end_m": 3.32,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.32,
+          "x_end_m": 3.57,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 3.57,
+          "x_end_m": 3.82,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 3.82,
+          "x_end_m": 3.83,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 3.83,
+          "x_end_m": 3.84,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 3.84,
+          "x_end_m": 3.89,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 5.207,
+      "assembled_length_m": 5.21,
+      "error_mm": 3.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351720474489412e-07,
+      "max_overlap_mm": 7.450582373280668e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.05,
+          "x_end_m": 1.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.05,
+          "x_end_m": 2.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.05,
+          "x_end_m": 3.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 3.05,
+          "x_end_m": 4.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 4.05,
+          "x_end_m": 5.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_50",
+          "x_start_m": 5.05,
+          "x_end_m": 5.1,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_50",
+          "x_start_m": 5.1,
+          "x_end_m": 5.15,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 5.15,
+          "x_end_m": 5.16,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 5.16,
+          "x_end_m": 5.21,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 5.355,
+      "assembled_length_m": 5.36,
+      "error_mm": 5.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351720474489412e-07,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.05,
+          "x_end_m": 1.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.05,
+          "x_end_m": 2.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.05,
+          "x_end_m": 3.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 3.05,
+          "x_end_m": 4.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 4.05,
+          "x_end_m": 5.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 5.05,
+          "x_end_m": 5.3,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 5.3,
+          "x_end_m": 5.31,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 5.31,
+          "x_end_m": 5.36,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 5.392,
+      "assembled_length_m": 5.39,
+      "error_mm": -2.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 2.2351742678949904e-07,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.05,
+          "x_end_m": 0.06,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 0.06,
+          "x_end_m": 0.07,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.07,
+          "x_end_m": 1.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.07,
+          "x_end_m": 2.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.07,
+          "x_end_m": 3.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 3.07,
+          "x_end_m": 4.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 4.07,
+          "x_end_m": 5.07,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 5.07,
+          "x_end_m": 5.32,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 5.32,
+          "x_end_m": 5.33,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_trim_10",
+          "x_start_m": 5.33,
+          "x_end_m": 5.34,
+          "length_m": 0.01,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 5.34,
+          "x_end_m": 5.39,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "target_length_m": 5.601,
+      "assembled_length_m": 5.6,
+      "error_mm": -1.0,
+      "bolt_pitch_m": 0.05,
+      "max_gap_mm": 0.0,
+      "max_overlap_mm": 7.450580569168253e-07,
+      "segments": [
+        {
+          "part": "rail_end_neg",
+          "x_start_m": 0.0,
+          "x_end_m": 0.05,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 0.05,
+          "x_end_m": 1.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 1.05,
+          "x_end_m": 2.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 2.05,
+          "x_end_m": 3.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 3.05,
+          "x_end_m": 4.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_1000",
+          "x_start_m": 4.05,
+          "x_end_m": 5.05,
+          "length_m": 1.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 5.05,
+          "x_end_m": 5.3,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_mid_250",
+          "x_start_m": 5.3,
+          "x_end_m": 5.55,
+          "length_m": 0.25,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "part": "rail_end_pos",
+          "x_start_m": 5.55,
+          "x_end_m": 5.6,
+          "length_m": 0.05,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ]
+}

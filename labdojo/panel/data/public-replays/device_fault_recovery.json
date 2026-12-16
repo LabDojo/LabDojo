@@ -1,0 +1,4624 @@
+{
+  "schema_version": 1,
+  "id": "device_fault_recovery",
+  "tab_id": "device_fault_recovery",
+  "variant": "primary",
+  "task": "device_fault_recovery",
+  "seed": 904,
+  "agent": "claude-sonnet-5-5",
+  "fidelity": {
+    "status": "matched",
+    "mode": "successful_steps",
+    "matches": true,
+    "estimate_recorded": true
+  },
+  "success": true,
+  "reason": "within_tolerance",
+  "score": 0.9862,
+  "badge": {
+    "zh": "仿真记录 · 故障检测与恢复",
+    "en": "Simulation replay · Fault Recovery"
+  },
+  "title": {
+    "zh": "3. 多机故障检测与恢复",
+    "en": "3. Multi-Device Fault Recovery"
+  },
+  "goal": {
+    "zh": "在 9 台设备布局中完成整板处理与读板，核对各设备的作业状态。",
+    "en": "Process and read a plate in a nine-device workcell. Check the status of each instrument job."
+  },
+  "outcome_note": {
+    "zh": "第 7 步离心机报 imbalance 停机后，Agent 依次复位离心机、关闭机盖并重跑离心，随后顺利完成撕膜与 450 nm 终读（ok = True）。",
+    "en": "After step 7 fails with centrifuge imbalance, the agent resets the centrifuge, closes the lid, reruns the spin, and completes peeling and final 450 nm readout."
+  },
+  "budget": {
+    "commands": 22,
+    "read_jobs": 2,
+    "recovery_attempts": 1,
+    "time_s": 2150,
+    "tips": 6
+  },
+  "resources": {
+    "commands": 16,
+    "read_jobs": 1,
+    "tips": 5,
+    "recovery_attempts": 1,
+    "time_s": 1958.767
+  },
+  "plates": [
+    "dye-plate-01"
+  ],
+  "milestones": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    13
+  ],
+  "layout": {
+    "id": "dye-workcell-extended",
+    "devices": {
+      "flex": {
+        "asset": "liquid_handler",
+        "position_m": [
+          -0.48,
+          0.0,
+          0.0
+        ],
+        "view": {
+          "model": "models/opentrons_flex.glb",
+          "catalog_id": "CHEM-175",
+          "display_name": "Opentrons Flex",
+          "up_axis": "Z"
+        },
+        "capabilities": [
+          "pipette",
+          "mix"
+        ],
+        "parameters": {
+          "channels": 1,
+          "min_transfer_ul": 5.0,
+          "max_transfer_ul": 200.0,
+          "tip_capacity_ul": 200.0
+        }
+      },
+      "arm": {
+        "asset": "plate_mover",
+        "position_m": [
+          0.6,
+          0.0,
+          0.8
+        ],
+        "view": {
+          "model": "models/pf400_standard.glb",
+          "display_name": "Brooks PreciseFlex 400",
+          "up_axis": "Y",
+          "arm_nodes": {
+            "joints": [
+              "pf400__j1_z",
+              "pf400__j2_shoulder",
+              "pf400__j3_elbow",
+              "pf400__j4_wrist"
+            ],
+            "fingers": [
+              "pf400__finger_left_frame",
+              "pf400__finger_right_frame"
+            ],
+            "tcp": "pf400__tcp"
+          }
+        },
+        "capabilities": [
+          "move_plate"
+        ],
+        "parameters": {
+          "gripper_capacity": 1
+        }
+      },
+      "reader": {
+        "asset": "absorbance_reader",
+        "position_m": [
+          0.51,
+          0.0,
+          0.0
+        ],
+        "view": {
+          "model": "models/bmg_clariostarplus_robot_tray.glb",
+          "catalog_id": "CHEM-173",
+          "display_name": "BMG LABTECH CLARIOstar Plus",
+          "up_axis": "Z",
+          "tray_node": "bmg_clariostarplus__plate_carrier",
+          "plate_node": "bmg_clariostarplus__microplate",
+          "lamp_node": "bmg_clariostarplus__status_led",
+          "lamp_scale": 2.35,
+          "tray_open_m": [
+            0.0,
+            -0.185,
+            0.0
+          ]
+        },
+        "capabilities": [
+          "read_absorbance",
+          "read_fluorescence"
+        ],
+        "parameters": {
+          "wavelengths_nm": [
+            450,
+            600
+          ],
+          "seconds_per_read": 5.0,
+          "max_absorbance_od": 4.0,
+          "noise_sd_od": 0.003
+        }
+      },
+      "shaker": {
+        "asset": "plate_shaker",
+        "position_m": [
+          1.1,
+          0.0,
+          0.0
+        ],
+        "view": {
+          "model": "models/plate_shaker.glb",
+          "display_name": "QINSTRUMENTS BioShake 3000 elm",
+          "source_url": "https://www.qinstruments.com/automation/bioshake-3000-elm/",
+          "preview_labware_node": "InspectionPlate",
+          "inspection": {
+            "open_label": "松开夹板销",
+            "close_label": "合上夹板销并演示混匀",
+            "parts": [
+              {
+                "node": "ELMFront",
+                "translation_m": [
+                  -0.0022,
+                  0,
+                  0.0022
+                ]
+              },
+              {
+                "node": "ELMRear",
+                "translation_m": [
+                  0.0022,
+                  0,
+                  -0.0022
+                ]
+              }
+            ],
+            "orbit": {
+              "node": "OrbitalDeck",
+              "diameter_m": 0.002
+            }
+          }
+        },
+        "capabilities": [
+          "shake_plate"
+        ],
+        "parameters": {
+          "min_speed_rpm": 200,
+          "max_speed_rpm": 1200,
+          "orbit_diameter_mm": 2.0
+        }
+      },
+      "heated_shaker": {
+        "asset": "incubated_shaker",
+        "position_m": [
+          1.7,
+          0.0,
+          0.0
+        ],
+        "view": {
+          "model": "models/ika_ks4000.glb",
+          "catalog_id": "CHEM-009",
+          "display_name": "IKA KS 4000 i control",
+          "up_axis": "Z"
+        },
+        "capabilities": [
+          "shake_plate",
+          "heat_plate"
+        ],
+        "parameters": {
+          "min_speed_rpm": 10,
+          "max_speed_rpm": 500,
+          "min_temperature_c": 20.0,
+          "max_temperature_c": 80.0,
+          "min_duration_s": 60,
+          "max_duration_s": 3596400,
+          "orbit_diameter_mm": 20.0,
+          "ambient_temperature_c": 22.0,
+          "ambient_relative_humidity": 0.45
+        }
+      },
+      "incubator": {
+        "asset": "plate_incubator",
+        "position_m": [
+          2.4,
+          0.0,
+          0.0
+        ],
+        "view": {
+          "model": "models/eppendorf_cellxpertc170i.glb",
+          "catalog_id": "CHEM-166",
+          "display_name": "Eppendorf CellXpert C170i",
+          "up_axis": "Z"
+        },
+        "capabilities": [
+          "incubate_plate"
+        ],
+        "parameters": {
+          "min_temperature_c": 22.0,
+          "max_temperature_c": 50.0,
+          "min_above_ambient_c": 4.0,
+          "relative_humidity": 0.925,
+          "ambient_temperature_c": 22.0
+        }
+      },
+      "centrifuge": {
+        "asset": "centrifuge",
+        "position_m": [
+          1.1,
+          0.0,
+          1.6
+        ],
+        "view": {
+          "model": "models/eppendorf_5910ri.glb",
+          "catalog_id": "CHEM-010",
+          "display_name": "Eppendorf Centrifuge 5910 Ri",
+          "up_axis": "Y"
+        },
+        "capabilities": [
+          "spin_plate"
+        ],
+        "parameters": {
+          "min_speed_rpm": 100,
+          "max_speed_rpm": 14000,
+          "min_duration_s": 10,
+          "max_duration_s": 359940,
+          "max_rcf_g": 22132,
+          "plate_rotor_radius_mm": 180.0,
+          "plate_rotor_max_rcf_g": 3000.0,
+          "droplet_recovery_g_s": 1000.0,
+          "counterbalance_loaded": true
+        }
+      },
+      "sealer": {
+        "asset": "plate_sealer",
+        "position_m": [
+          1.7,
+          0.0,
+          1.6
+        ],
+        "view": {
+          "model": "models/azenta_a4s.glb",
+          "catalog_id": "CHEM-176",
+          "display_name": "Azenta Automated Roll Heat Sealer (a4S)",
+          "up_axis": "Z"
+        },
+        "capabilities": [
+          "seal_plate"
+        ],
+        "parameters": {
+          "min_temperature_c": 100.0,
+          "max_temperature_c": 195.0,
+          "min_time_s": 0.1,
+          "max_time_s": 10.0,
+          "recommended_min_temperature_c": 160.0,
+          "recommended_min_time_s": 1.5,
+          "handling_time_s": 8.0
+        }
+      },
+      "peeler": {
+        "asset": "plate_peeler",
+        "position_m": [
+          2.4,
+          0.0,
+          1.6
+        ],
+        "view": {
+          "model": "models/plate_peeler.glb",
+          "display_name": "Azenta XPeel",
+          "source_url": "https://www.azenta.com/products/automated-plate-seal-remover-formerly-xpeel",
+          "preview_labware_node": "PreviewLabware",
+          "inspection": {
+            "open_label": "查看卷轴",
+            "close_label": "关闭防护罩",
+            "parts": [
+              {
+                "node": "SafetyCover",
+                "axis": [
+                  362,
+                  0,
+                  454
+                ],
+                "radians": -1.3
+              }
+            ]
+          }
+        },
+        "capabilities": [
+          "peel_plate"
+        ],
+        "parameters": {
+          "peel_time_s": 6.0
+        }
+      }
+    },
+    "ports": {
+      "buffer.in": {
+        "label": "进板位",
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1,
+        "position_m": [
+          0.2,
+          0.04,
+          0.8
+        ]
+      },
+      "buffer.out": {
+        "label": "出板位",
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1,
+        "position_m": [
+          1.0,
+          0.04,
+          0.8
+        ]
+      },
+      "flex.destination": {
+        "label": "Flex D3",
+        "device": "flex",
+        "asset_port": "destination",
+        "position_m": [
+          -0.35,
+          0.17,
+          0.21
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "reader.tray": {
+        "label": "CLARIOstar Plus 托盘",
+        "device": "reader",
+        "asset_port": "tray",
+        "position_m": [
+          0.405,
+          0.066,
+          0.36726
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "shaker.nest": {
+        "label": "微孔板摇床",
+        "device": "shaker",
+        "asset_port": "nest",
+        "position_m": [
+          1.1,
+          0.0482,
+          0.0
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "heated_shaker.platform": {
+        "label": "IKA KS 4000 i 托盘",
+        "device": "heated_shaker",
+        "asset_port": "platform",
+        "position_m": [
+          1.7,
+          0.2,
+          0.0
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "incubator.shelf": {
+        "label": "CellXpert C170i 搁板",
+        "device": "incubator",
+        "asset_port": "shelf",
+        "position_m": [
+          2.4,
+          0.4,
+          0.0
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "centrifuge.rotor": {
+        "label": "5910 Ri 转子吊篮",
+        "device": "centrifuge",
+        "asset_port": "rotor",
+        "position_m": [
+          1.1,
+          0.3,
+          1.6
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "sealer.carrier": {
+        "label": "a4S 载板台",
+        "device": "sealer",
+        "asset_port": "carrier",
+        "position_m": [
+          1.7,
+          0.1,
+          1.6
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "peeler.nest": {
+        "label": "撕膜机板位",
+        "device": "peeler",
+        "asset_port": "nest",
+        "position_m": [
+          2.31,
+          0.093,
+          1.835
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      }
+    },
+    "routes": [
+      {
+        "source": "buffer.in",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.in",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.in",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.in",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.in",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.in",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.in",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.in",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.in",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "buffer.out",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "flex.destination",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "reader.tray",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "shaker.nest",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "heated_shaker.platform",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "incubator.shelf",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "centrifuge.rotor",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "sealer.carrier",
+        "target": "peeler.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "buffer.in",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "shaker.nest",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "heated_shaker.platform",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "incubator.shelf",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "centrifuge.rotor",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      },
+      {
+        "source": "peeler.nest",
+        "target": "sealer.carrier",
+        "mover": "arm",
+        "duration_s": 8.0,
+        "waypoints_m": []
+      }
+    ]
+  },
+  "initial_scene": {
+    "active_device": null,
+    "other_plates": {},
+    "plate_id": "dye-plate-01",
+    "plate_location": "flex.destination",
+    "readers": {
+      "reader": {
+        "device_id": "reader",
+        "state": "idle",
+        "tray_open": false,
+        "plate_id": null,
+        "time_s": 0.0
+      }
+    },
+    "transfer": null
+  },
+  "initial_plates": {
+    "dye-plate-01": {
+      "location": "flex.destination",
+      "location_label": {
+        "zh": "Flex D3 板位",
+        "en": "Flex D3 Slot"
+      },
+      "sealed": false,
+      "wells": {}
+    }
+  },
+  "lanes": [
+    {
+      "lane": {
+        "zh": "Flex 移液",
+        "en": "Flex Pipetting"
+      },
+      "kind": "pipette",
+      "plate_id": null,
+      "step_index": 0,
+      "start": 0.0,
+      "end": 37.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "PF400 搬板",
+        "en": "PF400 Transfer"
+      },
+      "kind": "transfer",
+      "plate_id": null,
+      "step_index": 1,
+      "start": 37.767,
+      "end": 45.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "热封膜",
+        "en": "Heat Sealer"
+      },
+      "kind": "seal_plate",
+      "plate_id": null,
+      "step_index": 2,
+      "start": 45.767,
+      "end": 55.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "PF400 搬板",
+        "en": "PF400 Transfer"
+      },
+      "kind": "transfer",
+      "plate_id": null,
+      "step_index": 3,
+      "start": 55.767,
+      "end": 63.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "加热/轨道摇床",
+        "en": "Heated / Orbital Shaker"
+      },
+      "kind": "shake_plate",
+      "plate_id": null,
+      "step_index": 4,
+      "start": 63.767,
+      "end": 1863.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "PF400 搬板",
+        "en": "PF400 Transfer"
+      },
+      "kind": "transfer",
+      "plate_id": null,
+      "step_index": 5,
+      "start": 1863.767,
+      "end": 1871.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "离心机",
+        "en": "Centrifuge"
+      },
+      "kind": "centrifuge_plate",
+      "plate_id": null,
+      "step_index": 6,
+      "start": 1871.767,
+      "end": 1871.767,
+      "failed": true
+    },
+    {
+      "lane": {
+        "zh": "离心机",
+        "en": "Centrifuge"
+      },
+      "kind": "centrifuge_plate",
+      "plate_id": null,
+      "step_index": 9,
+      "start": 1871.767,
+      "end": 1931.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "PF400 搬板",
+        "en": "PF400 Transfer"
+      },
+      "kind": "transfer",
+      "plate_id": null,
+      "step_index": 10,
+      "start": 1931.767,
+      "end": 1939.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "撕膜机",
+        "en": "Plate Peeler"
+      },
+      "kind": "peel_plate",
+      "plate_id": null,
+      "step_index": 11,
+      "start": 1939.767,
+      "end": 1945.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "PF400 搬板",
+        "en": "PF400 Transfer"
+      },
+      "kind": "transfer",
+      "plate_id": null,
+      "step_index": 12,
+      "start": 1945.767,
+      "end": 1953.767,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "读板仪",
+        "en": "Plate Reader"
+      },
+      "kind": "read",
+      "plate_id": null,
+      "step_index": 13,
+      "start": 1953.767,
+      "end": 1958.767,
+      "failed": false
+    }
+  ],
+  "reads": [
+    {
+      "job_id": "reader/read-1",
+      "status": "completed",
+      "plate_id": "dye-plate-01",
+      "mode": "absorbance",
+      "wavelength_nm": 450,
+      "excitation_nm": null,
+      "emission_nm": null,
+      "gain": null,
+      "wells": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "started_s": 1953.77,
+      "finished_s": 1958.77,
+      "measurements": [
+        {
+          "well": "A1",
+          "value": 0.397,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A2",
+          "value": 0.1938,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A3",
+          "value": 0.0989,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A4",
+          "value": 0.0528,
+          "unit": "OD",
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "t_start": 0.0,
+      "t_end": 37.767,
+      "action": "pipette",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "flex",
+        "zh": "Opentrons Flex 移液站",
+        "en": "Opentrons Flex"
+      },
+      "title": {
+        "zh": "移液 7 次，加到 A1 至 A4，共 320 µL",
+        "en": "Pipette 7 transfers into A2, A3, A4, A1 (320 uL total)"
+      },
+      "summary": {
+        "zh": "Opentrons Flex 执行 7 次移液，向 A2、A3、A4、A1 合计分配 320 uL。",
+        "en": "Opentrons Flex executes 7 liquid transfers into A2, A3, A4, A1 (320 uL total)."
+      },
+      "details": {
+        "zh": [
+          "从 water 吸 40 µL 加到 A2，换新枪头",
+          "从 water 吸 60 µL 加到 A3",
+          "从 water 吸 70 µL 加到 A4",
+          "从 dye 吸 10 µL 加到 A4，换新枪头",
+          "从 dye 吸 20 µL 加到 A3，换新枪头",
+          "从 dye 吸 40 µL 加到 A2，换新枪头",
+          "从 dye 吸 80 µL 加到 A1，换新枪头"
+        ],
+        "en": [
+          "Transfer 40 uL from water to A2 (fresh tip)",
+          "Transfer 60 uL from water to A3",
+          "Transfer 70 uL from water to A4",
+          "Transfer 10 uL from dye to A4 (fresh tip)",
+          "Transfer 20 uL from dye to A3 (fresh tip)",
+          "Transfer 40 uL from dye to A2 (fresh tip)",
+          "Transfer 80 uL from dye to A1 (fresh tip)"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call flex transfer --source water --targets A2 --volume 40 --tip new",
+        "labdojo call flex transfer --source water --targets A3 --volume 60",
+        "labdojo call flex transfer --source water --targets A4 --volume 70",
+        "labdojo call flex transfer --source dye --targets A4 --volume 10 --tip new",
+        "labdojo call flex transfer --source dye --targets A3 --volume 20 --tip new",
+        "labdojo call flex transfer --source dye --targets A2 --volume 40 --tip new",
+        "labdojo call flex transfer --source dye --targets A1 --volume 80 --tip new"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [
+          "A2",
+          "A3",
+          "A4",
+          "A1"
+        ],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "flex.destination",
+          "location_label": {
+            "zh": "Flex D3 板位",
+            "en": "Flex D3 Slot"
+          },
+          "sealed": false,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "flex",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "flex.destination",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 1,
+        "action": "pipette",
+        "device": "flex",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 0.0,
+        "t_end_s": 37.767,
+        "parameters": {
+          "dispenses": [
+            {
+              "stock": "water",
+              "well": "A2",
+              "volume_ul": 40,
+              "tip": "new"
+            },
+            {
+              "stock": "water",
+              "well": "A3",
+              "volume_ul": 60
+            },
+            {
+              "stock": "water",
+              "well": "A4",
+              "volume_ul": 70
+            },
+            {
+              "stock": "dye",
+              "well": "A4",
+              "volume_ul": 10,
+              "tip": "new"
+            },
+            {
+              "stock": "dye",
+              "well": "A3",
+              "volume_ul": 20,
+              "tip": "new"
+            },
+            {
+              "stock": "dye",
+              "well": "A2",
+              "volume_ul": 40,
+              "tip": "new"
+            },
+            {
+              "stock": "dye",
+              "well": "A1",
+              "volume_ul": 80,
+              "tip": "new"
+            }
+          ]
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:liquid_handler"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:liquid_handler"
+      },
+      "mechanical_window_s": [
+        0.0,
+        37.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "liquid_handler",
+          "asset": "liquid_handler",
+          "seat": "destination",
+          "state": "processing",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "pipette",
+          "process_action": "pipette",
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 0.0,
+          "t_end_s": 37.767
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "t_start": 37.767,
+      "t_end": 45.767,
+      "action": "move_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "arm",
+        "zh": "PreciseFlex 400 机械臂",
+        "en": "PreciseFlex 400 Arm"
+      },
+      "title": {
+        "zh": "把板搬到 a4S 载板台",
+        "en": "Move plate to Azenta a4S Carrier"
+      },
+      "summary": {
+        "zh": "机械臂将微孔板搬运至 a4S 载板台。",
+        "en": "PreciseFlex 400 transfers the plate to Azenta a4S Carrier."
+      },
+      "details": {
+        "zh": [
+          "目标板位：a4S 载板台"
+        ],
+        "en": [
+          "Target slot: Azenta a4S Carrier (sealer.carrier)"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call arm move_plate --to sealer.carrier"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "sealer.carrier",
+          "location_label": {
+            "zh": "a4S 载板台",
+            "en": "Azenta a4S Carrier"
+          },
+          "sealed": false,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "arm",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "sealer.carrier",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 45.766666666666666,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "none",
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": {
+          "source": "flex.destination",
+          "target": "sealer.carrier",
+          "mover": "arm",
+          "duration_s": 8.0,
+          "waypoints_m": []
+        }
+      },
+      "receipt": {
+        "step": 2,
+        "action": "move_plate",
+        "device": "arm",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 37.767,
+        "t_end_s": 45.767,
+        "parameters": {
+          "target": "sealer.carrier"
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:liquid_handler"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:plate_sealer"
+      },
+      "mechanical_window_s": [
+        37.767,
+        45.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m1",
+          "arm_asset": "standard_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "station",
+            "id": "liquid_handler",
+            "seat": "destination"
+          },
+          "target": {
+            "kind": "dock",
+            "id": "dock_liquid_handler",
+            "seat": null
+          },
+          "direction": "unload",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m1__liquid_handler__unload",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 37.767,
+          "t_end_s": 39.767
+        },
+        {
+          "kind": "mover_leg",
+          "carrier_id": "dye-plate-01",
+          "mover_id": "mover_5",
+          "src_dock": "dock_liquid_handler",
+          "dst_dock": "dock_plate_sealer",
+          "tiles": [
+            "dock_liquid_handler",
+            "tile_0_2",
+            "tile_0_3",
+            "tile_0_4",
+            "dock_plate_sealer"
+          ],
+          "t_start_s": 39.767,
+          "t_end_s": 42.167
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "plate_sealer",
+          "asset": "plate_sealer",
+          "seat": "carrier",
+          "state": "accessing",
+          "from_open": 0.0,
+          "target_open": 1.0,
+          "phase_tag": "open_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": null,
+          "carrier_mounted": false,
+          "t_start_s": 42.167,
+          "t_end_s": 42.967
+        },
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m1",
+          "arm_asset": "standard_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "dock",
+            "id": "dock_plate_sealer",
+            "seat": null
+          },
+          "target": {
+            "kind": "station",
+            "id": "plate_sealer",
+            "seat": "carrier"
+          },
+          "direction": "load",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m1__plate_sealer__load",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 42.967,
+          "t_end_s": 44.967
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "plate_sealer",
+          "asset": "plate_sealer",
+          "seat": "carrier",
+          "state": "accessing",
+          "from_open": 1.0,
+          "target_open": 0.0,
+          "phase_tag": "close_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 44.967,
+          "t_end_s": 45.767
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "t_start": 45.767,
+      "t_end": 55.767,
+      "action": "seal_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "sealer",
+        "zh": "Azenta a4S 封膜机",
+        "en": "Azenta a4S Sealer"
+      },
+      "title": {
+        "zh": "热封膜，170 °C 2 s",
+        "en": "Heat-seal plate (170 C, 2 s)"
+      },
+      "summary": {
+        "zh": "Azenta a4S 以 170 °C 热封膜 2 s，防止后续振荡蒸发。",
+        "en": "Azenta a4S heat-seals the plate at 170 C for 2 s to prevent evaporation."
+      },
+      "details": {
+        "zh": [
+          "封膜温度 170 °C，时长 2 s"
+        ],
+        "en": [
+          "Seal temperature 170 C for 2 s"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call sealer seal --temperature 170 --duration 2"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "sealer.carrier",
+          "location_label": {
+            "zh": "a4S 载板台",
+            "en": "Azenta a4S Carrier"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "sealer",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "sealer.carrier",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 55.766666666666666,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 3,
+        "action": "seal_plate",
+        "device": "sealer",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 45.767,
+        "t_end_s": 55.767,
+        "parameters": {
+          "temperature_c": 170,
+          "time_s": 2
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:plate_sealer"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:plate_sealer"
+      },
+      "mechanical_window_s": [
+        45.767,
+        55.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "plate_sealer",
+          "asset": "plate_sealer",
+          "seat": "carrier",
+          "state": "processing",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "seal_plate",
+          "process_action": "seal_plate",
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 45.767,
+          "t_end_s": 55.767
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "t_start": 55.767,
+      "t_end": 63.767,
+      "action": "move_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "arm",
+        "zh": "PreciseFlex 400 机械臂",
+        "en": "PreciseFlex 400 Arm"
+      },
+      "title": {
+        "zh": "把板搬到 IKA KS 4000 i 托盘",
+        "en": "Move plate to IKA KS 4000 Platform"
+      },
+      "summary": {
+        "zh": "机械臂将微孔板搬运至 IKA KS 4000 托盘。",
+        "en": "PreciseFlex 400 transfers the plate to IKA KS 4000 Platform."
+      },
+      "details": {
+        "zh": [
+          "目标板位：IKA KS 4000 托盘"
+        ],
+        "en": [
+          "Target slot: IKA KS 4000 Platform (heated_shaker.platform)"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call arm move_plate --to heated_shaker.platform"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "heated_shaker.platform",
+          "location_label": {
+            "zh": "IKA KS 4000 托盘",
+            "en": "IKA KS 4000 Platform"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "heated_shaker",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "heated_shaker.platform",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": {
+          "source": "sealer.carrier",
+          "target": "heated_shaker.platform",
+          "mover": "arm",
+          "duration_s": 8.0,
+          "waypoints_m": []
+        }
+      },
+      "receipt": {
+        "step": 4,
+        "action": "move_plate",
+        "device": "arm",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 55.767,
+        "t_end_s": 63.767,
+        "parameters": {
+          "target": "heated_shaker.platform"
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:plate_sealer"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:incubated_shaker"
+      },
+      "mechanical_window_s": [
+        55.767,
+        63.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "plate_sealer",
+          "asset": "plate_sealer",
+          "seat": "carrier",
+          "state": "accessing",
+          "from_open": 0.0,
+          "target_open": 1.0,
+          "phase_tag": "open_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 55.767,
+          "t_end_s": 56.4337
+        },
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m1",
+          "arm_asset": "standard_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "station",
+            "id": "plate_sealer",
+            "seat": "carrier"
+          },
+          "target": {
+            "kind": "dock",
+            "id": "dock_plate_sealer",
+            "seat": null
+          },
+          "direction": "unload",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m1__plate_sealer__unload",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 56.4337,
+          "t_end_s": 58.1003
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "plate_sealer",
+          "asset": "plate_sealer",
+          "seat": "carrier",
+          "state": "accessing",
+          "from_open": 1.0,
+          "target_open": 0.0,
+          "phase_tag": "close_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": null,
+          "carrier_mounted": false,
+          "t_start_s": 58.1003,
+          "t_end_s": 58.767
+        },
+        {
+          "kind": "mover_leg",
+          "carrier_id": "dye-plate-01",
+          "mover_id": "mover_5",
+          "src_dock": "dock_plate_sealer",
+          "dst_dock": "dock_incubated_shaker",
+          "tiles": [
+            "dock_plate_sealer",
+            "tile_0_4",
+            "tile_0_5",
+            "tile_0_6",
+            "tile_0_7",
+            "tile_0_8",
+            "dock_incubated_shaker"
+          ],
+          "t_start_s": 58.767,
+          "t_end_s": 60.767
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "incubated_shaker",
+          "asset": "incubated_shaker",
+          "seat": "platform",
+          "state": "accessing",
+          "from_open": 0.0,
+          "target_open": 1.0,
+          "phase_tag": "open_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": null,
+          "carrier_mounted": false,
+          "t_start_s": 60.767,
+          "t_end_s": 61.4337
+        },
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m2",
+          "arm_asset": "extended_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "dock",
+            "id": "dock_incubated_shaker",
+            "seat": null
+          },
+          "target": {
+            "kind": "station",
+            "id": "incubated_shaker",
+            "seat": "platform"
+          },
+          "direction": "load",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m2__incubated_shaker__load",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 61.4337,
+          "t_end_s": 63.1003
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "incubated_shaker",
+          "asset": "incubated_shaker",
+          "seat": "platform",
+          "state": "accessing",
+          "from_open": 1.0,
+          "target_open": 0.0,
+          "phase_tag": "close_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 63.1003,
+          "t_end_s": 63.767
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "t_start": 63.767,
+      "t_end": 1863.767,
+      "action": "heated_shake",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "heated_shaker",
+        "zh": "IKA KS 4000 加热摇床",
+        "en": "IKA KS 4000 Heated Shaker"
+      },
+      "title": {
+        "zh": "加热振荡 · 设备占用 1800 s",
+        "en": "Heated shake · 1800 s occupied"
+      },
+      "summary": {
+        "zh": "设定 37 °C、300 rpm、1800 s。记录的作业区间为 1800 s。",
+        "en": "Program set to 37 C and 300 rpm for 1800 s. The recorded job spans 1800 s."
+      },
+      "details": {
+        "zh": [
+          "37 °C，300 rpm，1800 s"
+        ],
+        "en": [
+          "37 C, 300 rpm, 1800 s"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo set heated_shaker --temperature 37",
+        "labdojo call heated_shaker shake --speed 300 --duration 1800"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "heated_shaker.platform",
+          "location_label": {
+            "zh": "IKA KS 4000 托盘",
+            "en": "IKA KS 4000 Platform"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "heated_shaker",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "heated_shaker.platform",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1863.7666666666667,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 5,
+        "action": "heated_shake",
+        "device": "heated_shaker",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 63.767,
+        "t_end_s": 1863.767,
+        "parameters": {
+          "speed_rpm": 300,
+          "duration_s": 1800,
+          "temperature_c": 37
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:incubated_shaker"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:incubated_shaker"
+      },
+      "mechanical_window_s": [
+        63.767,
+        1863.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "incubated_shaker",
+          "asset": "incubated_shaker",
+          "seat": "platform",
+          "state": "processing",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "heated_shake",
+          "process_action": "heated_shake",
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 63.767,
+          "t_end_s": 1863.767
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "t_start": 1863.767,
+      "t_end": 1871.767,
+      "action": "move_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "arm",
+        "zh": "PreciseFlex 400 机械臂",
+        "en": "PreciseFlex 400 Arm"
+      },
+      "title": {
+        "zh": "把板搬到 5910 Ri 转子吊篮",
+        "en": "Move plate to 5910 Ri Rotor Bucket"
+      },
+      "summary": {
+        "zh": "机械臂将微孔板搬运至 5910 Ri 离心吊篮。",
+        "en": "PreciseFlex 400 transfers the plate to 5910 Ri Rotor Bucket."
+      },
+      "details": {
+        "zh": [
+          "目标板位：5910 Ri 离心吊篮"
+        ],
+        "en": [
+          "Target slot: 5910 Ri Rotor Bucket (centrifuge.rotor)"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call arm move_plate --to centrifuge.rotor"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "centrifuge.rotor",
+          "location_label": {
+            "zh": "5910 Ri 离心吊篮",
+            "en": "5910 Ri Rotor Bucket"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "centrifuge",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "centrifuge.rotor",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": {
+          "source": "heated_shaker.platform",
+          "target": "centrifuge.rotor",
+          "mover": "arm",
+          "duration_s": 8.0,
+          "waypoints_m": []
+        }
+      },
+      "receipt": {
+        "step": 6,
+        "action": "move_plate",
+        "device": "arm",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 1863.767,
+        "t_end_s": 1871.767,
+        "parameters": {
+          "target": "centrifuge.rotor"
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:incubated_shaker"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "mechanical_window_s": [
+        1863.767,
+        1871.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "incubated_shaker",
+          "asset": "incubated_shaker",
+          "seat": "platform",
+          "state": "accessing",
+          "from_open": 0.0,
+          "target_open": 1.0,
+          "phase_tag": "open_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1863.767,
+          "t_end_s": 1864.4337
+        },
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m2",
+          "arm_asset": "extended_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "station",
+            "id": "incubated_shaker",
+            "seat": "platform"
+          },
+          "target": {
+            "kind": "dock",
+            "id": "dock_incubated_shaker",
+            "seat": null
+          },
+          "direction": "unload",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m2__incubated_shaker__unload",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 1864.4337,
+          "t_end_s": 1866.1003
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "incubated_shaker",
+          "asset": "incubated_shaker",
+          "seat": "platform",
+          "state": "accessing",
+          "from_open": 1.0,
+          "target_open": 0.0,
+          "phase_tag": "close_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": null,
+          "carrier_mounted": false,
+          "t_start_s": 1866.1003,
+          "t_end_s": 1866.767
+        },
+        {
+          "kind": "mover_leg",
+          "carrier_id": "dye-plate-01",
+          "mover_id": "mover_5",
+          "src_dock": "dock_incubated_shaker",
+          "dst_dock": "dock_centrifuge",
+          "tiles": [
+            "dock_incubated_shaker",
+            "tile_0_8",
+            "tile_0_9",
+            "tile_0_10",
+            "tile_0_11",
+            "tile_0_12",
+            "tile_0_13",
+            "tile_0_14",
+            "tile_0_15",
+            "tile_0_16",
+            "dock_centrifuge"
+          ],
+          "t_start_s": 1866.767,
+          "t_end_s": 1868.767
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "centrifuge",
+          "asset": "centrifuge",
+          "seat": "rotor",
+          "state": "accessing",
+          "from_open": 0.0,
+          "target_open": 1.0,
+          "phase_tag": "open_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": null,
+          "carrier_mounted": false,
+          "t_start_s": 1868.767,
+          "t_end_s": 1869.4337
+        },
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m3",
+          "arm_asset": "extended_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "dock",
+            "id": "dock_centrifuge",
+            "seat": null
+          },
+          "target": {
+            "kind": "station",
+            "id": "centrifuge",
+            "seat": "rotor"
+          },
+          "direction": "load",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m3__centrifuge__load",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 1869.4337,
+          "t_end_s": 1871.1003
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "centrifuge",
+          "asset": "centrifuge",
+          "seat": "rotor",
+          "state": "accessing",
+          "from_open": 1.0,
+          "target_open": 0.0,
+          "phase_tag": "close_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1871.1003,
+          "t_end_s": 1871.767
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "t_start": 1871.767,
+      "t_end": 1871.767,
+      "action": "centrifuge_plate",
+      "status": "failed",
+      "reason": "imbalance",
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "centrifuge",
+        "zh": "Centrifuge 5910 Ri 离心机",
+        "en": "Centrifuge 5910 Ri"
+      },
+      "title": {
+        "zh": "离心 1000 g，60 s（触发异常：imbalance）",
+        "en": "Centrifuge 1000 g, 60 s (Fault: imbalance)"
+      },
+      "summary": {
+        "zh": "离心机报 imbalance 异常停机，返回公开故障码等待 Agent 恢复。",
+        "en": "Centrifuge halted with public fault 'imbalance', awaiting agent recovery."
+      },
+      "details": {
+        "zh": [
+          "故障原因：imbalance",
+          "目标参数：1000 g，60 s"
+        ],
+        "en": [
+          "Public fault code: imbalance",
+          "Requested: 1000 g for 60 s"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call centrifuge spin --g 1000 --duration 60"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "centrifuge.rotor",
+          "location_label": {
+            "zh": "5910 Ri 离心吊篮",
+            "en": "5910 Ri Rotor Bucket"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "centrifuge",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "centrifuge.rotor",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "faulted",
+            "time_s": 1871.7666666666667,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 7,
+        "action": "centrifuge_plate",
+        "device": "centrifuge",
+        "plate_id": null,
+        "status": "failed",
+        "reason": "imbalance",
+        "t_start_s": 1871.767,
+        "t_end_s": 1871.767,
+        "parameters": {
+          "rcf_g": 1000,
+          "duration_s": 60
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "mechanical_window_s": [
+        1871.767,
+        1871.777
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "centrifuge",
+          "asset": "centrifuge",
+          "seat": "rotor",
+          "state": "fault_locked",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "fault_detected",
+          "process_action": "centrifuge_plate",
+          "fault_code": "imbalance",
+          "fault_locked": true,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1871.767,
+          "t_end_s": 1871.777
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "t_start": 1871.767,
+      "t_end": 1871.767,
+      "action": "recover_device",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "agent",
+      "device": {
+        "id": "centrifuge",
+        "zh": "Centrifuge 5910 Ri 离心机",
+        "en": "Centrifuge 5910 Ri"
+      },
+      "title": {
+        "zh": "把 centrifuge 复位到空闲，板留在原处",
+        "en": "Recover centrifuge to idle (keep plate in place)"
+      },
+      "summary": {
+        "zh": "Agent 调用故障恢复接口，将 centrifuge 复位到空闲状态且保留微孔板原位。",
+        "en": "Agent invokes fault recovery to reset centrifuge to idle while keeping the plate seated."
+      },
+      "details": {
+        "zh": [
+          "复位设备：centrifuge"
+        ],
+        "en": [
+          "Reset device: centrifuge -> idle"
+        ]
+      },
+      "decision": {
+        "kind": "after_failure",
+        "badge": {
+          "zh": "决策点 · 故障恢复",
+          "en": "Decision · Fault Recovery"
+        },
+        "text": {
+          "zh": "上一步离心机报 imbalance 中断，Agent 决定将离心机复位到空闲并保留样品板在原位。",
+          "en": "Centrifuge halted with imbalance; agent resets centrifuge to idle while keeping the plate in place."
+        }
+      },
+      "cli_commands": [
+        "labdojo recover centrifuge"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "centrifuge.rotor",
+          "location_label": {
+            "zh": "5910 Ri 离心吊篮",
+            "en": "5910 Ri Rotor Bucket"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "centrifuge",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "centrifuge.rotor",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 8,
+        "action": "recover_device",
+        "device": "centrifuge",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 1871.767,
+        "t_end_s": 1871.767,
+        "parameters": {
+          "device": "centrifuge"
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "mechanical_window_s": [
+        1871.777,
+        1871.787
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "centrifuge",
+          "asset": "centrifuge",
+          "seat": "rotor",
+          "state": "idle",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "recover_device",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1871.777,
+          "t_end_s": 1871.787
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "t_start": 1871.767,
+      "t_end": 1871.767,
+      "action": "device_command",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "agent",
+      "device": {
+        "id": "centrifuge",
+        "zh": "Centrifuge 5910 Ri 离心机",
+        "en": "Centrifuge 5910 Ri"
+      },
+      "title": {
+        "zh": "centrifuge：关盖",
+        "en": "Device command: centrifuge (close_lid)"
+      },
+      "summary": {
+        "zh": "向 centrifuge 发送公开控制指令（close_lid），解除机盖互锁。",
+        "en": "Send public device command (close_lid) to centrifuge to clear the interlock."
+      },
+      "details": {
+        "zh": [
+          "设备：centrifuge，指令：close_lid"
+        ],
+        "en": [
+          "Device: centrifuge, command: close_lid"
+        ]
+      },
+      "decision": {
+        "kind": "recovery",
+        "badge": {
+          "zh": "决策点 · 恢复执行",
+          "en": "Decision · Recovery Action"
+        },
+        "text": {
+          "zh": "执行离心机关盖指令以解除互锁，准备重新离心。",
+          "en": "Issued centrifuge close-lid command to clear the interlock before retrying centrifugation."
+        }
+      },
+      "cli_commands": [
+        "labdojo call centrifuge close_lid"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "centrifuge.rotor",
+          "location_label": {
+            "zh": "5910 Ri 离心吊篮",
+            "en": "5910 Ri Rotor Bucket"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "centrifuge",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "centrifuge.rotor",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 9,
+        "action": "device_command",
+        "device": "centrifuge",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 1871.767,
+        "t_end_s": 1871.767,
+        "parameters": {
+          "device": "centrifuge",
+          "command": "close_lid"
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "mechanical_window_s": [
+        1871.787,
+        1871.797
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "centrifuge",
+          "asset": "centrifuge",
+          "seat": "rotor",
+          "state": "idle",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "device_command:close_lid",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1871.787,
+          "t_end_s": 1871.797
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "t_start": 1871.767,
+      "t_end": 1931.767,
+      "action": "centrifuge_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "centrifuge",
+        "zh": "Centrifuge 5910 Ri 离心机",
+        "en": "Centrifuge 5910 Ri"
+      },
+      "title": {
+        "zh": "离心 1000 g，60 s",
+        "en": "Centrifuge at 1000 g for 60 s"
+      },
+      "summary": {
+        "zh": "Centrifuge 5910 Ri 以 1000 g 离心 60 s 甩回挂壁液滴。",
+        "en": "Centrifuge 5910 Ri spins at 1000 g for 60 s to collect droplets."
+      },
+      "details": {
+        "zh": [
+          "1000 g，60 s"
+        ],
+        "en": [
+          "1000 g for 60 s"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call centrifuge spin --g 1000 --duration 60"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "centrifuge.rotor",
+          "location_label": {
+            "zh": "5910 Ri 离心吊篮",
+            "en": "5910 Ri Rotor Bucket"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "centrifuge",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "centrifuge.rotor",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 1931.7666666666667,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 10,
+        "action": "centrifuge_plate",
+        "device": "centrifuge",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 1871.767,
+        "t_end_s": 1931.767,
+        "parameters": {
+          "rcf_g": 1000,
+          "duration_s": 60
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "mechanical_window_s": [
+        1871.797,
+        1931.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "centrifuge",
+          "asset": "centrifuge",
+          "seat": "rotor",
+          "state": "processing",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "centrifuge_plate",
+          "process_action": "centrifuge_plate",
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1871.797,
+          "t_end_s": 1931.767
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "t_start": 1931.767,
+      "t_end": 1939.767,
+      "action": "move_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "arm",
+        "zh": "PreciseFlex 400 机械臂",
+        "en": "PreciseFlex 400 Arm"
+      },
+      "title": {
+        "zh": "把板搬到 撕膜机板位",
+        "en": "Move plate to Plate Peeler Nest"
+      },
+      "summary": {
+        "zh": "机械臂将微孔板搬运至 撕膜机板位。",
+        "en": "PreciseFlex 400 transfers the plate to Plate Peeler Nest."
+      },
+      "details": {
+        "zh": [
+          "目标板位：撕膜机板位"
+        ],
+        "en": [
+          "Target slot: Plate Peeler Nest (peeler.nest)"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call arm move_plate --to peeler.nest"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "peeler.nest",
+          "location_label": {
+            "zh": "撕膜机板位",
+            "en": "Plate Peeler Nest"
+          },
+          "sealed": true,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "centrifuge",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "peeler.nest",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 1939.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 1939.7666666666667,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "sealed",
+            "active_job": null
+          }
+        },
+        "transfer": {
+          "source": "centrifuge.rotor",
+          "target": "peeler.nest",
+          "mover": "arm",
+          "duration_s": 8.0,
+          "waypoints_m": []
+        }
+      },
+      "receipt": {
+        "step": 11,
+        "action": "move_plate",
+        "device": "arm",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 1931.767,
+        "t_end_s": 1939.767,
+        "parameters": {
+          "target": "peeler.nest"
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:centrifuge"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:plate_peeler"
+      },
+      "mechanical_window_s": [
+        1931.767,
+        1939.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "centrifuge",
+          "asset": "centrifuge",
+          "seat": "rotor",
+          "state": "accessing",
+          "from_open": 0.0,
+          "target_open": 1.0,
+          "phase_tag": "open_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1931.767,
+          "t_end_s": 1932.567
+        },
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m3",
+          "arm_asset": "extended_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "station",
+            "id": "centrifuge",
+            "seat": "rotor"
+          },
+          "target": {
+            "kind": "dock",
+            "id": "dock_centrifuge",
+            "seat": null
+          },
+          "direction": "unload",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m3__centrifuge__unload",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 1932.567,
+          "t_end_s": 1934.567
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "centrifuge",
+          "asset": "centrifuge",
+          "seat": "rotor",
+          "state": "accessing",
+          "from_open": 1.0,
+          "target_open": 0.0,
+          "phase_tag": "close_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": null,
+          "carrier_mounted": false,
+          "t_start_s": 1934.567,
+          "t_end_s": 1935.367
+        },
+        {
+          "kind": "mover_leg",
+          "carrier_id": "dye-plate-01",
+          "mover_id": "mover_5",
+          "src_dock": "dock_centrifuge",
+          "dst_dock": "dock_plate_peeler",
+          "tiles": [
+            "dock_centrifuge",
+            "tile_0_16",
+            "tile_0_17",
+            "tile_0_18",
+            "tile_0_19",
+            "tile_0_20",
+            "tile_0_21",
+            "tile_0_22",
+            "dock_plate_peeler"
+          ],
+          "t_start_s": 1935.367,
+          "t_end_s": 1937.767
+        },
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m4",
+          "arm_asset": "extended_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "dock",
+            "id": "dock_plate_peeler",
+            "seat": null
+          },
+          "target": {
+            "kind": "station",
+            "id": "plate_peeler",
+            "seat": "nest"
+          },
+          "direction": "load",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m4__plate_peeler__load",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 1937.767,
+          "t_end_s": 1939.767
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "t_start": 1939.767,
+      "t_end": 1945.767,
+      "action": "peel_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "peeler",
+        "zh": "撕膜机",
+        "en": "Plate Peeler"
+      },
+      "title": {
+        "zh": "撕掉封膜",
+        "en": "Peel heat seal"
+      },
+      "summary": {
+        "zh": "撕膜机去除热封膜，准备进行光学读板。",
+        "en": "Plate peeler removes the heat seal prior to optical readout."
+      },
+      "details": {
+        "zh": [
+          "去除微孔板封膜"
+        ],
+        "en": [
+          "Removed plate seal"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call peeler peel"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "peeler.nest",
+          "location_label": {
+            "zh": "撕膜机板位",
+            "en": "Plate Peeler Nest"
+          },
+          "sealed": false,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "peeler",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "peeler.nest",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 1939.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 1945.7666666666667,
+            "plate_id": "dye-plate-01",
+            "plate_seal": "none",
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 12,
+        "action": "peel_plate",
+        "device": "peeler",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 1939.767,
+        "t_end_s": 1945.767,
+        "parameters": {},
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:plate_peeler"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:plate_peeler"
+      },
+      "mechanical_window_s": [
+        1939.767,
+        1945.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "plate_peeler",
+          "asset": "plate_peeler",
+          "seat": "nest",
+          "state": "processing",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "peel_plate",
+          "process_action": "peel_plate",
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1939.767,
+          "t_end_s": 1945.767
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "t_start": 1945.767,
+      "t_end": 1953.767,
+      "action": "move_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "arm",
+        "zh": "PreciseFlex 400 机械臂",
+        "en": "PreciseFlex 400 Arm"
+      },
+      "title": {
+        "zh": "把板搬到 CLARIOstar Plus 托盘",
+        "en": "Move plate to CLARIOstar Tray"
+      },
+      "summary": {
+        "zh": "机械臂将微孔板搬运至 CLARIOstar 托盘。",
+        "en": "PreciseFlex 400 transfers the plate to CLARIOstar Tray."
+      },
+      "details": {
+        "zh": [
+          "目标板位：CLARIOstar 托盘"
+        ],
+        "en": [
+          "Target slot: CLARIOstar Tray (reader.tray)"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call arm move_plate --to reader.tray"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "reader.tray",
+          "location_label": {
+            "zh": "CLARIOstar 托盘",
+            "en": "CLARIOstar Tray"
+          },
+          "sealed": false,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "arm",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "reader.tray",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": true,
+            "plate_id": "dye-plate-01",
+            "time_s": 1953.7666666666667
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 1939.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 1945.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": {
+          "source": "peeler.nest",
+          "target": "reader.tray",
+          "mover": "arm",
+          "duration_s": 8.0,
+          "waypoints_m": []
+        }
+      },
+      "receipt": {
+        "step": 13,
+        "action": "move_plate",
+        "device": "arm",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 1945.767,
+        "t_end_s": 1953.767,
+        "parameters": {
+          "target": "reader.tray"
+        },
+        "reads_count": 0
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:plate_peeler"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:absorbance_reader"
+      },
+      "mechanical_window_s": [
+        1945.767,
+        1953.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m4",
+          "arm_asset": "extended_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "station",
+            "id": "plate_peeler",
+            "seat": "nest"
+          },
+          "target": {
+            "kind": "dock",
+            "id": "dock_plate_peeler",
+            "seat": null
+          },
+          "direction": "unload",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m4__plate_peeler__unload",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 1945.767,
+          "t_end_s": 1947.767
+        },
+        {
+          "kind": "mover_leg",
+          "carrier_id": "dye-plate-01",
+          "mover_id": "mover_5",
+          "src_dock": "dock_plate_peeler",
+          "dst_dock": "dock_absorbance_reader",
+          "tiles": [
+            "dock_plate_peeler",
+            "tile_0_22",
+            "tile_0_23",
+            "tile_0_24",
+            "tile_0_25",
+            "tile_0_26",
+            "tile_0_27",
+            "dock_absorbance_reader"
+          ],
+          "t_start_s": 1947.767,
+          "t_end_s": 1950.167
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "absorbance_reader",
+          "asset": "absorbance_reader",
+          "seat": "tray",
+          "state": "accessing",
+          "from_open": 0.0,
+          "target_open": 1.0,
+          "phase_tag": "open_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": null,
+          "carrier_mounted": false,
+          "t_start_s": 1950.167,
+          "t_end_s": 1950.967
+        },
+        {
+          "kind": "arm_pick_place",
+          "arm_id": "arm_m4",
+          "arm_asset": "extended_z400",
+          "island": null,
+          "carrier_id": "dye-plate-01",
+          "source": {
+            "kind": "dock",
+            "id": "dock_absorbance_reader",
+            "seat": null
+          },
+          "target": {
+            "kind": "station",
+            "id": "absorbance_reader",
+            "seat": "tray"
+          },
+          "direction": "load",
+          "grasp_frac": 0.3,
+          "release_frac": 0.7,
+          "trajectory_ref": "arm_m4__absorbance_reader__load",
+          "rail_u_src": null,
+          "rail_u_dst": null,
+          "deck_seat_id": null,
+          "t_start_s": 1950.967,
+          "t_end_s": 1952.967
+        },
+        {
+          "kind": "mechanism_state",
+          "device": "absorbance_reader",
+          "asset": "absorbance_reader",
+          "seat": "tray",
+          "state": "accessing",
+          "from_open": 1.0,
+          "target_open": 0.0,
+          "phase_tag": "close_access",
+          "process_action": null,
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1952.967,
+          "t_end_s": 1953.767
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "t_start": 1953.767,
+      "t_end": 1958.767,
+      "action": "read_absorbance",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "reader",
+        "zh": "CLARIOstar Plus 读板仪",
+        "en": "CLARIOstar Plus"
+      },
+      "title": {
+        "zh": "读 4 个孔的 450 nm 吸光度：A1 至 A4",
+        "en": "Read 450 nm absorbance (4 wells: A1, A2, A3, A4)"
+      },
+      "summary": {
+        "zh": "CLARIOstar Plus 在 450 nm 下读取 A1、A2、A3、A4 的公开吸光度读数。",
+        "en": "CLARIOstar Plus measures public 450 nm absorbance across A1, A2, A3, A4."
+      },
+      "details": {
+        "zh": [
+          "读取波长：450 nm，孔位：A1、A2、A3、A4"
+        ],
+        "en": [
+          "Wavelength: 450 nm, wells: A1, A2, A3, A4"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call reader read_absorbance --wavelength 450 --wells A1,A2,A3,A4"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "reader.tray",
+          "location_label": {
+            "zh": "CLARIOstar 托盘",
+            "en": "CLARIOstar Tray"
+          },
+          "sealed": false,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [
+        {
+          "job_id": "reader/read-1",
+          "status": "completed",
+          "plate_id": "dye-plate-01",
+          "mode": "absorbance",
+          "wavelength_nm": 450,
+          "excitation_nm": null,
+          "emission_nm": null,
+          "gain": null,
+          "wells": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "started_s": 1953.77,
+          "finished_s": 1958.77,
+          "measurements": [
+            {
+              "well": "A1",
+              "value": 0.397,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A2",
+              "value": 0.1938,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A3",
+              "value": 0.0989,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A4",
+              "value": 0.0528,
+              "unit": "OD",
+              "status": "ok"
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "active_device": "reader",
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "reader.tray",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": "dye-plate-01",
+            "time_s": 1958.7666666666667
+          }
+        },
+        "plate_devices": {
+          "shaker": {
+            "device_id": "shaker",
+            "asset": "plate_shaker",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "heated_shaker": {
+            "device_id": "heated_shaker",
+            "asset": "incubated_shaker",
+            "state": "idle",
+            "time_s": 1871.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "hood_open": false
+          },
+          "incubator": {
+            "device_id": "incubator",
+            "asset": "plate_incubator",
+            "state": "idle",
+            "time_s": 0.0,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "door_open": false
+          },
+          "centrifuge": {
+            "device_id": "centrifuge",
+            "asset": "centrifuge",
+            "state": "idle",
+            "time_s": 1939.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null,
+            "lid_open": false,
+            "counterbalance_loaded": true
+          },
+          "sealer": {
+            "device_id": "sealer",
+            "asset": "plate_sealer",
+            "state": "idle",
+            "time_s": 63.766666666666666,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          },
+          "peeler": {
+            "device_id": "peeler",
+            "asset": "plate_peeler",
+            "state": "idle",
+            "time_s": 1953.7666666666667,
+            "plate_id": null,
+            "plate_seal": null,
+            "active_job": null
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 14,
+        "action": "read_absorbance",
+        "device": "reader",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 1953.767,
+        "t_end_s": 1958.767,
+        "parameters": {
+          "wells": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ]
+        },
+        "reads_count": 1
+      },
+      "carrier_mounts_start": {
+        "dye-plate-01": "station:absorbance_reader"
+      },
+      "carrier_mounts_end": {
+        "dye-plate-01": "station:absorbance_reader"
+      },
+      "mechanical_window_s": [
+        1953.767,
+        1958.767
+      ],
+      "mechanical_events": [
+        {
+          "kind": "mechanism_state",
+          "device": "absorbance_reader",
+          "asset": "absorbance_reader",
+          "seat": "tray",
+          "state": "processing",
+          "from_open": 0.0,
+          "target_open": 0.0,
+          "phase_tag": "read_absorbance",
+          "process_action": "read_absorbance",
+          "fault_code": null,
+          "fault_locked": false,
+          "carrier_id": "dye-plate-01",
+          "carrier_mounted": true,
+          "t_start_s": 1953.767,
+          "t_end_s": 1958.767
+        }
+      ]
+    }
+  ],
+  "mechanical_schema_version": 1,
+  "plate_analysis_mechanics": {
+    "topology_id": "plate_analysis_cell",
+    "kinematics_file": "models/workcells/plate_analysis_cell/plate_analysis_kinematics.json",
+    "mode": "recorded_handoffs_on_twin_lane",
+    "gated_assets": [
+      "absorbance_reader",
+      "centrifuge",
+      "incubated_shaker",
+      "plate_incubator",
+      "plate_sealer",
+      "plate_shaker"
+    ],
+    "carrier_movers": {
+      "dye-plate-01": "mover_5"
+    },
+    "initial_mounts": {
+      "dye-plate-01": "station:liquid_handler"
+    },
+    "event_counts": {
+      "mechanism_state": 23,
+      "arm_pick_place": 10,
+      "mover_leg": 5
+    },
+    "provenance_note": "Step timestamps, lanes, receipts, reads, and outcomes are preserved verbatim from the archived simulation record. Twin-lane maglev routes and four-arm PF400 trajectories reconstruct the recorded port handoffs against measured collision-free kinematics; zero-duration archive fault/recovery checkpoints use 10 ms mechanical micro-windows inside the retry boundary without changing archived step timestamps."
+  }
+}

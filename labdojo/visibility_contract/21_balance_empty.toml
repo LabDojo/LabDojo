@@ -1,0 +1,7 @@
+# 分析天平只提供虚拟空载占位与状态查询，无运行实例、操作能力或故障设定。
+
+[devices.analytical_balance]
+description = "分析天平虚拟空载占位（仅目录与状态查询）"
+classes = []
+[devices.analytical_balance.capabilities]
+[devices.analytical_balance.faults]

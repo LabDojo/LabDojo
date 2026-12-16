@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "device": "revvity-labchip-gxii-touch",
+  "display_name": "Revvity Labchip Gxii Touch",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "chip_bay_door_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.48353
+      ],
+      "home": 0.0
+    },
+    "chip_clamp_lid_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.361357
+      ],
+      "home": 0.0
+    },
+    "touchscreen_tilt_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.139626,
+        0.314159
+      ],
+      "home": 0.0
+    },
+    "plate_stage_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.045
+      ],
+      "home": 0.0
+    },
+    "plate_stage_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        -0.032,
+        0.032
+      ],
+      "home": 0.0
+    },
+    "labchip_cartridge_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.08
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "microplate_96well_ref_site",
+    "microplate_96well_center_site"
+  ]
+}

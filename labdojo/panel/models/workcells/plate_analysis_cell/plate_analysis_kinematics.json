@@ -1,0 +1,5526 @@
+{
+  "schema_version": 1,
+  "assembly_id": "plate_analysis_cell",
+  "source_assembly": "labdojo/panel/models/workcells/plate_analysis_cell/plate_analysis_cell.toml",
+  "datum": {
+    "bench_y_m": 0.122,
+    "mover_y_m": 0.194,
+    "mover_seat_y_m": 0.206,
+    "stator_pitch_m": 0.24,
+    "min_clearance_mm": 10.0,
+    "max_tcp_error_mm": 2.0,
+    "plate_size_m": [
+      0.12776,
+      0.0144,
+      0.08548
+    ]
+  },
+  "static_pose_inserts": [
+    {
+      "target": "plate_incubator:cytomat__automatic_gate",
+      "instance": "plate_incubator",
+      "target_node": "cytomat__automatic_gate",
+      "insert_node": "open_gate",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        0.07,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static open/retracted preview pose to true closed rest state on dynamic bind()"
+    },
+    {
+      "target": "arm_m1:pf400__j1_z",
+      "instance": "arm_m1",
+      "target_node": "pf400__j1_z",
+      "insert_node": "pose_j1_z",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.34
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m1:pf400__j2_shoulder",
+      "instance": "arm_m1",
+      "target_node": "pf400__j2_shoulder",
+      "insert_node": "pose_j2_shoulder",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        -0.1798313364,
+        0.9836974588
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m1:pf400__j3_elbow",
+      "instance": "arm_m1",
+      "target_node": "pf400__j3_elbow",
+      "insert_node": "pose_j3_elbow",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        -0.9089472951,
+        0.4169110394
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m1:pf400__j4_wrist",
+      "instance": "arm_m1",
+      "target_node": "pf400__j4_wrist",
+      "insert_node": "pose_j4_wrist",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.9691028137,
+        0.2466571232
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m2:pf400__j1_z",
+      "instance": "arm_m2",
+      "target_node": "pf400__j1_z",
+      "insert_node": "pose_j1_z",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.16
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m2:pf400__j2_shoulder",
+      "instance": "arm_m2",
+      "target_node": "pf400__j2_shoulder",
+      "insert_node": "pose_j2_shoulder",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.3441407747,
+        0.938918062
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m2:pf400__j3_elbow",
+      "instance": "arm_m2",
+      "target_node": "pf400__j3_elbow",
+      "insert_node": "pose_j3_elbow",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        -0.9627081838,
+        0.2705419614
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m2:pf400__j4_wrist",
+      "instance": "arm_m2",
+      "target_node": "pf400__j4_wrist",
+      "insert_node": "pose_j4_wrist",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.6648931211,
+        0.7469385098
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m3:pf400__j1_z",
+      "instance": "arm_m3",
+      "target_node": "pf400__j1_z",
+      "insert_node": "pose_j1_z",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.34
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m3:pf400__j2_shoulder",
+      "instance": "arm_m3",
+      "target_node": "pf400__j2_shoulder",
+      "insert_node": "pose_j2_shoulder",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        -0.1813845731,
+        0.9834122415
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m3:pf400__j3_elbow",
+      "instance": "arm_m3",
+      "target_node": "pf400__j3_elbow",
+      "insert_node": "pose_j3_elbow",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        -0.8282410849,
+        0.5603719347
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m3:pf400__j4_wrist",
+      "instance": "arm_m3",
+      "target_node": "pf400__j4_wrist",
+      "insert_node": "pose_j4_wrist",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.9161452459,
+        0.4008464648
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m4:pf400__j1_z",
+      "instance": "arm_m4",
+      "target_node": "pf400__j1_z",
+      "insert_node": "pose_j1_z",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.34
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m4:pf400__j2_shoulder",
+      "instance": "arm_m4",
+      "target_node": "pf400__j2_shoulder",
+      "insert_node": "pose_j2_shoulder",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.1535609159,
+        0.9881391831
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m4:pf400__j3_elbow",
+      "instance": "arm_m4",
+      "target_node": "pf400__j3_elbow",
+      "insert_node": "pose_j3_elbow",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.9029935498,
+        0.4296541039
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "arm_m4:pf400__j4_wrist",
+      "instance": "arm_m4",
+      "target_node": "pf400__j4_wrist",
+      "insert_node": "pose_j4_wrist",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        -0.9582613863,
+        0.2858935387
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static arm preview joint offset to zero on dynamic bind()"
+    },
+    {
+      "target": "absorbance_reader:bmg_clariostarplus__plate_carrier",
+      "instance": "absorbance_reader",
+      "target_node": "bmg_clariostarplus__plate_carrier",
+      "insert_node": "pose_bmg_clariostarplus__plate_carrier",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        -0.185,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static open/retracted preview pose to true closed rest state on dynamic bind()"
+    },
+    {
+      "target": "plate_peeler:PlateStage",
+      "instance": "plate_peeler",
+      "target_node": "PlateStage",
+      "insert_node": "pose_PlateStage",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        -0.161
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static open/retracted preview pose to true closed rest state on dynamic bind()"
+    },
+    {
+      "target": "plate_sealer:ahs__plate_carriage__00",
+      "instance": "plate_sealer",
+      "target_node": "ahs__plate_carriage__00",
+      "insert_node": "pose_ahs__plate_carriage__00",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        -0.13988,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static open/retracted preview pose to true closed rest state on dynamic bind()"
+    },
+    {
+      "target": "plate_sealer:ahs__plate_adapter__00",
+      "instance": "plate_sealer",
+      "target_node": "ahs__plate_adapter__00",
+      "insert_node": "pose_ahs__plate_adapter__00",
+      "where": "above",
+      "static_translation_m": [
+        0.0,
+        -0.13988,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static open/retracted preview pose to true closed rest state on dynamic bind()"
+    },
+    {
+      "target": "centrifuge:lid_hinge",
+      "instance": "centrifuge",
+      "target_node": "lid_hinge",
+      "insert_node": "pose_lid_hinge",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        -0.7071067812,
+        0.0,
+        0.0,
+        0.7071067812
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static open/retracted preview pose to true closed rest state on dynamic bind()"
+    },
+    {
+      "target": "centrifuge:rotor_spin",
+      "instance": "centrifuge",
+      "target_node": "rotor_spin",
+      "insert_node": "pose_rotor_spin",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        0.0,
+        -0.7071067812,
+        0.0,
+        0.7071067812
+      ],
+      "reset_on_dynamic_bind": false,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        -0.7071067812,
+        0.0,
+        0.7071067812
+      ],
+      "note": "retain -90 deg rotor index about Y as dynamic rest pose for bucket-4 alignment"
+    },
+    {
+      "target": "incubated_shaker:ika_ks4000__hood",
+      "instance": "incubated_shaker",
+      "target_node": "ika_ks4000__hood",
+      "insert_node": "pose_ika_ks4000__hood",
+      "where": "below",
+      "static_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static_rotation_quat": [
+        -0.5646424734,
+        0.0,
+        0.0,
+        0.8253356149
+      ],
+      "reset_on_dynamic_bind": true,
+      "dynamic_rest_translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dynamic_rest_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "note": "reset static open/retracted preview pose to true closed rest state on dynamic bind()"
+    }
+  ],
+  "stations": {
+    "liquid_handler": {
+      "asset": "liquid_handler",
+      "instance": "liquid_handler",
+      "model": "models/opentrons_flex.glb",
+      "up_axis": "Z",
+      "position_m": [
+        0.47,
+        0.122,
+        -2.565
+      ],
+      "yaw_deg": 0.0,
+      "dock_id": "dock_liquid_handler",
+      "dock_position_m": [
+        0.6,
+        0.122,
+        -1.8
+      ],
+      "dock_seat_world_m": [
+        0.6,
+        0.206,
+        -1.8
+      ],
+      "arm_id": "arm_m1",
+      "seat_parent_node": "flex__slot_d3",
+      "seat_local_m": [
+        0.0,
+        0.0,
+        0.005
+      ],
+      "seat_open_world_m": [
+        0.6,
+        0.292,
+        -2.355
+      ],
+      "plate_yaw_deg": 0.0,
+      "long_axis": "x",
+      "clear_h_m": 0.297,
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "gated": false,
+      "access_motions": [],
+      "process_motions": [
+        {
+          "node": "flex__gantry_y",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.14,
+              0.25
+            ],
+            [
+              0.1,
+              0.65
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "note": "Flex gantry Y travel across deck columns (local Y in Z-up GLB)"
+        },
+        {
+          "node": "flex__carriage_x",
+          "channel": "translate",
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.12,
+              0.25
+            ],
+            [
+              0.13,
+              0.65
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "note": "Flex pipette carriage X travel across deck rows"
+        },
+        {
+          "node": "flex__carriage_z",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.14,
+              0.35
+            ],
+            [
+              0.0,
+              0.5
+            ],
+            [
+              -0.14,
+              0.78
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "note": "Flex pipette head Z aspirate/dispense plunge (local Z in Z-up GLB)"
+        }
+      ]
+    },
+    "plate_sealer": {
+      "asset": "plate_sealer",
+      "instance": "plate_sealer",
+      "model": "models/azenta_a4s.glb",
+      "up_axis": "Z",
+      "position_m": [
+        1.255,
+        0.122,
+        -2.424
+      ],
+      "yaw_deg": 0.0,
+      "dock_id": "dock_plate_sealer",
+      "dock_position_m": [
+        1.08,
+        0.122,
+        -1.8
+      ],
+      "dock_seat_world_m": [
+        1.08,
+        0.206,
+        -1.8
+      ],
+      "arm_id": "arm_m1",
+      "seat_parent_node": "ahs__plate_carriage__00",
+      "seat_local_m": [
+        0.0,
+        0.002,
+        0.004
+      ],
+      "seat_open_world_m": [
+        1.255,
+        0.15,
+        -2.12212
+      ],
+      "plate_yaw_deg": 90.0,
+      "long_axis": "z",
+      "clear_h_m": 0.155,
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "gated": true,
+      "access_motions": [
+        {
+          "node": "ahs__plate_carriage__00",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "rest": 0.0,
+          "open": -0.13988,
+          "note": "extend a4S plate carriage +139.88 mm along +Z (local -Y in Z-up GLB)"
+        },
+        {
+          "node": "ahs__plate_adapter__00",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "rest": 0.0,
+          "open": -0.13988,
+          "note": "carry plate adapter synchronously with extended carriage"
+        }
+      ],
+      "process_motions": [
+        {
+          "node": "ahs__press_joint",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.062,
+              0.3
+            ],
+            [
+              -0.062,
+              0.7
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "note": "lower heated sealing platen -62 mm onto retracted plate (local -Z in Z-up GLB)"
+        }
+      ]
+    },
+    "incubated_shaker": {
+      "asset": "incubated_shaker",
+      "instance": "incubated_shaker",
+      "model": "models/ika_ks4000.glb",
+      "up_axis": "Z",
+      "position_m": [
+        2.035,
+        0.122,
+        -2.475
+      ],
+      "yaw_deg": 0.0,
+      "dock_id": "dock_incubated_shaker",
+      "dock_position_m": [
+        2.04,
+        0.122,
+        -1.8
+      ],
+      "dock_seat_world_m": [
+        2.04,
+        0.206,
+        -1.8
+      ],
+      "arm_id": "arm_m2",
+      "seat_parent_node": "ika_ks4000__platform",
+      "seat_local_m": [
+        0.0,
+        0.0,
+        0.0145
+      ],
+      "seat_open_world_m": [
+        2.035,
+        0.3325,
+        -2.475
+      ],
+      "plate_yaw_deg": 0.0,
+      "long_axis": "x",
+      "clear_h_m": 0.3885,
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "gated": true,
+      "access_motions": [
+        {
+          "node": "ika_ks4000__hood",
+          "channel": "rotate",
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "rest": 0.0,
+          "open": -1.2,
+          "note": "raise KS 4000 hood ~69 deg about rear hinge"
+        }
+      ],
+      "process_motions": [
+        {
+          "node": "ika_ks4000__orbit_x",
+          "channel": "translate",
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.01,
+              0.25
+            ],
+            [
+              0.0,
+              0.5
+            ],
+            [
+              -0.01,
+              0.75
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "note": "20 mm diameter orbital shake X oscillation (10 mm amplitude)"
+        },
+        {
+          "node": "ika_ks4000__platform",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "keyframes": [
+            [
+              0.01,
+              0.0
+            ],
+            [
+              0.0,
+              0.25
+            ],
+            [
+              -0.01,
+              0.5
+            ],
+            [
+              0.0,
+              0.75
+            ],
+            [
+              0.01,
+              1.0
+            ]
+          ],
+          "note": "20 mm diameter orbital shake Z oscillation in quadrature (local Y in Z-up GLB)"
+        }
+      ]
+    },
+    "plate_incubator": {
+      "asset": "plate_incubator",
+      "instance": "plate_incubator",
+      "model": "models/cytomat_2c.glb",
+      "up_axis": "Y",
+      "position_m": [
+        2.91,
+        0.122,
+        -2.43525
+      ],
+      "yaw_deg": 0.0,
+      "dock_id": "dock_plate_incubator",
+      "dock_position_m": [
+        2.76,
+        0.122,
+        -1.8
+      ],
+      "dock_seat_world_m": [
+        2.76,
+        0.206,
+        -1.8
+      ],
+      "arm_id": "arm_m2",
+      "seat_parent_node": "cytomat__plate_seat",
+      "seat_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "seat_open_world_m": [
+        2.903,
+        0.4175,
+        -2.115
+      ],
+      "plate_yaw_deg": 90.0,
+      "long_axis": "z",
+      "clear_h_m": 0.4255,
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "gated": true,
+      "access_motions": [
+        {
+          "node": "cytomat__automatic_gate",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "rest": 0.0,
+          "open": 0.07,
+          "note": "raise Cytomat 2 C-LIN transfer gate +70 mm along +Y"
+        }
+      ],
+      "process_motions": []
+    },
+    "centrifuge": {
+      "asset": "centrifuge",
+      "instance": "centrifuge",
+      "model": "models/eppendorf_5910ri.glb",
+      "up_axis": "Y",
+      "position_m": [
+        4.175,
+        0.122,
+        -2.44
+      ],
+      "yaw_deg": 0.0,
+      "dock_id": "dock_centrifuge",
+      "dock_position_m": [
+        3.96,
+        0.122,
+        -1.8
+      ],
+      "dock_seat_world_m": [
+        3.96,
+        0.206,
+        -1.8
+      ],
+      "arm_id": "arm_m3",
+      "seat_parent_node": "rotor_large_bucket_4",
+      "seat_local_m": [
+        0.0,
+        0.286,
+        0.09
+      ],
+      "seat_open_world_m": [
+        4.04,
+        0.408,
+        -2.485
+      ],
+      "plate_yaw_deg": 90.0,
+      "long_axis": "z",
+      "clear_h_m": 0.462,
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "gated": true,
+      "access_motions": [
+        {
+          "node": "lid_hinge",
+          "channel": "rotate",
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "rest": 0.0,
+          "open": -1.570796,
+          "note": "open Eppendorf 5910 Ri top lid 90 deg about rear hinge"
+        }
+      ],
+      "process_motions": [
+        {
+          "node": "rotor_spin",
+          "channel": "rotate",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "rest": -1.570796,
+          "keyframes": [
+            [
+              -1.570796,
+              0.0
+            ],
+            [
+              4.712389,
+              1.0
+            ]
+          ],
+          "note": "full 360 deg rotor revolution starting and ending at -90 deg bucket-4 index"
+        }
+      ]
+    },
+    "plate_shaker": {
+      "asset": "plate_shaker",
+      "instance": "plate_shaker",
+      "model": "models/plate_shaker.glb",
+      "up_axis": "Y",
+      "position_m": [
+        4.82,
+        0.122,
+        -2.171
+      ],
+      "yaw_deg": 90.0,
+      "dock_id": "dock_plate_shaker",
+      "dock_position_m": [
+        4.44,
+        0.122,
+        -1.8
+      ],
+      "dock_seat_world_m": [
+        4.44,
+        0.206,
+        -1.8
+      ],
+      "arm_id": "arm_m3",
+      "seat_parent_node": "OrbitalDeck",
+      "seat_local_m": [
+        0.0,
+        0.0482,
+        0.0
+      ],
+      "seat_open_world_m": [
+        4.82,
+        0.1702,
+        -2.171
+      ],
+      "plate_yaw_deg": 90.0,
+      "long_axis": "x",
+      "clear_h_m": 0.178,
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "gated": true,
+      "access_motions": [
+        {
+          "node": "ELMFront",
+          "channel": "translate",
+          "axis": [
+            -0.707107,
+            0.0,
+            0.707107
+          ],
+          "rest": 0.0,
+          "open": 0.003111,
+          "note": "open front ELM corner clamp jaw [-0.0022, 0, +0.0022] m"
+        },
+        {
+          "node": "ELMRear",
+          "channel": "translate",
+          "axis": [
+            0.707107,
+            0.0,
+            -0.707107
+          ],
+          "rest": 0.0,
+          "open": 0.003111,
+          "note": "open rear ELM corner clamp jaw [+0.0022, 0, -0.0022] m"
+        }
+      ],
+      "process_motions": [
+        {
+          "node": "OrbitalDeck",
+          "channel": "translate",
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.001,
+              0.25
+            ],
+            [
+              0.0,
+              0.5
+            ],
+            [
+              -0.001,
+              0.75
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "note": "2 mm diameter BioShake orbital X oscillation (1 mm radius)"
+        },
+        {
+          "node": "OrbitalDeck",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "keyframes": [
+            [
+              0.001,
+              0.0
+            ],
+            [
+              0.0,
+              0.25
+            ],
+            [
+              -0.001,
+              0.5
+            ],
+            [
+              0.0,
+              0.75
+            ],
+            [
+              0.001,
+              1.0
+            ]
+          ],
+          "note": "2 mm diameter BioShake orbital Z oscillation in quadrature (1 mm radius)"
+        }
+      ]
+    },
+    "plate_peeler": {
+      "asset": "plate_peeler",
+      "instance": "plate_peeler",
+      "model": "models/plate_peeler.glb",
+      "up_axis": "Y",
+      "position_m": [
+        5.386181,
+        0.122,
+        -2.3641
+      ],
+      "yaw_deg": 0.0,
+      "dock_id": "dock_plate_peeler",
+      "dock_position_m": [
+        5.4,
+        0.122,
+        -1.8
+      ],
+      "dock_seat_world_m": [
+        5.4,
+        0.206,
+        -1.8
+      ],
+      "arm_id": "arm_m4",
+      "seat_parent_node": "PlateStage",
+      "seat_local_m": [
+        0.0,
+        0.015,
+        0.0
+      ],
+      "seat_open_world_m": [
+        5.296181,
+        0.215,
+        -2.1291
+      ],
+      "plate_yaw_deg": 0.0,
+      "long_axis": "x",
+      "clear_h_m": 0.219,
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "gated": false,
+      "access_motions": [],
+      "process_motions": [
+        {
+          "node": "PlateStage",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.161,
+              0.35
+            ],
+            [
+              -0.161,
+              0.65
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "note": "retract PlateStage -161 mm under PeelHead and return to load pose"
+        },
+        {
+          "node": "SupplyTapeHub",
+          "channel": "rotate",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1.570796,
+              1.0
+            ]
+          ],
+          "note": "advance fresh peel tape supply hub"
+        },
+        {
+          "node": "SealCollectionReel",
+          "channel": "rotate",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -1.570796,
+              1.0
+            ]
+          ],
+          "note": "wind removed seal onto collection reel"
+        }
+      ]
+    },
+    "absorbance_reader": {
+      "asset": "absorbance_reader",
+      "instance": "absorbance_reader",
+      "model": "models/bmg_clariostarplus_robot_tray.glb",
+      "up_axis": "Z",
+      "position_m": [
+        5.9944,
+        0.122,
+        -2.475
+      ],
+      "yaw_deg": 0.0,
+      "dock_id": "dock_absorbance_reader",
+      "dock_position_m": [
+        6.6,
+        0.122,
+        -1.8
+      ],
+      "dock_seat_world_m": [
+        6.6,
+        0.206,
+        -1.8
+      ],
+      "arm_id": "arm_m4",
+      "seat_parent_node": "bmg_clariostarplus__plate_carrier",
+      "seat_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "seat_open_world_m": [
+        5.8894,
+        0.188,
+        -2.10774
+      ],
+      "plate_yaw_deg": 0.0,
+      "long_axis": "x",
+      "clear_h_m": 0.196,
+      "grip": "portrait",
+      "grip_offset_mm": 42.0,
+      "gated": true,
+      "access_motions": [
+        {
+          "node": "bmg_clariostarplus__plate_carrier",
+          "channel": "translate",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "rest": 0.0,
+          "open": -0.185,
+          "note": "extend CLARIOstar Plus robot tray +185 mm along +Z (local -Y in Z-up GLB)"
+        }
+      ],
+      "process_motions": [
+        {
+          "node": "bmg_clariostarplus__status_led",
+          "channel": "visibility",
+          "keyframes": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.15
+            ],
+            [
+              1.0,
+              0.85
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "note": "illuminate status LED while retracted tray runs optical read"
+        }
+      ]
+    }
+  },
+  "arms": {
+    "arm_m1": {
+      "arm_id": "arm_m1",
+      "part": "standard_z400",
+      "model": "models/pf400_standard.glb",
+      "position_m": [
+        0.841,
+        0.122,
+        -1.895
+      ],
+      "yaw_deg": 90.0,
+      "stations": [
+        "liquid_handler",
+        "plate_sealer"
+      ],
+      "home": {
+        "j1_z_m": 0.34,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "home_min_clearance_mm": 10.38,
+      "static_pose_min_clearance_mm": 10.38
+    },
+    "arm_m2": {
+      "arm_id": "arm_m2",
+      "part": "extended_z400",
+      "model": "models/pf400_extended.glb",
+      "position_m": [
+        2.35,
+        0.122,
+        -1.895
+      ],
+      "yaw_deg": 90.0,
+      "stations": [
+        "incubated_shaker",
+        "plate_incubator"
+      ],
+      "home": {
+        "j1_z_m": 0.16,
+        "j2_rad": -0.349066,
+        "j3_rad": -2.75762,
+        "j4_rad": 3.106686,
+        "finger_m": 0.0
+      },
+      "home_min_clearance_mm": 10.321,
+      "static_pose_min_clearance_mm": 10.38
+    },
+    "arm_m3": {
+      "arm_id": "arm_m3",
+      "part": "extended_z400",
+      "model": "models/pf400_extended.glb",
+      "position_m": [
+        4.2,
+        0.122,
+        -1.895
+      ],
+      "yaw_deg": 90.0,
+      "stations": [
+        "centrifuge",
+        "plate_shaker"
+      ],
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": -2.75762,
+        "j4_rad": 2.75762,
+        "finger_m": 0.0
+      },
+      "home_min_clearance_mm": 10.38,
+      "static_pose_min_clearance_mm": 10.38
+    },
+    "arm_m4": {
+      "arm_id": "arm_m4",
+      "part": "extended_z400",
+      "model": "models/pf400_extended.glb",
+      "position_m": [
+        5.95,
+        0.122,
+        -1.895
+      ],
+      "yaw_deg": 90.0,
+      "stations": [
+        "plate_peeler",
+        "absorbance_reader"
+      ],
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "home_min_clearance_mm": 10.38,
+      "static_pose_min_clearance_mm": 10.38
+    }
+  },
+  "arm_trajectories": {
+    "arm_m1__liquid_handler__load": {
+      "trajectory_ref": "arm_m1__liquid_handler__load",
+      "arm_id": "arm_m1",
+      "arm_part": "standard_z400",
+      "station_id": "liquid_handler",
+      "dock_id": "dock_liquid_handler",
+      "direction": "load",
+      "source": {
+        "kind": "dock",
+        "id": "dock_liquid_handler"
+      },
+      "target": {
+        "kind": "station",
+        "id": "liquid_handler"
+      },
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.34,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0001,
+      "release_tcp_error_mm": 0.0004,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0001,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": 0.449774,
+          "j3_rad": 1.941595,
+          "j4_rad": 0.750223,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.07373,
+          "j2_rad": 0.449774,
+          "j3_rad": 1.941595,
+          "j4_rad": 0.750223,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.07373,
+          "j2_rad": 0.449774,
+          "j3_rad": 1.941595,
+          "j4_rad": 0.750223,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": 0.449774,
+          "j3_rad": 1.941595,
+          "j4_rad": 0.750223,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.19973,
+          "j2_rad": 0.247884,
+          "j3_rad": 0.838055,
+          "j4_rad": -1.085938,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.15973,
+          "j2_rad": 0.247884,
+          "j3_rad": 0.838055,
+          "j4_rad": -1.085938,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.15973,
+          "j2_rad": 0.247884,
+          "j3_rad": 0.838055,
+          "j4_rad": -1.085938,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.19973,
+          "j2_rad": 0.247884,
+          "j3_rad": 0.838055,
+          "j4_rad": -1.085938,
+          "finger_m": 0.012
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m1__liquid_handler__unload": {
+      "trajectory_ref": "arm_m1__liquid_handler__unload",
+      "arm_id": "arm_m1",
+      "arm_part": "standard_z400",
+      "station_id": "liquid_handler",
+      "dock_id": "dock_liquid_handler",
+      "direction": "unload",
+      "source": {
+        "kind": "station",
+        "id": "liquid_handler"
+      },
+      "target": {
+        "kind": "dock",
+        "id": "dock_liquid_handler"
+      },
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.34,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0004,
+      "release_tcp_error_mm": 0.0001,
+      "grasp_yaw_error_deg": 0.0001,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.19973,
+          "j2_rad": 0.247884,
+          "j3_rad": 0.838055,
+          "j4_rad": -1.085938,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.15973,
+          "j2_rad": 0.247884,
+          "j3_rad": 0.838055,
+          "j4_rad": -1.085938,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.15973,
+          "j2_rad": 0.247884,
+          "j3_rad": 0.838055,
+          "j4_rad": -1.085938,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.19973,
+          "j2_rad": 0.247884,
+          "j3_rad": 0.838055,
+          "j4_rad": -1.085938,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": 0.449774,
+          "j3_rad": 1.941595,
+          "j4_rad": 0.750223,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.07373,
+          "j2_rad": 0.449774,
+          "j3_rad": 1.941595,
+          "j4_rad": 0.750223,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.07373,
+          "j2_rad": 0.449774,
+          "j3_rad": 1.941595,
+          "j4_rad": 0.750223,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": 0.449774,
+          "j3_rad": 1.941595,
+          "j4_rad": 0.750223,
+          "finger_m": 0.012
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m1__plate_sealer__load": {
+      "trajectory_ref": "arm_m1__plate_sealer__load",
+      "arm_id": "arm_m1",
+      "arm_part": "standard_z400",
+      "station_id": "plate_sealer",
+      "dock_id": "dock_plate_sealer",
+      "direction": "load",
+      "source": {
+        "kind": "dock",
+        "id": "dock_plate_sealer"
+      },
+      "target": {
+        "kind": "station",
+        "id": "plate_sealer"
+      },
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.34,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0001,
+      "release_tcp_error_mm": 0.0003,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0001,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.03,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.06,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.395304,
+          "j3_rad": 2.75762,
+          "j4_rad": -1.362316,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.09,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.395304,
+          "j3_rad": 2.75762,
+          "j4_rad": 0.20848,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.12,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.05773,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.01773,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.01773,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.05773,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.88,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.91,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.138449,
+          "j3_rad": 2.75762,
+          "j4_rad": -1.619172,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.94,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.138449,
+          "j3_rad": 2.75762,
+          "j4_rad": -1.619172,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.97,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m1__plate_sealer__unload": {
+      "trajectory_ref": "arm_m1__plate_sealer__unload",
+      "arm_id": "arm_m1",
+      "arm_part": "standard_z400",
+      "station_id": "plate_sealer",
+      "dock_id": "dock_plate_sealer",
+      "direction": "unload",
+      "source": {
+        "kind": "station",
+        "id": "plate_sealer"
+      },
+      "target": {
+        "kind": "dock",
+        "id": "dock_plate_sealer"
+      },
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.34,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0003,
+      "release_tcp_error_mm": 0.0001,
+      "grasp_yaw_error_deg": 0.0001,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.03,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.06,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.138449,
+          "j3_rad": 2.75762,
+          "j4_rad": -1.619172,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.09,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.138449,
+          "j3_rad": 2.75762,
+          "j4_rad": -1.619172,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.12,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.05773,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.01773,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.01773,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.05773,
+          "j2_rad": -1.138449,
+          "j3_rad": -0.485496,
+          "j4_rad": 1.623944,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.88,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.395304,
+          "j3_rad": -0.869268,
+          "j4_rad": 3.835368,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.91,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.395304,
+          "j3_rad": 2.75762,
+          "j4_rad": 0.20848,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.94,
+          "j1_z_m": 0.34,
+          "j2_rad": -1.395304,
+          "j3_rad": 2.75762,
+          "j4_rad": -1.362316,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.97,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.34,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m2__incubated_shaker__load": {
+      "trajectory_ref": "arm_m2__incubated_shaker__load",
+      "arm_id": "arm_m2",
+      "arm_part": "extended_z400",
+      "station_id": "incubated_shaker",
+      "dock_id": "dock_incubated_shaker",
+      "direction": "load",
+      "source": {
+        "kind": "dock",
+        "id": "dock_incubated_shaker"
+      },
+      "target": {
+        "kind": "station",
+        "id": "incubated_shaker"
+      },
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.16,
+        "j2_rad": -0.349066,
+        "j3_rad": -2.75762,
+        "j4_rad": 3.106686,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.321,
+      "limiting_pair": {
+        "body": "forearm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0001,
+      "release_tcp_error_mm": 0.0002,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.03,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.06,
+          "j1_z_m": 0.16,
+          "j2_rad": 1.405322,
+          "j3_rad": -2.75762,
+          "j4_rad": 1.352298,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.09,
+          "j1_z_m": 0.16,
+          "j2_rad": 1.405322,
+          "j3_rad": -2.75762,
+          "j4_rad": 1.352298,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.12,
+          "j1_z_m": 0.16,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.27623,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.20023,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.20023,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.27623,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.875,
+          "j1_z_m": 0.27623,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.9,
+          "j1_z_m": 0.27623,
+          "j2_rad": 1.047198,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.901825,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.27623,
+          "j2_rad": 1.047198,
+          "j3_rad": 0.0,
+          "j4_rad": -1.047198,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.95,
+          "j1_z_m": 0.27623,
+          "j2_rad": 1.047198,
+          "j3_rad": -2.75762,
+          "j4_rad": 1.710423,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.975,
+          "j1_z_m": 0.27623,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m2__incubated_shaker__unload": {
+      "trajectory_ref": "arm_m2__incubated_shaker__unload",
+      "arm_id": "arm_m2",
+      "arm_part": "extended_z400",
+      "station_id": "incubated_shaker",
+      "dock_id": "dock_incubated_shaker",
+      "direction": "unload",
+      "source": {
+        "kind": "station",
+        "id": "incubated_shaker"
+      },
+      "target": {
+        "kind": "dock",
+        "id": "dock_incubated_shaker"
+      },
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.16,
+        "j2_rad": -0.349066,
+        "j3_rad": -2.75762,
+        "j4_rad": 3.106686,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.321,
+      "limiting_pair": {
+        "body": "forearm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0002,
+      "release_tcp_error_mm": 0.0001,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.025,
+          "j1_z_m": 0.27623,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.05,
+          "j1_z_m": 0.27623,
+          "j2_rad": 1.047198,
+          "j3_rad": -2.75762,
+          "j4_rad": 1.710423,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.27623,
+          "j2_rad": 1.047198,
+          "j3_rad": 0.0,
+          "j4_rad": -1.047198,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.1,
+          "j1_z_m": 0.27623,
+          "j2_rad": 1.047198,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.901825,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.125,
+          "j1_z_m": 0.27623,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.27623,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.20023,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.20023,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.27623,
+          "j2_rad": 0.208355,
+          "j3_rad": 0.854627,
+          "j4_rad": -1.062982,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.88,
+          "j1_z_m": 0.16,
+          "j2_rad": 1.405322,
+          "j3_rad": 1.694303,
+          "j4_rad": -3.099625,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.91,
+          "j1_z_m": 0.16,
+          "j2_rad": 1.405322,
+          "j3_rad": -2.75762,
+          "j4_rad": 1.352298,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.94,
+          "j1_z_m": 0.16,
+          "j2_rad": 1.405322,
+          "j3_rad": -2.75762,
+          "j4_rad": 1.352298,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.97,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m2__plate_incubator__load": {
+      "trajectory_ref": "arm_m2__plate_incubator__load",
+      "arm_id": "arm_m2",
+      "arm_part": "extended_z400",
+      "station_id": "plate_incubator",
+      "dock_id": "dock_plate_incubator",
+      "direction": "load",
+      "source": {
+        "kind": "dock",
+        "id": "dock_plate_incubator"
+      },
+      "target": {
+        "kind": "station",
+        "id": "plate_incubator"
+      },
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.16,
+        "j2_rad": -0.349066,
+        "j3_rad": -2.75762,
+        "j4_rad": 3.106686,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.321,
+      "limiting_pair": {
+        "body": "forearm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0002,
+      "release_tcp_error_mm": 0.0002,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.07373,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.07373,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.5,
+          "j1_z_m": 0.32523,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.32523,
+          "j2_rad": -1.107054,
+          "j3_rad": -0.669638,
+          "j4_rad": 1.776692,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.28523,
+          "j2_rad": -1.107054,
+          "j3_rad": -0.669638,
+          "j4_rad": 1.776692,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.28523,
+          "j2_rad": -1.107054,
+          "j3_rad": -0.669638,
+          "j4_rad": 1.776692,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.32523,
+          "j2_rad": -1.107054,
+          "j3_rad": -0.669638,
+          "j4_rad": 1.776692,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.32523,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m2__plate_incubator__unload": {
+      "trajectory_ref": "arm_m2__plate_incubator__unload",
+      "arm_id": "arm_m2",
+      "arm_part": "extended_z400",
+      "station_id": "plate_incubator",
+      "dock_id": "dock_plate_incubator",
+      "direction": "unload",
+      "source": {
+        "kind": "station",
+        "id": "plate_incubator"
+      },
+      "target": {
+        "kind": "dock",
+        "id": "dock_plate_incubator"
+      },
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.16,
+        "j2_rad": -0.349066,
+        "j3_rad": -2.75762,
+        "j4_rad": 3.106686,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.321,
+      "limiting_pair": {
+        "body": "forearm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0002,
+      "release_tcp_error_mm": 0.0002,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.32523,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.32523,
+          "j2_rad": -1.107054,
+          "j3_rad": -0.669638,
+          "j4_rad": 1.776692,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.28523,
+          "j2_rad": -1.107054,
+          "j3_rad": -0.669638,
+          "j4_rad": 1.776692,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.28523,
+          "j2_rad": -1.107054,
+          "j3_rad": -0.669638,
+          "j4_rad": 1.776692,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.32523,
+          "j2_rad": -1.107054,
+          "j3_rad": -0.669638,
+          "j4_rad": 1.776692,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.5,
+          "j1_z_m": 0.32523,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.07373,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.07373,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": -0.881322,
+          "j3_rad": -2.145894,
+          "j4_rad": 1.45642,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.16,
+          "j2_rad": -0.349066,
+          "j3_rad": -2.75762,
+          "j4_rad": 3.106686,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m3__centrifuge__load": {
+      "trajectory_ref": "arm_m3__centrifuge__load",
+      "arm_id": "arm_m3",
+      "arm_part": "extended_z400",
+      "station_id": "centrifuge",
+      "dock_id": "dock_centrifuge",
+      "direction": "load",
+      "source": {
+        "kind": "dock",
+        "id": "dock_centrifuge"
+      },
+      "target": {
+        "kind": "station",
+        "id": "centrifuge"
+      },
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": -2.75762,
+        "j4_rad": 2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0001,
+      "release_tcp_error_mm": 0.0002,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": -2.75762,
+          "j4_rad": 2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.4,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.5,
+          "j1_z_m": 0.34973,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.34973,
+          "j2_rad": -0.023251,
+          "j3_rad": 0.102994,
+          "j4_rad": 1.491054,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.27573,
+          "j2_rad": -0.023251,
+          "j3_rad": 0.102994,
+          "j4_rad": 1.491054,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.27573,
+          "j2_rad": -0.023251,
+          "j3_rad": 0.102994,
+          "j4_rad": 1.491054,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.34973,
+          "j2_rad": -0.023251,
+          "j3_rad": 0.102994,
+          "j4_rad": 1.491054,
+          "finger_m": 0.012
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": -2.75762,
+          "j4_rad": 2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m3__centrifuge__unload": {
+      "trajectory_ref": "arm_m3__centrifuge__unload",
+      "arm_id": "arm_m3",
+      "arm_part": "extended_z400",
+      "station_id": "centrifuge",
+      "dock_id": "dock_centrifuge",
+      "direction": "unload",
+      "source": {
+        "kind": "station",
+        "id": "centrifuge"
+      },
+      "target": {
+        "kind": "dock",
+        "id": "dock_centrifuge"
+      },
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": -2.75762,
+        "j4_rad": 2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0002,
+      "release_tcp_error_mm": 0.0001,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": -2.75762,
+          "j4_rad": 2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.34973,
+          "j2_rad": -0.023251,
+          "j3_rad": 0.102994,
+          "j4_rad": 1.491054,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.27573,
+          "j2_rad": -0.023251,
+          "j3_rad": 0.102994,
+          "j4_rad": 1.491054,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.27573,
+          "j2_rad": -0.023251,
+          "j3_rad": 0.102994,
+          "j4_rad": 1.491054,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.34973,
+          "j2_rad": -0.023251,
+          "j3_rad": 0.102994,
+          "j4_rad": 1.491054,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.5,
+          "j1_z_m": 0.34973,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.4,
+          "j2_rad": 1.42472,
+          "j3_rad": 1.921706,
+          "j4_rad": -3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": -2.75762,
+          "j4_rad": 2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m3__plate_shaker__load": {
+      "trajectory_ref": "arm_m3__plate_shaker__load",
+      "arm_id": "arm_m3",
+      "arm_part": "extended_z400",
+      "station_id": "plate_shaker",
+      "dock_id": "dock_plate_shaker",
+      "direction": "load",
+      "source": {
+        "kind": "dock",
+        "id": "dock_plate_shaker"
+      },
+      "target": {
+        "kind": "station",
+        "id": "plate_shaker"
+      },
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": -2.75762,
+        "j4_rad": 2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0001,
+      "release_tcp_error_mm": 0.0002,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": -2.75762,
+          "j4_rad": 2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.4,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.07793,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.03793,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.03793,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.07793,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.4,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.012
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": -2.75762,
+          "j4_rad": 2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m3__plate_shaker__unload": {
+      "trajectory_ref": "arm_m3__plate_shaker__unload",
+      "arm_id": "arm_m3",
+      "arm_part": "extended_z400",
+      "station_id": "plate_shaker",
+      "dock_id": "dock_plate_shaker",
+      "direction": "unload",
+      "source": {
+        "kind": "station",
+        "id": "plate_shaker"
+      },
+      "target": {
+        "kind": "dock",
+        "id": "dock_plate_shaker"
+      },
+      "grip": "landscape",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": -2.75762,
+        "j4_rad": 2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0002,
+      "release_tcp_error_mm": 0.0001,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": -2.75762,
+          "j4_rad": 2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.4,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.07793,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.03793,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.03793,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.07793,
+          "j2_rad": -1.410424,
+          "j3_rad": 0.747422,
+          "j4_rad": -0.907795,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.00425
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.4,
+          "j2_rad": -1.42472,
+          "j3_rad": -1.921706,
+          "j4_rad": 3.346426,
+          "finger_m": 0.012
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": -2.75762,
+          "j4_rad": 2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m4__plate_peeler__load": {
+      "trajectory_ref": "arm_m4__plate_peeler__load",
+      "arm_id": "arm_m4",
+      "arm_part": "extended_z400",
+      "station_id": "plate_peeler",
+      "dock_id": "dock_plate_peeler",
+      "direction": "load",
+      "source": {
+        "kind": "dock",
+        "id": "dock_plate_peeler"
+      },
+      "target": {
+        "kind": "station",
+        "id": "plate_peeler"
+      },
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0001,
+      "release_tcp_error_mm": 0.0002,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.4,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.12273,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.08273,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.08273,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.12273,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m4__plate_peeler__unload": {
+      "trajectory_ref": "arm_m4__plate_peeler__unload",
+      "arm_id": "arm_m4",
+      "arm_part": "extended_z400",
+      "station_id": "plate_peeler",
+      "dock_id": "dock_plate_peeler",
+      "direction": "unload",
+      "source": {
+        "kind": "station",
+        "id": "plate_peeler"
+      },
+      "target": {
+        "kind": "dock",
+        "id": "dock_plate_peeler"
+      },
+      "grip": "portrait",
+      "grip_offset_mm": 0.0,
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0002,
+      "release_tcp_error_mm": 0.0001,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.12273,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.08273,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.08273,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.12273,
+          "j2_rad": 0.82754,
+          "j3_rad": 0.640167,
+          "j4_rad": 0.103089,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.07373,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.4,
+          "j2_rad": 1.03488,
+          "j3_rad": 1.575746,
+          "j4_rad": -1.03983,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m4__absorbance_reader__load": {
+      "trajectory_ref": "arm_m4__absorbance_reader__load",
+      "arm_id": "arm_m4",
+      "arm_part": "extended_z400",
+      "station_id": "absorbance_reader",
+      "dock_id": "dock_absorbance_reader",
+      "direction": "load",
+      "source": {
+        "kind": "dock",
+        "id": "dock_absorbance_reader"
+      },
+      "target": {
+        "kind": "station",
+        "id": "absorbance_reader"
+      },
+      "grip": "portrait",
+      "grip_offset_mm": 42.0,
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0003,
+      "release_tcp_error_mm": 0.0001,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.4,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 0.859723,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 0.859723,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 0.859723,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 0.859723,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 0.859723,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.466667,
+          "j1_z_m": 0.4,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 0.859723,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.533333,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": -2.991658,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": -2.991658,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.05573,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": -2.991658,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.05573,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": -2.991658,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.783333,
+          "j1_z_m": 0.08423,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": -2.991658,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.816667,
+          "j1_z_m": 0.08423,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": -2.991658,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": -2.991658,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": -2.991658,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    },
+    "arm_m4__absorbance_reader__unload": {
+      "trajectory_ref": "arm_m4__absorbance_reader__unload",
+      "arm_id": "arm_m4",
+      "arm_part": "extended_z400",
+      "station_id": "absorbance_reader",
+      "dock_id": "dock_absorbance_reader",
+      "direction": "unload",
+      "source": {
+        "kind": "station",
+        "id": "absorbance_reader"
+      },
+      "target": {
+        "kind": "dock",
+        "id": "dock_absorbance_reader"
+      },
+      "grip": "portrait",
+      "grip_offset_mm": 42.0,
+      "home": {
+        "j1_z_m": 0.4,
+        "j2_rad": 0.0,
+        "j3_rad": 2.75762,
+        "j4_rad": -2.75762,
+        "finger_m": 0.0
+      },
+      "grasp_frac": 0.3,
+      "release_frac": 0.7,
+      "min_clearance_mm": 10.38,
+      "limiting_pair": {
+        "body": "upper arm",
+        "obstacle": "own column"
+      },
+      "grasp_tcp_error_mm": 0.0001,
+      "release_tcp_error_mm": 0.0002,
+      "grasp_yaw_error_deg": 0.0,
+      "release_yaw_error_deg": 0.0,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.075,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": 3.291528,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.15,
+          "j1_z_m": 0.11373,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": 3.291528,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.183333,
+          "j1_z_m": 0.08423,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": 3.291528,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.216667,
+          "j1_z_m": 0.08423,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": 3.291528,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.25,
+          "j1_z_m": 0.05573,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": 3.291528,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.3,
+          "j1_z_m": 0.05573,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": 3.291528,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.4,
+          "j1_z_m": 0.11373,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": 3.291528,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.466667,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.559763,
+          "j3_rad": -2.280494,
+          "j4_rad": 3.291528,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.533333,
+          "j1_z_m": 0.4,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 7.142908,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.6,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 7.142908,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.7,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 7.142908,
+          "finger_m": -0.01693
+        },
+        {
+          "t": 0.75,
+          "j1_z_m": 0.07373,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 7.142908,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.85,
+          "j1_z_m": 0.11373,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 7.142908,
+          "finger_m": 0.0
+        },
+        {
+          "t": 0.925,
+          "j1_z_m": 0.4,
+          "j2_rad": -1.147818,
+          "j3_rad": -1.282701,
+          "j4_rad": 7.142908,
+          "finger_m": 0.0
+        },
+        {
+          "t": 1.0,
+          "j1_z_m": 0.4,
+          "j2_rad": 0.0,
+          "j3_rad": 2.75762,
+          "j4_rad": -2.75762,
+          "finger_m": 0.0
+        }
+      ]
+    }
+  },
+  "maglev_grid": {
+    "pitch_m": 0.24,
+    "tile_count": 66,
+    "main_cols": 28,
+    "main_rows": 2,
+    "main_origin_m": [
+      0.12,
+      0.122,
+      -1.56
+    ],
+    "docks": {
+      "liquid_handler": "dock_liquid_handler",
+      "plate_sealer": "dock_plate_sealer",
+      "incubated_shaker": "dock_incubated_shaker",
+      "plate_incubator": "dock_plate_incubator",
+      "centrifuge": "dock_centrifuge",
+      "plate_shaker": "dock_plate_shaker",
+      "plate_peeler": "dock_plate_peeler",
+      "absorbance_reader": "dock_absorbance_reader"
+    },
+    "wait_bays": [
+      "wait_west",
+      "wait_east"
+    ],
+    "tiles": {
+      "dock_absorbance_reader": {
+        "id": "dock_absorbance_reader",
+        "kind": "dock",
+        "col": 27,
+        "row": -1,
+        "position_m": [
+          6.6,
+          0.122,
+          -1.8
+        ],
+        "seat_world_m": [
+          6.6,
+          0.206,
+          -1.8
+        ],
+        "station_id": "absorbance_reader"
+      },
+      "dock_centrifuge": {
+        "id": "dock_centrifuge",
+        "kind": "dock",
+        "col": 16,
+        "row": -1,
+        "position_m": [
+          3.96,
+          0.122,
+          -1.8
+        ],
+        "seat_world_m": [
+          3.96,
+          0.206,
+          -1.8
+        ],
+        "station_id": "centrifuge"
+      },
+      "dock_incubated_shaker": {
+        "id": "dock_incubated_shaker",
+        "kind": "dock",
+        "col": 8,
+        "row": -1,
+        "position_m": [
+          2.04,
+          0.122,
+          -1.8
+        ],
+        "seat_world_m": [
+          2.04,
+          0.206,
+          -1.8
+        ],
+        "station_id": "incubated_shaker"
+      },
+      "dock_liquid_handler": {
+        "id": "dock_liquid_handler",
+        "kind": "dock",
+        "col": 2,
+        "row": -1,
+        "position_m": [
+          0.6,
+          0.122,
+          -1.8
+        ],
+        "seat_world_m": [
+          0.6,
+          0.206,
+          -1.8
+        ],
+        "station_id": "liquid_handler"
+      },
+      "dock_plate_incubator": {
+        "id": "dock_plate_incubator",
+        "kind": "dock",
+        "col": 11,
+        "row": -1,
+        "position_m": [
+          2.76,
+          0.122,
+          -1.8
+        ],
+        "seat_world_m": [
+          2.76,
+          0.206,
+          -1.8
+        ],
+        "station_id": "plate_incubator"
+      },
+      "dock_plate_peeler": {
+        "id": "dock_plate_peeler",
+        "kind": "dock",
+        "col": 22,
+        "row": -1,
+        "position_m": [
+          5.4,
+          0.122,
+          -1.8
+        ],
+        "seat_world_m": [
+          5.4,
+          0.206,
+          -1.8
+        ],
+        "station_id": "plate_peeler"
+      },
+      "dock_plate_sealer": {
+        "id": "dock_plate_sealer",
+        "kind": "dock",
+        "col": 4,
+        "row": -1,
+        "position_m": [
+          1.08,
+          0.122,
+          -1.8
+        ],
+        "seat_world_m": [
+          1.08,
+          0.206,
+          -1.8
+        ],
+        "station_id": "plate_sealer"
+      },
+      "dock_plate_shaker": {
+        "id": "dock_plate_shaker",
+        "kind": "dock",
+        "col": 18,
+        "row": -1,
+        "position_m": [
+          4.44,
+          0.122,
+          -1.8
+        ],
+        "seat_world_m": [
+          4.44,
+          0.206,
+          -1.8
+        ],
+        "station_id": "plate_shaker"
+      },
+      "tile_0_0": {
+        "id": "tile_0_0",
+        "kind": "main_north",
+        "col": 0,
+        "row": 0,
+        "position_m": [
+          0.12,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          0.12,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_1": {
+        "id": "tile_0_1",
+        "kind": "main_north",
+        "col": 1,
+        "row": 0,
+        "position_m": [
+          0.36,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          0.36,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_10": {
+        "id": "tile_0_10",
+        "kind": "main_north",
+        "col": 10,
+        "row": 0,
+        "position_m": [
+          2.52,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          2.52,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_11": {
+        "id": "tile_0_11",
+        "kind": "main_north",
+        "col": 11,
+        "row": 0,
+        "position_m": [
+          2.76,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          2.76,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_12": {
+        "id": "tile_0_12",
+        "kind": "main_north",
+        "col": 12,
+        "row": 0,
+        "position_m": [
+          3.0,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          3.0,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_13": {
+        "id": "tile_0_13",
+        "kind": "main_north",
+        "col": 13,
+        "row": 0,
+        "position_m": [
+          3.24,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          3.24,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_14": {
+        "id": "tile_0_14",
+        "kind": "main_north",
+        "col": 14,
+        "row": 0,
+        "position_m": [
+          3.48,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          3.48,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_15": {
+        "id": "tile_0_15",
+        "kind": "main_north",
+        "col": 15,
+        "row": 0,
+        "position_m": [
+          3.72,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          3.72,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_16": {
+        "id": "tile_0_16",
+        "kind": "main_north",
+        "col": 16,
+        "row": 0,
+        "position_m": [
+          3.96,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          3.96,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_17": {
+        "id": "tile_0_17",
+        "kind": "main_north",
+        "col": 17,
+        "row": 0,
+        "position_m": [
+          4.2,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          4.2,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_18": {
+        "id": "tile_0_18",
+        "kind": "main_north",
+        "col": 18,
+        "row": 0,
+        "position_m": [
+          4.44,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          4.44,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_19": {
+        "id": "tile_0_19",
+        "kind": "main_north",
+        "col": 19,
+        "row": 0,
+        "position_m": [
+          4.68,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          4.68,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_2": {
+        "id": "tile_0_2",
+        "kind": "main_north",
+        "col": 2,
+        "row": 0,
+        "position_m": [
+          0.6,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          0.6,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_20": {
+        "id": "tile_0_20",
+        "kind": "main_north",
+        "col": 20,
+        "row": 0,
+        "position_m": [
+          4.92,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          4.92,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_21": {
+        "id": "tile_0_21",
+        "kind": "main_north",
+        "col": 21,
+        "row": 0,
+        "position_m": [
+          5.16,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          5.16,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_22": {
+        "id": "tile_0_22",
+        "kind": "main_north",
+        "col": 22,
+        "row": 0,
+        "position_m": [
+          5.4,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          5.4,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_23": {
+        "id": "tile_0_23",
+        "kind": "main_north",
+        "col": 23,
+        "row": 0,
+        "position_m": [
+          5.64,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          5.64,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_24": {
+        "id": "tile_0_24",
+        "kind": "main_north",
+        "col": 24,
+        "row": 0,
+        "position_m": [
+          5.88,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          5.88,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_25": {
+        "id": "tile_0_25",
+        "kind": "main_north",
+        "col": 25,
+        "row": 0,
+        "position_m": [
+          6.12,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          6.12,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_26": {
+        "id": "tile_0_26",
+        "kind": "main_north",
+        "col": 26,
+        "row": 0,
+        "position_m": [
+          6.36,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          6.36,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_27": {
+        "id": "tile_0_27",
+        "kind": "main_north",
+        "col": 27,
+        "row": 0,
+        "position_m": [
+          6.6,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          6.6,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_3": {
+        "id": "tile_0_3",
+        "kind": "main_north",
+        "col": 3,
+        "row": 0,
+        "position_m": [
+          0.84,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          0.84,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_4": {
+        "id": "tile_0_4",
+        "kind": "main_north",
+        "col": 4,
+        "row": 0,
+        "position_m": [
+          1.08,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          1.08,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_5": {
+        "id": "tile_0_5",
+        "kind": "main_north",
+        "col": 5,
+        "row": 0,
+        "position_m": [
+          1.32,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          1.32,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_6": {
+        "id": "tile_0_6",
+        "kind": "main_north",
+        "col": 6,
+        "row": 0,
+        "position_m": [
+          1.56,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          1.56,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_7": {
+        "id": "tile_0_7",
+        "kind": "main_north",
+        "col": 7,
+        "row": 0,
+        "position_m": [
+          1.8,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          1.8,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_8": {
+        "id": "tile_0_8",
+        "kind": "main_north",
+        "col": 8,
+        "row": 0,
+        "position_m": [
+          2.04,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          2.04,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_0_9": {
+        "id": "tile_0_9",
+        "kind": "main_north",
+        "col": 9,
+        "row": 0,
+        "position_m": [
+          2.28,
+          0.122,
+          -1.56
+        ],
+        "seat_world_m": [
+          2.28,
+          0.206,
+          -1.56
+        ],
+        "station_id": null
+      },
+      "tile_1_0": {
+        "id": "tile_1_0",
+        "kind": "main_south",
+        "col": 0,
+        "row": 1,
+        "position_m": [
+          0.12,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          0.12,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_1": {
+        "id": "tile_1_1",
+        "kind": "main_south",
+        "col": 1,
+        "row": 1,
+        "position_m": [
+          0.36,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          0.36,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_10": {
+        "id": "tile_1_10",
+        "kind": "main_south",
+        "col": 10,
+        "row": 1,
+        "position_m": [
+          2.52,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          2.52,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_11": {
+        "id": "tile_1_11",
+        "kind": "main_south",
+        "col": 11,
+        "row": 1,
+        "position_m": [
+          2.76,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          2.76,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_12": {
+        "id": "tile_1_12",
+        "kind": "main_south",
+        "col": 12,
+        "row": 1,
+        "position_m": [
+          3.0,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          3.0,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_13": {
+        "id": "tile_1_13",
+        "kind": "main_south",
+        "col": 13,
+        "row": 1,
+        "position_m": [
+          3.24,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          3.24,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_14": {
+        "id": "tile_1_14",
+        "kind": "main_south",
+        "col": 14,
+        "row": 1,
+        "position_m": [
+          3.48,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          3.48,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_15": {
+        "id": "tile_1_15",
+        "kind": "main_south",
+        "col": 15,
+        "row": 1,
+        "position_m": [
+          3.72,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          3.72,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_16": {
+        "id": "tile_1_16",
+        "kind": "main_south",
+        "col": 16,
+        "row": 1,
+        "position_m": [
+          3.96,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          3.96,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_17": {
+        "id": "tile_1_17",
+        "kind": "main_south",
+        "col": 17,
+        "row": 1,
+        "position_m": [
+          4.2,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          4.2,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_18": {
+        "id": "tile_1_18",
+        "kind": "main_south",
+        "col": 18,
+        "row": 1,
+        "position_m": [
+          4.44,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          4.44,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_19": {
+        "id": "tile_1_19",
+        "kind": "main_south",
+        "col": 19,
+        "row": 1,
+        "position_m": [
+          4.68,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          4.68,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_2": {
+        "id": "tile_1_2",
+        "kind": "main_south",
+        "col": 2,
+        "row": 1,
+        "position_m": [
+          0.6,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          0.6,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_20": {
+        "id": "tile_1_20",
+        "kind": "main_south",
+        "col": 20,
+        "row": 1,
+        "position_m": [
+          4.92,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          4.92,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_21": {
+        "id": "tile_1_21",
+        "kind": "main_south",
+        "col": 21,
+        "row": 1,
+        "position_m": [
+          5.16,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          5.16,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_22": {
+        "id": "tile_1_22",
+        "kind": "main_south",
+        "col": 22,
+        "row": 1,
+        "position_m": [
+          5.4,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          5.4,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_23": {
+        "id": "tile_1_23",
+        "kind": "main_south",
+        "col": 23,
+        "row": 1,
+        "position_m": [
+          5.64,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          5.64,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_24": {
+        "id": "tile_1_24",
+        "kind": "main_south",
+        "col": 24,
+        "row": 1,
+        "position_m": [
+          5.88,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          5.88,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_25": {
+        "id": "tile_1_25",
+        "kind": "main_south",
+        "col": 25,
+        "row": 1,
+        "position_m": [
+          6.12,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          6.12,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_26": {
+        "id": "tile_1_26",
+        "kind": "main_south",
+        "col": 26,
+        "row": 1,
+        "position_m": [
+          6.36,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          6.36,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_27": {
+        "id": "tile_1_27",
+        "kind": "main_south",
+        "col": 27,
+        "row": 1,
+        "position_m": [
+          6.6,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          6.6,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_3": {
+        "id": "tile_1_3",
+        "kind": "main_south",
+        "col": 3,
+        "row": 1,
+        "position_m": [
+          0.84,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          0.84,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_4": {
+        "id": "tile_1_4",
+        "kind": "main_south",
+        "col": 4,
+        "row": 1,
+        "position_m": [
+          1.08,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          1.08,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_5": {
+        "id": "tile_1_5",
+        "kind": "main_south",
+        "col": 5,
+        "row": 1,
+        "position_m": [
+          1.32,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          1.32,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_6": {
+        "id": "tile_1_6",
+        "kind": "main_south",
+        "col": 6,
+        "row": 1,
+        "position_m": [
+          1.56,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          1.56,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_7": {
+        "id": "tile_1_7",
+        "kind": "main_south",
+        "col": 7,
+        "row": 1,
+        "position_m": [
+          1.8,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          1.8,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_8": {
+        "id": "tile_1_8",
+        "kind": "main_south",
+        "col": 8,
+        "row": 1,
+        "position_m": [
+          2.04,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          2.04,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "tile_1_9": {
+        "id": "tile_1_9",
+        "kind": "main_south",
+        "col": 9,
+        "row": 1,
+        "position_m": [
+          2.28,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          2.28,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "wait_east": {
+        "id": "wait_east",
+        "kind": "wait",
+        "col": 28,
+        "row": 1,
+        "position_m": [
+          6.84,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          6.84,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      },
+      "wait_west": {
+        "id": "wait_west",
+        "kind": "wait",
+        "col": -1,
+        "row": 1,
+        "position_m": [
+          -0.12,
+          0.122,
+          -1.32
+        ],
+        "seat_world_m": [
+          -0.12,
+          0.206,
+          -1.32
+        ],
+        "station_id": null
+      }
+    },
+    "adjacency": {
+      "dock_absorbance_reader": [
+        "tile_0_27"
+      ],
+      "dock_centrifuge": [
+        "tile_0_16"
+      ],
+      "dock_incubated_shaker": [
+        "tile_0_8"
+      ],
+      "dock_liquid_handler": [
+        "tile_0_2"
+      ],
+      "dock_plate_incubator": [
+        "tile_0_11"
+      ],
+      "dock_plate_peeler": [
+        "tile_0_22"
+      ],
+      "dock_plate_sealer": [
+        "tile_0_4"
+      ],
+      "dock_plate_shaker": [
+        "tile_0_18"
+      ],
+      "tile_0_0": [
+        "tile_0_1",
+        "tile_1_0"
+      ],
+      "tile_0_1": [
+        "tile_0_0",
+        "tile_0_2",
+        "tile_1_1"
+      ],
+      "tile_0_10": [
+        "tile_0_11",
+        "tile_0_9",
+        "tile_1_10"
+      ],
+      "tile_0_11": [
+        "dock_plate_incubator",
+        "tile_0_10",
+        "tile_0_12",
+        "tile_1_11"
+      ],
+      "tile_0_12": [
+        "tile_0_11",
+        "tile_0_13",
+        "tile_1_12"
+      ],
+      "tile_0_13": [
+        "tile_0_12",
+        "tile_0_14",
+        "tile_1_13"
+      ],
+      "tile_0_14": [
+        "tile_0_13",
+        "tile_0_15",
+        "tile_1_14"
+      ],
+      "tile_0_15": [
+        "tile_0_14",
+        "tile_0_16",
+        "tile_1_15"
+      ],
+      "tile_0_16": [
+        "dock_centrifuge",
+        "tile_0_15",
+        "tile_0_17",
+        "tile_1_16"
+      ],
+      "tile_0_17": [
+        "tile_0_16",
+        "tile_0_18",
+        "tile_1_17"
+      ],
+      "tile_0_18": [
+        "dock_plate_shaker",
+        "tile_0_17",
+        "tile_0_19",
+        "tile_1_18"
+      ],
+      "tile_0_19": [
+        "tile_0_18",
+        "tile_0_20",
+        "tile_1_19"
+      ],
+      "tile_0_2": [
+        "dock_liquid_handler",
+        "tile_0_1",
+        "tile_0_3",
+        "tile_1_2"
+      ],
+      "tile_0_20": [
+        "tile_0_19",
+        "tile_0_21",
+        "tile_1_20"
+      ],
+      "tile_0_21": [
+        "tile_0_20",
+        "tile_0_22",
+        "tile_1_21"
+      ],
+      "tile_0_22": [
+        "dock_plate_peeler",
+        "tile_0_21",
+        "tile_0_23",
+        "tile_1_22"
+      ],
+      "tile_0_23": [
+        "tile_0_22",
+        "tile_0_24",
+        "tile_1_23"
+      ],
+      "tile_0_24": [
+        "tile_0_23",
+        "tile_0_25",
+        "tile_1_24"
+      ],
+      "tile_0_25": [
+        "tile_0_24",
+        "tile_0_26",
+        "tile_1_25"
+      ],
+      "tile_0_26": [
+        "tile_0_25",
+        "tile_0_27",
+        "tile_1_26"
+      ],
+      "tile_0_27": [
+        "dock_absorbance_reader",
+        "tile_0_26",
+        "tile_1_27"
+      ],
+      "tile_0_3": [
+        "tile_0_2",
+        "tile_0_4",
+        "tile_1_3"
+      ],
+      "tile_0_4": [
+        "dock_plate_sealer",
+        "tile_0_3",
+        "tile_0_5",
+        "tile_1_4"
+      ],
+      "tile_0_5": [
+        "tile_0_4",
+        "tile_0_6",
+        "tile_1_5"
+      ],
+      "tile_0_6": [
+        "tile_0_5",
+        "tile_0_7",
+        "tile_1_6"
+      ],
+      "tile_0_7": [
+        "tile_0_6",
+        "tile_0_8",
+        "tile_1_7"
+      ],
+      "tile_0_8": [
+        "dock_incubated_shaker",
+        "tile_0_7",
+        "tile_0_9",
+        "tile_1_8"
+      ],
+      "tile_0_9": [
+        "tile_0_10",
+        "tile_0_8",
+        "tile_1_9"
+      ],
+      "tile_1_0": [
+        "tile_0_0",
+        "tile_1_1",
+        "wait_west"
+      ],
+      "tile_1_1": [
+        "tile_0_1",
+        "tile_1_0",
+        "tile_1_2"
+      ],
+      "tile_1_10": [
+        "tile_0_10",
+        "tile_1_11",
+        "tile_1_9"
+      ],
+      "tile_1_11": [
+        "tile_0_11",
+        "tile_1_10",
+        "tile_1_12"
+      ],
+      "tile_1_12": [
+        "tile_0_12",
+        "tile_1_11",
+        "tile_1_13"
+      ],
+      "tile_1_13": [
+        "tile_0_13",
+        "tile_1_12",
+        "tile_1_14"
+      ],
+      "tile_1_14": [
+        "tile_0_14",
+        "tile_1_13",
+        "tile_1_15"
+      ],
+      "tile_1_15": [
+        "tile_0_15",
+        "tile_1_14",
+        "tile_1_16"
+      ],
+      "tile_1_16": [
+        "tile_0_16",
+        "tile_1_15",
+        "tile_1_17"
+      ],
+      "tile_1_17": [
+        "tile_0_17",
+        "tile_1_16",
+        "tile_1_18"
+      ],
+      "tile_1_18": [
+        "tile_0_18",
+        "tile_1_17",
+        "tile_1_19"
+      ],
+      "tile_1_19": [
+        "tile_0_19",
+        "tile_1_18",
+        "tile_1_20"
+      ],
+      "tile_1_2": [
+        "tile_0_2",
+        "tile_1_1",
+        "tile_1_3"
+      ],
+      "tile_1_20": [
+        "tile_0_20",
+        "tile_1_19",
+        "tile_1_21"
+      ],
+      "tile_1_21": [
+        "tile_0_21",
+        "tile_1_20",
+        "tile_1_22"
+      ],
+      "tile_1_22": [
+        "tile_0_22",
+        "tile_1_21",
+        "tile_1_23"
+      ],
+      "tile_1_23": [
+        "tile_0_23",
+        "tile_1_22",
+        "tile_1_24"
+      ],
+      "tile_1_24": [
+        "tile_0_24",
+        "tile_1_23",
+        "tile_1_25"
+      ],
+      "tile_1_25": [
+        "tile_0_25",
+        "tile_1_24",
+        "tile_1_26"
+      ],
+      "tile_1_26": [
+        "tile_0_26",
+        "tile_1_25",
+        "tile_1_27"
+      ],
+      "tile_1_27": [
+        "tile_0_27",
+        "tile_1_26",
+        "wait_east"
+      ],
+      "tile_1_3": [
+        "tile_0_3",
+        "tile_1_2",
+        "tile_1_4"
+      ],
+      "tile_1_4": [
+        "tile_0_4",
+        "tile_1_3",
+        "tile_1_5"
+      ],
+      "tile_1_5": [
+        "tile_0_5",
+        "tile_1_4",
+        "tile_1_6"
+      ],
+      "tile_1_6": [
+        "tile_0_6",
+        "tile_1_5",
+        "tile_1_7"
+      ],
+      "tile_1_7": [
+        "tile_0_7",
+        "tile_1_6",
+        "tile_1_8"
+      ],
+      "tile_1_8": [
+        "tile_0_8",
+        "tile_1_7",
+        "tile_1_9"
+      ],
+      "tile_1_9": [
+        "tile_0_9",
+        "tile_1_10",
+        "tile_1_8"
+      ],
+      "wait_east": [
+        "tile_1_27"
+      ],
+      "wait_west": [
+        "tile_1_0"
+      ]
+    }
+  }
+}

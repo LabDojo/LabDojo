@@ -1,0 +1,83 @@
+schema_version = 1
+id = "protein-characterization"
+
+# Logical bench coordinates, Y up, +Z toward the operator. These points illustrate handoffs; they are not
+# robot teachpoints. The four instruments stand in one row with their fronts on z = 0.345 m (the Flex front),
+# about 0.14 m apart; the arm, the F9-C dock and the RA-I fixtures share the front aisle. Native ports
+# (device = ..., native = true) are the device position plus the GLB node offset (validate_protein_geometry.py).
+[devices]
+flex = { asset = "liquid_handler", position_m = [-0.64, 0.0, 0.0] }
+arm = { asset = "plate_mover", position_m = [0.0, 0.0, 0.73] }
+sec = { asset = "protein_sec", position_m = [-1.48, 0.0, 0.11] }
+bli = { asset = "protein_bli", position_m = [0.34, 0.0, -0.055] }
+panta = { asset = "protein_nanodsf", position_m = [1.05, 0.0, 0.07] }
+
+[ports]
+# The mapped Flex deck slots use the existing ChemLab GLB centers and +0.005 m for the support.
+"flex.source" = { label = "Flex A1 标准品与空白", position_m = [-0.87, 0.17, -0.21], device = "flex", slot = "a1", accepts = ["microplate_96"] }
+"flex.vial" = { label = "Flex D2 进样瓶架", position_m = [-0.69, 0.17, 0.21], device = "flex", slot = "d2", fixture = "vial", accepts = ["sample_vial"] }
+"flex.d3" = { label = "Flex D3 馏分板位", position_m = [-0.51, 0.17, 0.21], device = "flex", slot = "d3", accepts = ["deepwell_96"] }
+"flex.bli" = { label = "Flex C3 BLI 配样位", position_m = [-0.51, 0.17, 0.07], device = "flex", slot = "c3", accepts = ["microplate_96"] }
+"flex.rai" = { label = "Flex D1 RA-I 384 孔板位", position_m = [-0.87, 0.17, 0.21], device = "flex", slot = "d1", accepts = ["microplate_384"] }
+"sec.inlet" = { label = "ÄKTA 进样架", position_m = [-1.369, 0.039, 0.320], device = "sec", native = true, accepts = ["sample_vial"] }
+"sec.cassette" = { label = "F9-C 卡匣内", position_m = [-2.0395, 0.122, 0.4895], device = "sec", native = true, accepts = ["deepwell_96"] }
+"f9.dock" = { label = "F9-C 外部交接位", position_m = [-1.89, 0.10, 0.75], fixture = "cassette", near = "sec", accepts = ["deepwell_96"] }
+"bli.nest" = { label = "Octet Plate 1 样品板位", position_m = [0.143, 0.344, 0.194], entry_m = [0.143, 0.348, 0.465], device = "bli", native = true, accepts = ["microplate_96"] }
+"rai.storage" = { label = "RA-I 384 孔板存放位", position_m = [0.80, 0.12, 0.62], fixture = "plate_nest", near = "panta", accepts = ["microplate_384"] }
+"rai.tilt" = { label = "RA-I 倾斜工位 · 384 孔板", position_m = [1.05, 0.16, 0.58], tilt_rad = 1.5707963267948966, fixture = "tilt", near = "panta", accepts = ["microplate_384"] }
+"rai.chip_stack" = { label = "RA-I 芯片盒", position_m = [1.29, 0.16, 0.58], fixture = "chip_stack", near = "panta", accepts = ["capillary_chip_24"] }
+"rai.chip_load" = { label = "RA-I 倾斜工位 · 芯片", position_m = [1.05, 0.195, 0.665], device = "rai", near = "panta", accepts = ["capillary_chip_24"] }
+"rai.lid_storage" = { label = "RA-I 压盖存放位", position_m = [1.29, 0.13, 0.78], fixture = "lid_nest", near = "panta", accepts = ["capillary_lid"] }
+"panta.drawer" = { label = "Panta 芯片抽屉", position_m = [1.05, 0.139, 0.450], device = "panta", native = true, accepts = ["capillary_chip_24"] }
+"panta.lid" = { label = "Panta 芯片压盖位", position_m = [1.05, 0.144, 0.450], device = "panta", native = true, accepts = ["capillary_lid"] }
+
+[carrier_models]
+sample_vial = { device = "sec", node = "SampleCarrier" }
+deepwell_96 = { device = "sec", node = "FractionPlate" }
+microplate_96 = { device = "bli", node = "SampleCarrier" }
+microplate_384 = { device = "panta", node = "RaiPlate384" }
+capillary_chip_24 = { device = "panta", node = "SampleCarrier" }
+capillary_lid = { device = "panta", node = "CapillaryLid" }
+
+[routing]
+operator_seconds = 4.0
+arm_seconds = 3.0
+arm_clearance_m = 0.14
+operator_links = [
+    ["flex.vial", "sec.inlet"],
+    ["f9.dock", "sec.cassette"],
+    ["sec.cassette", "f9.dock"],
+]
+arm_links = [
+    ["f9.dock", "flex.d3"],
+    ["flex.bli", "bli.nest"],
+    ["bli.nest", "flex.bli"],
+    ["flex.rai", "rai.storage"],
+    ["rai.storage", "rai.tilt"],
+    ["rai.tilt", "rai.storage"],
+    ["rai.chip_stack", "rai.chip_load"],
+    ["rai.chip_load", "panta.drawer"],
+    ["rai.lid_storage", "panta.lid"],
+]
+
+[demo]
+fixed_fraction = "A7"
+sec_prep_ul = 200.0
+bli_aliquot_ul = 200.0
+rai_aliquot_ul = 80.0
+chip_aliquot_ul = 10.0
+chip_loading_seconds = 6.0
+minimum_corrected_nm = 0.03
+
+[demo.initial]
+stock = "flex.source"
+vial = "flex.vial"
+fractions = "f9.dock"
+assay = "flex.bli"
+rai_plate = "flex.rai"
+chip = "rai.chip_stack"
+lid = "rai.lid_storage"
+
+[demo.standard_ng]
+small = 2200.0
+large = 550.0

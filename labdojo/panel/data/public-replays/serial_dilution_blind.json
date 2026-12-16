@@ -1,0 +1,3163 @@
+{
+  "schema_version": 1,
+  "id": "serial_dilution_blind",
+  "tab_id": "serial_dilution",
+  "variant": "blind",
+  "task": "serial_dilution",
+  "seed": 101,
+  "agent": "blind",
+  "fidelity": {
+    "status": "matched",
+    "mode": "successful_steps",
+    "matches": true,
+    "estimate_recorded": true
+  },
+  "success": false,
+  "reason": "error_above_tolerance",
+  "score": 0.0,
+  "badge": {
+    "zh": "同种子对照 · 开环未达标",
+    "en": "Same-Seed Control · Open-Loop Fail"
+  },
+  "title": {
+    "zh": "1. 闭环梯度稀释纠偏",
+    "en": "1. Closed-Loop Serial Dilution"
+  },
+  "goal": {
+    "zh": "盲跑对照组使用同一随机种子（101），按预设参数一次完成，不根据试读调整。",
+    "en": "The blind control uses the same seed (101) and fixed settings, without adjusting to a diagnostic reading."
+  },
+  "outcome_note": {
+    "zh": "盲跑对照组使用固定参数，A1 至 A8 公开 450 nm 读数整体偏低（A1 仅 0.2116 OD），未通过梯度稀释验收。",
+    "en": "Without diagnostic calibration, public 450 nm readings across A1 to A8 stay severely under-dosed (A1 = 0.2116 OD) and fail evaluation."
+  },
+  "budget": {
+    "commands": 12,
+    "read_jobs": 2,
+    "recovery_attempts": 0,
+    "time_s": 320,
+    "tips": 12
+  },
+  "resources": {
+    "commands": 3,
+    "read_jobs": 1,
+    "tips": 10,
+    "recovery_attempts": 0,
+    "time_s": 155.467
+  },
+  "plates": [
+    "dye-plate-01"
+  ],
+  "milestones": [
+    0,
+    1,
+    2
+  ],
+  "layout": {
+    "id": "dye-workcell",
+    "devices": {
+      "flex": {
+        "asset": "liquid_handler",
+        "position_m": [
+          -0.417,
+          0.0,
+          -0.086
+        ],
+        "view": {
+          "model": "models/opentrons_flex.glb",
+          "catalog_id": "CHEM-175",
+          "display_name": "Opentrons Flex",
+          "up_axis": "Z"
+        },
+        "capabilities": [
+          "pipette",
+          "mix"
+        ],
+        "parameters": {
+          "channels": 1,
+          "min_transfer_ul": 5.0,
+          "max_transfer_ul": 200.0,
+          "tip_capacity_ul": 200.0
+        }
+      },
+      "arm": {
+        "asset": "plate_mover",
+        "position_m": [
+          -0.407,
+          0.0,
+          0.531
+        ],
+        "view": {
+          "model": "models/pf400_standard.glb",
+          "display_name": "Brooks PreciseFlex 400",
+          "up_axis": "Y",
+          "arm_nodes": {
+            "joints": [
+              "pf400__j1_z",
+              "pf400__j2_shoulder",
+              "pf400__j3_elbow",
+              "pf400__j4_wrist"
+            ],
+            "fingers": [
+              "pf400__finger_left_frame",
+              "pf400__finger_right_frame"
+            ],
+            "tcp": "pf400__tcp"
+          }
+        },
+        "capabilities": [
+          "move_plate"
+        ],
+        "parameters": {
+          "gripper_capacity": 1
+        },
+        "yaw_rad": 1.5707963267948966,
+        "arm_home_plate_m": [
+          -0.04,
+          0.23,
+          0.43
+        ]
+      },
+      "reader": {
+        "asset": "absorbance_reader",
+        "position_m": [
+          0.283,
+          0.0,
+          0.081
+        ],
+        "view": {
+          "model": "models/bmg_clariostarplus_robot_tray.glb",
+          "catalog_id": "CHEM-173",
+          "display_name": "BMG LABTECH CLARIOstar Plus",
+          "up_axis": "Z",
+          "tray_node": "bmg_clariostarplus__plate_carrier",
+          "plate_node": "bmg_clariostarplus__microplate",
+          "lamp_node": "bmg_clariostarplus__status_led",
+          "lamp_scale": 2.35,
+          "tray_open_m": [
+            0.0,
+            -0.185,
+            0.0
+          ]
+        },
+        "capabilities": [
+          "read_absorbance",
+          "read_fluorescence"
+        ],
+        "parameters": {
+          "wavelengths_nm": [
+            450,
+            600
+          ],
+          "seconds_per_read": 5.0,
+          "max_absorbance_od": 4.0,
+          "noise_sd_od": 0.0
+        }
+      }
+    },
+    "ports": {
+      "buffer.in": {
+        "label": "进板位",
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1,
+        "position_m": [
+          -0.167,
+          0.04,
+          0.487
+        ],
+        "approach_m": [
+          [
+            -0.167,
+            0.23,
+            0.487
+          ]
+        ]
+      },
+      "flex.destination": {
+        "label": "Flex D3",
+        "device": "flex",
+        "asset_port": "destination",
+        "position_m": [
+          -0.287,
+          0.17,
+          0.124
+        ],
+        "approach_m": [
+          [
+            -0.287,
+            0.23,
+            0.384
+          ],
+          [
+            -0.287,
+            0.23,
+            0.124
+          ]
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "reader.tray": {
+        "label": "CLARIOstar Plus 托盘",
+        "device": "reader",
+        "asset_port": "tray",
+        "position_m": [
+          0.178,
+          0.066,
+          0.44826
+        ],
+        "approach_m": [
+          [
+            0.178,
+            0.23,
+            0.44826
+          ]
+        ],
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1
+      },
+      "buffer.out": {
+        "label": "出板位",
+        "accepts": [
+          "microplate_96"
+        ],
+        "capacity": 1,
+        "position_m": [
+          0.028,
+          0.04,
+          0.666
+        ],
+        "approach_m": [
+          [
+            0.028,
+            0.23,
+            0.666
+          ]
+        ]
+      }
+    },
+    "routes": [
+      {
+        "source": "buffer.in",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 2.0,
+        "waypoints_m": [
+          [
+            -0.04,
+            0.23,
+            0.43
+          ]
+        ]
+      },
+      {
+        "source": "flex.destination",
+        "target": "reader.tray",
+        "mover": "arm",
+        "duration_s": 3.0,
+        "waypoints_m": [
+          [
+            -0.04,
+            0.23,
+            0.43
+          ]
+        ]
+      },
+      {
+        "source": "reader.tray",
+        "target": "buffer.out",
+        "mover": "arm",
+        "duration_s": 2.0,
+        "waypoints_m": [
+          [
+            -0.04,
+            0.23,
+            0.43
+          ]
+        ]
+      },
+      {
+        "source": "reader.tray",
+        "target": "flex.destination",
+        "mover": "arm",
+        "duration_s": 3.0,
+        "waypoints_m": [
+          [
+            -0.04,
+            0.23,
+            0.43
+          ]
+        ]
+      }
+    ],
+    "panel_arm_kinematics": {
+      "arm": {
+        "upper_m": 0.225,
+        "forearm_m": 0.21,
+        "tool_m": 0.144,
+        "rest_tcp_height_m": 0.03157
+      }
+    }
+  },
+  "initial_scene": {
+    "active_device": null,
+    "other_plates": {},
+    "plate_id": "dye-plate-01",
+    "plate_location": "flex.destination",
+    "readers": {
+      "reader": {
+        "device_id": "reader",
+        "state": "idle",
+        "tray_open": false,
+        "plate_id": null,
+        "time_s": 0.0
+      }
+    },
+    "transfer": null
+  },
+  "initial_plates": {
+    "dye-plate-01": {
+      "location": "flex.destination",
+      "location_label": {
+        "zh": "Flex D3 板位",
+        "en": "Flex D3 Slot"
+      },
+      "sealed": false,
+      "wells": {}
+    }
+  },
+  "lanes": [
+    {
+      "lane": {
+        "zh": "Flex 移液",
+        "en": "Flex Pipetting"
+      },
+      "kind": "pipette",
+      "plate_id": null,
+      "step_index": 0,
+      "start": 0.0,
+      "end": 147.467,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "PF400 搬板",
+        "en": "PF400 Transfer"
+      },
+      "kind": "transfer",
+      "plate_id": null,
+      "step_index": 1,
+      "start": 147.467,
+      "end": 150.467,
+      "failed": false
+    },
+    {
+      "lane": {
+        "zh": "读板仪",
+        "en": "Plate Reader"
+      },
+      "kind": "read",
+      "plate_id": null,
+      "step_index": 2,
+      "start": 150.467,
+      "end": 155.467,
+      "failed": false
+    }
+  ],
+  "reads": [
+    {
+      "job_id": "reader/read-1",
+      "status": "completed",
+      "plate_id": "dye-plate-01",
+      "mode": "absorbance",
+      "wavelength_nm": 450,
+      "excitation_nm": null,
+      "emission_nm": null,
+      "gain": null,
+      "wells": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8"
+      ],
+      "started_s": 150.47,
+      "finished_s": 155.47,
+      "measurements": [
+        {
+          "well": "A1",
+          "value": 0.2116,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A2",
+          "value": 0.0291,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A3",
+          "value": 0.0208,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A4",
+          "value": 0.0109,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A5",
+          "value": 0.0253,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A6",
+          "value": 0.0185,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A7",
+          "value": 0.0062,
+          "unit": "OD",
+          "status": "ok"
+        },
+        {
+          "well": "A8",
+          "value": 0.0029,
+          "unit": "OD",
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "t_start": 0.0,
+      "t_end": 147.467,
+      "action": "pipette",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "flex",
+        "zh": "Opentrons Flex 移液站",
+        "en": "Opentrons Flex"
+      },
+      "title": {
+        "zh": "移液 16 次，加到 A1 至 A9，共 1360 µL",
+        "en": "Pipette 16 transfers into A1 to A9 (1360 uL total)"
+      },
+      "summary": {
+        "zh": "Opentrons Flex 执行 16 次移液，向 A1 至 A9 合计分配 1360 uL。",
+        "en": "Opentrons Flex executes 16 liquid transfers into A1 to A9 (1360 uL total)."
+      },
+      "details": {
+        "zh": [
+          "从 water 吸 80 µL 加到 A2，吸液高度 1.5 mm，排液高度 1.5 mm，换新枪头",
+          "从 water 吸 80 µL 加到 A3，吸液高度 1.5 mm，排液高度 1.5 mm",
+          "从 water 吸 80 µL 加到 A4，吸液高度 1.5 mm，排液高度 1.5 mm",
+          "从 water 吸 80 µL 加到 A5，吸液高度 1.5 mm，排液高度 1.5 mm",
+          "从 water 吸 80 µL 加到 A6，吸液高度 1.5 mm，排液高度 1.5 mm",
+          "从 water 吸 80 µL 加到 A7，吸液高度 1.5 mm，排液高度 1.5 mm",
+          "从 water 吸 80 µL 加到 A8，吸液高度 1.5 mm，排液高度 1.5 mm",
+          "从 dye 吸 160 µL 加到 A1，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，混匀 20 次（每次 60 µL），换新枪头",
+          "从 A1 吸 80 µL 转到 A2，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，混匀 20 次（每次 60 µL），换新枪头",
+          "从 A2 吸 80 µL 转到 A3，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，混匀 20 次（每次 60 µL），换新枪头",
+          "从 A3 吸 80 µL 转到 A4，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，混匀 20 次（每次 60 µL），换新枪头",
+          "从 A4 吸 80 µL 转到 A5，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，混匀 20 次（每次 60 µL），换新枪头",
+          "从 A5 吸 80 µL 转到 A6，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，混匀 20 次（每次 60 µL），换新枪头",
+          "从 A6 吸 80 µL 转到 A7，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，混匀 20 次（每次 60 µL），换新枪头",
+          "从 A7 吸 80 µL 转到 A8，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，混匀 20 次（每次 60 µL），换新枪头",
+          "从 A8 吸 80 µL 转到 A9，吸液高度 1.5 mm，排液高度 1.5 mm，排液速度 300 µL/s，换新枪头"
+        ],
+        "en": [
+          "Transfer 80 uL from water to A2 (asp 1.5 mm, disp 1.5 mm, fresh tip)",
+          "Transfer 80 uL from water to A3 (asp 1.5 mm, disp 1.5 mm)",
+          "Transfer 80 uL from water to A4 (asp 1.5 mm, disp 1.5 mm)",
+          "Transfer 80 uL from water to A5 (asp 1.5 mm, disp 1.5 mm)",
+          "Transfer 80 uL from water to A6 (asp 1.5 mm, disp 1.5 mm)",
+          "Transfer 80 uL from water to A7 (asp 1.5 mm, disp 1.5 mm)",
+          "Transfer 80 uL from water to A8 (asp 1.5 mm, disp 1.5 mm)",
+          "Transfer 160 uL from dye to A1 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, mix 20x 60 uL, fresh tip)",
+          "Transfer 80 uL from A1 to A2 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, mix 20x 60 uL, fresh tip)",
+          "Transfer 80 uL from A2 to A3 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, mix 20x 60 uL, fresh tip)",
+          "Transfer 80 uL from A3 to A4 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, mix 20x 60 uL, fresh tip)",
+          "Transfer 80 uL from A4 to A5 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, mix 20x 60 uL, fresh tip)",
+          "Transfer 80 uL from A5 to A6 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, mix 20x 60 uL, fresh tip)",
+          "Transfer 80 uL from A6 to A7 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, mix 20x 60 uL, fresh tip)",
+          "Transfer 80 uL from A7 to A8 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, mix 20x 60 uL, fresh tip)",
+          "Transfer 80 uL from A8 to A9 (asp 1.5 mm, disp 1.5 mm, rate 300 uL/s, fresh tip)"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call flex transfer --source water --targets A2,A3,A4,A5,A6,A7,A8 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --tip new",
+        "labdojo call flex transfer --source dye --targets A1 --volume 160 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --mix '{\"repetitions\":20,\"volume_ul\":60.0}' --tip new",
+        "labdojo call flex transfer --source A1 --targets A2 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --mix '{\"repetitions\":20,\"volume_ul\":60.0}' --tip new",
+        "labdojo call flex transfer --source A2 --targets A3 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --mix '{\"repetitions\":20,\"volume_ul\":60.0}' --tip new",
+        "labdojo call flex transfer --source A3 --targets A4 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --mix '{\"repetitions\":20,\"volume_ul\":60.0}' --tip new",
+        "labdojo call flex transfer --source A4 --targets A5 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --mix '{\"repetitions\":20,\"volume_ul\":60.0}' --tip new",
+        "labdojo call flex transfer --source A5 --targets A6 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --mix '{\"repetitions\":20,\"volume_ul\":60.0}' --tip new",
+        "labdojo call flex transfer --source A6 --targets A7 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --mix '{\"repetitions\":20,\"volume_ul\":60.0}' --tip new",
+        "labdojo call flex transfer --source A7 --targets A8 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --mix '{\"repetitions\":20,\"volume_ul\":60.0}' --tip new",
+        "labdojo call flex transfer --source A8 --targets A9 --volume 80 --aspiration_liquid_height 1.5 --dispense_liquid_height 1.5 --tip new"
+      ],
+      "active_wells": {
+        "sources": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8"
+        ],
+        "targets": [
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8",
+          "A1",
+          "A9"
+        ],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "flex.destination",
+          "location_label": {
+            "zh": "Flex D3 板位",
+            "en": "Flex D3 Slot"
+          },
+          "sealed": false,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            },
+            "A5": {
+              "nominal_ul": 80.0
+            },
+            "A6": {
+              "nominal_ul": 80.0
+            },
+            "A7": {
+              "nominal_ul": 80.0
+            },
+            "A8": {
+              "nominal_ul": 80.0
+            },
+            "A9": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "flex",
+        "arm_home": {
+          "arm": [
+            0.21973000000000004,
+            -0.03302269102676103,
+            -2.1686987805424573,
+            0.6309251447743218
+          ]
+        },
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "flex.destination",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": null,
+            "time_s": 0.0
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 1,
+        "action": "pipette",
+        "device": "flex",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 0.0,
+        "t_end_s": 147.467,
+        "parameters": {
+          "dispenses": [
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "stock": "water",
+              "well": "A2",
+              "volume_ul": 80
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "stock": "water",
+              "well": "A3",
+              "volume_ul": 80
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "stock": "water",
+              "well": "A4",
+              "volume_ul": 80
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "stock": "water",
+              "well": "A5",
+              "volume_ul": 80
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "stock": "water",
+              "well": "A6",
+              "volume_ul": 80
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "stock": "water",
+              "well": "A7",
+              "volume_ul": 80
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "stock": "water",
+              "well": "A8",
+              "volume_ul": 80
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "mix": {
+                "repetitions": 20,
+                "volume_ul": 60.0
+              },
+              "stock": "dye",
+              "well": "A1",
+              "volume_ul": 160.0
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "mix": {
+                "repetitions": 20,
+                "volume_ul": 60.0
+              },
+              "source_well": "A1",
+              "well": "A2",
+              "volume_ul": 80.0
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "mix": {
+                "repetitions": 20,
+                "volume_ul": 60.0
+              },
+              "source_well": "A2",
+              "well": "A3",
+              "volume_ul": 80.0
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "mix": {
+                "repetitions": 20,
+                "volume_ul": 60.0
+              },
+              "source_well": "A3",
+              "well": "A4",
+              "volume_ul": 80.0
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "mix": {
+                "repetitions": 20,
+                "volume_ul": 60.0
+              },
+              "source_well": "A4",
+              "well": "A5",
+              "volume_ul": 80.0
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "mix": {
+                "repetitions": 20,
+                "volume_ul": 60.0
+              },
+              "source_well": "A5",
+              "well": "A6",
+              "volume_ul": 80.0
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "mix": {
+                "repetitions": 20,
+                "volume_ul": 60.0
+              },
+              "source_well": "A6",
+              "well": "A7",
+              "volume_ul": 80.0
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "mix": {
+                "repetitions": 20,
+                "volume_ul": 60.0
+              },
+              "source_well": "A7",
+              "well": "A8",
+              "volume_ul": 80.0
+            },
+            {
+              "aspirate_height_mm": 1.5,
+              "dispense_height_mm": 1.5,
+              "tip": "new",
+              "dispense_flow_ul_s": 300.0,
+              "source_well": "A8",
+              "well": "A9",
+              "volume_ul": 80.0
+            }
+          ]
+        },
+        "reads_count": 0
+      }
+    },
+    {
+      "index": 1,
+      "t_start": 147.467,
+      "t_end": 150.467,
+      "action": "move_plate",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "arm",
+        "zh": "PreciseFlex 400 机械臂",
+        "en": "PreciseFlex 400 Arm"
+      },
+      "title": {
+        "zh": "把板搬到 CLARIOstar Plus 托盘",
+        "en": "Move plate to CLARIOstar Tray"
+      },
+      "summary": {
+        "zh": "机械臂将微孔板搬运至 CLARIOstar 托盘。",
+        "en": "PreciseFlex 400 transfers the plate to CLARIOstar Tray."
+      },
+      "details": {
+        "zh": [
+          "目标板位：CLARIOstar 托盘"
+        ],
+        "en": [
+          "Target slot: CLARIOstar Tray (reader.tray)"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call arm move_plate --to reader.tray"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": []
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "reader.tray",
+          "location_label": {
+            "zh": "CLARIOstar 托盘",
+            "en": "CLARIOstar Tray"
+          },
+          "sealed": false,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            },
+            "A5": {
+              "nominal_ul": 80.0
+            },
+            "A6": {
+              "nominal_ul": 80.0
+            },
+            "A7": {
+              "nominal_ul": 80.0
+            },
+            "A8": {
+              "nominal_ul": 80.0
+            },
+            "A9": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [],
+      "scene": {
+        "active_device": "arm",
+        "arm_home": {
+          "arm": [
+            0.21973000000000004,
+            -0.03302269102676103,
+            -2.1686987805424573,
+            0.6309251447743218
+          ]
+        },
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "reader.tray",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": true,
+            "plate_id": "dye-plate-01",
+            "time_s": 150.46666666666667
+          }
+        },
+        "transfer": {
+          "source": "flex.destination",
+          "target": "reader.tray",
+          "mover": "arm",
+          "duration_s": 3.0,
+          "waypoints_m": [
+            [
+              -0.04,
+              0.23,
+              0.43
+            ]
+          ],
+          "trajectory": {
+            "grasp_at": 0.3011627863625013,
+            "release_at": 0.7750825762516331,
+            "grip_height_m": 0.0213,
+            "frames": [
+              {
+                "t": 0.0,
+                "joints": [
+                  0.21973000000000004,
+                  -0.03302269102676103,
+                  -2.1686987805424573,
+                  0.6309251447743218
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.004800418823936348,
+                "joints": [
+                  0.21973000000000004,
+                  0.014574018434994507,
+                  -2.206479471901664,
+                  0.6211091266717728
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.009600837647872696,
+                "joints": [
+                  0.21973000000000004,
+                  0.0637486910960785,
+                  -2.2428167377826007,
+                  0.6082717198916257
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.014401256471809043,
+                "joints": [
+                  0.21973000000000004,
+                  0.11466542408822988,
+                  -2.277634968434888,
+                  0.5921732175517618
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.01920167529574539,
+                "joints": [
+                  0.21973000000000004,
+                  0.16748757629609257,
+                  -2.3108417678278523,
+                  0.5725578647368632
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.02400209411968174,
+                "joints": [
+                  0.21973000000000004,
+                  0.22237228061680403,
+                  -2.342327365430428,
+                  0.5491587580187276
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.028802512943618085,
+                "joints": [
+                  0.21973000000000004,
+                  0.2794626375934759,
+                  -2.3719643554653844,
+                  0.521705391077012
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.03360293176755443,
+                "joints": [
+                  0.21973000000000004,
+                  0.33887716040034954,
+                  -2.3996080013591454,
+                  0.4899345141638993
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.03840335059149078,
+                "joints": [
+                  0.21973000000000004,
+                  0.40069619413397684,
+                  -2.4250973976883197,
+                  0.4536048767594463
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.04320376941542712,
+                "joints": [
+                  0.21973000000000004,
+                  0.4649453722016439,
+                  -2.4482578203164405,
+                  0.4125161213199
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.04800418823936348,
+                "joints": [
+                  0.21973000000000004,
+                  0.5315767593508207,
+                  -2.4689045933008433,
+                  0.36653150715512606
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.05280460706329982,
+                "joints": [
+                  0.21973000000000004,
+                  0.6004491817690942,
+                  -2.4868487269454684,
+                  0.31560321838147765
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.05760502588723617,
+                "joints": [
+                  0.21973000000000004,
+                  0.6713102773659196,
+                  -2.501904403858457,
+                  0.25979779969764083
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.062405444711172514,
+                "joints": [
+                  0.21973000000000004,
+                  0.7437837742673805,
+                  -2.513898093994514,
+                  0.19931799293223706
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.06720586353510886,
+                "joints": [
+                  0.21973000000000004,
+                  0.8173660132852936,
+                  -2.522678688391335,
+                  0.1345163483111449
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.0720062823590452,
+                "joints": [
+                  0.21973000000000004,
+                  0.8914352862858461,
+                  -2.528127633389028,
+                  0.06589602030828523
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.07680670118298157,
+                "joints": [
+                  0.21973000000000004,
+                  0.9652758403560471,
+                  -2.530167753222031,
+                  -0.005904413928912611
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.08160712000691792,
+                "joints": [
+                  0.21973000000000004,
+                  1.0381155243245663,
+                  -2.528769411541019,
+                  -0.0801424395784438
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.08640753883085424,
+                "joints": [
+                  0.21973000000000004,
+                  1.1091727673255463,
+                  -2.5239529659732662,
+                  -0.15601612814717658
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.09120795765479059,
+                "joints": [
+                  0.21973000000000004,
+                  1.1777060355996491,
+                  -2.5157870767528916,
+                  -0.2327152856416541
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.09600837647872695,
+                "joints": [
+                  0.21973000000000004,
+                  1.2430581482130858,
+                  -2.5043831732344,
+                  -0.3094713017735824
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.1008087953026633,
+                "joints": [
+                  0.21973000000000004,
+                  1.3046891784971848,
+                  -2.48988703035155,
+                  -0.38559847494053123
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.10560921412659964,
+                "joints": [
+                  0.21973000000000004,
+                  1.3621945606303019,
+                  -2.4724687744299985,
+                  -0.46052211299519996
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.11040963295053599,
+                "joints": [
+                  0.21973000000000004,
+                  1.4153083304689877,
+                  -2.4523126607224235,
+                  -0.5337919965414608
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.11521005177447234,
+                "joints": [
+                  0.21973000000000004,
+                  1.4638940711071786,
+                  -2.429607708945032,
+                  -0.6050826889570433
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.12001047059840868,
+                "joints": [
+                  0.21973000000000004,
+                  1.5079275265021819,
+                  -2.40453988541569,
+                  -0.6741839678813886
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.12481088942234503,
+                "joints": [
+                  0.21973000000000004,
+                  1.5474750021381176,
+                  -2.3772861182266927,
+                  -0.7409852107063215
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.12977854849108184,
+                "joints": [
+                  0.21973000000000004,
+                  1.5050438069456629,
+                  -2.331861488475171,
+                  -0.7439786452653885
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.13474620755981864,
+                "joints": [
+                  0.21973000000000004,
+                  1.464238636248476,
+                  -2.2855182367125204,
+                  -0.7495167263308522
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.13971386662855542,
+                "joints": [
+                  0.21973000000000004,
+                  1.4247761076275447,
+                  -2.238271875769958,
+                  -0.7573005586524832
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.1446815256972922,
+                "joints": [
+                  0.21973000000000004,
+                  1.3864149428957582,
+                  -2.190122692721388,
+                  -0.7670885769692668
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.149649184766029,
+                "joints": [
+                  0.21973000000000004,
+                  1.348947234883438,
+                  -2.1410574281848294,
+                  -0.7786861334935051
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.1546168438347658,
+                "joints": [
+                  0.21973000000000004,
+                  1.3121913850625058,
+                  -2.0910503051465517,
+                  -0.7919374067108507
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.1595845029035026,
+                "joints": [
+                  0.21973000000000004,
+                  1.2759863367702806,
+                  -2.040063506204999,
+                  -0.806719157360178
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.1645521619722394,
+                "joints": [
+                  0.21973000000000004,
+                  1.2401867932279451,
+                  -1.9880471553310937,
+                  -0.822935964691748
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.16951982104097618,
+                "joints": [
+                  0.21973000000000004,
+                  1.2046591636631092,
+                  -1.9349388224412094,
+                  -0.8405166680167964
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.174487480109713,
+                "joints": [
+                  0.21973000000000004,
+                  1.169278021816102,
+                  -1.8806625325171116,
+                  -0.8594118160938871
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.17945513917844977,
+                "joints": [
+                  0.21973000000000004,
+                  1.1339228883012682,
+                  -1.825127221515899,
+                  -0.8795919935802659
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.18442279824718658,
+                "joints": [
+                  0.21973000000000004,
+                  1.0984751613008328,
+                  -1.7682245337438656,
+                  -0.9010469543518638
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.18939045731592336,
+                "joints": [
+                  0.21973000000000004,
+                  1.0628150175138522,
+                  -1.7098257925918603,
+                  -0.9237855517168885
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.19435811638466013,
+                "joints": [
+                  0.21973000000000004,
+                  1.0268180837345104,
+                  -1.6497778877269296,
+                  -0.9478365228024774
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.19932577545339694,
+                "joints": [
+                  0.21973000000000004,
+                  0.9903516318717944,
+                  -1.5878976894509793,
+                  -0.9732502692157117
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.20429343452213372,
+                "joints": [
+                  0.21973000000000004,
+                  0.9532699633089017,
+                  -1.5239643949922428,
+                  -1.0001018951115555
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.20926109359087053,
+                "joints": [
+                  0.21973000000000004,
+                  0.9154084972492287,
+                  -1.4577088784532395,
+                  -1.0284959455908858
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.21422875265960734,
+                "joints": [
+                  0.21973000000000004,
+                  0.8765758144819777,
+                  -1.3887985560595995,
+                  -1.0585735852172748
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.21919641172834411,
+                "joints": [
+                  0.21973000000000004,
+                  0.8365424387265952,
+                  -1.3168152954767773,
+                  -1.0905234700447144
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.22416407079708092,
+                "joints": [
+                  0.21973000000000004,
+                  0.7950242670144174,
+                  -1.2412220872268969,
+                  -1.1245985065824171
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.22913172986581773,
+                "joints": [
+                  0.21973000000000004,
+                  0.7516568567684114,
+                  -1.1613106637626798,
+                  -1.1611425198006282
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.23409938893455454,
+                "joints": [
+                  0.21973000000000004,
+                  0.7059532105398718,
+                  -1.0761148658760964,
+                  -1.200634671458672
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.23906704800329132,
+                "joints": [
+                  0.21973000000000004,
+                  0.6572295667892467,
+                  -0.9842577221723844,
+                  -1.2437681714117588
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.24403470707202812,
+                "joints": [
+                  0.21973000000000004,
+                  0.6044629895607456,
+                  -0.8836573305803679,
+                  -1.2916019857752743
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.24900236614076493,
+                "joints": [
+                  0.21973000000000004,
+                  0.5459832478383397,
+                  -0.7708897412515403,
+                  -1.345889833381696
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.25397002520950174,
+                "joints": [
+                  0.21973000000000004,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.25893768427823854,
+                "joints": [
+                  0.20973000000000003,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.2639053433469753,
+                "joints": [
+                  0.19973000000000007,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.2688730024157121,
+                "joints": [
+                  0.18973000000000007,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.2738406614844489,
+                "joints": [
+                  0.17973000000000006,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.2788083205531857,
+                "joints": [
+                  0.16973000000000005,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.2837759796219225,
+                "joints": [
+                  0.15973000000000004,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.3011627863625013,
+                "joints": [
+                  0.15973000000000004,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.30613044543123813,
+                "joints": [
+                  0.16973000000000005,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3110981044999749,
+                "joints": [
+                  0.17973000000000006,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3160657635687117,
+                "joints": [
+                  0.18973000000000007,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3210334226374485,
+                "joints": [
+                  0.19973000000000002,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3260010817061853,
+                "joints": [
+                  0.20973000000000003,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.33096874077492205,
+                "joints": [
+                  0.21973000000000004,
+                  0.4786758772369293,
+                  -0.6395400210204016,
+                  -1.4099321830114242
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.33593639984365886,
+                "joints": [
+                  0.21973000000000004,
+                  0.5459832478383397,
+                  -0.7708897412515403,
+                  -1.345889833381696
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.34090405891239567,
+                "joints": [
+                  0.21973000000000004,
+                  0.6044629895607456,
+                  -0.8836573305803679,
+                  -1.2916019857752743
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3458717179811324,
+                "joints": [
+                  0.21973000000000004,
+                  0.6572295667892467,
+                  -0.9842577221723844,
+                  -1.2437681714117588
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3508393770498692,
+                "joints": [
+                  0.21973000000000004,
+                  0.7059532105398718,
+                  -1.0761148658760964,
+                  -1.200634671458672
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.35580703611860603,
+                "joints": [
+                  0.21973000000000004,
+                  0.7516568567684114,
+                  -1.1613106637626798,
+                  -1.1611425198006282
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.36077469518734284,
+                "joints": [
+                  0.21973000000000004,
+                  0.7950242670144174,
+                  -1.2412220872268969,
+                  -1.1245985065824171
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3657423542560796,
+                "joints": [
+                  0.21973000000000004,
+                  0.8365424387265952,
+                  -1.3168152954767773,
+                  -1.0905234700447144
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3707100133248164,
+                "joints": [
+                  0.21973000000000004,
+                  0.8765758144819777,
+                  -1.3887985560595995,
+                  -1.0585735852172748
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3756776723935532,
+                "joints": [
+                  0.21973000000000004,
+                  0.9154084972492287,
+                  -1.4577088784532395,
+                  -1.0284959455908858
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.38064533146228996,
+                "joints": [
+                  0.21973000000000004,
+                  0.9532699633089017,
+                  -1.5239643949922428,
+                  -1.0001018951115555
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.38561299053102677,
+                "joints": [
+                  0.21973000000000004,
+                  0.9903516318717944,
+                  -1.5878976894509793,
+                  -0.9732502692157117
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3905806495997636,
+                "joints": [
+                  0.21973000000000004,
+                  1.0268180837345104,
+                  -1.6497778877269296,
+                  -0.9478365228024774
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.3955483086685004,
+                "joints": [
+                  0.21973000000000004,
+                  1.0628150175138522,
+                  -1.7098257925918603,
+                  -0.9237855517168885
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4005159677372372,
+                "joints": [
+                  0.21973000000000004,
+                  1.0984751613008328,
+                  -1.7682245337438656,
+                  -0.9010469543518638
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.405483626805974,
+                "joints": [
+                  0.21973000000000004,
+                  1.1339228883012682,
+                  -1.825127221515899,
+                  -0.8795919935802659
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4104512858747108,
+                "joints": [
+                  0.21973000000000004,
+                  1.169278021816102,
+                  -1.8806625325171116,
+                  -0.8594118160938871
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.41541894494344755,
+                "joints": [
+                  0.21973000000000004,
+                  1.2046591636631092,
+                  -1.9349388224412094,
+                  -0.8405166680167964
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4203866040121843,
+                "joints": [
+                  0.21973000000000004,
+                  1.2401867932279451,
+                  -1.9880471553310937,
+                  -0.822935964691748
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4253542630809211,
+                "joints": [
+                  0.21973000000000004,
+                  1.2759863367702806,
+                  -2.040063506204999,
+                  -0.806719157360178
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4303219221496579,
+                "joints": [
+                  0.21973000000000004,
+                  1.3121913850625058,
+                  -2.0910503051465517,
+                  -0.7919374067108507
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4352895812183947,
+                "joints": [
+                  0.21973000000000004,
+                  1.348947234883438,
+                  -2.1410574281848294,
+                  -0.7786861334935051
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.44025724028713153,
+                "joints": [
+                  0.21973000000000004,
+                  1.3864149428957573,
+                  -2.1901226927213875,
+                  -0.7670885769692664
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.44522489935586834,
+                "joints": [
+                  0.21973000000000004,
+                  1.4247761076275447,
+                  -2.238271875769958,
+                  -0.7573005586524832
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4501925584246051,
+                "joints": [
+                  0.21973000000000004,
+                  1.464238636248476,
+                  -2.2855182367125204,
+                  -0.7495167263308522
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4551602174933419,
+                "joints": [
+                  0.21973000000000004,
+                  1.5050438069456629,
+                  -2.331861488475171,
+                  -0.7439786452653885
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4601278765620787,
+                "joints": [
+                  0.21973000000000004,
+                  1.5474750021381176,
+                  -2.3772861182266927,
+                  -0.7409852107063215
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.46492829538601504,
+                "joints": [
+                  0.21973000000000004,
+                  1.5079275265021819,
+                  -2.40453988541569,
+                  -0.6741839678813886
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4697287142099514,
+                "joints": [
+                  0.21973000000000004,
+                  1.4638940711071786,
+                  -2.429607708945032,
+                  -0.6050826889570433
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4745291330338878,
+                "joints": [
+                  0.21973000000000004,
+                  1.4153083304689877,
+                  -2.4523126607224235,
+                  -0.5337919965414608
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4793295518578241,
+                "joints": [
+                  0.21973000000000004,
+                  1.3621945606303019,
+                  -2.4724687744299985,
+                  -0.46052211299519996
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.48412997068176045,
+                "joints": [
+                  0.21973000000000004,
+                  1.3046891784971848,
+                  -2.48988703035155,
+                  -0.38559847494053123
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4889303895056968,
+                "joints": [
+                  0.21973000000000004,
+                  1.2430581482130867,
+                  -2.5043831732344004,
+                  -0.30947130177358284
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4937308083296332,
+                "joints": [
+                  0.21973000000000004,
+                  1.1777060355996491,
+                  -2.5157870767528916,
+                  -0.2327152856416541
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.4985312271535695,
+                "joints": [
+                  0.21973000000000004,
+                  1.1091727673255454,
+                  -2.5239529659732662,
+                  -0.1560161281471757
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5033316459775058,
+                "joints": [
+                  0.21973000000000004,
+                  1.0381155243245663,
+                  -2.528769411541019,
+                  -0.0801424395784438
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5081320648014422,
+                "joints": [
+                  0.21973000000000004,
+                  0.9652758403560471,
+                  -2.530167753222031,
+                  -0.005904413928912611
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5129324836253785,
+                "joints": [
+                  0.21973000000000004,
+                  0.8914352862858461,
+                  -2.528127633389028,
+                  0.06589602030828523
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5177329024493149,
+                "joints": [
+                  0.21973000000000004,
+                  0.8173660132852936,
+                  -2.522678688391335,
+                  0.1345163483111449
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5225333212732511,
+                "joints": [
+                  0.21973000000000004,
+                  0.7437837742673805,
+                  -2.513898093994514,
+                  0.19931799293223706
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5273337400971876,
+                "joints": [
+                  0.21973000000000004,
+                  0.6713102773659196,
+                  -2.501904403858457,
+                  0.25979779969764083
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5321341589211239,
+                "joints": [
+                  0.21973000000000004,
+                  0.6004491817690942,
+                  -2.4868487269454684,
+                  0.31560321838147765
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5369345777450603,
+                "joints": [
+                  0.21973000000000004,
+                  0.5315767593508207,
+                  -2.4689045933008433,
+                  0.36653150715512606
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5417349965689966,
+                "joints": [
+                  0.21973000000000004,
+                  0.4649453722016439,
+                  -2.4482578203164405,
+                  0.4125161213199
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5465354153929329,
+                "joints": [
+                  0.21973000000000004,
+                  0.40069619413397684,
+                  -2.4250973976883197,
+                  0.4536048767594463
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5513358342168693,
+                "joints": [
+                  0.21973000000000004,
+                  0.33887716040034954,
+                  -2.3996080013591454,
+                  0.4899345141638993
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5561362530408057,
+                "joints": [
+                  0.21973000000000004,
+                  0.27946263759347545,
+                  -2.371964355465384,
+                  0.521705391077012
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5609366718647419,
+                "joints": [
+                  0.21973000000000004,
+                  0.22237228061680403,
+                  -2.342327365430428,
+                  0.5491587580187276
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5657370906886784,
+                "joints": [
+                  0.21973000000000004,
+                  0.16748757629609257,
+                  -2.310841767827852,
+                  0.5725578647368628
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5705375095126146,
+                "joints": [
+                  0.21973000000000004,
+                  0.11466542408822944,
+                  -2.2776349684348878,
+                  0.5921732175517618
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5753379283365511,
+                "joints": [
+                  0.21973000000000004,
+                  0.06374869109607806,
+                  -2.2428167377826007,
+                  0.6082717198916261
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5801383471604874,
+                "joints": [
+                  0.21973000000000004,
+                  0.014574018434994507,
+                  -2.206479471901664,
+                  0.6211091266717728
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5849387659844237,
+                "joints": [
+                  0.21973000000000004,
+                  -0.03302269102676103,
+                  -2.1686987805424573,
+                  0.6309251447743218
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5898785024180567,
+                "joints": [
+                  0.21973000000000004,
+                  -0.078009106369338,
+                  -2.1252961399024746,
+                  0.632508919476916
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5948182388516897,
+                "joints": [
+                  0.21973000000000004,
+                  -0.121776490303108,
+                  -2.0806316513750396,
+                  0.631611814883251
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.5997579752853227,
+                "joints": [
+                  0.21973000000000004,
+                  -0.16450301947429047,
+                  -2.0347152381791336,
+                  0.6284219308585275
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6046977117189557,
+                "joints": [
+                  0.21973000000000004,
+                  -0.20635411856600516,
+                  -1.987541422226608,
+                  0.6230992139977165
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6096374481525887,
+                "joints": [
+                  0.21973000000000004,
+                  -0.24748441129169052,
+                  -1.9390895654507507,
+                  0.6157776499475447
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6145771845862217,
+                "joints": [
+                  0.21973000000000004,
+                  -0.28803979423314807,
+                  -1.8893236822796198,
+                  0.6065671497178713
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6195169210198547,
+                "joints": [
+                  0.21973000000000004,
+                  -0.3281596004298186,
+                  -1.8381917761817066,
+                  0.5955550498166287
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6244566574534877,
+                "joints": [
+                  0.21973000000000004,
+                  -0.3679788626114662,
+                  -1.785624627400502,
+                  0.5828071632170717
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6293963938871208,
+                "joints": [
+                  0.21973000000000004,
+                  -0.40763072329695405,
+                  -1.7315339208490022,
+                  0.5683683173510596
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6343361303207538,
+                "joints": [
+                  0.21973000000000004,
+                  -0.4472490771107678,
+                  -1.6758095473724464,
+                  0.5522622976883176
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6392758667543867,
+                "joints": [
+                  0.21973000000000004,
+                  -0.4869715768125875,
+                  -1.618315828870611,
+                  0.5344910788883019
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6442156031880197,
+                "joints": [
+                  0.21973000000000004,
+                  -0.5269431983242576,
+                  -1.5588862919704465,
+                  0.5150331634998075
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6491553396216527,
+                "joints": [
+                  0.21973000000000004,
+                  -0.5673206563363,
+                  -1.4973164178364682,
+                  0.49384074737787165
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6540950760552857,
+                "joints": [
+                  0.21973000000000004,
+                  -0.6082781162387723,
+                  -1.4333534765019327,
+                  0.4708352659458084
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6590348124889187,
+                "joints": [
+                  0.21973000000000004,
+                  -0.6500149065636251,
+                  -1.3666820178399028,
+                  0.44590059760863143
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6639745489225517,
+                "joints": [
+                  0.21973000000000004,
+                  -0.6927663889441162,
+                  -1.2969026522327143,
+                  0.41887271438193396
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6689142853561847,
+                "joints": [
+                  0.21973000000000004,
+                  -0.7368199752079057,
+                  -1.2235000288939932,
+                  0.3895236773070023
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6738540217898177,
+                "joints": [
+                  0.21973000000000004,
+                  -0.7825399009249288,
+                  -1.1457925660419206,
+                  0.3575361401719528
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6787937582234507,
+                "joints": [
+                  0.21973000000000004,
+                  -0.8304077380150336,
+                  -1.0628495046703303,
+                  0.32246091589046744
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6837334946570837,
+                "joints": [
+                  0.21973000000000004,
+                  -0.8810932772752582,
+                  -0.9733450279970041,
+                  0.2836419784773657
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6886732310907167,
+                "joints": [
+                  0.21973000000000004,
+                  -0.9355897562262911,
+                  -0.8752791503305746,
+                  0.24007257976196916
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6936129675243495,
+                "joints": [
+                  0.21973000000000004,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.6983999844451323,
+                "joints": [
+                  0.21009363636363643,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.703187001365915,
+                "joints": [
+                  0.20045727272727276,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7079740182866978,
+                "joints": [
+                  0.19082090909090915,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7127610352074806,
+                "joints": [
+                  0.1811845454545455,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7175480521282632,
+                "joints": [
+                  0.17154818181818182,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.722335069049046,
+                "joints": [
+                  0.1619118181818182,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7271220859698286,
+                "joints": [
+                  0.15227545454545455,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7319091028906114,
+                "joints": [
+                  0.14263909090909094,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7366961198113942,
+                "joints": [
+                  0.13300272727272727,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7414831367321769,
+                "joints": [
+                  0.12336636363636365,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7462701536529597,
+                "joints": [
+                  0.11372999999999998,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7510722240860719,
+                "joints": [
+                  0.10406333333333333,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7558742945191842,
+                "joints": [
+                  0.09439666666666667,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7606763649522963,
+                "joints": [
+                  0.08473,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7654784353854086,
+                "joints": [
+                  0.07506333333333333,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7702805058185208,
+                "joints": [
+                  0.06539666666666666,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7750825762516331,
+                "joints": [
+                  0.05573,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 1.0
+              },
+              {
+                "t": 0.7924693829922118,
+                "joints": [
+                  0.05573,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.10218546958062584
+              },
+              {
+                "t": 0.7972714534253241,
+                "joints": [
+                  0.06539666666666666,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.10218546958062584
+              },
+              {
+                "t": 0.8020735238584363,
+                "joints": [
+                  0.07506333333333333,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.10218546958062584
+              },
+              {
+                "t": 0.8068755942915485,
+                "joints": [
+                  0.08473,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.10218546958062584
+              },
+              {
+                "t": 0.8116776647246607,
+                "joints": [
+                  0.09439666666666667,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.10218546958062584
+              },
+              {
+                "t": 0.8164797351577731,
+                "joints": [
+                  0.10406333333333333,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.10218546958062584
+              },
+              {
+                "t": 0.8212818055908853,
+                "joints": [
+                  0.11372999999999998,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.10218546958062584
+              },
+              {
+                "t": 0.8386686123314641,
+                "joints": [
+                  0.11372999999999998,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8434556292522467,
+                "joints": [
+                  0.12336636363636365,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8482426461730295,
+                "joints": [
+                  0.13300272727272727,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8530296630938122,
+                "joints": [
+                  0.14263909090909094,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.857816680014595,
+                "joints": [
+                  0.15227545454545455,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8626036969353776,
+                "joints": [
+                  0.1619118181818182,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8673907138561604,
+                "joints": [
+                  0.17154818181818182,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.872177730776943,
+                "joints": [
+                  0.1811845454545455,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8769647476977258,
+                "joints": [
+                  0.1908209090909091,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8817517646185086,
+                "joints": [
+                  0.20045727272727276,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8865387815392913,
+                "joints": [
+                  0.21009363636363637,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8913257984600741,
+                "joints": [
+                  0.21973000000000004,
+                  -0.995504101252807,
+                  -0.7653777280298254,
+                  0.1900855024877358
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.8962655348937071,
+                "joints": [
+                  0.21973000000000004,
+                  -0.935589756226292,
+                  -0.8752791503305738,
+                  0.24007257976196927
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9012052713273401,
+                "joints": [
+                  0.21973000000000004,
+                  -0.8810932772752582,
+                  -0.9733450279970038,
+                  0.2836419784773655
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9061450077609731,
+                "joints": [
+                  0.21973000000000004,
+                  -0.8304077380150336,
+                  -1.0628495046703303,
+                  0.32246091589046744
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.911084744194606,
+                "joints": [
+                  0.21973000000000004,
+                  -0.7825399009249288,
+                  -1.1457925660419206,
+                  0.3575361401719528
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.916024480628239,
+                "joints": [
+                  0.21973000000000004,
+                  -0.7368199752079057,
+                  -1.2235000288939926,
+                  0.38952367730700166
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.920964217061872,
+                "joints": [
+                  0.21973000000000004,
+                  -0.6927663889441162,
+                  -1.296902652232714,
+                  0.41887271438193374
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.925903953495505,
+                "joints": [
+                  0.21973000000000004,
+                  -0.6500149065636251,
+                  -1.3666820178399028,
+                  0.44590059760863143
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.930843689929138,
+                "joints": [
+                  0.21973000000000004,
+                  -0.6082781162387727,
+                  -1.4333534765019322,
+                  0.4708352659458084
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9357834263627709,
+                "joints": [
+                  0.21973000000000004,
+                  -0.5673206563363,
+                  -1.4973164178364682,
+                  0.49384074737787165
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9407231627964039,
+                "joints": [
+                  0.21973000000000004,
+                  -0.5269431983242581,
+                  -1.5588862919704465,
+                  0.515033163499808
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.945662899230037,
+                "joints": [
+                  0.21973000000000004,
+                  -0.48697157681258796,
+                  -1.618315828870611,
+                  0.5344910788883024
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.95060263566367,
+                "joints": [
+                  0.21973000000000004,
+                  -0.4472490771107678,
+                  -1.675809547372446,
+                  0.5522622976883171
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.955542372097303,
+                "joints": [
+                  0.21973000000000004,
+                  -0.40763072329695405,
+                  -1.7315339208490022,
+                  0.5683683173510596
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.960482108530936,
+                "joints": [
+                  0.21973000000000004,
+                  -0.3679788626114662,
+                  -1.785624627400502,
+                  0.5828071632170717
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.965421844964569,
+                "joints": [
+                  0.21973000000000004,
+                  -0.3281596004298186,
+                  -1.8381917761817066,
+                  0.5955550498166287
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9703615813982019,
+                "joints": [
+                  0.21973000000000004,
+                  -0.28803979423314807,
+                  -1.8893236822796196,
+                  0.6065671497178711
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9753013178318349,
+                "joints": [
+                  0.21973000000000004,
+                  -0.24748441129169052,
+                  -1.9390895654507507,
+                  0.6157776499475447
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9802410542654679,
+                "joints": [
+                  0.21973000000000004,
+                  -0.20635411856600516,
+                  -1.987541422226608,
+                  0.6230992139977165
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9851807906991009,
+                "joints": [
+                  0.21973000000000004,
+                  -0.16450301947429047,
+                  -2.0347152381791336,
+                  0.6284219308585275
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.9901205271327339,
+                "joints": [
+                  0.21973000000000004,
+                  -0.121776490303108,
+                  -2.0806316513750396,
+                  0.631611814883251
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 0.995060263566367,
+                "joints": [
+                  0.21973000000000004,
+                  -0.078009106369338,
+                  -2.1252961399024746,
+                  0.632508919476916
+                ],
+                "grip": 0.0
+              },
+              {
+                "t": 1.0,
+                "joints": [
+                  0.21973000000000004,
+                  -0.03302269102676103,
+                  -2.1686987805424573,
+                  0.6309251447743218
+                ],
+                "grip": 0.0
+              }
+            ],
+            "carry_path_m": [
+              [
+                -0.287,
+                0.17000000000000004,
+                0.124
+              ],
+              [
+                -0.287,
+                0.23000000000000004,
+                0.124
+              ],
+              [
+                -0.287,
+                0.23000000000000004,
+                0.384
+              ],
+              [
+                -0.039999999999999994,
+                0.23000000000000004,
+                0.43
+              ],
+              [
+                0.178,
+                0.23000000000000004,
+                0.44826
+              ],
+              [
+                0.178,
+                0.12399999999999999,
+                0.44826
+              ],
+              [
+                0.178,
+                0.066,
+                0.44826
+              ]
+            ],
+            "plate_size_m": [
+              0.12776,
+              0.01435,
+              0.08548
+            ],
+            "tool_heading_rad": 0.0,
+            "plate_yaw_rad": 0.0,
+            "plate_tcp_offset_m": 0.046,
+            "bear_gap_m": 0.11946,
+            "jaw_closed_gap_m": 0.0856,
+            "jaw_open_gap_m": 0.11946
+          }
+        }
+      },
+      "receipt": {
+        "step": 2,
+        "action": "move_plate",
+        "device": "arm",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 147.467,
+        "t_end_s": 150.467,
+        "parameters": {
+          "target": "reader.tray"
+        },
+        "reads_count": 0
+      }
+    },
+    {
+      "index": 2,
+      "t_start": 150.467,
+      "t_end": 155.467,
+      "action": "read_absorbance",
+      "status": "completed",
+      "reason": null,
+      "plate_id": null,
+      "role": "instrument",
+      "device": {
+        "id": "reader",
+        "zh": "CLARIOstar Plus 读板仪",
+        "en": "CLARIOstar Plus"
+      },
+      "title": {
+        "zh": "读 8 个孔的 450 nm 吸光度：A1 至 A8",
+        "en": "Read 450 nm absorbance (8 wells: A1 to A8)"
+      },
+      "summary": {
+        "zh": "CLARIOstar Plus 在 450 nm 下读取 A1 至 A8 的公开吸光度读数。",
+        "en": "CLARIOstar Plus measures public 450 nm absorbance across A1 to A8."
+      },
+      "details": {
+        "zh": [
+          "读取波长：450 nm，孔位：A1 至 A8"
+        ],
+        "en": [
+          "Wavelength: 450 nm, wells: A1 to A8"
+        ]
+      },
+      "decision": null,
+      "cli_commands": [
+        "labdojo call reader read_absorbance --wavelength 450 --wells A1,A2,A3,A4,A5,A6,A7,A8"
+      ],
+      "active_wells": {
+        "sources": [],
+        "targets": [],
+        "read": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8"
+        ]
+      },
+      "plates": {
+        "dye-plate-01": {
+          "location": "reader.tray",
+          "location_label": {
+            "zh": "CLARIOstar 托盘",
+            "en": "CLARIOstar Tray"
+          },
+          "sealed": false,
+          "wells": {
+            "A1": {
+              "nominal_ul": 80.0
+            },
+            "A2": {
+              "nominal_ul": 80.0
+            },
+            "A3": {
+              "nominal_ul": 80.0
+            },
+            "A4": {
+              "nominal_ul": 80.0
+            },
+            "A5": {
+              "nominal_ul": 80.0
+            },
+            "A6": {
+              "nominal_ul": 80.0
+            },
+            "A7": {
+              "nominal_ul": 80.0
+            },
+            "A8": {
+              "nominal_ul": 80.0
+            },
+            "A9": {
+              "nominal_ul": 80.0
+            }
+          }
+        }
+      },
+      "reads": [
+        {
+          "job_id": "reader/read-1",
+          "status": "completed",
+          "plate_id": "dye-plate-01",
+          "mode": "absorbance",
+          "wavelength_nm": 450,
+          "excitation_nm": null,
+          "emission_nm": null,
+          "gain": null,
+          "wells": [
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "A7",
+            "A8"
+          ],
+          "started_s": 150.47,
+          "finished_s": 155.47,
+          "measurements": [
+            {
+              "well": "A1",
+              "value": 0.2116,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A2",
+              "value": 0.0291,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A3",
+              "value": 0.0208,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A4",
+              "value": 0.0109,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A5",
+              "value": 0.0253,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A6",
+              "value": 0.0185,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A7",
+              "value": 0.0062,
+              "unit": "OD",
+              "status": "ok"
+            },
+            {
+              "well": "A8",
+              "value": 0.0029,
+              "unit": "OD",
+              "status": "ok"
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "active_device": "reader",
+        "arm_home": {
+          "arm": [
+            0.21973000000000004,
+            -0.03302269102676103,
+            -2.1686987805424573,
+            0.6309251447743218
+          ]
+        },
+        "other_plates": {},
+        "plate_id": "dye-plate-01",
+        "plate_location": "reader.tray",
+        "readers": {
+          "reader": {
+            "device_id": "reader",
+            "state": "idle",
+            "tray_open": false,
+            "plate_id": "dye-plate-01",
+            "time_s": 155.46666666666667
+          }
+        },
+        "transfer": null
+      },
+      "receipt": {
+        "step": 3,
+        "action": "read_absorbance",
+        "device": "reader",
+        "plate_id": null,
+        "status": "completed",
+        "reason": null,
+        "t_start_s": 150.467,
+        "t_end_s": 155.467,
+        "parameters": {
+          "wells": [
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "A7",
+            "A8"
+          ]
+        },
+        "reads_count": 1
+      }
+    }
+  ]
+}

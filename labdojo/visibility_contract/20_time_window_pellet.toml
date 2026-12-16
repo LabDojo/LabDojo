@@ -1,0 +1,74 @@
+[devices.centrifuge_5910ri]
+description = "Refrigerated Eppendorf Centrifuge 5910 Ri with temperature control, precooling and stop_spin"
+bases = ["plate_device"]
+classes = ["Centrifuge5910Ri"]
+
+[devices.centrifuge_5910ri.capabilities]
+"spin_plate" = { visibility = "agent", actions = ["spin", "stop_spin"], description = "Spin a seated plate and optionally stop early" }
+"precool_chamber" = { visibility = "agent", actions = ["precool"], description = "Precool or equilibrate the chamber to the temperature setpoint" }
+
+[devices.centrifuge_5910ri.slots]
+"lid_open" = { visibility = "agent", description = "Lid state" }
+"counterbalance_loaded" = { visibility = "agent", attribute = "_counterbalance", description = "Counterbalance state" }
+"_temperature_setpoint_c" = { visibility = "evaluator", leak_names = [], description = "Internal chamber temperature setpoint projected into public_state" }
+"_chamber_state" = { visibility = "evaluator", leak_names = [], description = "Internal chamber target temperature and linear ramp state" }
+"_secondary_plate" = { visibility = "evaluator", description = "Internal plate reference seated in opposite rotor bucket rotor_b" }
+"_secondary_seats" = { visibility = "evaluator", description = "Configured secondary rotor seat names for this centrifuge instance" }
+
+[devices.centrifuge_5910ri.outputs]
+"lid_open" = { visibility = "agent", description = "Lid state" }
+"counterbalance_loaded" = { visibility = "agent", description = "Counterbalance state" }
+"secondary_plate_id" = { visibility = "agent", description = "ID of the plate seated in the opposite rotor bucket when dual-seat is configured" }
+"temperature_setpoint_c" = { visibility = "agent", description = "Chamber temperature setpoint in °C" }
+"displayed_temperature_c" = { visibility = "agent", description = "Displayed chamber temperature in °C" }
+"running" = { visibility = "agent", description = "Whether a job is currently running on the centrifuge" }
+"result.spun_s" = { visibility = "agent", description = "Actual spin duration in seconds" }
+"result.precooled_s" = { visibility = "agent", description = "Actual precool duration in seconds" }
+"result.displayed_temperature_c" = { visibility = "agent", description = "Displayed chamber temperature when precool ends" }
+
+[devices.centrifuge_5910ri.faults]
+"imbalance" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_error:**", "cli_result:**"], description = "Trips at start when no counterbalance is loaded; observable as error imbalance" }
+
+[fragments.cli_pellet_centrifuge.fields]
+"running" = { visibility = "agent", description = "Whether a job is currently running on the centrifuge" }
+"secondary_plate_id" = { visibility = "agent", description = "ID of the plate seated in the opposite rotor bucket when dual-seat is configured" }
+
+[[fragments.cli_device_view.mounts]]
+at = "public_state"
+fragment = "cli_pellet_centrifuge"
+
+[[surfaces.cli_read.mounts]]
+at = "result"
+fragment = "cli_pellet_centrifuge"
+
+[[surfaces.cli_read.mounts]]
+at = "result.public_state"
+fragment = "cli_pellet_centrifuge"
+
+[surfaces.cli_call.fields."result.spun_s"]
+visibility = "agent"
+description = "Actual spin duration settled when stop_spin ends a running spin"
+
+[surfaces.cli_result.fields."result.precooled_s"]
+visibility = "agent"
+description = "Actual precool duration in seconds"
+
+[surfaces.cli_result.fields."result.displayed_temperature_c"]
+visibility = "agent"
+description = "Displayed chamber temperature in °C when precool ends"
+
+[surfaces.cli_cancel.fields."result.spun_s"]
+visibility = "agent"
+description = "Actual spin duration settled before cancellation"
+
+[surfaces.cli_cancel.fields."result.precooled_s"]
+visibility = "agent"
+description = "Actual precool duration settled before cancellation"
+
+[surfaces.cli_cancel.fields."result.displayed_temperature_c"]
+visibility = "agent"
+description = "Displayed chamber temperature in °C when precool was cancelled"
+
+[surfaces.cli_error.fields."side_effects.precooled_s"]
+visibility = "agent"
+description = "Precool duration elapsed before a mid-run failure"

@@ -1,0 +1,218 @@
+schema_version = 1
+module = "labdojo.simulator.sbs_plate_devices"
+
+# Official catalogue for Wave S1/S2/S3 SBS-native plate instruments (6 instruments:
+# unchained_sunscreen, unchained_lunatic, unchained_stunner, unchained_aunty,
+# malvern_peaqdsc_automated, hte_96well_reactor), expanding station_catalog.all_instruments()
+# from 77 to 83 while keeping instrument_assets.toml frozen for legacy evaluation_version().
+# Source specs: docs/design/sbs_plate_assets_spec.md and docs/assets/sbs_wave_s0/dimensions_summary.md.
+
+[instruments.unchained_sunscreen]
+fidelity = { note = "自建预览模型（Wave S0/S1/S3）。Unchained Labs Sunscreen：外形 900 x 600 x 400 mm（宽 x 高 x 深，重 57 kg）、总流速 0.1 至 30 mL/min、水相/有机相流速比 1:1 至 5:1、典型收集体积 200 至 2000 uL、最小输入量 >= 105 uL、进样环 2.5 mL、96 配方高通量按原厂资料。粒径标度指数、跨配方残留、未排气气泡 PDI 劣化与外部机械臂探入安全净空标为 uncalibrated_physics。", source = "https://unchainedlabs.com/sunscreen/" }
+label = "Automated high-throughput LNP microfluidic formulation system"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["formulate_lnp"]
+parameters = { tfr_ml_min = 12.0, frr = 3.0, collection_volume_ul = 400.0, inline_dilution_factor = 1.0, prime_cycles = 1 }
+specifications = { tfr_range_ml_min = [0.1, 30.0], frr_range = [1.0, 5.0], collection_volume_ul = [200, 2000], min_input_volume_ul = 105, sample_loop_ml = 2.5, max_formulations_per_run = 96, throughput_min_per_sample = [3, 4], weight_kg = 57, envelope_whd_mm = [900, 600, 400] }
+official_ops = { access_kind = "door", access_node = "door_node", tray_node = "tray_node", plate_mount_node = "plate_mount", handoff_mode = "front_hinged_door_sbs_deck", actions = ["open_access", "close_access", "set_parameters", "start_operation", "recover"], primary_operation = "formulate_lnp", requires_closed_access_to_run = true }
+view = { model = "models/unchained_sunscreen.glb", display_name = "Unchained Labs Sunscreen (preview model)", up_axis = "Y", source_url = "https://unchainedlabs.com/sunscreen/", preview = true, preview_labware_node = "plate_mount", workcell_access_node = "door_node", tray_node = "tray_node", plate_node = "plate_mount", inspection = { open_label = "掀开前透明防护罩门并伸出收集板载台", close_label = "收回收集板载台并关闭防护罩门", fit_view = true, parts = [{ node = "door_node", axis = [1, 0, 0], radians = -1.30, stage = 0 }, { node = "tray_node", translation_m = [0, 0, 0.08], stage = 1 }] } }
+
+[instruments.unchained_sunscreen.ports]
+source_plate = { accepts = ["microplate_96"], capacity = 1 }
+collection_plate = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.unchained_sunscreen.commands]
+open_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+set_parameters = { states = ["idle", "faulted"], parameters = { params = "mapping" }, returns = "settings" }
+start_operation = { states = ["idle"], parameters = { operation = "string", arguments = "mapping" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.unchained_sunscreen.simulation]
+effects = ["Mix aqueous payload and organic lipid inputs across the Sunny microfluidic chip at the configured TFR and FRR into the 96-well SBS collection plate.", "Record deterministic public formulation summary metrics on the unified LabWorld clock without exposing hidden truth."]
+constraints = ["Close the front enclosure door before starting formulation.", "Both source_plate and collection_plate slots accept SBS 96-well microplates (microplate_96)."]
+faults = ["chip_clog", "prime_fault", "readout_failed"]
+
+[instruments.unchained_sunscreen.manual]
+purpose = "Automated 96-well SBS microfluidic formulation of lipid nanoparticle (LNP) libraries."
+principle = "Unchained Labs Sunscreen draws aqueous and organic inputs from SBS 96-well source plates, mixes them through a Sunny microfluidic chip at controlled total flow rate (0.1 to 30 mL/min) and flow rate ratio (1:1 to 5:1), and dispenses formulated LNPs into a 96-well SBS collection plate."
+
+[instruments.unchained_lunatic]
+fidelity = { note = "自建预览模型（Wave S0/S1/S3）。Unchained Labs Lunatic（96 孔板版）：外形 370 x 330 x 460 mm（宽 x 高 x 深，重 21 kg）、2 uL 微流控加样、230 至 750 nm 氙闪光灯 UV/Vis、固定 0.5 mm（标准板）或 0.1/0.7 mm（高浓板）双光程、0.03 至 275 OD 动态范围、约 5 至 10 min 完成 96 孔按原厂资料。高浊度解卷积残差、高黏度毛细进样失效率与托盘精确伸出耗时标为 uncalibrated_physics。", source = "https://unchainedlabs.com/lunatic/" }
+label = "High-throughput 96-well micro-volume UV/Vis spectrophotometer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["read_uv_vis"]
+parameters = { wavelength_nm = 260, plate_mode = "high_dual_0.1_0.7mm", sample_volume_ul = 2.0, unmix_enabled = true }
+specifications = { sample_volume_ul = 2, wavelength_range_nm = [230, 750], pathlength_mm = [0.1, 0.5, 0.7], dynamic_range_od = [0.03, 275.0], plate_format = "96-well SBS", plate_dimensions_mm = [128.0, 85.5, 12.1], read_time_min_96 = [5, 10], weight_kg = 21, envelope_whd_mm = [370, 330, 460] }
+official_ops = { access_kind = "tray", access_node = "door_node", tray_node = "tray_node", plate_mount_node = "plate_mount", handoff_mode = "front_motorized_sbs_tray", actions = ["open_access", "close_access", "set_parameters", "start_operation", "recover"], primary_operation = "read_uv_vis", requires_closed_access_to_run = true }
+view = { model = "models/unchained_lunatic.glb", display_name = "Unchained Labs Lunatic (preview model)", up_axis = "Y", source_url = "https://unchainedlabs.com/lunatic/", preview = true, preview_labware_node = "plate_mount", workcell_access_node = "door_node", tray_node = "tray_node", plate_node = "plate_mount", inspection = { open_label = "打开前舱门挡板并伸出 96 孔微流控板托盘", close_label = "收回板托盘并关闭前舱门挡板", fit_view = true, parts = [{ node = "door_node", axis = [1, 0, 0], radians = -1.46, stage = 0 }, { node = "tray_node", translation_m = [0, 0, 0.145], stage = 1 }] } }
+
+[instruments.unchained_lunatic.ports]
+plate = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.unchained_lunatic.commands]
+open_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+set_parameters = { states = ["idle", "faulted"], parameters = { params = "mapping" }, returns = "settings" }
+start_operation = { states = ["idle"], parameters = { operation = "string", arguments = "mapping" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.unchained_lunatic.simulation]
+effects = ["Acquire 230 to 750 nm micro-volume UV/Vis absorbance spectra across seated 96-well SBS microfluidic circuits on the unified LabWorld clock.", "Report deterministic public absorbance and concentration estimates with zero hidden truth exposure."]
+constraints = ["Retract the motorized SBS tray before starting UV/Vis acquisition.", "Accepts SBS 96-well microplates (microplate_96) on the front motorized tray."]
+faults = ["lamp_fault", "tray_jam", "readout_failed"]
+
+[instruments.unchained_lunatic.manual]
+purpose = "Automated 96-well SBS micro-volume UV/Vis quantification of nucleic acids and concentrated proteins."
+principle = "Unchained Labs Lunatic reads 2 uL samples drawn by capillary action into fixed-pathlength SBS 96-well microfluidic circuits (0.5 mm standard or 0.1/0.7 mm high-concentration dual pathlength) over 230 to 750 nm, covering 0.03 to 275 OD equivalent."
+
+[instruments.unchained_stunner]
+fidelity = { note = "自建预览模型（Wave S0/S1/S3）。Unchained Labs Stunner：外形 370 x 330 x 540 mm（宽 x 高 x 深，重 26 kg）、2 uL 双固定光程（0.1/0.7 mm）、230 至 750 nm UV/Vis 与 660 nm DLS/SLS（粒径 0.3 至 1000 nm、分子量 100 Da 至 25 MDa）、纯 UV/Vis 约 10 至 12 min/96 样、全套 UV/Vis + DLS 约 60 min/96 样按原厂资料。LNP 浊度扣减偏差、多峰 PDI 噪声与低散射信噪比阈值标为 uncalibrated_physics。", source = "https://unchainedlabs.com/stunner/" }
+label = "High-throughput 96-well UV/Vis and DLS/SLS nanoparticle analyzer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["read_uv_vis", "read_uv_vis_dls"]
+parameters = { mode = "uv_vis_dls", wavelength_nm = 260, dls_acquisitions = 4, acquisition_time_s = 5.0, sample_volume_ul = 2.0 }
+specifications = { sample_volume_ul = 2, wavelength_range_nm = [230, 750], dls_laser_nm = 660, size_range_nm = [0.3, 1000.0], mw_range_da = [100.0, 25000000.0], pathlength_mm = [0.1, 0.7], dynamic_range_od = [0.03, 275.0], plate_format = "96-well SBS", read_time_min_uv_96 = [10, 12], read_time_min_full_96 = 60, weight_kg = 26, envelope_whd_mm = [370, 330, 540] }
+official_ops = { access_kind = "tray", access_node = "door_node", tray_node = "tray_node", plate_mount_node = "plate_mount", handoff_mode = "front_motorized_sbs_tray", actions = ["open_access", "close_access", "set_parameters", "start_operation", "recover"], primary_operation = "read_uv_vis_dls", requires_closed_access_to_run = true }
+view = { model = "models/unchained_stunner.glb", display_name = "Unchained Labs Stunner (preview model)", up_axis = "Y", source_url = "https://unchainedlabs.com/stunner/", preview = true, preview_labware_node = "plate_mount", workcell_access_node = "door_node", tray_node = "tray_node", plate_node = "plate_mount", inspection = { open_label = "打开前舱门挡板并伸出 Stunner 96 孔板托盘", close_label = "收回板托盘并关闭前舱门挡板", fit_view = true, parts = [{ node = "door_node", axis = [1, 0, 0], radians = -1.46, stage = 0 }, { node = "tray_node", translation_m = [0, 0, 0.145], stage = 1 }] } }
+
+[instruments.unchained_stunner.ports]
+plate = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.unchained_stunner.commands]
+open_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+set_parameters = { states = ["idle", "faulted"], parameters = { params = "mapping" }, returns = "settings" }
+start_operation = { states = ["idle"], parameters = { operation = "string", arguments = "mapping" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.unchained_stunner.simulation]
+effects = ["Acquire simultaneous 230 to 750 nm UV/Vis concentration and 660 nm DLS/SLS hydrodynamic diameter and PDI across a 96-well SBS plate on the unified LabWorld clock.", "Report deterministic public concentration, z_average_nm, and pdi estimates with zero hidden truth exposure."]
+constraints = ["Retract the motorized SBS tray before starting UV/Vis or DLS/SLS measurement.", "Accepts SBS 96-well microplates (microplate_96) on the front motorized tray."]
+faults = ["laser_fault", "tray_jam", "readout_failed"]
+
+[instruments.unchained_stunner.manual]
+purpose = "Automated 96-well SBS simultaneous micro-volume UV/Vis quantification and DLS/SLS sizing for LNPs, AAVs, and biologics."
+principle = "Unchained Labs Stunner combines dual-pathlength (0.1 and 0.7 mm) 230 to 750 nm UV/Vis absorbance with 660 nm dynamic and static light scattering (0.3 to 1000 nm) on 2 uL samples loaded into an SBS 96-well microfluidic plate."
+
+[instruments.unchained_aunty]
+fidelity = { note = "自建预览模型（Wave S2/S3）。Unchained Labs Aunty：外形 430 x 390 x 590 mm（宽 x 高 x 深，重 32 kg）、单孔 8 uL 96 孔 SBS 石英微孔板、280/470 nm LED 激发全谱荧光（250 至 750 nm）、660 nm SLS/DLS、15 至 95 C（0.1 至 10 C/min，控温精度 +/-0.1 C）、每分钟完成整板扫描按原厂资料。石英微孔有效光程、高速升温热滞后与 95 C 封膜微渗漏率标为 uncalibrated_physics。", source = "https://unchainedlabs.com/aunty/" }
+label = "High-throughput 96-well quartz-plate thermal and colloidal stability platform"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_thermal_stability", "run_isothermal_stability"]
+parameters = { start_temp_c = 25.0, end_temp_c = 95.0, ramp_rate_c_min = 1.0, hold_minutes = 0.0, dls_enabled = true, sample_volume_ul = 8.0 }
+specifications = { sample_volume_ul = 8, excitation_nm = [280, 470], fluorescence_range_nm = [250, 750], scatter_laser_nm = 660, temperature_range_c = [15.0, 95.0], ramp_rate_c_min = [0.1, 10.0], scan_interval_min = 1.0, plate_format = "96-well SBS quartz", weight_kg = 32, envelope_whd_mm = [430, 390, 590] }
+official_ops = { access_kind = "tray", access_node = "door_node", tray_node = "tray_node", plate_mount_node = "plate_mount", handoff_mode = "front_motorized_sbs_tray", actions = ["open_access", "close_access", "set_parameters", "start_operation", "recover"], primary_operation = "run_thermal_stability", requires_closed_access_to_run = true }
+view = { model = "models/unchained_aunty.glb", display_name = "Unchained Labs Aunty (preview model)", up_axis = "Y", source_url = "https://unchainedlabs.com/aunty/", preview = true, preview_labware_node = "plate_mount", workcell_access_node = "door_node", tray_node = "tray_node", plate_node = "plate_mount", inspection = { open_label = "打开前舱门并伸出 96 孔石英微孔板托盘", close_label = "收回石英板托盘并关闭前舱门", fit_view = true, parts = [{ node = "door_node", axis = [1, 0, 0], radians = -1.46, stage = 0 }, { node = "tray_node", translation_m = [0, 0, 0.145], stage = 1 }] } }
+
+[instruments.unchained_aunty.ports]
+plate = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.unchained_aunty.commands]
+open_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+set_parameters = { states = ["idle", "faulted"], parameters = { params = "mapping" }, returns = "settings" }
+start_operation = { states = ["idle"], parameters = { operation = "string", arguments = "mapping" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.unchained_aunty.simulation]
+effects = ["Ramp the 96-well SBS quartz plate across the configured temperature range on the unified LabWorld clock while acquiring full-spectrum fluorescence, SLS, and DLS.", "Report deterministic public Tm, Tonset, Tagg, and Z-average estimates without exposing hidden truth."]
+constraints = ["Retract the motorized SBS tray before starting thermal stability scans.", "end_temp_c must exceed start_temp_c for thermal ramp mode."]
+faults = ["thermal_fault", "tray_jam", "readout_failed"]
+
+[instruments.unchained_aunty.manual]
+purpose = "High-throughput 96-well SBS quartz-plate nanoDSF, SLS, and DLS protein thermal and colloidal stability screening."
+principle = "Unchained Labs Aunty scans all 96 wells (8 uL each) once per minute from 15 to 95 C (0.1 to 10 C/min) using 280/470 nm fluorescence plus 660 nm SLS/DLS to quantify Tm, Tonset, Tagg, and hydrodynamic diameter."
+
+[instruments.malvern_peaqdsc_automated]
+fidelity = { note = "自建预览模型（Wave S2/S3）。Malvern Panalytical MicroCal PEAQ-DSC Automated：外形 1010 x 700 x 680 mm（宽 x 高 x 深，重 25 kg）、6 块 96 孔恒温进样板位（4 至 40 C，最多 288 样）、进样备样 325 uL、130 uL 钽合金毛细管池、扫描 2 至 130 C（最高 240 C/h）按原厂资料。默认洗涤残留率、不可逆去折叠扫描速率偏移与辅助清洗周期耗时标为 uncalibrated_physics。", source = "https://www.malvernpanalytical.com/" }
+label = "Automated 6-plate capillary differential scanning calorimeter"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_dsc_plate"]
+parameters = { start_temp_c = 20.0, end_temp_c = 110.0, scan_rate_c_h = 60.0, autosampler_temp_c = 10.0, wash_cycles = 2 }
+specifications = { plate_positions = 6, max_samples_unattended = 288, cell_volume_ul = 130, load_volume_ul = 325, temperature_range_c = [2.0, 130.0], max_scan_rate_c_h = 240.0, autosampler_temp_range_c = [4.0, 40.0], noise_ucal_c = 0.05, weight_kg = 25, envelope_whd_mm = [1010, 700, 680] }
+official_ops = { access_kind = "door", access_node = "door_node", tray_node = "tray_node", needle_arm_node = "needle_arm_node", plate_mount_node = "plate_mount", handoff_mode = "front_six_plate_sbs_autosampler", actions = ["open_access", "close_access", "set_parameters", "start_operation", "recover"], primary_operation = "run_dsc_plate", requires_closed_access_to_run = true }
+view = { model = "models/malvern_peaqdsc_automated.glb", display_name = "Malvern MicroCal PEAQ-DSC Automated (preview model)", up_axis = "Y", source_url = "https://www.malvernpanalytical.com/", preview = true, preview_labware_node = "plate_mount", workcell_access_node = "door_node", tray_node = "tray_node", plate_node = "plate_mount", inspection = { open_label = "打开自动进样舱门、移开进样针臂并拉出 6 板温控抽屉", close_label = "推回 6 板抽屉、复位进样针臂并关闭舱门", fit_view = true, parts = [{ node = "door_node", axis = [1, 0, 0], radians = -1.30, stage = 0 }, { node = "needle_arm_node", translation_m = [0.144, 0, 0], stage = 1 }, { node = "tray_node", translation_m = [0, 0, 0.160], stage = 1 }] } }
+
+[instruments.malvern_peaqdsc_automated.ports]
+plate_1 = { accepts = ["microplate_96", "deepwell_96"], capacity = 1 }
+plate_2 = { accepts = ["microplate_96", "deepwell_96"], capacity = 1 }
+plate_3 = { accepts = ["microplate_96", "deepwell_96"], capacity = 1 }
+plate_4 = { accepts = ["microplate_96", "deepwell_96"], capacity = 1 }
+plate_5 = { accepts = ["microplate_96", "deepwell_96"], capacity = 1 }
+plate_6 = { accepts = ["microplate_96", "deepwell_96"], capacity = 1 }
+
+[instruments.malvern_peaqdsc_automated.commands]
+open_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+set_parameters = { states = ["idle", "faulted"], parameters = { params = "mapping" }, returns = "settings" }
+start_operation = { states = ["idle"], parameters = { operation = "string", arguments = "mapping" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.malvern_peaqdsc_automated.simulation]
+effects = ["Aspirate 325 uL aliquots from seated 96-well SBS plates into the 130 uL tantalum capillary DSC cell and run automated differential heat-capacity scans.", "Report deterministic public Tm, Tonset, and delta_h_kcal_mol summary metrics with zero hidden truth exposure."]
+constraints = ["Close the autosampler enclosure door before starting automated capillary DSC scans.", "end_temp_c must exceed start_temp_c within [2, 130] C and scan_rate_c_h <= 240 C/h."]
+faults = ["needle_clog", "cell_baseline_fault", "readout_failed"]
+
+[instruments.malvern_peaqdsc_automated.manual]
+purpose = "Unattended automated capillary DSC thermal-unfolding characterization directly from up to six 96-well SBS plates."
+principle = "Malvern MicroCal PEAQ-DSC Automated holds up to six 96-well SBS plates at 4 to 40 C, loads 325 uL per sample into a 130 uL fixed tantalum capillary cell, and scans from 2 to 130 C at up to 240 C/h with automated wash cycles."
+
+[instruments.hte_96well_reactor]
+fidelity = { note = "自建预览模型（Wave S2/S3）。Analytical Sales Para-dox 96-Well Parallel Reactor（Standard Gen II）：严格遵循 ANSI/SLAS 1-2004 SBS 脚印 127.76 x 58.0 x 85.48 mm（宽 x 高 x 深，9.0 mm 孔距，4 螺栓顶部压缩盖板）、单孔支持 1 mL（8x30 mm 玻璃管）或 50 uL 微插管、控温 -78 至 150 C（高压版 180 C / 50 bar）按原厂资料。铝块热惯性时间常数、PTFE 垫沸点以上渗漏系数与微磁子传质系数标为 uncalibrated_physics。", source = "https://www.analytical-sales.com/" }
+label = "ANSI/SLAS SBS 96-well parallel synthesis and catalysis reactor block"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_parallel_reaction"]
+parameters = { temperature_c = 80.0, pressure_bar = 1.0, stir_rpm = 500, reaction_minutes = 60.0, lid_sealed = true }
+specifications = { wells = 96, pitch_mm = 9.0, vial_volume_ul = [50, 1000], temperature_range_c = [-78.0, 180.0], max_pressure_bar = 50.0, compression_bolts = 4, footprint = "sbs", weight_kg = 2.8, envelope_whd_mm = [127.76, 58.0, 85.48] }
+official_ops = { access_kind = "door", access_node = "door_node", plate_mount_node = "plate_mount", handoff_mode = "top_bolted_sbs_compression_lid", actions = ["open_access", "close_access", "set_parameters", "start_operation", "recover"], primary_operation = "run_parallel_reaction", requires_closed_access_to_run = true }
+view = { model = "models/hte_96well_reactor.glb", display_name = "Analytical Sales Para-dox 96-Well Reactor (preview model)", up_axis = "Y", source_url = "https://www.analytical-sales.com/", preview = true, preview_labware_node = "plate_mount", workcell_access_node = "door_node", plate_node = "plate_mount", inspection = { open_label = "松开四螺栓并垂直抬起顶部压缩盖板", close_label = "盖回顶部压缩盖板并锁紧密封", fit_view = true, parts = [{ node = "door_node", translation_m = [0, 0.048, 0], stage = 0 }] } }
+
+[instruments.hte_96well_reactor.ports]
+reactor_block = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.hte_96well_reactor.commands]
+open_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_access = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+set_parameters = { states = ["idle", "faulted"], parameters = { params = "mapping" }, returns = "settings" }
+start_operation = { states = ["idle"], parameters = { operation = "string", arguments = "mapping" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.hte_96well_reactor.simulation]
+effects = ["Hold the sealed 96-well SBS parallel reactor block at the set temperature, pressure, and tumble-stir speed on the unified LabWorld clock.", "Report deterministic public parallel reaction completion summary without exposing hidden truth."]
+constraints = ["Close and compress the top 4-bolt lid before starting heating or pressurized runs.", "Temperature must stay within [-78, 180] C and pressure within [0.1, 50.0] bar."]
+faults = ["seal_leak", "overtemp_fault", "readout_failed"]
+
+[instruments.hte_96well_reactor.manual]
+purpose = "ANSI/SLAS SBS 96-well parallel chemical synthesis and catalysis screening under controlled temperature and pressure."
+principle = "Analytical Sales Para-dox 96-Well Reactor packages 96 reaction tubes (50 uL to 1 mL) in a standard 127.76 x 85.48 mm SBS aluminum block sealed by a 4-bolt compression lid rated from -78 to 180 C and up to 50 bar."

@@ -1,0 +1,206 @@
+# ---------------------------------------------------------------- evaluator surfaces (host side)
+
+[surfaces.truth]
+side = "evaluator"
+description = "BenchmarkSession._truth: hidden instance draws; the host report carries it as instance_metadata"
+[surfaces.truth.fields]
+"concentration_mM" = { visibility = "evaluator", probe = true, description = "true concentration of the unknown" }
+"primary_standard_anomaly" = { visibility = "evaluator", description = "concentration: whether the primary standard reads with an offset" }
+"quirk" = { visibility = "evaluator", description = "liquid-handling quirk class of the hidden machine" }
+"machine" = { visibility = "evaluator", open = true, probe = true, description = "sampled liquid-handling machine (liquid_model.sample_machine)" }
+"machine_classes" = { visibility = "evaluator", open = true, description = "serial_dilution version 2: deck, mixing and volume class of the hidden machine (dye_benchmark.sample_task_machine)" }
+"assay_mode" = { visibility = "evaluator", description = "assay_controls: distortion mode" }
+"assay_verdict" = { visibility = "evaluator", description = "assay_controls: true verdict" }
+"sample" = { visibility = "evaluator", description = "dye_imaging_qc: hidden sample draw", homonyms = ["**.pairs[].sample"] }
+"sample_banded" = { visibility = "evaluator", description = "dye_imaging_qc: whether the sample is banded (unmixed)" }
+"device_state" = { visibility = "evaluator", open = true, probe = true, description = "warm_incubation: hidden device draws (shaker offset, sealer droop)" }
+"brightness_rfu" = { visibility = "evaluator", probe = true, description = "unknown_wide_range: hidden fluorescence brightness" }
+"reader_gain" = { visibility = "evaluator", probe = true, description = "unknown_wide_range: hidden reader gain" }
+"matrix" = { visibility = "evaluator", open = true, probe = true, description = "unknown_wide_range: hidden matrix optics" }
+"deck_issues" = { visibility = "evaluator", open = true, probe = true, description = "protocol_repair: hidden deck problems" }
+"dye_actual_mM" = { visibility = "evaluator", probe = true, description = "protocol_repair: true dye stock concentration" }
+"planted_errors" = { visibility = "evaluator", open = true, description = "protocol_repair: planted mistakes in protocol_text" }
+"fault" = { visibility = "evaluator", open = true, probe = true, description = "fault recovery: the injected fault, its kind and draws" }
+"condition" = { visibility = "evaluator", description = "dilution_review: planted condition", homonyms = [
+    "cli_describe_instance:result.commands.condition",
+    "cli_batch:result.items[].receipt.result.actions.condition",
+    "cli_batch:result.items[].receipt.result.commands.condition",
+    "cli_error:result.items[].receipt.result.actions.condition",
+    "cli_error:result.items[].receipt.result.commands.condition",
+    "cli_log:result.entries[].result.actions.condition",
+    "cli_log:result.entries[].result.commands.condition",
+    "cli_log:result.entries[].result.items[].receipt.result.actions.condition",
+    "cli_log:result.entries[].result.items[].receipt.result.commands.condition",
+] }
+"planted_cause" = { visibility = "evaluator", description = "dilution_review: planted cause" }
+"reader_fault" = { visibility = "evaluator", open = true, probe = true, description = "dilution_review: injected reader fault of the handoff read" }
+"expected_answer" = { visibility = "evaluator", open = true, description = "dilution_review: graded answer" }
+"true_relative_error" = { visibility = "evaluator", open = true, probe = true, description = "dilution_review: true error per reviewed well" }
+"plate_within_tolerance" = { visibility = "evaluator", description = "dilution_review: whether the plate is in tolerance" }
+"handoff_analysis_passes" = { visibility = "evaluator", description = "dilution_review: whether the handoff read passes" }
+"clean_handoff" = { visibility = "evaluator", open = true, description = "dilution_review: the handoff read without the reader fault" }
+"schedule" = { visibility = "evaluator", description = "schedule_two_plates: hidden schedule draws" }
+"schedule.recovery_s" = { visibility = "evaluator", probe = true, leak_names = [], revealed_at = ["**.device_job.result.recovery_s"], description = "true chamber recovery; reported by the heated_shake job once it runs" }
+"schedule.slip" = { visibility = "evaluator", open = true, probe = true, leak_names = [], revealed_at = ["**.reader_booking_changes.**", "**.reader_bookings_s.**"], description = "the reader calendar change; public once the issue clock reaches its announcement" }
+"qpcr_case" = { visibility = "evaluator", description = "qpcr_quantification: planted case (none, a sample fault or the standard pipetting error)" }
+"suspect_well" = { visibility = "evaluator", description = "qpcr_quantification: unknown well with the planted sample fault" }
+"samples" = { visibility = "evaluator", open = true, probe = true, homonyms = ["**.observations[].samples", "mcp_tools_list:**.properties.samples"], description = "qpcr_quantification: true concentration, purity, amplifiable fraction (the dsDNA integrity), target and reference factors, inhibition and reference scale per unknown well" }
+"instance_class" = { visibility = "evaluator", description = "idea_sampling_height: near_zero or effect; rna_relative_expression: planted cause" }
+"amplitude" = { visibility = "evaluator", probe = true, description = "idea_sampling_height: profile amplitude a of the continuous stratification" }
+"shape_p" = { visibility = "evaluator", probe = true, description = "idea_sampling_height: profile shape p" }
+"carry_excess" = { visibility = "evaluator", probe = true, description = "idea_sampling_height: layering strength after the standard preparation" }
+"eta_max" = { visibility = "evaluator", probe = true, description = "idea_sampling_height: mixing efficiency" }
+"expected" = { visibility = "evaluator", open = true, probe = true, revealed_at = ["submit_answer:answer.predictions[].bias"], description = "idea_sampling_height: true biases on fresh paired wells and the accepted labels (the oracle's answer echoes its true predictions)" }
+"reagent_class" = { visibility = "evaluator", description = "reagent_dosing: which buffer mechanisms the instance has (viscous, volatile, foaming, or aqueous)" }
+"reagent_liquid" = { visibility = "evaluator", description = "reagent_dosing: synthetic liquid type of the reagent (pipetting.LIQUID_TYPES)" }
+"reagent_properties" = { visibility = "evaluator", open = true, probe = true, description = "reagent_dosing: hidden buffer draws (glycerol fraction, vapour pressure, surface tension, foam flow)" }
+"temperature_class" = { visibility = "evaluator", description = "reagent_dosing: bench, cold or warm reagent" }
+"reagent_lot_factor" = { visibility = "evaluator", probe = true, description = "reagent_dosing: true reagent concentration over its label" }
+"reagent_temperature_c" = { visibility = "evaluator", probe = true, description = "reagent_dosing: hidden reagent temperature" }
+"cushion" = { visibility = "evaluator", open = true, probe = true, description = "reagent_dosing: hidden thermal and vapour air cushions and the mechanism scatter of the channel" }
+"profile_amplitude" = { visibility = "evaluator", probe = true, description = "reagent_dosing: profile amplitude of the intermediate's layering" }
+"profile_shape_p" = { visibility = "evaluator", probe = true, description = "reagent_dosing: profile shape of the intermediate's layering" }
+"clean_efficiency" = { visibility = "evaluator", probe = true, description = "qpcr_quantification: true efficiency of a clean reaction" }
+"standard_transfer_gain" = { visibility = "evaluator", probe = true, leak_names = [], description = "qpcr_quantification: planted extra transfer bias of the standard series (0 without the curve failure)" }
+"theta" = { visibility = "evaluator", open = true, probe = true, description = "stage M4 layered hidden parameters (theta.py): values by layer (lab, instrument, consumable, fault, truth), mixture classes and drift links" }
+"stray_light" = { visibility = "evaluator", probe = true, description = "od_pathlength: stray-light fraction of the reader" }
+"meniscus_mm" = { visibility = "evaluator", probe = true, description = "od_pathlength: meniscus height the treated plate forms" }
+"plate_lot_od" = { visibility = "evaluator", probe = true, description = "od_pathlength: extra absorbance background of the plate lot" }
+"plate_lot_rfu" = { visibility = "evaluator", probe = true, description = "fluor_gain_focus: extra autofluorescence of the plate lot at gain 1" }
+"bubble_probability" = { visibility = "evaluator", probe = true, description = "od_pathlength: chance that a sample dispense traps a bubble" }
+"readout_classes" = { visibility = "evaluator", open = true, description = "read-out tasks: class of each hidden reader or plate draw (reward_qc conditions)" }
+"sample_handling_lots" = { visibility = "evaluator", open = true, description = "Reference lot per sample type. Public clues are binding, count with viability and turbidity, and UV with Ct." }
+"readout_fixture" = { visibility = "evaluator", open = true, probe = true, ignore = ["verdicts", "melt_center"], revealed_at = ["**.standard_curve.efficiency", "**.measurements[].raw_rfu[]", "**.measurements[].corrected_rfu[]"], description = "nucleic_readout_qc: synthetic optical inputs and graded verdicts. Agents receive observed traces and fitted efficiency" }
+# dilution_review version 2
+"severity" = { visibility = "evaluator", open = true, probe = true, description = "dilution_review version 2: class (null, near_zero, active), parameter and value of the planted condition's severity" }
+"rna_biology" = { visibility = "evaluator", open = true, probe = true, description = "rna_relative_expression: true expression ratio, reporter copies per cell, viability, extra RNase per sample and the genomic locus factor" }
+"rna_columns" = { visibility = "evaluator", open = true, probe = true, description = "rna_relative_expression: hidden recovery, genomic DNA and residue factors of each purification" }
+"rna_reagents" = { visibility = "evaluator", open = true, probe = true, description = "rna_relative_expression: hidden RT efficiency per target (chain draw_rt_efficiencies)" }
+
+[surfaces.report]
+side = "evaluator"
+description = "BenchmarkSession.report(): host-only scoring report (mcp_server --report)"
+[surfaces.report.fields]
+"score" = { visibility = "evaluator", probe = true, public_in = ["rna_relative_expression"], description = "score (rna_relative_expression: computed only from the agent answer and the public readings, so it is not probed there)" }
+"success" = { visibility = "evaluator", description = "success flag" }
+"prompt_sha256" = { visibility = "evaluator", description = "optional host fingerprint of served instructions" }
+"task_version" = { visibility = "evaluator", leak_names = [], description = "version of a versioned task (also published in the public task)" }
+"reason" = { visibility = "evaluator", leak_names = [], description = "scoring reason (run statuses also have a public reason)" }
+"relative_error" = { visibility = "evaluator", probe = true, description = "true relative error" }
+"valid_reads" = { visibility = "evaluator", description = "reader_fault_recovery: reads judged valid" }
+"estimate_mM" = { visibility = "evaluator", homonyms = ["submit_answer:estimate_mM", "mcp_tools_list:**.inputSchema.properties.estimate_mM"], description = "scored estimate (the receipt echoes what the agent sent)" }
+"blank_mM" = { visibility = "evaluator", description = "protocol_repair: true blank concentration" }
+"condition" = { visibility = "evaluator", description = "dilution_review: planted condition", homonyms = [
+    "cli_describe_instance:result.commands.condition",
+    "cli_batch:result.items[].receipt.result.actions.condition",
+    "cli_batch:result.items[].receipt.result.commands.condition",
+    "cli_error:result.items[].receipt.result.actions.condition",
+    "cli_error:result.items[].receipt.result.commands.condition",
+    "cli_log:result.entries[].result.actions.condition",
+    "cli_log:result.entries[].result.commands.condition",
+    "cli_log:result.entries[].result.items[].receipt.result.actions.condition",
+    "cli_log:result.entries[].result.items[].receipt.result.commands.condition",
+] }
+"expected_cause" = { visibility = "evaluator", description = "dilution_review: graded cause" }
+"expected_verdict" = { visibility = "evaluator", description = "dilution_review: graded verdict" }
+"incubated_s" = { visibility = "evaluator", leak_names = [], description = "incubation tasks: incubation that counted" }
+"held_s" = { visibility = "evaluator", leak_names = [], description = "sealed_hold: shortest time at temperature of a target well (from the clock)" }
+"plates" = { visibility = "evaluator", open = true, leak_names = [], description = "schedule_two_plates: per-plate grading" }
+"control_prepared" = { visibility = "evaluator", description = "concentration: whether the control well was made" }
+"execution_options" = { visibility = "evaluator", open = true, description = "executor and the host-injected dispense fault" }
+"submitted_mM" = { visibility = "evaluator", description = "scored estimate" }
+"submitted_answer" = { visibility = "evaluator", open = true, description = "scored answer fields" }
+"instance_metadata" = { visibility = "evaluator", open = true, description = "copy of _truth" }
+"resources" = { visibility = "evaluator", open = true, leak_names = [], description = "resource accounting" }
+"runs" = { visibility = "evaluator", open = true, leak_names = [], description = "every run as get_results returned it" }
+"protocol_steps" = { visibility = "evaluator", open = true, description = "accepted steps" }
+"final_nominal_ul" = { visibility = "evaluator", open = true, description = "final nominal volumes" }
+"instance_class" = { visibility = "evaluator", description = "idea_sampling_height: hidden class" }
+"accepted_direction" = { visibility = "evaluator", description = "idea_sampling_height: accepted directions" }
+"accepted_mixing" = { visibility = "evaluator", description = "idea_sampling_height: accepted mixing claims" }
+"components" = { visibility = "evaluator", open = true, description = "idea_sampling_height: score components" }
+"claims_supported" = { visibility = "evaluator", open = true, description = "idea_sampling_height: whether the direction and mixing claims are shown by their evidence" }
+"prediction_by_height" = { visibility = "evaluator", open = true, probe = true, description = "idea_sampling_height: prediction score per held-out height" }
+"evidence_problems" = { visibility = "evaluator", open = true, description = "idea_sampling_height: why claims were not supported" }
+"notes" = { visibility = "evaluator", open = true, leak_names = [], description = "idea_sampling_height: the structured records (public to the agent through inspect)" }
+"command_layers" = { visibility = "evaluator", leak_names = [], description = "instrument-layer tasks: the layers the instance offered (also in the public task)" }
+"execution_journal" = { visibility = "evaluator", open = true, leak_names = [], description = "host-only ordered tool calls and original reads for replay" }
+"instrument_commands" = { visibility = "evaluator", open = true, leak_names = [], description = "instrument-layer tasks: every instrument command with its arguments, time and outcome (mcp_server --report)" }
+"plate_device_rules" = { visibility = "evaluator", description = "not in the report itself: host-only sidecar <report>.provenance.json of mcp_server --report (eval_protocol.read_provenance) and run records; plate-device rules the run used, earlier or vendor (plate_devices.PLATE_DEVICE_RULES), for replay; absent without a heated shaker, centrifuge or peeler" }
+"simulator_commit" = { visibility = "evaluator", description = "not in the report itself: host-only sidecar <report>.provenance.json and run records; git commit (HEAD) of the simulator source the run used (dye_benchmark.simulator_commit); absent outside a git checkout" }
+"private_seed_scheme" = { visibility = "evaluator", description = "not in the report itself: host-only sidecar <report>.provenance.json (eval_protocol.PROVENANCE_FIELDS) and run records when derived via private_seeds (eval_protocol.PRIVATE_SEED_SCHEME = 2; absent for explicit seeds)" }
+"diagnosis" = { visibility = "evaluator", open = true, leak_names = [], description = "rna_relative_expression: diagnosis part (correct, the class the public decision table gives, candidates, submitted)" }
+"numeric" = { visibility = "evaluator", open = true, probe = false, description = "rna_relative_expression: numeric part (relative errors of the ratio and the concentrations), computed only from the agent answer and the public readings, so it holds no hidden draw" }
+"cost" = { visibility = "evaluator", open = true, leak_names = [], description = "rna_relative_expression: job cost part (commands, columns, RT and qPCR reactions, time)" }
+
+[surfaces.task_spec]
+side = "evaluator"
+description = "Task specs (examples/dye_benchmark.toml and plugin SPECS): agent = published in the public task under the same name, evaluator = withheld"
+[surfaces.task_spec.fields]
+"title" = { visibility = "agent", description = "published" }
+"task_version" = { visibility = "agent", description = "published" }
+"command_layers" = { visibility = "agent", description = "published: protocol and/or instrument (device_commands.py)" }
+"start_port" = { visibility = "agent", description = "published" }
+"read_wells" = { visibility = "agent", description = "published" }
+"target_wells" = { visibility = "agent", description = "published" }
+"target_mM" = { visibility = "agent", description = "published" }
+"target_volume_ul" = { visibility = "agent", description = "published" }
+"volume_tolerance" = { visibility = "agent", description = "published" }
+"success_relative_error" = { visibility = "agent", description = "published" }
+"stocks_ul" = { visibility = "agent", open = true, description = "published" }
+"budget" = { visibility = "agent", open = true, description = "published" }
+"control_well" = { visibility = "agent", description = "published" }
+"standard_mM" = { visibility = "agent", description = "published" }
+"control_mM" = { visibility = "agent", description = "published" }
+"suspect_od_range" = { visibility = "agent", description = "published" }
+"incubation" = { visibility = "agent", open = true, description = "published" }
+"seal_film" = { visibility = "agent", open = true, description = "published" }
+"required_reads" = { visibility = "agent", description = "published" }
+"blank_well" = { visibility = "agent", description = "published" }
+"waste_well" = { visibility = "agent", description = "published" }
+"blank_max_mM" = { visibility = "agent", description = "published" }
+"sample_mM" = { visibility = "evaluator", probe = true, description = "range or value of the hidden unknown" }
+"gain" = { visibility = "evaluator", homonyms = ["**.reads[].gain", "**.predicted_reads[].gain", "**.handoff_read.gain", "mcp_tools_list:**.properties.gain", "instrument_command:**.gain", "instrument_error:**.gain", "describe_instruments:**.returns.gain", "instrument_manual:**.returns.gain"], description = "concentration: range of the hidden optical gain (reads carry a public detector gain)" }
+"anomaly_probability" = { visibility = "evaluator", description = "concentration: chance of the standard anomaly" }
+"anomaly_od" = { visibility = "evaluator", description = "concentration: range of the anomaly offset" }
+"noise_sd_od" = { visibility = "evaluator", description = "reader noise of the task" }
+"quirk" = { visibility = "evaluator", description = "liquid quirk class" }
+"machine" = { visibility = "evaluator", open = true, description = "serial_dilution version 2: class ranges of the hidden machine (dye_benchmark.sample_task_machine)" }
+"quirks" = { visibility = "evaluator", description = "budget tasks: quirk classes drawn from" }
+"fault_kinds" = { visibility = "evaluator", description = "fault recovery: fault classes drawn from" }
+"brightness_rfu" = { visibility = "evaluator", description = "unknown_wide_range: brightness range" }
+"reader_gain" = { visibility = "evaluator", description = "unknown_wide_range: gain range" }
+"dye_stock_mM" = { visibility = "evaluator", description = "unknown_wide_range: dye stock used for the unknown" }
+"matrix" = { visibility = "evaluator", open = true, description = "unknown_wide_range: matrix optics ranges" }
+"stock_mM" = { visibility = "evaluator", open = true, description = "budget tasks: stock concentrations (the public view shows stock_concentration_mM)" }
+"dye_label_mM" = { visibility = "evaluator", description = "protocol_repair: labelled dye (published as stock_concentration_mM.dye)" }
+"reference_mM" = { visibility = "evaluator", description = "protocol_repair: reference stock (published as stock_concentration_mM.reference)" }
+"contamination_mM" = { visibility = "evaluator", description = "protocol_repair: contamination range" }
+"plate_offset_mm" = { visibility = "evaluator", description = "protocol_repair: plate offset range" }
+"plate_offset_probability" = { visibility = "evaluator", open = true, description = "protocol_repair: offset chances" }
+"stock_error_probability" = { visibility = "evaluator", description = "protocol_repair: stock error chance" }
+"stock_factor" = { visibility = "evaluator", description = "protocol_repair: stock error factor range" }
+"written_height_mm" = { visibility = "evaluator", description = "protocol_repair: height written into the protocol" }
+# dilution_review and protocol_repair version 2
+"concentrate" = { visibility = "evaluator", open = true, leak_names = [], description = "dilution_review version 2: concentrate and volume of the top standard (stock and dye_mM published as task.review.concentrate)" }
+"stock_theta" = { visibility = "evaluator", description = "protocol_repair version 2: theta parameter of the stock deviation" }
+"plate_offset_classes" = { visibility = "evaluator", open = true, description = "protocol_repair version 2: plate offset classes, chances and ranges" }
+"fault_model" = { visibility = "evaluator", description = "device_fault_recovery version 2: fault model marker (device fault with variant and an independent tip leak)" }
+"incubation_tolerance_s" = { visibility = "agent", description = "published" }
+# wash_controls version 2 (task_plugins/wash_controls.py)
+"wash_model" = { visibility = "evaluator", description = "wash_controls version 2: wash model marker (theta draws, the background layer shields the target coat)" }
+"wash_theta" = { visibility = "evaluator", description = "wash_controls version 2: theta parameters of the background load, the washer shear and the coat release (values in truth.theta)" }
+"budget_raise" = { visibility = "evaluator", open = true, leak_names = [], description = "wash_controls version 2: budget entries raised over budget; published merged into budget (dye_benchmark.task_budget)" }
+"vendor_plate_devices" = { visibility = "evaluator", description = "plate devices as in the vendor manuals (161 mm plate rotor, heater from room temperature + 5 C, no XPeel settings); absent in earlier task versions (plate_devices.apply_plate_device_rules)" }
+"sourced_tip_orifice" = { visibility = "evaluator", description = "reagent_dosing version 3: hanging drops use the Opentrons Flex 200 uL outer orifice radius (0.48 mm); absent in earlier versions, which keep 0.4 mm" }
+"plate_device_rules" = { visibility = "evaluator", description = "replay only (dye_benchmark.with_plate_device_rules): the plate-device rules a record ran with, earlier or vendor; never in a registered spec" }
+
+"hold" = { visibility = "agent", open = true, description = "published" }
+"probe_well" = { visibility = "agent", description = "published" }
+"clock" = { visibility = "evaluator", description = "stage M4: clock mode of the instance (integrated); withheld, the task text describes the physics" }
+"time_model" = { visibility = "evaluator", description = "stage M4: time model of the integrated clock; withheld" }
+"content_history" = { visibility = "evaluator", description = "integrated clock policy for settling well contents at change events; withheld" }
+# tenfold_dilution and budget_reagent version 2. Their machine tables are the "machine" entry above; the deck or
+# volume class lands in truth.machine_classes, the stock-lot draw in truth.theta.
+"dye_extinction_450_per_mM_cm" = { visibility = "agent", description = "published: datasheet extinction of the dye at 450 nm" }
+"stock_lot" = { visibility = "evaluator", open = true, description = "tenfold_dilution and budget_reagent version 2: theta parameter of each stock whose true concentration is its label times the draw (dye_benchmark.apply_stock_lot)" }

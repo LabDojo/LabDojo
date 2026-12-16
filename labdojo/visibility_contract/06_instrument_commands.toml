@@ -1,0 +1,178 @@
+# ---------------------------------------------------------------- instrument command layer (device_commands.py, stage M5)
+# Only a task whose spec enables the instrument layer (command_layers, host option mcp_server --command-layers)
+# offers these surfaces; validate_device_commands.py checks them with the checker of validate_visibility.py.
+
+[wildcards.instrument_verb]
+pattern = '^(?:set_parameters|get_status|get_results|wait|cancel|analyze|blank|capture|incubate|measure_uv|move|peel|prepare|read_absorbance|read_fluorescence|recover|run_assay|run_bli|run_nanodsf|run_protocol|run_sec|screen|seal|shake|spin|transfer|wash)$'
+description = "instrument-layer command name (device_commands.VERBS)"
+
+[wildcards.instrument_argument]
+pattern = '^(?:aspiration_flow_rate|aspiration_liquid_height|assay_command|baseline_window|blow_out_air_volume|capillaries_sealed|column|cycles|data_rate|dispense_flow_rates|dispense_liquid_height|duration|duration_s|elution_volume|emission_wavelength|end_temperature|excitation_power|excitation_wavelength|flow_rate|focal_height|fractionation|g|handling|heating_rate|jet|job_id|liquid_class|lld|lots|mix|panel|plate_temperature|pre_wetting_cycles|pre_wetting_volume|reference|refolding|sample_volume|settling_time|shake_speed|source|source_vol|speed|start_temperature|steps|target|targets|temperature|threshold_rfu|tip|transport_air_volume|volume_ul|wavelength|well|wells)$'
+description = "argument name of an instrument-layer command"
+
+[wildcards.instrument_setting]
+pattern = '^(?:acceleration|adhere_code|application|peel_set|aspiration_flow_rate|aspiration_liquid_height|block_max_volume|blow_out_air_volume|deceleration|dispense_flow_rate|dispense_liquid_height|exposure_time|factor|flashes|focal_height|gain|jet|lid_temperature|liquid_class|lld|mix|pathlength_correction|pre_wetting_cycles|pre_wetting_volume|protocol|ramp_rate|read_mode|read_order|sample_volume|settling_time|temperature|threshold_rfu|transport_air_volume)$'
+description = "setting name of instrument_assets.toml [instruments.<asset>.settings]"
+
+[fragments.instrument_spec]
+description = "Public spec of one instrument-layer argument or setting (ranges resolved from instrument_assets.toml)"
+[fragments.instrument_spec.fields]
+"type" = { visibility = "agent", description = "number, integer, string, boolean, well, wells, numbers, mix, thermal_protocol, choices, object or objects" }
+"unit" = { visibility = "agent", description = "unit" }
+"enum" = { visibility = "agent", description = "allowed values" }
+"description" = { visibility = "agent", description = "what the value does" }
+"minimum" = { visibility = "agent", description = "smallest allowed value" }
+"maximum" = { visibility = "agent", description = "largest allowed value" }
+"exclusive_minimum" = { visibility = "agent", description = "the value must be above this" }
+"items" = { visibility = "agent", description = "required list length" }
+"repetitions" = { visibility = "agent", description = "mix: repetition range" }
+"volume" = { visibility = "agent", description = "mix: volume range" }
+"temperature" = { visibility = "agent", description = "thermal program: block temperature range" }
+"max_rate" = { visibility = "agent", description = "thermal program: largest ramp rate" }
+"min_rate" = { visibility = "agent", description = "thermal program: smallest ramp rate" }
+"melt_min_increment_c" = { visibility = "agent", description = "minimum spacing of melt scan temperatures in °C" }
+"hold_seconds" = { visibility = "agent", description = "thermal program: hold time range" }
+"repeats" = { visibility = "agent", description = "thermal program: repeat range" }
+"effect" = { visibility = "agent", description = "modelled, or recorded only (before the instrument manual: recorded, or recorded with a pending stage)" }
+"default" = { visibility = "agent", open = true, description = "value used until set (a thermal program for the qPCR protocol)" }
+"required" = { visibility = "agent", description = "whether the argument must be given" }
+"choices" = { visibility = "agent", open = true, description = "choices argument: allowed values per key (sample_handling prepare)" }
+"fields" = { visibility = "agent", open = true, description = "object or objects argument: the spec of each field (protein instrument methods)" }
+"kind" = { visibility = "agent", description = "instrument manual: argument or setting" }
+"source" = { visibility = "agent", description = "instrument manual: vendor citation, or a simulation choice" }
+"evidence" = { visibility = "agent", description = "instrument manual: evidence level of a literal value (spec or assumption)" }
+
+[fragments.instrument_progress]
+description = "Running instrument-layer job (get_status active_job, wait job)"
+[fragments.instrument_progress.fields]
+"job_id" = { visibility = "agent", description = "job ID" }
+"command" = { visibility = "agent", description = "start command" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "planned end" }
+"elapsed_s" = { visibility = "agent", description = "time run so far" }
+"status" = { visibility = "agent", description = "completed, failed or cancelled once the job ended" }
+"finished_s" = { visibility = "agent", description = "end time once the job ended" }
+
+[fragments.instrument_job]
+description = "Record of a finished instrument-layer job: a plate-device job, a read job or a transfer"
+[fragments.instrument_job.fields]
+"parameters" = { visibility = "agent", open = true, description = "job parameters as run (protocol step fields; a transfer's dispense)" }
+[[fragments.instrument_job.mounts]]
+at = ""
+fragment = "device_job"
+[[fragments.instrument_job.mounts]]
+at = ""
+fragment = "read_job"
+
+[surfaces.describe_instruments]
+side = "agent"
+description = "MCP describe_instruments: instruments, commands, argument ranges, settings and SiLA 2 error identifiers"
+[surfaces.describe_instruments.fields]
+"devices.{device}.fidelity" = { visibility = "agent", description = "Public vendor reference and simulation scope" }
+"devices.{device}.fidelity.note" = { visibility = "agent", description = "Catalogue-level model limitations" }
+"devices.{device}.fidelity.source" = { visibility = "agent", description = "Manufacturer documentation URL" }
+"command_layers" = { visibility = "agent", description = "layers this task offers" }
+"time_s" = { visibility = "agent", description = "workcell clock" }
+"devices" = { visibility = "agent", description = "instruments of the workcell" }
+"devices.{device}" = { visibility = "agent", description = "one instrument" }
+"devices.{device}.asset" = { visibility = "agent", description = "asset type" }
+"devices.{device}.label" = { visibility = "agent", description = "catalogue label" }
+"devices.{device}.commands" = { visibility = "agent", description = "commands of the instrument in this task" }
+"devices.{device}.commands.{instrument_verb}" = { visibility = "agent", description = "one command" }
+"devices.{device}.commands.{instrument_verb}.kind" = { visibility = "agent", description = "start or the generic verb" }
+"devices.{device}.commands.{instrument_verb}.description" = { visibility = "agent", description = "what it does" }
+"devices.{device}.commands.{instrument_verb}.plr" = { visibility = "agent", description = "PyLabRobot equivalent" }
+"devices.{device}.commands.{instrument_verb}.uses_command" = { visibility = "agent", description = "whether it uses one command from the budget" }
+"devices.{device}.commands.{instrument_verb}.synchronous" = { visibility = "agent", description = "true if it finishes at once" }
+"devices.{device}.commands.{instrument_verb}.arguments" = { visibility = "agent", description = "arguments" }
+"devices.{device}.commands.{instrument_verb}.arguments.{instrument_argument}" = { visibility = "agent", description = "one argument" }
+"devices.{device}.settings" = { visibility = "agent", description = "settings of set_parameters" }
+"devices.{device}.settings.{instrument_setting}" = { visibility = "agent", description = "one setting" }
+"errors" = { visibility = "agent", open = true, description = "SiLA 2 error classes and the declared identifiers" }
+# Since the instrument manual (dye_benchmark.MANUAL_VERSIONS): returned fields, device faults and status fields.
+"devices.{device}.commands.{instrument_verb}.returns" = { visibility = "agent", open = true, description = "fields the start command adds to the job record, with unit and meaning" }
+"devices.{device}.faults" = { visibility = "agent", open = true, description = "device error identifiers with description and fix" }
+"devices.{device}.status" = { visibility = "agent", open = true, description = "device-specific get_status public_state fields" }
+"devices.{device}.synthetic" = { visibility = "agent", description = "true for a task-defined synthetic station" }
+"returns" = { visibility = "agent", open = true, description = "fields of start responses, generic commands, the job record and the public state" }
+[[surfaces.describe_instruments.mounts]]
+at = "devices.{device}.commands.{instrument_verb}.arguments.{instrument_argument}"
+fragment = "instrument_spec"
+[[surfaces.describe_instruments.mounts]]
+at = "devices.{device}.settings.{instrument_setting}"
+fragment = "instrument_spec"
+
+[surfaces.instrument_command]
+side = "agent"
+description = "MCP instrument_command result (union over set_parameters, get_status, get_results, wait, cancel and start commands)"
+[surfaces.instrument_command.fields]
+"device" = { visibility = "agent", description = "device ID" }
+"command" = { visibility = "agent", description = "command name" }
+"time_s" = { visibility = "agent", description = "workcell clock after the command" }
+"asset" = { visibility = "agent", description = "get_status: asset type" }
+"state" = { visibility = "agent", description = "get_status: idle, running or faulted" }
+"public_state" = { visibility = "agent", description = "get_status: public device view (inspect_workcell devices)" }
+"public_state.tray_open" = { visibility = "agent", description = "reader tray flag" }
+"public_state.tip_mounted" = { visibility = "agent", description = "liquid handler: a tip is mounted" }
+"settings" = { visibility = "agent", open = true, description = "settings the agent has set on the device" }
+"effects" = { visibility = "agent", description = "set_parameters: effect status of each setting just set" }
+"effects.{instrument_setting}" = { visibility = "agent", description = "modelled, or recorded only (before the instrument manual: recorded, or recorded with a pending stage)" }
+"active_job" = { visibility = "agent", description = "get_status: the running job, or null" }
+"jobs" = { visibility = "agent", description = "get_status: job IDs started on the device" }
+"hardware" = { visibility = "agent", description = "get_status: fixed hardware property that affects results" }
+"hardware.orbit_diameter_mm" = { visibility = "agent", description = "shaker orbit" }
+"run_id" = { visibility = "agent", description = "start commands: run of the session's run log (poll_run and get_results accept it)" }
+"job_id" = { visibility = "agent", description = "job started, cancelled or reported" }
+"status" = { visibility = "agent", description = "running, completed, failed or cancelled" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "planned end of a running job" }
+"finished_s" = { visibility = "agent", description = "end time of a finished job" }
+"reason" = { visibility = "agent", description = "why a job failed or was cancelled" }
+"events" = { visibility = "agent", description = "events of the command (as get_results events of a run)" }
+"auto_moves" = { visibility = "agent", description = "automatic plate moves before the job" }
+"auto_moves[].step_index" = { visibility = "agent", description = "always 0 (one step)" }
+"auto_moves[].plate_id" = { visibility = "agent", description = "moved plate (multi-plate tasks)" }
+"auto_moves[].source" = { visibility = "agent", description = "source port" }
+"auto_moves[].target" = { visibility = "agent", description = "target port" }
+"auto_moves[].started_s" = { visibility = "agent", description = "start" }
+"auto_moves[].finished_s" = { visibility = "agent", description = "end" }
+"auto_moves[].status" = { visibility = "agent", description = "completed or failed" }
+"waited_s" = { visibility = "agent", description = "wait: time that passed" }
+"job" = { visibility = "agent", description = "wait: the job's progress or end; get_results: the job record" }
+"result" = { visibility = "agent", description = "analyze: reanalysis of the stored qPCR acquisition" }
+[[surfaces.instrument_command.mounts]]
+at = "result"
+fragment = "job_result"
+[[surfaces.instrument_command.mounts]]
+at = "events[]"
+fragment = "event"
+[[surfaces.instrument_command.mounts]]
+at = "active_job"
+fragment = "instrument_progress"
+[[surfaces.instrument_command.mounts]]
+at = "job"
+fragment = "instrument_progress"
+[[surfaces.instrument_command.mounts]]
+at = "job"
+fragment = "instrument_job"
+[[surfaces.instrument_command.mounts]]
+at = "public_state"
+fragment = "device_state"
+
+[surfaces.instrument_error]
+side = "agent"
+description = "MCP tool error of describe_instruments and instrument_command (isError true), and the WorkcellBusy refusal of verify_protocol and dispatch_protocol"
+[surfaces.instrument_error.fields]
+"error" = { visibility = "agent", description = "message (Invalid arguments for a ValidationError)" }
+"details" = { visibility = "agent", description = "ValidationError: the invalid argument" }
+"sila_error" = { visibility = "agent", description = "SiLA 2 error" }
+"sila_error.type" = { visibility = "agent", description = "ValidationError, DefinedExecutionError, UndefinedExecutionError or FrameworkError" }
+"sila_error.parameter" = { visibility = "agent", description = "ValidationError: parameter" }
+"sila_error.error_id" = { visibility = "agent", description = "DefinedExecutionError: declared identifier" }
+"sila_error.error_type" = { visibility = "agent", description = "FrameworkError: InvalidCommandExecutionUUID or CommandExecutionNotFinished" }
+"sila_error.fix" = { visibility = "agent", description = "how to fix the command" }
+"sila_error.message" = { visibility = "agent", description = "message" }
+"job" = { visibility = "agent", description = "JobFailed: the job record" }
+[[surfaces.instrument_error.mounts]]
+at = "job"
+fragment = "instrument_job"

@@ -1,0 +1,4110 @@
+{
+  "schema": "labdojo.l5_hall_mother_layout",
+  "version": "0.2",
+  "topology_id": "labdojo_4zone_standard_v1",
+  "status": "draft_layout_proposal_not_physics_coupled",
+  "transport": "planar_maglev_spine",
+  "units": "m",
+  "axes": "Y-up; +X east; +Z south; origin = hall center on the spine center line",
+  "hall": {
+    "length_x": 14.2,
+    "width_z": 15.839,
+    "area_m2": 224.92
+  },
+  "parameters": {
+    "tile": 0.24,
+    "spine_rows": 4,
+    "fence": 0.7,
+    "bench_depth": 1.0,
+    "aisle_half": 0.3,
+    "island_width": 2.6,
+    "walkway": 1.0,
+    "outer_walkway": 1.0,
+    "gap": 0.12,
+    "spur_tiles": [
+      5,
+      2
+    ],
+    "spur_u_range": [
+      -0.22,
+      0.98
+    ],
+    "spur_v_range": [
+      -0.78,
+      -0.3
+    ],
+    "dock_local_uv": [
+      0.86,
+      -0.42
+    ],
+    "row_starts_u": {
+      "L": 1.1,
+      "R": 0.45
+    },
+    "rail_start_u": 0.1,
+    "rail_max": 6.0,
+    "travel_margins": [
+      0.616,
+      0.816
+    ],
+    "min_travel": 1.0,
+    "reach_slack": 0.25,
+    "terminal_length": 2.4,
+    "maglev_speed_demo_m_s": 0.5,
+    "maglev_speed_ref_m_s": 3.0,
+    "stop_s": 1.0,
+    "stops_per_trip": 3,
+    "bench_top_y": 0.175,
+    "carriage_deck_top_y": 0.181
+  },
+  "campaigns": {
+    "A": {
+      "status": "defined",
+      "count": 15,
+      "assets": [
+        "absorbance_reader",
+        "acoustic_dispenser",
+        "agilent_hplc1260",
+        "cell_imager",
+        "liconic_stx44_dc2sa",
+        "liconic_stx44_dfsa",
+        "liquid_handler_8ch",
+        "liquid_handler_96",
+        "plate_incubator",
+        "plate_peeler",
+        "plate_sealer",
+        "plate_shaker",
+        "reagent_dispenser",
+        "thermo_orbitrapexploris",
+        "tube_decapper"
+      ]
+    },
+    "B": {
+      "status": "defined",
+      "count": 23,
+      "assets": [
+        "absorbance_reader",
+        "agilent_5400",
+        "agilent_hplc1260",
+        "bd_facsariaiii",
+        "cedex_hires",
+        "cell_imager",
+        "centrifuge",
+        "ignite",
+        "kingfisher_flex",
+        "liconic_stx44_dfsa",
+        "liquid_handler",
+        "mermade_192e",
+        "microvolume_uv",
+        "plate_incubator",
+        "plate_peeler",
+        "plate_sealer",
+        "plate_shaker",
+        "powder_dosing_station",
+        "protein_sec",
+        "qpcr_cycler",
+        "qubit_flex",
+        "vacuum_concentrator",
+        "wyatt_dynapro_pr3"
+      ]
+    },
+    "C": {
+      "status": "undefined",
+      "count": 0,
+      "assets": []
+    },
+    "D": {
+      "status": "undefined",
+      "count": 0,
+      "assets": []
+    }
+  },
+  "spine": {
+    "x0": -5.82,
+    "x1": 5.7,
+    "cols": 48,
+    "rows": 4,
+    "tile": 0.24,
+    "fence": 0.7,
+    "lanes": {
+      "eastbound": -0.12,
+      "westbound": 0.12
+    },
+    "spine_tiles": 192,
+    "spur_tiles": 60,
+    "total_tiles": 252
+  },
+  "zones": [
+    {
+      "letter": "A",
+      "zone_id": "zone_synthesis_prep",
+      "name_zh": "合成与制剂制备",
+      "side": "N",
+      "islands": [
+        {
+          "id": "A1",
+          "primary": false,
+          "side": "N",
+          "center_x": -4.8,
+          "arm": {
+            "asset": "pf400_ext_z1160",
+            "reach": 0.735,
+            "lift_stroke": 1.16
+          },
+          "rail": {
+            "start": [
+              -4.8,
+              0.0,
+              -0.8
+            ],
+            "end": [
+              -4.8,
+              0.0,
+              -4.8754
+            ],
+            "length": 4.0754,
+            "u_range": [
+              0.1,
+              4.1754
+            ]
+          },
+          "carriage_travel": [
+            0.716,
+            3.3594
+          ],
+          "spur": {
+            "tiles": [
+              5,
+              2
+            ],
+            "u_range": [
+              -0.22,
+              0.98
+            ],
+            "v_range": [
+              -0.78,
+              -0.3
+            ],
+            "x_range": [
+              -5.58,
+              -5.1
+            ],
+            "z_range": [
+              -1.68,
+              -0.48
+            ]
+          },
+          "maglev_dock": {
+            "dock_id": "A1.maglev_dock",
+            "position": [
+              -5.22,
+              0.0,
+              -1.56
+            ],
+            "local_uv": [
+              0.86,
+              -0.42
+            ],
+            "ik_reachable": true,
+            "column_clearance_m": 0.01048
+          },
+          "slots": [
+            {
+              "code": "A1-01",
+              "asset": "cem_libertyblue",
+              "row": "L",
+              "size": [
+                1.149,
+                0.5
+              ],
+              "position": [
+                -5.35,
+                0.0,
+                -2.3745
+              ],
+              "u_range": [
+                1.1,
+                2.249
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A1-02",
+              "asset": "cytiva_oligosynt",
+              "row": "L",
+              "size": [
+                0.702,
+                0.507
+              ],
+              "position": [
+                -5.3537,
+                0.0,
+                -3.4199
+              ],
+              "u_range": [
+                2.369,
+                3.0708
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A1-03",
+              "asset": "antonpaar_monowave400",
+              "row": "L",
+              "size": [
+                0.42,
+                0.559
+              ],
+              "position": [
+                -5.3797,
+                0.0,
+                -4.101
+              ],
+              "u_range": [
+                3.1908,
+                3.6112
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A1-04",
+              "asset": "syrris_asiadiscovery",
+              "row": "R",
+              "size": [
+                1.23,
+                0.309
+              ],
+              "position": [
+                -4.3455,
+                0.0,
+                -1.765
+              ],
+              "u_range": [
+                0.45,
+                1.68
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A1-05",
+              "asset": "binder_kbf",
+              "row": "R",
+              "size": [
+                0.906,
+                0.797
+              ],
+              "position": [
+                -4.1014,
+                0.0,
+                -2.9528
+              ],
+              "u_range": [
+                1.8,
+                2.7055
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A1-06",
+              "asset": "radleys_mya4",
+              "row": "R",
+              "size": [
+                0.6,
+                0.611
+              ],
+              "position": [
+                -4.1945,
+                0.0,
+                -3.8255
+              ],
+              "u_range": [
+                2.8255,
+                3.4255
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A1-07",
+              "asset": "hte_96well_reactor",
+              "row": "R",
+              "size": [
+                0.128,
+                0.085
+              ],
+              "position": [
+                -4.4573,
+                0.0,
+                -4.3094
+              ],
+              "u_range": [
+                3.5455,
+                3.6733
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            }
+          ]
+        },
+        {
+          "id": "A2",
+          "primary": true,
+          "side": "N",
+          "center_x": -1.2,
+          "arm": {
+            "asset": "pf400_ext_z1160",
+            "reach": 0.735,
+            "lift_stroke": 1.16
+          },
+          "rail": {
+            "start": [
+              -1.2,
+              0.0,
+              -0.8
+            ],
+            "end": [
+              -1.2,
+              0.0,
+              -5.2901
+            ],
+            "length": 4.4901,
+            "u_range": [
+              0.1,
+              4.5901
+            ]
+          },
+          "carriage_travel": [
+            0.716,
+            3.7741
+          ],
+          "spur": {
+            "tiles": [
+              5,
+              2
+            ],
+            "u_range": [
+              -0.22,
+              0.98
+            ],
+            "v_range": [
+              -0.78,
+              -0.3
+            ],
+            "x_range": [
+              -1.98,
+              -1.5
+            ],
+            "z_range": [
+              -1.68,
+              -0.48
+            ]
+          },
+          "maglev_dock": {
+            "dock_id": "A2.maglev_dock",
+            "position": [
+              -1.62,
+              0.0,
+              -1.56
+            ],
+            "local_uv": [
+              0.86,
+              -0.42
+            ],
+            "ik_reachable": true,
+            "column_clearance_m": 0.01048
+          },
+          "slots": [
+            {
+              "code": "A2-01",
+              "asset": "ignite",
+              "row": "L",
+              "size": [
+                0.381,
+                0.353
+              ],
+              "position": [
+                -1.6764,
+                0.0,
+                -1.9905
+              ],
+              "u_range": [
+                1.1,
+                1.481
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "A2-02",
+              "asset": "tube_decapper",
+              "row": "L",
+              "size": [
+                0.17,
+                0.24
+              ],
+              "position": [
+                -1.62,
+                0.0,
+                -2.386
+              ],
+              "u_range": [
+                1.601,
+                1.771
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "A"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A2-03",
+              "asset": "powder_dosing_station",
+              "row": "L",
+              "size": [
+                0.263,
+                0.542
+              ],
+              "position": [
+                -1.771,
+                0.0,
+                -2.7225
+              ],
+              "u_range": [
+                1.891,
+                2.154
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A2-04",
+              "asset": "unchained_sunscreen",
+              "row": "L",
+              "size": [
+                0.9,
+                0.4
+              ],
+              "position": [
+                -1.7,
+                0.0,
+                -3.424
+              ],
+              "u_range": [
+                2.274,
+                3.174
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A2-05",
+              "asset": "buchi_lyo",
+              "row": "L",
+              "size": [
+                0.503,
+                0.645
+              ],
+              "position": [
+                -1.8225,
+                0.0,
+                -4.2455
+              ],
+              "u_range": [
+                3.294,
+                3.797
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A2-06",
+              "asset": "liconic_stx44_dfsa",
+              "row": "R",
+              "size": [
+                0.486,
+                0.661
+              ],
+              "position": [
+                -0.5693,
+                0.0,
+                -1.393
+              ],
+              "u_range": [
+                0.45,
+                0.936
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A",
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "A2-07",
+              "asset": "vacuum_concentrator",
+              "row": "R",
+              "size": [
+                0.36,
+                0.457
+              ],
+              "position": [
+                -0.6716,
+                0.0,
+                -1.9363
+              ],
+              "u_range": [
+                1.056,
+                1.4165
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "A2-08",
+              "asset": "mermade_192e",
+              "row": "R",
+              "size": [
+                1.22,
+                0.51
+              ],
+              "position": [
+                -0.645,
+                0.0,
+                -2.8465
+              ],
+              "u_range": [
+                1.5365,
+                2.7565
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "A2-09",
+              "asset": "biotage_extrahera",
+              "row": "R",
+              "size": [
+                0.86,
+                0.57
+              ],
+              "position": [
+                -0.615,
+                0.0,
+                -4.0065
+              ],
+              "u_range": [
+                2.8765,
+                3.7365
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "A2-10",
+              "asset": "biotage_selekt",
+              "row": "R",
+              "size": [
+                0.335,
+                0.393
+              ],
+              "position": [
+                -0.7035,
+                0.0,
+                -4.724
+              ],
+              "u_range": [
+                3.8565,
+                4.1915
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "B",
+      "zone_id": "zone_liquid_handling",
+      "name_zh": "液体处理与微孔板调度",
+      "side": "N",
+      "islands": [
+        {
+          "id": "B1",
+          "primary": true,
+          "side": "N",
+          "center_x": 2.4,
+          "arm": {
+            "asset": "pf400_z750",
+            "reach": 0.579,
+            "lift_stroke": 0.75
+          },
+          "rail": {
+            "start": [
+              2.4,
+              0.0,
+              -0.8
+            ],
+            "end": [
+              2.4,
+              0.0,
+              -6.1549
+            ],
+            "length": 5.3549,
+            "u_range": [
+              0.1,
+              5.4549
+            ]
+          },
+          "carriage_travel": [
+            0.716,
+            4.6389
+          ],
+          "spur": {
+            "tiles": [
+              5,
+              2
+            ],
+            "u_range": [
+              -0.22,
+              0.98
+            ],
+            "v_range": [
+              -0.78,
+              -0.3
+            ],
+            "x_range": [
+              1.62,
+              2.1
+            ],
+            "z_range": [
+              -1.68,
+              -0.48
+            ]
+          },
+          "maglev_dock": {
+            "dock_id": "B1.maglev_dock",
+            "position": [
+              1.98,
+              0.0,
+              -1.56
+            ],
+            "local_uv": [
+              0.86,
+              -0.42
+            ],
+            "ik_reachable": true,
+            "column_clearance_m": 0.01049
+          },
+          "slots": [
+            {
+              "code": "B1-01",
+              "asset": "centrifuge",
+              "row": "L",
+              "size": [
+                0.72,
+                0.828
+              ],
+              "position": [
+                1.686,
+                0.0,
+                -2.16
+              ],
+              "u_range": [
+                1.1,
+                1.82
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "B1-02",
+              "asset": "reagent_dispenser",
+              "row": "L",
+              "size": [
+                0.355,
+                0.33
+              ],
+              "position": [
+                1.935,
+                0.0,
+                -2.8175
+              ],
+              "u_range": [
+                1.94,
+                2.295
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "A"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "B1-03",
+              "asset": "liconic_stx44_dc2sa",
+              "row": "L",
+              "size": [
+                0.486,
+                0.661
+              ],
+              "position": [
+                1.7693,
+                0.0,
+                -3.358
+              ],
+              "u_range": [
+                2.415,
+                2.901
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "A"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "B1-04",
+              "asset": "liquid_handler_8ch",
+              "row": "L",
+              "size": [
+                0.87,
+                0.691
+              ],
+              "position": [
+                1.7546,
+                0.0,
+                -4.156
+              ],
+              "u_range": [
+                3.021,
+                3.891
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "A"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "B1-05",
+              "asset": "incubated_shaker",
+              "row": "L",
+              "size": [
+                0.58,
+                0.75
+              ],
+              "position": [
+                1.725,
+                0.0,
+                -5.001
+              ],
+              "u_range": [
+                4.011,
+                4.591
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "B1-06",
+              "asset": "plate_washer",
+              "row": "L",
+              "size": [
+                0.356,
+                0.57
+              ],
+              "position": [
+                1.815,
+                0.0,
+                -5.5888
+              ],
+              "u_range": [
+                4.711,
+                5.0666
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "B1-07",
+              "asset": "plate_shaker",
+              "row": "R",
+              "size": [
+                0.142,
+                0.099
+              ],
+              "position": [
+                2.7496,
+                0.0,
+                -1.221
+              ],
+              "u_range": [
+                0.45,
+                0.5921
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A",
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "B1-08",
+              "asset": "plate_sealer",
+              "row": "R",
+              "size": [
+                0.231,
+                0.508
+              ],
+              "position": [
+                2.9538,
+                0.0,
+                -1.5277
+              ],
+              "u_range": [
+                0.7121,
+                0.9433
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A",
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "B1-09",
+              "asset": "plate_peeler",
+              "row": "R",
+              "size": [
+                0.374,
+                0.638
+              ],
+              "position": [
+                3.0189,
+                0.0,
+                -1.9503
+              ],
+              "u_range": [
+                1.0633,
+                1.4372
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A",
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "B1-10",
+              "asset": "liquid_handler",
+              "row": "R",
+              "size": [
+                0.87,
+                0.691
+              ],
+              "position": [
+                3.0454,
+                0.0,
+                -2.6922
+              ],
+              "u_range": [
+                1.5572,
+                2.4272
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "B1-11",
+              "asset": "acoustic_dispenser",
+              "row": "R",
+              "size": [
+                0.538,
+                0.746
+              ],
+              "position": [
+                3.073,
+                0.0,
+                -3.5162
+              ],
+              "u_range": [
+                2.5472,
+                3.0852
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "B1-12",
+              "asset": "liquid_handler_96",
+              "row": "R",
+              "size": [
+                0.87,
+                0.691
+              ],
+              "position": [
+                3.0454,
+                0.0,
+                -4.3402
+              ],
+              "u_range": [
+                3.2052,
+                4.0752
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "B1-13",
+              "asset": "nephelostar_plus",
+              "row": "R",
+              "size": [
+                0.44,
+                0.48
+              ],
+              "position": [
+                2.9401,
+                0.0,
+                -5.1152
+              ],
+              "u_range": [
+                4.1952,
+                4.6352
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "C",
+      "zone_id": "zone_analytical_biophysics",
+      "name_zh": "分析表征与生物物理质控",
+      "side": "S",
+      "islands": [
+        {
+          "id": "C1",
+          "primary": false,
+          "side": "S",
+          "center_x": -4.8,
+          "arm": {
+            "asset": "pf400_ext_z1160",
+            "reach": 0.735,
+            "lift_stroke": 1.16
+          },
+          "rail": {
+            "start": [
+              -4.8,
+              0.0,
+              0.8
+            ],
+            "end": [
+              -4.8,
+              0.0,
+              6.7596
+            ],
+            "length": 5.9596,
+            "u_range": [
+              0.1,
+              6.0596
+            ]
+          },
+          "carriage_travel": [
+            0.716,
+            5.2436
+          ],
+          "spur": {
+            "tiles": [
+              5,
+              2
+            ],
+            "u_range": [
+              -0.22,
+              0.98
+            ],
+            "v_range": [
+              -0.78,
+              -0.3
+            ],
+            "x_range": [
+              -5.58,
+              -5.1
+            ],
+            "z_range": [
+              0.48,
+              1.68
+            ]
+          },
+          "maglev_dock": {
+            "dock_id": "C1.maglev_dock",
+            "position": [
+              -5.22,
+              0.0,
+              1.56
+            ],
+            "local_uv": [
+              0.86,
+              -0.42
+            ],
+            "ik_reachable": true,
+            "column_clearance_m": 0.01048
+          },
+          "slots": [
+            {
+              "code": "C1-01",
+              "asset": "malvern_peaqdsc_automated",
+              "row": "L",
+              "size": [
+                1.01,
+                0.68
+              ],
+              "position": [
+                -5.44,
+                0.0,
+                2.305
+              ],
+              "u_range": [
+                1.1,
+                2.11
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-02",
+              "asset": "protein_bli",
+              "row": "L",
+              "size": [
+                0.8,
+                0.8
+              ],
+              "position": [
+                -5.5,
+                0.0,
+                3.33
+              ],
+              "u_range": [
+                2.23,
+                3.03
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-03",
+              "asset": "sciex_pa800",
+              "row": "L",
+              "size": [
+                0.635,
+                0.723
+              ],
+              "position": [
+                -5.4616,
+                0.0,
+                4.1676
+              ],
+              "u_range": [
+                3.15,
+                3.7853
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-04",
+              "asset": "cytiva_biacoret200",
+              "row": "L",
+              "size": [
+                0.6,
+                0.615
+              ],
+              "position": [
+                -5.4075,
+                0.0,
+                4.9053
+              ],
+              "u_range": [
+                3.9053,
+                4.5053
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-05",
+              "asset": "ta_dsc2500",
+              "row": "L",
+              "size": [
+                0.53,
+                0.51
+              ],
+              "position": [
+                -5.355,
+                0.0,
+                5.5903
+              ],
+              "u_range": [
+                4.6253,
+                5.1553
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-06",
+              "asset": "agilent_1290infinity",
+              "row": "L",
+              "size": [
+                0.436,
+                0.481
+              ],
+              "position": [
+                -5.3405,
+                0.0,
+                6.1935
+              ],
+              "u_range": [
+                5.2753,
+                5.7118
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-07",
+              "asset": "shimadzu_icpms2030",
+              "row": "R",
+              "size": [
+                1.013,
+                0.646
+              ],
+              "position": [
+                -4.1771,
+                0.0,
+                1.6566
+              ],
+              "u_range": [
+                0.45,
+                1.4633
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-08",
+              "asset": "elementar_varioel",
+              "row": "R",
+              "size": [
+                0.815,
+                0.562
+              ],
+              "position": [
+                -4.219,
+                0.0,
+                2.6908
+              ],
+              "u_range": [
+                1.5833,
+                2.3983
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-09",
+              "asset": "agilent_1260sfc",
+              "row": "R",
+              "size": [
+                0.694,
+                0.494
+              ],
+              "position": [
+                -4.253,
+                0.0,
+                3.5655
+              ],
+              "u_range": [
+                2.5183,
+                3.2128
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-10",
+              "asset": "rigaku_xrd",
+              "row": "R",
+              "size": [
+                0.62,
+                0.456
+              ],
+              "position": [
+                -4.272,
+                0.0,
+                4.3428
+              ],
+              "u_range": [
+                3.3328,
+                3.9528
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-11",
+              "asset": "ta_tga5500",
+              "row": "R",
+              "size": [
+                0.56,
+                0.56
+              ],
+              "position": [
+                -4.22,
+                0.0,
+                5.0528
+              ],
+              "u_range": [
+                4.0728,
+                4.6328
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-12",
+              "asset": "agilent_hs8697",
+              "row": "R",
+              "size": [
+                0.461,
+                0.64
+              ],
+              "position": [
+                -4.18,
+                0.0,
+                5.6832
+              ],
+              "u_range": [
+                4.7528,
+                5.2137
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C1-13",
+              "asset": "thermo_dionexintegrion",
+              "row": "R",
+              "size": [
+                0.3,
+                0.577
+              ],
+              "position": [
+                -4.2115,
+                0.0,
+                6.1837
+              ],
+              "u_range": [
+                5.3337,
+                5.6337
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "primary": true,
+          "side": "S",
+          "center_x": -1.2,
+          "arm": {
+            "asset": "pf400_ext_z1160",
+            "reach": 0.735,
+            "lift_stroke": 1.16
+          },
+          "rail": {
+            "start": [
+              -1.2,
+              0.0,
+              0.8
+            ],
+            "end": [
+              -1.2,
+              0.0,
+              6.7696
+            ],
+            "length": 5.9696,
+            "u_range": [
+              0.1,
+              6.0696
+            ]
+          },
+          "carriage_travel": [
+            0.716,
+            5.2536
+          ],
+          "spur": {
+            "tiles": [
+              5,
+              2
+            ],
+            "u_range": [
+              -0.22,
+              0.98
+            ],
+            "v_range": [
+              -0.78,
+              -0.3
+            ],
+            "x_range": [
+              -1.98,
+              -1.5
+            ],
+            "z_range": [
+              0.48,
+              1.68
+            ]
+          },
+          "maglev_dock": {
+            "dock_id": "C2.maglev_dock",
+            "position": [
+              -1.62,
+              0.0,
+              1.56
+            ],
+            "local_uv": [
+              0.86,
+              -0.42
+            ],
+            "ik_reachable": true,
+            "column_clearance_m": 0.01048
+          },
+          "slots": [
+            {
+              "code": "C2-01",
+              "asset": "protein_sec",
+              "row": "L",
+              "size": [
+                0.945,
+                0.585
+              ],
+              "position": [
+                -1.7925,
+                0.0,
+                2.2725
+              ],
+              "u_range": [
+                1.1,
+                2.045
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-02",
+              "asset": "malvern_peaqitc_automated",
+              "row": "L",
+              "size": [
+                0.61,
+                0.58
+              ],
+              "position": [
+                -1.79,
+                0.0,
+                3.17
+              ],
+              "u_range": [
+                2.165,
+                2.775
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-03",
+              "asset": "unchained_uncle",
+              "row": "L",
+              "size": [
+                0.54,
+                0.5
+              ],
+              "position": [
+                -1.7501,
+                0.0,
+                3.865
+              ],
+              "u_range": [
+                2.895,
+                3.435
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-04",
+              "asset": "metrohm_899",
+              "row": "L",
+              "size": [
+                0.444,
+                0.44
+              ],
+              "position": [
+                -1.72,
+                0.0,
+                4.4768
+              ],
+              "u_range": [
+                3.555,
+                3.9985
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-05",
+              "asset": "proteinsimple_maurice",
+              "row": "L",
+              "size": [
+                0.42,
+                0.61
+              ],
+              "position": [
+                -1.805,
+                0.0,
+                5.0285
+              ],
+              "u_range": [
+                4.1185,
+                4.5385
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-06",
+              "asset": "shimadzu_tocl",
+              "row": "L",
+              "size": [
+                0.353,
+                0.675
+              ],
+              "position": [
+                -1.8374,
+                0.0,
+                5.5352
+              ],
+              "u_range": [
+                4.6585,
+                5.0119
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-07",
+              "asset": "mt_mp70",
+              "row": "L",
+              "size": [
+                0.181,
+                0.352
+              ],
+              "position": [
+                -1.6759,
+                0.0,
+                5.9223
+              ],
+              "u_range": [
+                5.1319,
+                5.3126
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-08",
+              "asset": "metrohm_omnis",
+              "row": "L",
+              "size": [
+                0.142,
+                0.4
+              ],
+              "position": [
+                -1.6998,
+                0.0,
+                6.2036
+              ],
+              "u_range": [
+                5.4326,
+                5.5746
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-09",
+              "asset": "agilent_hplc1260",
+              "row": "R",
+              "size": [
+                0.396,
+                0.468
+              ],
+              "position": [
+                -0.666,
+                0.0,
+                1.348
+              ],
+              "u_range": [
+                0.45,
+                0.846
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A",
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "C2-10",
+              "asset": "wyatt_dynapro_pr3",
+              "row": "R",
+              "size": [
+                0.36,
+                0.6
+              ],
+              "position": [
+                -0.6,
+                0.0,
+                1.846
+              ],
+              "u_range": [
+                0.966,
+                1.326
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "C2-11",
+              "asset": "thermo_orbitrapexploris",
+              "row": "R",
+              "size": [
+                1.075,
+                0.939
+              ],
+              "position": [
+                -0.4304,
+                0.0,
+                2.6835
+              ],
+              "u_range": [
+                1.446,
+                2.521
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-12",
+              "asset": "agilent_gc8890b",
+              "row": "R",
+              "size": [
+                0.58,
+                0.55
+              ],
+              "position": [
+                -0.625,
+                0.0,
+                3.6312
+              ],
+              "u_range": [
+                2.641,
+                3.2213
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-13",
+              "asset": "sms_dvs",
+              "row": "R",
+              "size": [
+                0.52,
+                0.61
+              ],
+              "position": [
+                -0.595,
+                0.0,
+                4.3013
+              ],
+              "u_range": [
+                3.3413,
+                3.8613
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-14",
+              "asset": "unchained_aunty",
+              "row": "R",
+              "size": [
+                0.43,
+                0.59
+              ],
+              "position": [
+                -0.605,
+                0.0,
+                4.8963
+              ],
+              "u_range": [
+                3.9813,
+                4.4113
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-15",
+              "asset": "unchained_stunner",
+              "row": "R",
+              "size": [
+                0.37,
+                0.54
+              ],
+              "position": [
+                -0.63,
+                0.0,
+                5.4163
+              ],
+              "u_range": [
+                4.5313,
+                4.9013
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "C2-16",
+              "asset": "protein_nanodsf",
+              "row": "R",
+              "size": [
+                0.35,
+                0.55
+              ],
+              "position": [
+                -0.625,
+                0.0,
+                5.8963
+              ],
+              "u_range": [
+                5.0213,
+                5.3713
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "D",
+      "zone_id": "zone_nucleic_cell_assay",
+      "name_zh": "核酸细胞培养与功能验证",
+      "side": "S",
+      "islands": [
+        {
+          "id": "D1",
+          "primary": true,
+          "side": "S",
+          "center_x": 2.4,
+          "arm": {
+            "asset": "pf400_z750",
+            "reach": 0.579,
+            "lift_stroke": 0.75
+          },
+          "rail": {
+            "start": [
+              2.4,
+              0.0,
+              0.8
+            ],
+            "end": [
+              2.4,
+              0.0,
+              6.4968
+            ],
+            "length": 5.6968,
+            "u_range": [
+              0.1,
+              5.7968
+            ]
+          },
+          "carriage_travel": [
+            0.716,
+            4.9808
+          ],
+          "spur": {
+            "tiles": [
+              5,
+              2
+            ],
+            "u_range": [
+              -0.22,
+              0.98
+            ],
+            "v_range": [
+              -0.78,
+              -0.3
+            ],
+            "x_range": [
+              1.62,
+              2.1
+            ],
+            "z_range": [
+              0.48,
+              1.68
+            ]
+          },
+          "maglev_dock": {
+            "dock_id": "D1.maglev_dock",
+            "position": [
+              1.98,
+              0.0,
+              1.56
+            ],
+            "local_uv": [
+              0.86,
+              -0.42
+            ],
+            "ik_reachable": true,
+            "column_clearance_m": 0.01049
+          },
+          "slots": [
+            {
+              "code": "D1-01",
+              "asset": "absorbance_reader",
+              "row": "L",
+              "size": [
+                0.451,
+                0.517
+              ],
+              "position": [
+                1.8416,
+                0.0,
+                2.0256
+              ],
+              "u_range": [
+                1.1,
+                1.5512
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "A",
+                "B"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-02",
+              "asset": "qpcr_cycler",
+              "row": "L",
+              "size": [
+                0.33,
+                0.561
+              ],
+              "position": [
+                1.8196,
+                0.0,
+                2.5362
+              ],
+              "u_range": [
+                1.6712,
+                2.0012
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "D1-03",
+              "asset": "qubit_flex",
+              "row": "L",
+              "size": [
+                0.186,
+                0.282
+              ],
+              "position": [
+                1.959,
+                0.0,
+                2.9142
+              ],
+              "u_range": [
+                2.1212,
+                2.3072
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-04",
+              "asset": "microvolume_uv",
+              "row": "L",
+              "size": [
+                0.2,
+                0.254
+              ],
+              "position": [
+                1.973,
+                0.0,
+                3.2272
+              ],
+              "u_range": [
+                2.4272,
+                2.6272
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-05",
+              "asset": "cedex_hires",
+              "row": "L",
+              "size": [
+                0.405,
+                0.505
+              ],
+              "position": [
+                1.8475,
+                0.0,
+                3.6497
+              ],
+              "u_range": [
+                2.7472,
+                3.1522
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-06",
+              "asset": "rgb_imager",
+              "row": "L",
+              "size": [
+                0.551,
+                0.425
+              ],
+              "position": [
+                1.8875,
+                0.0,
+                4.2477
+              ],
+              "u_range": [
+                3.2722,
+                3.8232
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-07",
+              "asset": "seqstudio",
+              "row": "L",
+              "size": [
+                0.495,
+                0.648
+              ],
+              "position": [
+                1.776,
+                0.0,
+                4.8907
+              ],
+              "u_range": [
+                3.9432,
+                4.4382
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-08",
+              "asset": "unchained_lunatic",
+              "row": "L",
+              "size": [
+                0.37,
+                0.46
+              ],
+              "position": [
+                1.87,
+                0.0,
+                5.4432
+              ],
+              "u_range": [
+                4.5582,
+                4.9282
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-09",
+              "asset": "gridion_mk1",
+              "row": "L",
+              "size": [
+                0.365,
+                0.37
+              ],
+              "position": [
+                1.915,
+                0.0,
+                5.9307
+              ],
+              "u_range": [
+                5.0482,
+                5.4132
+              ],
+              "yaw": 1.570796,
+              "faces": "+X",
+              "campaign_usage": [],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-10",
+              "asset": "plate_incubator",
+              "row": "R",
+              "size": [
+                0.72,
+                0.715
+              ],
+              "position": [
+                3.0576,
+                0.0,
+                1.51
+              ],
+              "u_range": [
+                0.45,
+                1.17
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A",
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "D1-11",
+              "asset": "cell_imager",
+              "row": "R",
+              "size": [
+                0.455,
+                0.465
+              ],
+              "position": [
+                2.9325,
+                0.0,
+                2.2175
+              ],
+              "u_range": [
+                1.29,
+                1.745
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "A",
+                "B"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-12",
+              "asset": "kingfisher_flex",
+              "row": "R",
+              "size": [
+                0.68,
+                0.6
+              ],
+              "position": [
+                3.0,
+                0.0,
+                2.905
+              ],
+              "u_range": [
+                1.865,
+                2.545
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": true
+            },
+            {
+              "code": "D1-13",
+              "asset": "agilent_5400",
+              "row": "R",
+              "size": [
+                0.36,
+                0.51
+              ],
+              "position": [
+                2.955,
+                0.0,
+                3.545
+              ],
+              "u_range": [
+                2.665,
+                3.025
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": false
+            },
+            {
+              "code": "D1-14",
+              "asset": "bd_facsariaiii",
+              "row": "R",
+              "size": [
+                2.135,
+                0.971
+              ],
+              "position": [
+                3.1854,
+                0.0,
+                4.9125
+              ],
+              "u_range": [
+                3.145,
+                5.28
+              ],
+              "yaw": -1.570796,
+              "faces": "-X",
+              "campaign_usage": [
+                "B"
+              ],
+              "campaign_b_replay": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "trips": [
+    {
+      "pair": "A2<->B1",
+      "src_island": "A2",
+      "dst_island": "B1",
+      "src_dock": "A2.maglev_dock",
+      "dst_dock": "B1.maglev_dock",
+      "zones": "A<->B",
+      "count": 3,
+      "handoff_ids": [
+        "ho-001",
+        "ho-003",
+        "ho-004"
+      ],
+      "path_m": 6.48,
+      "script_s": [
+        16.0
+      ],
+      "derived_s": 16.0,
+      "derived_ref_s": 5.2
+    },
+    {
+      "pair": "A2<->C2",
+      "src_island": "A2",
+      "dst_island": "C2",
+      "src_dock": "A2.maglev_dock",
+      "dst_dock": "C2.maglev_dock",
+      "zones": "A<->C",
+      "count": 2,
+      "handoff_ids": [
+        "ho-005",
+        "ho-006"
+      ],
+      "path_m": 3.12,
+      "script_s": [
+        9.2
+      ],
+      "derived_s": 9.2,
+      "derived_ref_s": 4.0
+    },
+    {
+      "pair": "B1<->C2",
+      "src_island": "B1",
+      "dst_island": "C2",
+      "src_dock": "B1.maglev_dock",
+      "dst_dock": "C2.maglev_dock",
+      "zones": "B<->C",
+      "count": 2,
+      "handoff_ids": [
+        "ho-002",
+        "ho-007"
+      ],
+      "path_m": 6.72,
+      "script_s": [
+        16.4
+      ],
+      "derived_s": 16.4,
+      "derived_ref_s": 5.2
+    },
+    {
+      "pair": "B1<->D1",
+      "src_island": "B1",
+      "dst_island": "D1",
+      "src_dock": "B1.maglev_dock",
+      "dst_dock": "D1.maglev_dock",
+      "zones": "B<->D",
+      "count": 3,
+      "handoff_ids": [
+        "ho-008",
+        "ho-009",
+        "ho-010"
+      ],
+      "path_m": 3.12,
+      "script_s": [
+        9.2
+      ],
+      "derived_s": 9.2,
+      "derived_ref_s": 4.0
+    }
+  ],
+  "port_reachability": {
+    "datum": {
+      "bench_top_y_m": 0.175,
+      "carriage_deck_top_y_m": 0.181,
+      "floor_standing_assets": [
+        "liconic_stx44_dc2sa",
+        "liconic_stx44_dfsa"
+      ],
+      "column_clearance_min_m": 0.01
+    },
+    "summary": {
+      "total_process_assets": 73,
+      "audited_assets": 32,
+      "glb_measured_assets": 23,
+      "layout_nominal_assets": 9,
+      "reachable_assets": 27,
+      "constrained_or_infeasible_assets": 5,
+      "missing_port_pose_assets": 41,
+      "docks_checked": 6,
+      "docks_reachable": 6
+    },
+    "docks": {
+      "A1": {
+        "dock_id": "A1.maglev_dock",
+        "arm": "pf400_ext_z1160",
+        "reachable": true,
+        "island_uv_m": [
+          0.86,
+          -0.42
+        ],
+        "world_y_m": 0.225,
+        "min_horizontal_dist_m": 0.42,
+        "arm_reach_m": 0.735,
+        "ik_solvable": true,
+        "lift_m": 0.0337,
+        "lift_range_m": [
+          0.0,
+          1.16
+        ],
+        "lift_ok": true,
+        "column_clearance_m": 0.01048,
+        "column_clearance_ok": true,
+        "best_pose": {
+          "carriage_u_m": 0.716,
+          "reach_m": 0.444,
+          "wrist_m": 0.3113,
+          "j2_deg": -6.25,
+          "j3_deg": -116.47,
+          "j4_deg": 32.72,
+          "column_clearance_m": 0.01048
+        }
+      },
+      "A2": {
+        "dock_id": "A2.maglev_dock",
+        "arm": "pf400_ext_z1160",
+        "reachable": true,
+        "island_uv_m": [
+          0.86,
+          -0.42
+        ],
+        "world_y_m": 0.225,
+        "min_horizontal_dist_m": 0.42,
+        "arm_reach_m": 0.735,
+        "ik_solvable": true,
+        "lift_m": 0.0337,
+        "lift_range_m": [
+          0.0,
+          1.16
+        ],
+        "lift_ok": true,
+        "column_clearance_m": 0.01048,
+        "column_clearance_ok": true,
+        "best_pose": {
+          "carriage_u_m": 0.716,
+          "reach_m": 0.444,
+          "wrist_m": 0.3113,
+          "j2_deg": -6.25,
+          "j3_deg": -116.47,
+          "j4_deg": 32.72,
+          "column_clearance_m": 0.01048
+        }
+      },
+      "B1": {
+        "dock_id": "B1.maglev_dock",
+        "arm": "pf400_z750",
+        "reachable": true,
+        "island_uv_m": [
+          0.86,
+          -0.42
+        ],
+        "world_y_m": 0.225,
+        "min_horizontal_dist_m": 0.42,
+        "arm_reach_m": 0.579,
+        "ik_solvable": true,
+        "lift_m": 0.0337,
+        "lift_range_m": [
+          0.0,
+          0.75
+        ],
+        "lift_ok": true,
+        "column_clearance_m": 0.01049,
+        "column_clearance_ok": true,
+        "best_pose": {
+          "carriage_u_m": 0.716,
+          "reach_m": 0.444,
+          "wrist_m": 0.3113,
+          "j2_deg": -20.04,
+          "j3_deg": -88.67,
+          "j4_deg": 18.71,
+          "column_clearance_m": 0.01049
+        }
+      },
+      "C1": {
+        "dock_id": "C1.maglev_dock",
+        "arm": "pf400_ext_z1160",
+        "reachable": true,
+        "island_uv_m": [
+          0.86,
+          -0.42
+        ],
+        "world_y_m": 0.225,
+        "min_horizontal_dist_m": 0.42,
+        "arm_reach_m": 0.735,
+        "ik_solvable": true,
+        "lift_m": 0.0337,
+        "lift_range_m": [
+          0.0,
+          1.16
+        ],
+        "lift_ok": true,
+        "column_clearance_m": 0.01048,
+        "column_clearance_ok": true,
+        "best_pose": {
+          "carriage_u_m": 0.716,
+          "reach_m": 0.444,
+          "wrist_m": 0.3113,
+          "j2_deg": -6.25,
+          "j3_deg": -116.47,
+          "j4_deg": 32.72,
+          "column_clearance_m": 0.01048
+        }
+      },
+      "C2": {
+        "dock_id": "C2.maglev_dock",
+        "arm": "pf400_ext_z1160",
+        "reachable": true,
+        "island_uv_m": [
+          0.86,
+          -0.42
+        ],
+        "world_y_m": 0.225,
+        "min_horizontal_dist_m": 0.42,
+        "arm_reach_m": 0.735,
+        "ik_solvable": true,
+        "lift_m": 0.0337,
+        "lift_range_m": [
+          0.0,
+          1.16
+        ],
+        "lift_ok": true,
+        "column_clearance_m": 0.01048,
+        "column_clearance_ok": true,
+        "best_pose": {
+          "carriage_u_m": 0.716,
+          "reach_m": 0.444,
+          "wrist_m": 0.3113,
+          "j2_deg": -6.25,
+          "j3_deg": -116.47,
+          "j4_deg": 32.72,
+          "column_clearance_m": 0.01048
+        }
+      },
+      "D1": {
+        "dock_id": "D1.maglev_dock",
+        "arm": "pf400_z750",
+        "reachable": true,
+        "island_uv_m": [
+          0.86,
+          -0.42
+        ],
+        "world_y_m": 0.225,
+        "min_horizontal_dist_m": 0.42,
+        "arm_reach_m": 0.579,
+        "ik_solvable": true,
+        "lift_m": 0.0337,
+        "lift_range_m": [
+          0.0,
+          0.75
+        ],
+        "lift_ok": true,
+        "column_clearance_m": 0.01049,
+        "column_clearance_ok": true,
+        "best_pose": {
+          "carriage_u_m": 0.716,
+          "reach_m": 0.444,
+          "wrist_m": 0.3113,
+          "j2_deg": -20.04,
+          "j3_deg": -88.67,
+          "j4_deg": 18.71,
+          "column_clearance_m": 0.01049
+        }
+      }
+    },
+    "instruments": [
+      {
+        "asset": "absorbance_reader",
+        "island": "D1",
+        "slot_code": "D1-01",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/maglev_stations.py STATIONS['clariostar']",
+        "entry_status": "vertical",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              -0.105,
+              0.066,
+              0.36726
+            ],
+            "island_uv_m": [
+              1.4306,
+              -0.1911
+            ],
+            "world_y_m": 0.241,
+            "min_horizontal_dist_m": 0.1911,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0497,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01049,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.3557,
+              "reach_m": 0.2053,
+              "wrist_m": 0.0613,
+              "j2_deg": -0.49,
+              "j3_deg": -164.29,
+              "j4_deg": 96.18,
+              "column_clearance_m": 0.01049
+            }
+          }
+        ]
+      },
+      {
+        "asset": "agilent_5400",
+        "island": "D1",
+        "slot_code": "D1-13",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/dna_rail_automation_specs.py INSTRUMENT_AUDIT['agilent_5400']",
+        "entry_status": "admitted",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              -0.056,
+              0.18,
+              0.338
+            ],
+            "island_uv_m": [
+              2.789,
+              0.217
+            ],
+            "world_y_m": 0.355,
+            "min_horizontal_dist_m": 0.217,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.1637,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 2.7062,
+              "reach_m": 0.2322,
+              "wrist_m": 0.0882,
+              "j2_deg": 0.25,
+              "j3_deg": 156.92,
+              "j4_deg": -88.05,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "cell_imager",
+        "island": "D1",
+        "slot_code": "D1-11",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/maglev_stations.py STATIONS['lionheart']",
+        "entry_status": "vertical",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.019,
+              0.206,
+              0.1
+            ],
+            "island_uv_m": [
+              1.5365,
+              0.4325
+            ],
+            "world_y_m": 0.381,
+            "min_horizontal_dist_m": 0.4325,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.1897,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.3202,
+              "reach_m": 0.4836,
+              "wrist_m": 0.3606,
+              "j2_deg": 20.44,
+              "j3_deg": 68.06,
+              "j4_deg": 1.5,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "centrifuge",
+        "island": "B1",
+        "slot_code": "B1-01",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/maglev_stations.py STATIONS['centrifuge']",
+        "entry_status": "vertical",
+        "reachable": false,
+        "reasons": [
+          "horizontal_reach_exceeded"
+        ],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              -0.135,
+              0.286,
+              -0.045
+            ],
+            "island_uv_m": [
+              1.325,
+              -0.759
+            ],
+            "world_y_m": 0.461,
+            "min_horizontal_dist_m": 0.759,
+            "arm_reach_m": 0.579,
+            "ik_solvable": false,
+            "lift_m": 0.2697,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": null,
+            "column_clearance_ok": false,
+            "best_pose": null
+          }
+        ]
+      },
+      {
+        "asset": "hte_96well_reactor",
+        "island": "A1",
+        "slot_code": "A1-07",
+        "row": "R",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/panel/models/hte_96well_reactor.glb (plate_mount + door_node lift +0.048 m)",
+        "entry_status": "admitted_with_lid_open",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "reactor_block",
+            "local_xyz_m": [
+              0.0,
+              0.0445,
+              0.0
+            ],
+            "island_uv_m": [
+              3.6094,
+              0.3427
+            ],
+            "world_y_m": 0.2195,
+            "min_horizontal_dist_m": 0.4242,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.0282,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 3.073,
+              "reach_m": 0.6365,
+              "wrist_m": 0.4925,
+              "j2_deg": -0.15,
+              "j3_deg": 67.13,
+              "j4_deg": -34.4,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "incubated_shaker",
+        "island": "B1",
+        "slot_code": "B1-05",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/maglev_stations.py STATIONS['ks4000']",
+        "entry_status": "vertical",
+        "reachable": false,
+        "reasons": [
+          "horizontal_reach_exceeded"
+        ],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.0,
+              0.2105,
+              0.0
+            ],
+            "island_uv_m": [
+              4.301,
+              -0.675
+            ],
+            "world_y_m": 0.3855,
+            "min_horizontal_dist_m": 0.675,
+            "arm_reach_m": 0.579,
+            "ik_solvable": false,
+            "lift_m": 0.1942,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": null,
+            "column_clearance_ok": false,
+            "best_pose": null
+          }
+        ]
+      },
+      {
+        "asset": "kingfisher_flex",
+        "island": "D1",
+        "slot_code": "D1-12",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/dna_rail_automation_specs.py INSTRUMENT_AUDIT['kingfisher_flex']",
+        "entry_status": "admitted",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.055,
+              0.108,
+              0.23
+            ],
+            "island_uv_m": [
+              2.26,
+              0.37
+            ],
+            "world_y_m": 0.283,
+            "min_horizontal_dist_m": 0.37,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0917,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01049,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 2.031,
+              "reach_m": 0.4351,
+              "wrist_m": 0.3218,
+              "j2_deg": 4.09,
+              "j3_deg": 84.66,
+              "j4_deg": 1.25,
+              "column_clearance_m": 0.01049
+            }
+          }
+        ]
+      },
+      {
+        "asset": "liconic_stx44_dc2sa",
+        "island": "B1",
+        "slot_code": "B1-03",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/dna_rail_automation_specs.py INSTRUMENT_AUDIT['liconic_stx44_dc2sa']",
+        "entry_status": "admitted",
+        "reachable": false,
+        "reasons": [
+          "horizontal_reach_exceeded",
+          "z_stroke_exceeded"
+        ],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.0,
+              1.02,
+              -0.338
+            ],
+            "island_uv_m": [
+              2.658,
+              -0.9687
+            ],
+            "world_y_m": 1.02,
+            "min_horizontal_dist_m": 0.9687,
+            "arm_reach_m": 0.579,
+            "ik_solvable": false,
+            "lift_m": 0.8287,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": false,
+            "column_clearance_m": null,
+            "column_clearance_ok": false,
+            "best_pose": null
+          }
+        ]
+      },
+      {
+        "asset": "liconic_stx44_dfsa",
+        "island": "A2",
+        "slot_code": "A2-06",
+        "row": "R",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/panel/models/liconic_stx44_dfsa.glb (liconic_stx44_dfsa__sample_plate, rear -Z opening)",
+        "entry_status": "admitted_if_rear_faces_rail",
+        "reachable": false,
+        "reasons": [
+          "horizontal_reach_exceeded"
+        ],
+        "ports": [
+          {
+            "port": "transfer_station",
+            "local_xyz_m": [
+              0.0,
+              1.02,
+              -0.338
+            ],
+            "island_uv_m": [
+              0.693,
+              0.9687
+            ],
+            "world_y_m": 1.02,
+            "min_horizontal_dist_m": 0.9689,
+            "arm_reach_m": 0.735,
+            "ik_solvable": false,
+            "lift_m": 0.8287,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": null,
+            "column_clearance_ok": false,
+            "best_pose": null
+          }
+        ]
+      },
+      {
+        "asset": "liquid_handler",
+        "island": "B1",
+        "slot_code": "B1-10",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/maglev_stations.py STATIONS['flex']",
+        "entry_status": "vertical",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.13,
+              0.17,
+              0.21
+            ],
+            "island_uv_m": [
+              1.8622,
+              0.4354
+            ],
+            "world_y_m": 0.345,
+            "min_horizontal_dist_m": 0.4354,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.1537,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.664,
+              "reach_m": 0.4784,
+              "wrist_m": 0.3524,
+              "j2_deg": 21.31,
+              "j3_deg": 71.82,
+              "j4_deg": -3.12,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "liquid_handler_8ch",
+        "island": "B1",
+        "slot_code": "B1-04",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/cli/layouts/multichannel_multi_plate_8ch.toml (flex.destination)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "destination",
+            "local_xyz_m": [
+              0.13,
+              0.17,
+              0.21
+            ],
+            "island_uv_m": [
+              3.586,
+              -0.4354
+            ],
+            "world_y_m": 0.345,
+            "min_horizontal_dist_m": 0.4354,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.1537,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01047,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 3.364,
+              "reach_m": 0.4888,
+              "wrist_m": 0.3664,
+              "j2_deg": -21.32,
+              "j3_deg": -65.28,
+              "j4_deg": -3.4,
+              "column_clearance_m": 0.01047
+            }
+          }
+        ]
+      },
+      {
+        "asset": "liquid_handler_96",
+        "island": "B1",
+        "slot_code": "B1-12",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/cli/layouts/multichannel_multi_plate_96.toml (flex.destination)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "destination",
+            "local_xyz_m": [
+              0.13,
+              0.17,
+              0.21
+            ],
+            "island_uv_m": [
+              3.5102,
+              0.4354
+            ],
+            "world_y_m": 0.345,
+            "min_horizontal_dist_m": 0.4354,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.1537,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 3.2986,
+              "reach_m": 0.4842,
+              "wrist_m": 0.3602,
+              "j2_deg": 21.22,
+              "j3_deg": 68.26,
+              "j4_deg": 0.52,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "malvern_peaqdsc_automated",
+        "island": "C1",
+        "slot_code": "C1-01",
+        "row": "L",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/panel/models/malvern_peaqdsc_automated.glb (plate_mount + door_node -1.30 rad + tray_node +0.160 m)",
+        "entry_status": "admitted_with_tray_extended",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "plate_1",
+            "local_xyz_m": [
+              -0.231,
+              0.134,
+              0.362
+            ],
+            "island_uv_m": [
+              1.836,
+              -0.278
+            ],
+            "world_y_m": 0.309,
+            "min_horizontal_dist_m": 0.278,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.1177,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.4706,
+              "reach_m": 0.4591,
+              "wrist_m": 0.3554,
+              "j2_deg": -0.09,
+              "j3_deg": -106.11,
+              "j4_deg": 106.19,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "mermade_192e",
+        "island": "A2",
+        "slot_code": "A2-08",
+        "row": "R",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/dna_rail_automation_specs.py INSTRUMENT_AUDIT['mermade_192e']",
+        "entry_status": "infeasible",
+        "reachable": false,
+        "reasons": [
+          "overhead_vertical_entry_infeasible"
+        ],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              -0.24,
+              0.146,
+              0.135
+            ],
+            "island_uv_m": [
+              2.3865,
+              0.42
+            ],
+            "world_y_m": 0.321,
+            "min_horizontal_dist_m": 0.42,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.1297,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 2.1686,
+              "reach_m": 0.4732,
+              "wrist_m": 0.3516,
+              "j2_deg": -0.09,
+              "j3_deg": 107.01,
+              "j4_deg": -16.92,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "microvolume_uv",
+        "island": "D1",
+        "slot_code": "D1-04",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/examples/qpcr_workcell.toml (uv.nest)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "nest",
+            "local_xyz_m": [
+              0.0,
+              0.04,
+              0.0
+            ],
+            "island_uv_m": [
+              2.5272,
+              -0.427
+            ],
+            "world_y_m": 0.215,
+            "min_horizontal_dist_m": 0.427,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0237,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 2.3153,
+              "reach_m": 0.4767,
+              "wrist_m": 0.3536,
+              "j2_deg": -18.94,
+              "j3_deg": -71.31,
+              "j4_deg": 0.25,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "plate_incubator",
+        "island": "D1",
+        "slot_code": "D1-10",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "docs/design/workcell_rail_carriage_spec.md section 3.1 (eppendorf_cellxpertc170i_inspection.glb)",
+        "entry_status": "admitted_with_door_open",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "shelf_2",
+            "local_xyz_m": [
+              0.0,
+              0.4103,
+              0.12
+            ],
+            "island_uv_m": [
+              0.81,
+              0.5376
+            ],
+            "world_y_m": 0.5853,
+            "min_horizontal_dist_m": 0.5376,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.394,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 0.716,
+              "reach_m": 0.5458,
+              "wrist_m": 0.4047,
+              "j2_deg": 55.83,
+              "j3_deg": 43.04,
+              "j4_deg": -8.87,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "plate_peeler",
+        "island": "B1",
+        "slot_code": "B1-09",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/maglev_stations.py STATIONS['xpeel']",
+        "entry_status": "vertical",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              -0.09,
+              0.093,
+              0.235
+            ],
+            "island_uv_m": [
+              1.3403,
+              0.3839
+            ],
+            "world_y_m": 0.268,
+            "min_horizontal_dist_m": 0.3839,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0767,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01049,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.1083,
+              "reach_m": 0.4485,
+              "wrist_m": 0.3337,
+              "j2_deg": 7.69,
+              "j3_deg": 79.86,
+              "j4_deg": 2.46,
+              "column_clearance_m": 0.01049
+            }
+          }
+        ]
+      },
+      {
+        "asset": "plate_sealer",
+        "island": "B1",
+        "slot_code": "B1-08",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/maglev_stations.py STATIONS['a4s']",
+        "entry_status": "vertical",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.0,
+              0.028,
+              0.30188
+            ],
+            "island_uv_m": [
+              0.8277,
+              0.2519
+            ],
+            "world_y_m": 0.203,
+            "min_horizontal_dist_m": 0.2519,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0117,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01049,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 0.716,
+              "reach_m": 0.2755,
+              "wrist_m": 0.1315,
+              "j2_deg": -0.18,
+              "j3_deg": 145.02,
+              "j4_deg": -78.75,
+              "column_clearance_m": 0.01049
+            }
+          }
+        ]
+      },
+      {
+        "asset": "plate_shaker",
+        "island": "B1",
+        "slot_code": "B1-07",
+        "row": "R",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/dna_rail_automation_specs.py INSTRUMENT_AUDIT['plate_shaker']",
+        "entry_status": "admitted",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.0,
+              0.0482,
+              0.0
+            ],
+            "island_uv_m": [
+              0.521,
+              0.3496
+            ],
+            "world_y_m": 0.2232,
+            "min_horizontal_dist_m": 0.4003,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0319,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 0.716,
+              "reach_m": 0.4003,
+              "wrist_m": 0.3533,
+              "j2_deg": 64.0,
+              "j3_deg": 71.43,
+              "j4_deg": 44.57,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "plate_washer",
+        "island": "B1",
+        "slot_code": "B1-06",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/dna_rail_automation_specs.py INSTRUMENT_AUDIT['biotek_405ts']",
+        "entry_status": "admitted",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.078,
+              0.082,
+              0.14
+            ],
+            "island_uv_m": [
+              4.9668,
+              -0.445
+            ],
+            "world_y_m": 0.257,
+            "min_horizontal_dist_m": 0.5527,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0657,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 4.6389,
+              "reach_m": 0.5527,
+              "wrist_m": 0.4087,
+              "j2_deg": -34.3,
+              "j3_deg": -40.06,
+              "j4_deg": 20.75,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "protein_bli",
+        "island": "C1",
+        "slot_code": "C1-02",
+        "row": "L",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/cli/layouts/protein_bli_workcell.toml (bli.nest)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "nest",
+            "local_xyz_m": [
+              -0.197,
+              0.344,
+              0.249
+            ],
+            "island_uv_m": [
+              2.827,
+              -0.451
+            ],
+            "world_y_m": 0.519,
+            "min_horizontal_dist_m": 0.451,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.3277,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 2.527,
+              "reach_m": 0.5416,
+              "wrist_m": 0.4292,
+              "j2_deg": -3.42,
+              "j3_deg": -86.88,
+              "j4_deg": 0.3,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "protein_nanodsf",
+        "island": "C2",
+        "slot_code": "C2-16",
+        "row": "R",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/cli/layouts/protein_nanodsf_workcell.toml (panta.chip)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "chip",
+            "local_xyz_m": [
+              0.0,
+              0.139,
+              0.38
+            ],
+            "island_uv_m": [
+              5.1963,
+              0.195
+            ],
+            "world_y_m": 0.314,
+            "min_horizontal_dist_m": 0.195,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.1227,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 4.5351,
+              "reach_m": 0.6893,
+              "wrist_m": 0.5527,
+              "j2_deg": 0.39,
+              "j3_deg": 41.49,
+              "j4_deg": -41.88,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "protein_sec",
+        "island": "C2",
+        "slot_code": "C2-01",
+        "row": "L",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/cli/layouts/protein_sec_workcell.toml (sec.sample, sec.fractions)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "sample",
+            "local_xyz_m": [
+              0.111,
+              0.039,
+              0.21
+            ],
+            "island_uv_m": [
+              1.4615,
+              -0.3825
+            ],
+            "world_y_m": 0.214,
+            "min_horizontal_dist_m": 0.3825,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.0227,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.321,
+              "reach_m": 0.4075,
+              "wrist_m": 0.2768,
+              "j2_deg": 0.22,
+              "j3_deg": -124.2,
+              "j4_deg": 33.98,
+              "column_clearance_m": 0.01048
+            }
+          },
+          {
+            "port": "fractions",
+            "local_xyz_m": [
+              -0.5595,
+              0.122,
+              0.3795
+            ],
+            "island_uv_m": [
+              2.132,
+              -0.213
+            ],
+            "world_y_m": 0.297,
+            "min_horizontal_dist_m": 0.213,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.1057,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.7748,
+              "reach_m": 0.4159,
+              "wrist_m": 0.5446,
+              "j2_deg": -0.7,
+              "j3_deg": -45.72,
+              "j4_deg": -133.59,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "qpcr_cycler",
+        "island": "D1",
+        "slot_code": "D1-02",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/dna_rail_automation_specs.py INSTRUMENT_AUDIT['biorad_cfxopus']",
+        "entry_status": "admitted",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.0,
+              0.2066,
+              0.152
+            ],
+            "island_uv_m": [
+              1.8362,
+              -0.4284
+            ],
+            "world_y_m": 0.3816,
+            "min_horizontal_dist_m": 0.4284,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.1903,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.64,
+              "reach_m": 0.4712,
+              "wrist_m": 0.3455,
+              "j2_deg": -19.47,
+              "j3_deg": -74.89,
+              "j4_deg": 4.36,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "qubit_flex",
+        "island": "D1",
+        "slot_code": "D1-03",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/cli/layouts/official_ops_workcell_dna_qc_pipeline_v1.toml (qubit.strip_seat)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "strip_seat",
+            "local_xyz_m": [
+              0.0,
+              0.1,
+              0.2
+            ],
+            "island_uv_m": [
+              2.2142,
+              -0.241
+            ],
+            "world_y_m": 0.275,
+            "min_horizontal_dist_m": 0.241,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0837,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.7467,
+              "reach_m": 0.526,
+              "wrist_m": 0.382,
+              "j2_deg": 0.25,
+              "j3_deg": -57.2,
+              "j4_deg": 29.67,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "reagent_dispenser",
+        "island": "B1",
+        "slot_code": "B1-02",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/tools/maglev_stations.py STATIONS['multidrop']",
+        "entry_status": "vertical",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "seat",
+            "local_xyz_m": [
+              0.085,
+              0.07,
+              0.07
+            ],
+            "island_uv_m": [
+              2.2025,
+              -0.395
+            ],
+            "world_y_m": 0.245,
+            "min_horizontal_dist_m": 0.395,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0537,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 1.9909,
+              "reach_m": 0.4481,
+              "wrist_m": 0.3283,
+              "j2_deg": -10.56,
+              "j3_deg": -82.07,
+              "j4_deg": 2.63,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "rgb_imager",
+        "island": "D1",
+        "slot_code": "D1-06",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/examples/imaging_workcell.toml (imager.nest)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "nest",
+            "local_xyz_m": [
+              0.141,
+              0.313,
+              0.035
+            ],
+            "island_uv_m": [
+              3.4067,
+              -0.4775
+            ],
+            "world_y_m": 0.488,
+            "min_horizontal_dist_m": 0.4775,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.2967,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01049,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 3.2038,
+              "reach_m": 0.5188,
+              "wrist_m": 0.3904,
+              "j2_deg": -33.46,
+              "j3_deg": -52.39,
+              "j4_deg": -4.15,
+              "column_clearance_m": 0.01049
+            }
+          }
+        ]
+      },
+      {
+        "asset": "seqstudio",
+        "island": "D1",
+        "slot_code": "D1-07",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "layout_nominal",
+        "source": "labdojo/cli/layouts/dna_seqstudio_workcell.toml (seqstudio.sample_tray)",
+        "entry_status": "layout_nominal",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "sample_tray",
+            "local_xyz_m": [
+              0.0,
+              0.1,
+              0.3
+            ],
+            "island_uv_m": [
+              4.1907,
+              -0.324
+            ],
+            "world_y_m": 0.275,
+            "min_horizontal_dist_m": 0.324,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0837,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01049,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 3.9146,
+              "reach_m": 0.4257,
+              "wrist_m": 0.2817,
+              "j2_deg": -2.21,
+              "j3_deg": -99.37,
+              "j4_deg": 52.01,
+              "column_clearance_m": 0.01049
+            }
+          }
+        ]
+      },
+      {
+        "asset": "unchained_aunty",
+        "island": "C2",
+        "slot_code": "C2-14",
+        "row": "R",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/panel/models/unchained_aunty.glb (plate_mount + door_node -1.46 rad + tray_node +0.145 m)",
+        "entry_status": "admitted_with_tray_extended",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "plate",
+            "local_xyz_m": [
+              0.0,
+              0.092,
+              0.374
+            ],
+            "island_uv_m": [
+              4.1963,
+              0.221
+            ],
+            "world_y_m": 0.267,
+            "min_horizontal_dist_m": 0.221,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.0757,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 3.8545,
+              "reach_m": 0.407,
+              "wrist_m": 0.5337,
+              "j2_deg": -0.38,
+              "j3_deg": 50.89,
+              "j4_deg": 129.49,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "unchained_lunatic",
+        "island": "D1",
+        "slot_code": "D1-08",
+        "row": "L",
+        "arm": "pf400_z750",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/panel/models/unchained_lunatic.glb (plate_mount + door_node -1.46 rad + tray_node +0.145 m)",
+        "entry_status": "admitted_with_tray_extended",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "plate",
+            "local_xyz_m": [
+              0.0,
+              0.068,
+              0.313
+            ],
+            "island_uv_m": [
+              4.7432,
+              -0.217
+            ],
+            "world_y_m": 0.243,
+            "min_horizontal_dist_m": 0.217,
+            "arm_reach_m": 0.579,
+            "ik_solvable": true,
+            "lift_m": 0.0517,
+            "lift_range_m": [
+              0.0,
+              0.75
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01049,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 4.6609,
+              "reach_m": 0.2321,
+              "wrist_m": 0.0881,
+              "j2_deg": -0.36,
+              "j3_deg": -156.97,
+              "j4_deg": 88.09,
+              "column_clearance_m": 0.01049
+            }
+          }
+        ]
+      },
+      {
+        "asset": "unchained_stunner",
+        "island": "C2",
+        "slot_code": "C2-15",
+        "row": "R",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/panel/models/unchained_stunner.glb (plate_mount + door_node -1.46 rad + tray_node +0.145 m)",
+        "entry_status": "admitted_with_tray_extended",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "plate",
+            "local_xyz_m": [
+              0.0,
+              0.068,
+              0.353
+            ],
+            "island_uv_m": [
+              4.7163,
+              0.217
+            ],
+            "world_y_m": 0.243,
+            "min_horizontal_dist_m": 0.217,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.0517,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 4.4595,
+              "reach_m": 0.3362,
+              "wrist_m": 0.2446,
+              "j2_deg": -0.27,
+              "j3_deg": 131.17,
+              "j4_deg": -130.9,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      },
+      {
+        "asset": "unchained_sunscreen",
+        "island": "A2",
+        "slot_code": "A2-04",
+        "row": "L",
+        "arm": "pf400_ext_z1160",
+        "evidence_kind": "glb_measured",
+        "source": "labdojo/panel/models/unchained_sunscreen.glb (plate_mount + door_node -1.30 rad + tray_node +0.08 m)",
+        "entry_status": "admitted_with_door_open",
+        "reachable": true,
+        "reasons": [],
+        "ports": [
+          {
+            "port": "collection_plate",
+            "local_xyz_m": [
+              0.24,
+              0.145,
+              0.1
+            ],
+            "island_uv_m": [
+              2.964,
+              -0.4
+            ],
+            "world_y_m": 0.32,
+            "min_horizontal_dist_m": 0.4,
+            "arm_reach_m": 0.735,
+            "ik_solvable": true,
+            "lift_m": 0.1287,
+            "lift_range_m": [
+              0.0,
+              1.16
+            ],
+            "lift_ok": true,
+            "column_clearance_m": 0.01048,
+            "column_clearance_ok": true,
+            "best_pose": {
+              "carriage_u_m": 2.5254,
+              "reach_m": 0.5936,
+              "wrist_m": 0.5079,
+              "j2_deg": -0.25,
+              "j3_deg": -61.53,
+              "j4_deg": -28.21,
+              "column_clearance_m": 0.01048
+            }
+          }
+        ]
+      }
+    ],
+    "missing_port_pose_assets": [
+      "acoustic_dispenser",
+      "agilent_1260sfc",
+      "agilent_1290infinity",
+      "agilent_gc8890b",
+      "agilent_hplc1260",
+      "agilent_hs8697",
+      "antonpaar_monowave400",
+      "bd_facsariaiii",
+      "binder_kbf",
+      "biotage_extrahera",
+      "biotage_selekt",
+      "buchi_lyo",
+      "cedex_hires",
+      "cem_libertyblue",
+      "cytiva_biacoret200",
+      "cytiva_oligosynt",
+      "elementar_varioel",
+      "gridion_mk1",
+      "ignite",
+      "malvern_peaqitc_automated",
+      "metrohm_899",
+      "metrohm_omnis",
+      "mt_mp70",
+      "nephelostar_plus",
+      "powder_dosing_station",
+      "proteinsimple_maurice",
+      "radleys_mya4",
+      "rigaku_xrd",
+      "sciex_pa800",
+      "shimadzu_icpms2030",
+      "shimadzu_tocl",
+      "sms_dvs",
+      "syrris_asiadiscovery",
+      "ta_dsc2500",
+      "ta_tga5500",
+      "thermo_dionexintegrion",
+      "thermo_orbitrapexploris",
+      "tube_decapper",
+      "unchained_uncle",
+      "vacuum_concentrator",
+      "wyatt_dynapro_pr3"
+    ]
+  }
+}

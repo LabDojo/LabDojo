@@ -1,0 +1,335 @@
+/* The demo and instrument page (index.html) inside the shared shell (shell.css). Master and detail, as in
+   Apple Maps or Finder: the 3D stage fills the window; the list card floats on the left, and on the right
+   the control capsules sit over the selected item's detail card (same material, width and radius as the
+   list card, with its own scroller, collapsible to its title bar). The demo's device pills run in a row
+   right of the list card. Chips on the stage (plate location, warnings, the footer) keep to the
+   free area between the two cards: --free-left / --free-right, set from the same numbers the 3D camera
+   uses to centre the model (panel.js updateInsets). */
+
+.stage-page { overflow: hidden; --free-left: var(--card-clear); --free-right: var(--card-clear); }
+
+.stage { position: fixed; inset: 0; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+.stage canvas:active { cursor: grabbing; }
+.stage canvas:focus-visible { outline-offset: -3px; }
+.stage-top { position: absolute; z-index: 1; top: 60px; left: var(--free-left); right: var(--free-right); display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.stage-chip { padding: 4px 11px; border-radius: 999px; font-size: 12px; color: var(--label); font-variant-numeric: tabular-nums; }
+#plate-location::before { content: ""; display: inline-block; width: 9px; height: 6px; margin-right: 7px; border-radius: 2px; background: #f0a830; }
+#view-warning { pointer-events: auto; cursor: help; }
+.view-notice { position: absolute; z-index: 1; top: 46%; left: var(--free-left); right: var(--free-right); color: var(--label2); text-align: center; font-size: 13px; pointer-events: none; }
+.stage-footer { position: absolute; z-index: 1; bottom: var(--gap); left: var(--free-left); color: var(--label2); font-size: 12px; pointer-events: none; }
+
+/* the list card: rows select in place, the selected one stays tinted */
+#instrument-list { display: grid; gap: 18px; }
+#replay-track:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: 4px 10px;
+}
+#replay-seek { min-width: 0; flex: 1; accent-color: var(--ink-blue); cursor: pointer; }
+#replay-position { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--label2); }
+#replay-list .group + .caption { margin-top: 18px; }
+#card-facts a { color: var(--ink-blue); text-decoration: none; }
+#card-facts a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.list .row-link { scroll-margin: 8px; }
+
+/* ---------------------------------------------------------------- the detail card */
+@media (min-width: 761px) { .detail-card { --card-w: 360px; } }
+.detail-card { flex: 0 1 auto; min-height: 0; width: var(--card-w); display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; }
+.detail-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 14px 12px 12px 16px; }
+.detail-heading { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.detail-heading h2 { font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.detail-heading p { font-size: 13px; color: var(--label2); }
+.detail-heading p:empty { display: none; }
+.detail-toggle { flex: none; width: 28px; height: 28px; margin-top: -2px; background: var(--fill2); color: var(--label2); }
+/* Instrument view: the view buttons sit beside the fold button at its size, so the title row keeps its height. */
+.detail-head-actions { flex: none; display: flex; gap: 6px; margin-top: -2px; }
+.detail-head-actions:not(:has(> :not([hidden]))) { display: none; }
+.detail-head-actions .cap-btn { width: 28px; height: 28px; background: var(--fill2); color: var(--label2); }
+.detail-head-actions .cap-btn svg { width: 14px; height: 14px; }
+.detail-head-actions .cap-btn[aria-pressed="true"] { background: var(--selected); color: var(--action); }
+#inspection-play-icon[data-icon="play"] .icon-pause,
+#inspection-play-icon[data-icon="pause"] .icon-play { display: none; }
+/* Demo run controls under the title, outside the body, so they stay when the card is folded. Two fixed rows, the
+   status, clock, reset and step, then the run button across the card, so a longer status or run label never
+   rewraps the block and the card does not jump while a demo runs. */
+.detail-controls { flex: none; display: grid; gap: 6px; margin: -2px 12px 12px; padding: 4px; border-radius: 20px; background: var(--fill2); }
+.controls-line { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.controls-line > .pill { margin: 0 2px 0 4px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.controls-line .clock { padding: 0 6px; }
+.controls-line .clock b { margin-left: 0; }
+.controls-line :is(#reset, #inspection-restart) { margin-left: auto; }
+.detail-controls .cap-pill:hover:not(:disabled) { background: var(--fill); }
+.detail-controls .btn.primary { height: 34px; width: 100%; }
+/* The protein pipeline's policy picker at the top of the card body. */
+.detail-case { margin-bottom: 14px; }
+.detail-case .segmented > button { padding: 6px 4px; font-size: 12px; white-space: nowrap; }
+.detail-toggle svg { transition: transform 220ms var(--ease); }
+.detail-card[data-collapsed="true"] .detail-toggle svg { transform: rotate(180deg); }
+.detail-card[data-collapsed="true"] .detail-heading :is(h2, p) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.detail-card[data-collapsed="true"] .detail-body { display: none; }
+.detail-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px;
+  display: grid; gap: 18px; align-content: start; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.detail-body > * { min-width: 0; }
+.detail-body:has(:is(#inspect-block, #model-previews):not([hidden])) { grid-auto-rows: max-content; }
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#model-previews [aria-current="page"] { background: var(--selected); color: var(--action); }
+.detail-actions:not(:has(> :not([hidden]))) { display: none; }
+.detail-actions .gh { padding: 7px 12px; }
+.events li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 12px; font-size: 13px; }
+.events time { color: var(--label2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.event-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--label3); align-self: center; }
+.events li[data-state="faulted"] .event-dot { background: var(--red); }
+.events li[data-state="running"] .event-dot { background: var(--blue); }
+.events li[data-state="attention"] .event-dot { background: var(--amber); }
+/* device pills: the blue dot marks the device executing the current step */
+.device-live { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--label3); }
+.jumps [data-active="true"] .device-live { background: var(--blue); }
+#properties:empty { display: none; }
+.plate-legend { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  color: var(--label2); font-size: 12px; }
+.plate-legend ul { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.plate-legend li { display: flex; align-items: center; gap: 5px; }
+.plate-swatch { width: 10px; height: 10px; flex: none; border-radius: 3px; border: 1px solid var(--sep); }
+
+/* results, inside the detail card */
+.result-tabs { --n: 2; }
+.result-tabs:empty { display: none; }
+.result-tabs > button { padding: 3px 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.result-tabs > button[aria-pressed="true"] { background: var(--solid); box-shadow: var(--thumb-shadow); }
+.result-data { display: grid; gap: 14px; margin-top: 12px; }
+.result-info { margin-bottom: 8px; color: var(--label2); font-size: 12px; }
+.plate { display: grid; grid-template-columns: 12px repeat(12, minmax(0, 1fr)); gap: 3px; color: var(--label2); font-size: 10px; text-align: center; align-items: center; font-variant-numeric: tabular-nums; }
+.well { display: block; aspect-ratio: 1; width: 100%; background: var(--fill2); border-radius: 50%; box-shadow: inset 0 0 0 .5px var(--sep); } /* taste-skill-ignore: inset well outline, not a shadow */
+.well[data-status="empty"] { background: var(--solid); }
+.well[data-status="saturated"] { background: var(--action-hover); box-shadow: none; }
+.result-table { max-height: 260px; overflow: auto; border-radius: 12px; background: var(--fill2); }
+.result-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; font-variant-numeric: tabular-nums; }
+.result-table th { color: var(--label2); font-weight: 500; font-size: 12px; padding: 6px 12px; position: sticky; top: 0; background: var(--fill2); }
+.result-table td { padding: 5px 12px; border-top: .5px solid var(--sep); }
+.result-table td:nth-child(2), .result-table th.num { text-align: right; }
+
+.protein-data { margin-top: 12px; }
+#protein-plot { display: block; width: 100%; height: 220px; }
+.protein-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 4px 0 12px; font-size: 12px; }
+.protein-legend li { display: flex; align-items: center; gap: 6px; }
+.curve-swatch { width: 13px; height: 3px; border-radius: 999px; background: var(--curve-color); }
+.protein-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding: 12px; border-radius: 12px; background: var(--fill2); }
+.protein-summary dt { color: var(--label2); font-size: 12px; }
+.protein-summary dd { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.protein-fractions { margin-top: 12px; font-size: 13px; }
+.protein-fractions summary { cursor: pointer; color: var(--ink-blue); }
+.protein-fractions .result-table { margin-top: 8px; }
+.results .card-head { display: grid; gap: 8px; justify-content: stretch; min-height: 0; }
+.results .card-head .caption { margin-bottom: 0; }
+.results .result-tabs { --n: 3; }
+.results .empty { padding: 10px 12px; border-radius: 12px; background: var(--fill2); }
+
+/* Catalogue overview. The same stage and navigation become a scene above a list on narrow screens. */
+.stage-page[data-view="overview"] .stage-footer { bottom: calc(var(--free-bottom, 48px) - 10px); }
+#scene[data-overview-selected] { cursor: pointer; }
+.overview-tools {
+  position: absolute;
+  z-index: 2;
+  left: var(--free-left);
+  right: var(--free-right);
+  top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+.overview-tools h2 { font-size: 21px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; }
+#overview-progress, #workcell-status { margin-top: 4px; color: var(--label2); font-size: 12px; }
+#workcell-tools { flex-wrap: wrap; }
+#workcell-actions { flex-wrap: wrap; }
+#workcell-actions .btn:not(.primary) { background: var(--material); box-shadow: var(--edge); }
+#workcell-actions .btn:hover:not(.primary) { background: var(--fill2); }
+.stage-page[data-hall] .stage { background: #f5f6f8; }
+.stage-page[data-hall] #scene { visibility: hidden; }
+.hall-frame {
+  position: absolute; left: var(--free-left); top: var(--free-top); border: 0;
+  width: calc(100% - var(--free-left) - var(--free-right));
+  height: max(1px, calc(100% - var(--free-top) - var(--free-bottom)));
+}
+.overview-actions { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+.overview-actions .btn { white-space: nowrap; padding-inline: 10px; }
+#overview-home { background: var(--material); color: var(--label); border: 1px solid var(--border); }
+.overview-labels, .overview-name { position: absolute; inset: 0; pointer-events: none; }
+.overview-zone, .overview-placeholder, .overview-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(70vw, 270px);
+  height: max-content;
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.overview-zone {
+  padding: 1px 4px;
+  color: var(--label2);
+  font-size: 11px;
+  font-weight: 600;
+}
+.overview-zone-note { display: block; font-weight: 400; }
+.overview-placeholder { background: var(--action); color: var(--solid); font-size: 10px; }
+.overview-name {
+  z-index: 1;
+  background: var(--action-hover);
+  color: var(--solid);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-small);
+}
+
+@media (max-width: 760px) {
+  .stage-page[data-view="overview"] { --card-w: calc(100% - 2 * var(--gap)); }
+  .stage-page[data-view="overview"] #card {
+    top: auto;
+    bottom: var(--gap);
+    height: min(39dvh, 330px);
+  }
+  .stage-page[data-view="overview"] #card .head { padding-block: 10px; gap: 7px; }
+  .stage-page[data-view="overview"] .areas > a { padding-inline: 5px; }
+  .overview-tools h2 { font-size: 18px; }
+  .overview-actions .btn { font-size: 12px; padding-inline: 7px; }
+  .overview-zone { font-size: 9px; padding-inline: 4px; }
+}
+
+/* Narrow windows, demo and instrument views: two 360px cards side by side need 756px, so below 760px they stack.
+   The list card spans the top; the detail card sits in a sheet of fixed height at the bottom. Stacking keeps
+   both cards and every control (run, step, reset, open parts, reset view) on screen at once, as in the
+   instrument view before; a drawer would hide one of them behind an extra tap. The sheet keeps its height when
+   the detail card folds (the card drops to the sheet's foot), so the free 3D area, and the framing, do not
+   change. The demo's device pills and the stage chips move under the list card (--free-top, --stage-top from
+   panel.js updateInsets). */
+@media (max-width: 760px) {
+  .stage-page:is([data-view="instrument"], [data-view="demo"]) { --card-w: calc(100vw - 2 * var(--gap)); }
+  .stage-page:is([data-view="instrument"], [data-view="demo"]) #card {
+    max-height: min(26dvh, 196px);
+  }
+  .stage-page:is([data-view="instrument"], [data-view="demo"]) #card .head { padding-block: 10px; gap: 7px; }
+  .stage-page:is([data-view="instrument"], [data-view="demo"]) .areas > a { padding-inline: 5px; }
+  .stage-page:is([data-view="instrument"], [data-view="demo"]) #tools {
+    top: auto;
+    height: min(31dvh, 256px);
+    justify-content: flex-end;
+  }
+  .stage-page:is([data-view="instrument"], [data-view="demo"]) .stage-footer { bottom: calc(var(--free-bottom) + 4px); }
+  .stage-page:is([data-view="instrument"], [data-view="demo"]) .stage-top { top: var(--stage-top, 60px); }
+  .stage-page[data-view="demo"] .jumps { top: var(--free-top); left: var(--gap); right: var(--gap); }
+}
+
+@media (max-width: 760px) and (max-height: 525px) {
+  .overview-zone:not(.overview-zone--line) { display: none; }
+}
+
+/* Give longer English controls room to wrap on compact screens. */
+@media (max-width: 460px) {
+  html:lang(en) .jumps { gap: 5px; }
+  html:lang(en) .jumps > button { padding-inline: 7px; gap: 4px; font-size: 12px; }
+}
+@media (max-width: 390px) {
+  html:lang(en) .controls-line .cap-pill { padding-inline: 7px; }
+  html:lang(en) :is(.detail-case .segmented, .results .result-tabs) { grid-auto-columns: minmax(0, 1fr); }
+  html:lang(en) :is(.detail-case .segmented, .results .result-tabs) > button {
+    padding-inline: 3px; white-space: normal; overflow-wrap: anywhere;
+  }
+}
+
+/* Long reference notes stay available in their original language. */
+html:lang(zh) .source-note { display: none; }
+.source-note { margin-top: 6px; }
+.source-note summary { cursor: pointer; color: var(--action); font-size: 12px; }
+.source-note p { margin-top: 6px; }
+
+/* Keep both example choices visible when the navigation and controls stack. */
+@media (max-width: 760px) {
+  #replay-list :is(.caption, small) { display: none; }
+  #replay-list .group + .caption + .group { margin-top: 8px; }
+  #replay-list .group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #replay-list .row-link { min-width: 0; padding: 7px 8px; text-align: center; }
+  #replay-list .row-link + .row-link { border-top: 0; border-left: .5px solid var(--sep); }
+  #replay-list .row-link b { font-size: 13px; line-height: 1.25; white-space: normal; }
+}
+
+body[data-archive] :is(.stage, #tools, #device-strip) { visibility: hidden; pointer-events: none; }
+body[data-archive] { background: #e8edf5; }
+#archive-frame {
+  position: fixed;
+  top: 12px;
+  left: var(--free-left);
+  width: calc(100% - var(--free-left) - 12px);
+  height: calc(100dvh - 24px);
+  border: 0;
+  border-radius: 16px;
+  background: white;
+}
+@media (max-width: 760px) {
+  body[data-archive] #card { max-height: 32dvh; }
+  #archive-frame { top: var(--free-top); height: calc(100dvh - var(--free-top) - 12px); }
+}
+
+/* The Lab keeps the active instrument or workcell selected while its run is open. */
+#lab-list { display: grid; gap: 12px; min-width: 0; }
+#lab-list > * { min-width: 0; }
+#lab-overview { border-radius: 12px; min-height: 38px; color: var(--ink-blue); }
+#lab-list summary {
+  cursor: pointer; align-items: center; margin: 0; padding: 4px;
+  font-size: 12px; letter-spacing: .02em; text-transform: none;
+}
+#lab-list summary::-webkit-details-marker { display: none; }
+#lab-list summary::before {
+  content: ""; width: 6px; height: 6px; margin: 0 3px; transform: rotate(-45deg);
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+}
+#lab-list details[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+#lab-list details[open] > summary { margin-bottom: 5px; }
+#lab-list summary:hover { color: var(--ink-blue); }
+#lab-list .count { margin-left: auto; font-weight: 500; }
+#lab-list details > div { min-width: 0; }
+#instrument-list.group { display: block; }
+#workcell-list .row-link { min-height: 37px; }
+#workcell-list .row-link:not([aria-current]) small { display: none; }
+.activity-tag, .runnable::after {
+  flex: none; color: var(--ink-blue); font-size: 11px; font-weight: 500;
+}
+.runnable::after { content: "可运行"; }
+:lang(en) .runnable::after { content: "Run"; }
+#lab-list .has-actions .activity-tag, #lab-list .has-actions::after { display: none; }
+#lab-list .lab-actions {
+  display: grid; gap: 3px; padding: 0 8px 8px; border: 0; background: var(--selected);
+}
+.lab-actions a {
+  display: flex; align-items: center; gap: 8px; padding: 7px 9px; font-size: 12px;
+  line-height: 1.35; text-decoration: none; border-radius: 8px; color: var(--ink-blue);
+}
+.lab-actions a::before {
+  content: ""; width: 6px; height: 6px; flex: none;
+  border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
+}
+.lab-actions a:hover, .lab-actions a[aria-current] { background: var(--solid); }
+.lab-actions a[aria-current] { font-weight: 600; }
+@media (max-width: 760px) {
+  .stage-page:is([data-view="instrument"],[data-view="demo"]) #card[data-area="lab"] {
+    max-height: min(32dvh, 252px);
+  }
+  #card[data-area="lab"] .head { gap: 5px; padding-block: 7px; }
+  #lab-list { gap: 7px; }
+  #lab-list .row-link { min-height: 35px; padding-block: 6px; }
+  #lab-list .lab-actions { padding-block-end: 5px; gap: 1px; }
+}
+
+@media (max-width: 760px) {
+  #card[data-area="lab"] #lists { width: calc(100vw - 2 * var(--gap) - 32px); }
+  #card[data-area="lab"] .facts { margin-top: 0; }
+}

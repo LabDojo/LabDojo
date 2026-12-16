@@ -1,0 +1,105 @@
+# ---------------------------------------------------------------- session and workcell state slots
+
+[session.slots]
+"task" = { visibility = "agent", attribute = "task", description = "public task view (inspect().task)" }
+"limits" = { visibility = "agent", attribute = "limits", description = "budget (task.budget)" }
+"runs" = { visibility = "agent", attribute = "runs", description = "run records (poll, get_results)" }
+"reads" = { visibility = "agent", attribute = "reads", description = "finished read jobs (inspect().reads)" }
+"captures" = { visibility = "agent", attribute = "captures", description = "imaging capture jobs (inspect().captures)" }
+"commands" = { visibility = "agent", attribute = "commands", description = "commands used (remaining.commands)" }
+"recoveries" = { visibility = "agent", attribute = "recoveries", description = "recovery attempts used (remaining.recovery_attempts)" }
+"time_origin_s" = { visibility = "agent", attribute = "time_origin_s", description = "time spent before the agent starts (remaining.time_s counts from it)" }
+"notes" = { visibility = "agent", attribute = "notes", description = "idea_sampling_height: structured records (inspect().notes, record_note)" }
+"_truth" = { visibility = "evaluator", attribute = "_truth", description = "hidden instance draws ([surfaces.truth])" }
+"workcell" = { visibility = "evaluator", attribute = "workcell", leak_names = [], description = "simulator; agents see it only through the views above" }
+"timeline" = { visibility = "evaluator", attribute = "timeline", description = "full event snapshots including physical transfer internals" }
+"history" = { visibility = "evaluator", attribute = "history", description = "accepted steps (report protocol_steps)" }
+"execution_options" = { visibility = "evaluator", attribute = "execution_options", description = "executor and host-injected dispense fault" }
+"liquid_transfers" = { visibility = "evaluator", attribute = "liquid_transfers", description = "report counter" }
+"auto_moves" = { visibility = "evaluator", attribute = "auto_moves", leak_names = [], description = "report counter (the moves themselves are public in run statuses)" }
+
+[workcell.slots]
+"instrument_fidelity" = { visibility = "agent", attribute = "instrument_fidelity", description = "public references and instrument model scope in the MCP fidelity resource" }
+"legacy_nucleic_readout" = { visibility = "evaluator", attribute = "legacy_nucleic_readout", leak_names = [], description = "selects archived nucleic-acid device behavior for version 1 tasks" }
+"location" = { visibility = "agent", attribute = "location", description = "plate port (inspect().plate_location)" }
+"locations" = { visibility = "agent", attribute = "locations", description = "scheduling: plate ports (plate_location)" }
+"stock_volumes" = { visibility = "agent", attribute = "stock_volumes", description = "nominal stock left (stock_remaining_ul)" }
+"actual_stock_volumes" = { visibility = "evaluator", attribute = "actual_stock_volumes", probe = "error_model", description = "true stock left after physical aspiration, hidden under the liquid error model" }
+"nominal_ul" = { visibility = "agent", attribute = "nominal_ul", description = "nominal well ledger (well_volume_ul)" }
+"time_zero_record" = { visibility = "agent", attribute = "time_zero_record", open = true, description = "rna_relative_expression: per time-zero lane the storage the agent chose and its bench time before purification (its own timeline; _rna_provenance.time_zero_valid)" }
+"purification_record" = { visibility = "agent", attribute = "purification_record", open = true, description = "rna_relative_expression: per lane how many purifications the agent ran and when the last one ended (its own timeline; a UV reading counts for the eluate only after it)" }
+"_eluate_spiked" = { visibility = "evaluator", attribute = "_eluate_spiked", leak_names = [], description = "rna_relative_expression: lanes whose eluate got spike_rna (blocks a later cleanup; mirrors public protocol steps)" }
+"nominal" = { visibility = "agent", attribute = "nominal", description = "scheduling: nominal ledger per plate" }
+"routes" = { visibility = "agent", attribute = "routes", description = "routes (inspect().routes shows the port pairs)" }
+"time_s" = { visibility = "agent", attribute = "time_s", description = "workcell clock (remaining.time_s and event times)" }
+"allows_well_transfer" = { visibility = "agent", attribute = "allows_well_transfer", description = "layout capability for transfers from a source well" }
+"_pipette_started_s" = { visibility = "evaluator", attribute = "_pipette_started_s", leak_names = [], description = "step start time retained during the TMB workcell pipette generator" }
+"tips_used" = { visibility = "agent", attribute = "tips_used", description = "tips used (remaining.tips)" }
+"tips_available" = { visibility = "agent", attribute = "tips_available", description = "tip budget" }
+"tip" = { visibility = "evaluator", attribute = "tip", probe = true, ignore = ["wet_max_ul"], leak_names = [], description = "mounted tip with mobile film and surface-bound amounts (only tip_mounted is public; wet_max_ul follows the commanded volume)" }
+"plate" = { visibility = "evaluator", attribute = "plate", probe = true, ignore = ["volume_ul"], leak_names = [], description = "true well contents and seal, including hidden culture kinetics and sample adsorption, aggregation, folding, freeze history, integrity, inhibitor and turbidity states. Public clues are the corresponding optical and counter readings" }
+"plate.volume_ul" = { visibility = "evaluator", attribute = "plate", only = ["volume_ul"], probe = "error_model", leak_names = [], description = "true well volumes; hidden under the liquid error model (ideal-model tasks report the true volume as the nominal one)" }
+"plates" = { visibility = "evaluator", attribute = "plates", probe = true, ignore = ["volume_ul"], leak_names = [], description = "scheduling: true contents of both plates" }
+"plates.volume_ul" = { visibility = "evaluator", attribute = "plates", only = ["volume_ul"], probe = "error_model", leak_names = [], description = "scheduling: true well volumes of both plates" }
+"machine" = { visibility = "evaluator", attribute = "machine", probe = true, description = "hidden liquid-handling machine" }
+"liquid" = { visibility = "evaluator", attribute = "liquid", description = "liquid model configuration: the machine and plugin plans (probed through machine and the _plan slots) and public settings such as the reader bookings" }
+"liquid_records" = { visibility = "evaluator", attribute = "liquid_records", probe = true, ignore = ["volume_set_ul"], description = "per-transfer true liquid records (the commanded volume_set_ul is public)" }
+"transfer_execution" = { visibility = "evaluator", attribute = "transfer_execution", probe = true, leak_names = [], description = "executor with the true tip contents of an interrupted transfer (pending_dispense is its public view)" }
+"error_model" = { visibility = "evaluator", attribute = "error_model", description = "whether the liquid error model runs" }
+"devices" = { visibility = "evaluator", attribute = "devices", leak_names = [], description = "layout and catalog records; agents see capabilities and liquid handler parameters through task fields" }
+"plate_devices" = { visibility = "evaluator", attribute = "plate_devices", description = "device objects ([devices]); agents see inspect().devices" }
+"readers" = { visibility = "evaluator", attribute = "readers", description = "reader objects" }
+"ports" = { visibility = "evaluator", attribute = "ports", leak_names = [], description = "port geometry" }
+"arm_motion" = { visibility = "evaluator", attribute = "arm_motion", description = "arm kinematics" }
+"panel_arm_kinematics" = { visibility = "evaluator", description = "panel-only layout field added by serve_panel.py for PF400 arm retargeting (never sent over MCP)" }
+"layout_id" = { visibility = "evaluator", attribute = "layout_id", description = "layout file ID" }
+"workflow_id" = { visibility = "evaluator", attribute = "workflow_id", description = "workflow ID" }
+"steps" = { visibility = "evaluator", attribute = "steps", leak_names = [], description = "scripted workflow steps (empty in tasks)" }
+"stocks" = { visibility = "evaluator", attribute = "stocks", leak_names = [], description = "stock definitions with true concentrations" }
+"environment" = { visibility = "evaluator", attribute = "environment", description = "bench environment" }
+"_environment_rng" = { visibility = "evaluator", attribute = "_environment_rng", description = "evaporation noise stream" }
+"_settled_s" = { visibility = "evaluator", attribute = "_settled_s", description = "evaporation bookkeeping" }
+"clock" = { visibility = "evaluator", attribute = "clock", description = "integrated sample clock (sample_clock.py; None under the default discrete clock): conditions history and true evaporation per well" }
+"ambient" = { visibility = "evaluator", attribute = "ambient", description = "integrated clock: bench conditions of the environment table" }
+"active_device" = { visibility = "evaluator", attribute = "active_device", description = "device running a job" }
+"transfer" = { visibility = "evaluator", attribute = "transfer", leak_names = [], description = "transfer in progress" }
+"transfer_count" = { visibility = "evaluator", attribute = "transfer_count", description = "transfer counter" }
+"transfer_failed" = { visibility = "evaluator", attribute = "transfer_failed", description = "failed physical transfer flag" }
+"meniscus_mm" = { visibility = "evaluator", attribute = "meniscus_mm", probe = true, leak_names = [], description = "read-out tasks: hidden meniscus the plate gives every filled well" }
+"bubble" = { visibility = "evaluator", attribute = "bubble", probe = true, leak_names = [], description = "read-out tasks: hidden bubble probability and volume range of foaming dispenses" }
+"foaming" = { visibility = "evaluator", attribute = "foaming", description = "read-out tasks: stocks that foam" }
+"bubble_seed" = { visibility = "evaluator", attribute = "bubble_seed", description = "read-out tasks: hash stream of the bubble draws" }
+"dispense_number" = { visibility = "evaluator", attribute = "dispense_number", description = "read-out tasks: foaming dispense counter" }
+"assay_state" = { visibility = "evaluator", attribute = "assay_state", description = "assay_controls: seed, mode and verdict" }
+"stage_panel" = { visibility = "evaluator", attribute = "stage_panel", probe = true, ignore = ["diagnoses"], description = "assay_controls: AssayPanel with the true ratio, distortion and samples (diagnoses keeps copies of public results)" }
+"_plan" = { visibility = "evaluator", attribute = "_plan", probe = true, description = "fault recovery: the armed fault plan" }
+"protected_wells" = { visibility = "evaluator", attribute = "protected_wells", description = "dilution_review: wells the agent may not change" }
+"time_origin_s" = { visibility = "agent", attribute = "time_origin_s", description = "dilution_review: time spent preparing the reviewed plate" }
+"batch_id" = { visibility = "agent", attribute = "batch_id", description = "scheduling: batch ID (task.plate_id)" }
+"bookings" = { visibility = "agent", attribute = "bookings", description = "scheduling: reader bookings as published" }
+"booking_changes" = { visibility = "agent", attribute = "booking_changes", description = "scheduling: announced changes" }
+"clock_s" = { visibility = "agent", attribute = "clock_s", description = "scheduling: issue clock" }
+"view" = { visibility = "agent", attribute = "view", description = "scheduling: public task fields it updates" }
+"hidden" = { visibility = "evaluator", attribute = "hidden", probe = true, description = "scheduling: true recovery and calendar change" }
+"log" = { visibility = "evaluator", attribute = "log", description = "scheduling: resource log with hidden effects" }
+"incubated_s" = { visibility = "evaluator", attribute = "incubated_s", leak_names = [], description = "scheduling: incubation that counted" }
+"incubation_end" = { visibility = "evaluator", attribute = "incubation_end", description = "scheduling: true incubation ends" }
+"loaded_at" = { visibility = "evaluator", attribute = "loaded_at", description = "scheduling: load times" }
+"makespan_s" = { visibility = "evaluator", attribute = "makespan_s", description = "scheduling: makespan" }
+"plate_free" = { visibility = "evaluator", attribute = "plate_free", description = "scheduling: plate free times (public as free_at_s)" }
+"resource_free" = { visibility = "evaluator", attribute = "resource_free", description = "scheduling: resource free times" }
+"settled" = { visibility = "evaluator", attribute = "settled", description = "scheduling: evaporation bookkeeping per plate" }
+"_ctx" = { visibility = "evaluator", attribute = "_ctx", description = "scheduling: plate swapped into the shared code" }
+"_qpcr" = { visibility = "evaluator", attribute = "_qpcr", probe = true, open = true, description = "qpcr_quantification: the hidden truth (_truth) the workcell builds reactions from" }
+"_optical_fixture" = { visibility = "evaluator", attribute = "_optical_fixture", open = true, description = "nucleic_readout_qc: internal copy of the hidden readout fixture" }
+"_analysis" = { visibility = "evaluator", attribute = "_analysis", description = "nucleic_readout_qc: scoring cache of the last public reanalysis and its acquisition" }
+"_panels" = { visibility = "evaluator", attribute = "_panels", description = "qpcr_quantification: panels run so far (the agent sees its own completed jobs)" }
+"_uv_done" = { visibility = "evaluator", attribute = "_uv_done", description = "qpcr_quantification: whether the UV job completed" }
+"_uv_wells_measured" = { visibility = "evaluator", attribute = "_uv_wells_measured", description = "qpcr_quantification: sample wells covered by completed UV measurements" }
+"_standard_doses" = { visibility = "evaluator", attribute = "_standard_doses", description = "qpcr_quantification: commanded volumes per standard well (nominal, from the agent's own steps)" }
+"_rna" = { visibility = "evaluator", attribute = "_rna", probe = true, open = true, description = "rna_relative_expression: the hidden truth (_truth) the workcell builds the chain from" }
+"_stage" = { visibility = "evaluator", attribute = "_stage", leak_names = [], description = "rna_relative_expression: stage of each sample (follows from the agent's own steps)" }
+"_spikes" = { visibility = "evaluator", attribute = "_spikes", leak_names = [], description = "rna_relative_expression: spikes added per sample (the agent's own steps)" }
+"_stored" = { visibility = "evaluator", attribute = "_stored", leak_names = [], description = "rna_relative_expression: storage position and time of each time-zero aliquot until it is purified" }
+"_waste" = { visibility = "evaluator", attribute = "_waste", open = true, description = "rna_relative_expression: purification waste records and the hidden column factors" }
+"_consumables" = { visibility = "evaluator", attribute = "_consumables", leak_names = [], description = "rna_relative_expression: columns, RT and qPCR reactions used (report cost)" }

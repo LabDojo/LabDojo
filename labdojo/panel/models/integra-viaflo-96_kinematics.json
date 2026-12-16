@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "device": "integra-viaflo-96",
+  "display_name": "Integra Viaflo 96",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "manual_stage_slide_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.009,
+        0.009
+      ],
+      "home": 0.0
+    },
+    "manual_column_x_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.08,
+        0.08
+      ],
+      "home": 0.0
+    },
+    "head_z_assist_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.12
+      ],
+      "home": 0.0
+    },
+    "plunger_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.042
+      ],
+      "home": 0.0
+    },
+    "tip_eject_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.014
+      ],
+      "home": 0.0
+    },
+    "manual_head_cover_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        1.5708
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "nozzle_array_tip_site"
+  ]
+}

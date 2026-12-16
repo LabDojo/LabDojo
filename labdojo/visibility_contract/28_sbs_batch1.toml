@@ -1,0 +1,227 @@
+# Visibility contract for Wave S1 Batch 1 SBS-native Unchained Labs adapters:
+# unchained_sunscreen, unchained_lunatic, and unchained_stunner.
+
+[surfaces.world_sbs_batch1_public]
+side = "agent"
+description = "Wave S1 Batch 1 三台 SBS 原生仪器（Sunscreen / Lunatic / Stunner）的公开 inspect 与作业回执字段"
+
+[surfaces.world_sbs_batch1_public.fields]
+# Common inspect() fields
+"device_id" = { visibility = "agent", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", description = "仪器资产类型标识" }
+"label" = { visibility = "agent", description = "仪器公开名称" }
+"state" = { visibility = "agent", description = "仪器运行状态（idle / running / faulted）" }
+"attached" = { visibility = "agent", description = "是否已挂载到 LabWorld" }
+"world_id" = { visibility = "agent", description = "所属 LabWorld 标识" }
+"slot_count" = { visibility = "agent", description = "仪器板位总数" }
+"slot_names" = { visibility = "agent", description = "仪器公开板位名称列表" }
+"slot_names[]" = { visibility = "agent", description = "仪器公开板位名称" }
+"accepted_formats" = { visibility = "agent", description = "仪器公开支持的载具格式列表" }
+"accepted_formats[]" = { visibility = "agent", description = "仪器公开支持的载具格式" }
+"door_open" = { visibility = "agent", description = "Sunscreen 前防护门开合状态" }
+"tray_open" = { visibility = "agent", description = "Lunatic / Stunner 电动板托盘开合状态" }
+"confirmed_positions" = { visibility = "agent", open = true, description = "各板位当前已确认在位载具 ID 映射" }
+"occupied_positions" = { visibility = "agent", open = true, description = "非空板位当前在位载具 ID 映射" }
+"active_job_id" = { visibility = "agent", description = "当前正在执行的作业 ID" }
+"fault_code" = { visibility = "agent", description = "仪器公开故障码" }
+"next_public_deadline_s" = { visibility = "agent", description = "当前作业预计完成时刻（秒）" }
+"public_meta" = { visibility = "agent", open = true, description = "仪器公开扩展元数据" }
+"lines_primed" = { visibility = "agent", description = "Sunscreen 管路是否已执行预充" }
+"wash_cycles_completed" = { visibility = "agent", description = "Sunscreen 累计完成洗路次数" }
+"formulations_completed" = { visibility = "agent", description = "Sunscreen 累计完成配方数" }
+"runs_since_wash" = { visibility = "agent", description = "自上次洗路以来的已运行配方数" }
+"blanked" = { visibility = "agent", description = "Lunatic / Stunner 是否已采集空白基线" }
+
+# Common job receipt fields
+"ok" = { visibility = "agent", description = "作业是否成功完成" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"op" = { visibility = "agent", description = "执行的公开操作名称" }
+"status" = { visibility = "agent", description = "作业状态（running / completed / failed / cancelled / stopped）" }
+"started_s" = { visibility = "agent", description = "作业开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "作业预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "作业实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "作业实际耗时（秒）" }
+"parameters" = { visibility = "agent", open = true, description = "作业公开输入参数" }
+"error" = { visibility = "agent", description = "公开错误说明" }
+"result" = { visibility = "agent", description = "作业公开结果对象" }
+
+# Sunscreen public result fields
+"result.op" = { visibility = "agent", description = "操作名称" }
+"result.lines_primed" = { visibility = "agent", description = "预充完成标志" }
+"result.primed_volume_ul" = { visibility = "agent", description = "预充体积（微升）" }
+"result.wash_cycles" = { visibility = "agent", description = "本次洗路循环次数" }
+"result.wash_cycles_completed" = { visibility = "agent", description = "累计完成洗路次数" }
+"result.solvent_volume_ul" = { visibility = "agent", description = "本次洗路消耗清洗溶剂体积（微升）" }
+"result.wash_between_wells" = { visibility = "agent", description = "批量配方孔间是否自动洗路" }
+"result.duration_s" = { visibility = "agent", description = "本次运行耗时（秒）" }
+"result.cancelled" = { visibility = "agent", description = "作业是否被提前取消" }
+"result.wells" = { visibility = "agent", description = "Sunscreen 逐孔配制体积结果列表" }
+"result.wells[].well" = { visibility = "agent", description = "收集板孔位" }
+"result.wells[].status" = { visibility = "agent", description = "单孔配制状态（ok / insufficient_sample / capacity_exceeded）" }
+"result.wells[].aqueous_volume_ul" = { visibility = "agent", description = "水相泵送体积（微升）" }
+"result.wells[].organic_volume_ul" = { visibility = "agent", description = "有机相泵送体积（微升）" }
+"result.wells[].dilution_volume_ul" = { visibility = "agent", description = "在线稀释体积（微升）" }
+"result.wells[].waste_volume_ul" = { visibility = "agent", description = "死体积弃液量（微升）" }
+"result.wells[].collected_volume_ul" = { visibility = "agent", description = "收集孔实收体积（微升）" }
+"result.wells[].ethanol_percent" = { visibility = "agent", description = "产物乙醇体积百分比" }
+
+# Lunatic / Stunner public result fields
+"result.plate_mode" = { visibility = "agent", description = "Lunatic 板模式（standard / high）" }
+"result.mode" = { visibility = "agent", description = "Stunner 测量模式（uv_only / uv_dls）" }
+"result.application" = { visibility = "agent", description = "定量应用模式（dsDNA / RNA / protein）" }
+"result.sample_ul" = { visibility = "agent", description = "单孔微流控进样量（微升）" }
+"result.blank_applied" = { visibility = "agent", description = "本次是否扣减空白基线" }
+"result.measurements" = { visibility = "agent", description = "逐孔光学与散射测量结果列表" }
+"result.measurements[].well" = { visibility = "agent", description = "测量孔位" }
+"result.measurements[].status" = { visibility = "agent", description = "UV/Vis 测量状态（ok / below_detection / above_detection / insufficient_sample）" }
+"result.measurements[].path_length_mm" = { visibility = "agent", description = "固定微流控光程（毫米）" }
+"result.measurements[].a230" = { visibility = "agent", description = "等效 10 mm 230 nm 吸光度" }
+"result.measurements[].a260" = { visibility = "agent", description = "等效 10 mm 260 nm 吸光度" }
+"result.measurements[].a280" = { visibility = "agent", description = "等效 10 mm 280 nm 吸光度" }
+"result.measurements[].a320" = { visibility = "agent", description = "等效 10 mm 320 nm 吸光度" }
+"result.measurements[].turbidity_od_320" = { visibility = "agent", description = "Stunner 320 nm 浊度散射基线" }
+"result.measurements[].concentration_ng_ul" = { visibility = "agent", description = "核酸定量浓度（ng/uL）" }
+"result.measurements[].concentration_mg_ml" = { visibility = "agent", description = "蛋白定量浓度（mg/mL）" }
+"result.measurements[].a260_a280" = { visibility = "agent", description = "260/280 纯度比值" }
+"result.measurements[].a260_a230" = { visibility = "agent", description = "260/230 纯度比值" }
+"result.measurements[].dls_status" = { visibility = "agent", description = "Stunner DLS 状态（ok / low_signal / no_particles）" }
+"result.measurements[].z_average_nm" = { visibility = "agent", description = "Stunner DLS 流体力学 Z-平均粒径（nm）" }
+"result.measurements[].radius_nm" = { visibility = "agent", description = "Stunner DLS 流体力学半径（nm）" }
+"result.measurements[].pdi" = { visibility = "agent", description = "Stunner DLS 多分散指数" }
+"result.measurements[].intensity_kcps" = { visibility = "agent", description = "Stunner SLS/DLS 散射光强（kcps）" }
+"result.measurements[].viscosity_mpa_s" = { visibility = "agent", description = "测量温度下的溶剂黏度（mPa*s）" }
+"result.measurements[].peaks" = { visibility = "agent", description = "DLS 粒径分布峰列表" }
+"result.measurements[].peaks[].diameter_nm" = { visibility = "agent", description = "峰流体力学直径（nm）" }
+"result.measurements[].peaks[].radius_nm" = { visibility = "agent", description = "峰流体力学半径（nm）" }
+"result.measurements[].peaks[].percent_intensity" = { visibility = "agent", description = "峰散射光强占比（%）" }
+"result.measurements[].sls_aggregate_percent" = { visibility = "agent", description = "SLS 聚集峰光强占比（%）" }
+"result.measurements[].aggregation_detected" = { visibility = "agent", description = "是否检测到 LNP/蛋白聚集信号" }
+
+[surfaces.world_sbs_batch1_evaluator]
+side = "evaluator"
+description = "Wave S1 Batch 1 三台 SBS 原生仪器的评估方真值、污染陷阱与废液耗材账本"
+
+[surfaces.world_sbs_batch1_evaluator.fields]
+"hidden_meta" = { visibility = "evaluator", leak_names = [], description = "评估方隐藏元数据根容器" }
+"hidden_meta.physical_positions" = { visibility = "evaluator", leak_names = [], description = "仪器物理槽位真值映射" }
+"hidden_meta.consumable_ledger" = { visibility = "evaluator", description = "评估方耗材累计账本" }
+"hidden_meta.waste_ledger" = { visibility = "evaluator", description = "评估方废液与丢弃组分账本" }
+"hidden_meta.job_ledger" = { visibility = "evaluator", description = "评估方含真值作业全量账本" }
+"hidden_meta.chip_fouling_index" = { visibility = "evaluator", description = "Sunscreen 微流控芯片当前隐藏污染级数" }
+"hidden_meta.carryover_size_penalty" = { visibility = "evaluator", description = "未洗路污染每级粒径放大惩罚系数" }
+"hidden_meta.carryover_pdi_penalty" = { visibility = "evaluator", description = "未洗路污染每级 PDI 劣化惩罚增量" }
+"hidden_meta.carryover_ee_penalty" = { visibility = "evaluator", description = "未洗路污染每级包封率折损系数" }
+"hidden_meta.unprimed_size_mult" = { visibility = "evaluator", description = "未预充粒径放大倍数" }
+"hidden_meta.unprimed_pdi_penalty" = { visibility = "evaluator", description = "未预充气泡致 PDI 惩罚增量" }
+"hidden_meta.unprimed_ee_factor" = { visibility = "evaluator", description = "未预充包封率衰减因子" }
+"hidden_meta.well_formulation_truth" = { visibility = "evaluator", description = "Sunscreen 各孔隐藏配制真值表" }
+"hidden_meta.blank_absorbance_od" = { visibility = "evaluator", description = "Lunatic / Stunner 内部空白光谱缓存" }
+"hidden_meta.turbidity_bias_od" = { visibility = "evaluator", description = "Stunner 浊度解卷积隐藏残余偏置尺度" }
+"truth.true_z_average_nm" = { visibility = "evaluator", description = "隐藏真实流体力学 Z-平均粒径" }
+"truth.true_pdi" = { visibility = "evaluator", description = "隐藏真实多分散指数" }
+"truth.encapsulation_efficiency" = { visibility = "evaluator", description = "隐藏真实 LNP 包封率" }
+"truth.np_ratio" = { visibility = "evaluator", description = "隐藏真实脂质/核酸 N/P 电荷比" }
+"truth.carryover_fouled" = { visibility = "evaluator", description = "该配方是否触发未洗路交叉污染陷阱" }
+"truth.unprimed_applied" = { visibility = "evaluator", description = "该配方是否触发未预充劣化" }
+"truth.fouling_level" = { visibility = "evaluator", description = "执行该配方时的隐藏污染级数" }
+"truth.waste_components" = { visibility = "evaluator", description = "评估方废液组分明细" }
+"truth.true_signal_260_od" = { visibility = "evaluator", description = "无噪声真实 260 nm 吸光度" }
+"truth.true_turbidity_320_od" = { visibility = "evaluator", description = "无噪声真实 320 nm 浊度散射基线" }
+
+# Formal device base and per-asset [devices.<asset>] declarations (S3)
+[device_bases.sbs_batch1_device]
+[device_bases.sbs_batch1_device.slots]
+"device_id" = { visibility = "agent", attribute = "_device_id", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", attribute = "_asset_id", description = "目录资产标识" }
+"label" = { visibility = "agent", description = "仪器公开名称" }
+"state" = { visibility = "agent", attribute = "_state", description = "公开运行状态（idle / running / faulted）" }
+"access_open" = { visibility = "agent", attribute = "_access_open", description = "前门或电动板托盘公开开合状态" }
+"fault_code" = { visibility = "agent", attribute = "_fault_code", description = "公开故障码" }
+"public_meta" = { visibility = "agent", attribute = "_public_meta", description = "公开扩展元数据字典" }
+"public_jobs" = { visibility = "agent", attribute = "_public_jobs", description = "公开作业回执表" }
+"settings" = { visibility = "agent", attribute = "_settings", description = "公开原厂方法参数字典" }
+"_world" = { visibility = "evaluator", attribute = "_world", leak_names = [], description = "所属 LabWorld 内部引用" }
+"_positions" = { visibility = "evaluator", attribute = "_positions", leak_names = [], description = "内部物理槽位映射" }
+"_capabilities" = { visibility = "evaluator", attribute = "_capabilities", leak_names = [], description = "槽位能力定义映射" }
+"_slot_keys" = { visibility = "evaluator", attribute = "_slot_keys", leak_names = [], description = "已登记槽位键元组" }
+"_slot_ids" = { visibility = "evaluator", attribute = "_slot_ids", leak_names = [], description = "内部槽位名称元组" }
+"_spec" = { visibility = "evaluator", attribute = "_spec", leak_names = [], description = "静态工作站规格对象" }
+"_seed" = { visibility = "evaluator", attribute = "_seed", leak_names = [], description = "内部随机种子" }
+"_explicit_seed" = { visibility = "evaluator", attribute = "_explicit_seed", leak_names = [], description = "显式传入随机种子" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", leak_names = [], description = "仪器私有随机流" }
+"_temperature_c" = { visibility = "evaluator", attribute = "_temperature_c", leak_names = [], description = "内部环境温度缓存" }
+"_ambient_c" = { visibility = "evaluator", attribute = "_ambient_c", leak_names = [], description = "内部环境参考温度" }
+"_conditions" = { visibility = "evaluator", attribute = "_conditions", leak_names = [], description = "内部槽位环境条件对象" }
+"_last_step_s" = { visibility = "evaluator", attribute = "_last_step_s", leak_names = [], description = "内部步进时间戳" }
+"_job_seq" = { visibility = "evaluator", attribute = "_job_seq", leak_names = [], description = "内部作业自增序号" }
+"_active_job" = { visibility = "evaluator", attribute = "_active_job", leak_names = [], description = "当前运行作业上下文" }
+"_hidden_meta" = { visibility = "evaluator", attribute = "_hidden_meta", leak_names = [], description = "评估方隐藏元数据字典" }
+"_fault_schedule" = { visibility = "evaluator", attribute = "_fault_schedule", leak_names = [], description = "宿主预设故障调度表" }
+"_consumable_ledger" = { visibility = "evaluator", attribute = "_consumable_ledger", description = "评估方耗材真值账本" }
+"_job_ledger" = { visibility = "evaluator", attribute = "_job_ledger", description = "评估方含真值作业账本" }
+"_waste_volume_ul" = { visibility = "evaluator", attribute = "_waste_volume_ul", description = "评估方废液累计体积" }
+"_waste_dye_nmol" = { visibility = "evaluator", attribute = "_waste_dye_nmol", description = "评估方废液累计染料" }
+"_waste_components" = { visibility = "evaluator", attribute = "_waste_components", description = "评估方废液累计组分" }
+"_waste_events" = { visibility = "evaluator", attribute = "_waste_events", description = "评估方废液事件流水" }
+[device_bases.sbs_batch1_device.outputs]
+"ok" = { visibility = "agent", description = "命令或作业执行成功标志" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"device_id" = { visibility = "agent", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", description = "目录资产标识" }
+"slot_id" = { visibility = "agent", description = "作业目标槽位标识" }
+"carrier_id" = { visibility = "agent", description = "作业目标载具标识" }
+"op" = { visibility = "agent", description = "公开操作名" }
+"status" = { visibility = "agent", description = "作业状态" }
+"started_s" = { visibility = "agent", description = "开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "名义预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "实际耗时（秒）" }
+"parameters" = { visibility = "agent", description = "作业公开输入参数" }
+"result" = { visibility = "agent", description = "公开结果摘要" }
+"error" = { visibility = "agent", description = "公开错误标识" }
+[device_bases.sbs_batch1_device.faults]
+"readout_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期读数失败故障" }
+
+[devices.unchained_sunscreen]
+description = "Unchained Labs Sunscreen automated high-throughput 96-well SBS microfluidic LNP formulation system (Wave S1 Batch 1)"
+bases = ["sbs_batch1_device"]
+classes = ["WorldSunscreenAdapter", "WorldSBSPlateStationAdapter"]
+[devices.unchained_sunscreen.slots]
+"_lines_primed" = { visibility = "agent", attribute = "_lines_primed", description = "管路预充公开状态" }
+"_wash_cycles_completed" = { visibility = "agent", attribute = "_wash_cycles_completed", description = "累计完成洗路次数" }
+"_formulations_completed" = { visibility = "agent", attribute = "_formulations_completed", description = "累计完成配方数" }
+"_runs_since_wash" = { visibility = "agent", attribute = "_runs_since_wash", description = "自上次洗路以来的已运行配方数" }
+"_chip_fouling_index" = { visibility = "evaluator", attribute = "_chip_fouling_index", description = "评估方微流控芯片隐藏污染级数" }
+"_last_formulation_truth" = { visibility = "evaluator", attribute = "_last_formulation_truth", description = "评估方最近一次配制逐孔真值" }
+[devices.unchained_sunscreen.capabilities]
+"formulate_lnp" = { visibility = "agent", actions = ["start_operation"], description = "Automated 96-well SBS microfluidic formulation of lipid nanoparticle (LNP) libraries" }
+[devices.unchained_sunscreen.faults]
+"chip_clog" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期微流控芯片堵塞故障" }
+"prime_fault" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期管路预充失败故障" }
+
+[devices.unchained_lunatic]
+description = "Unchained Labs Lunatic high-throughput 96-well micro-volume UV/Vis spectrophotometer (Wave S1 Batch 1)"
+bases = ["sbs_batch1_device"]
+classes = ["WorldLunaticAdapter", "WorldSBSPlateStationAdapter"]
+[devices.unchained_lunatic.slots]
+"_blanked" = { visibility = "agent", attribute = "_blanked", description = "是否已采集空白基线" }
+"_blank_absorbance" = { visibility = "evaluator", attribute = "_blank_absorbance", description = "评估方内部空白光谱缓存" }
+[devices.unchained_lunatic.capabilities]
+"read_uv_vis" = { visibility = "agent", actions = ["start_operation"], description = "Automated 96-well SBS 2 uL micro-volume UV/Vis absorbance quantification" }
+[devices.unchained_lunatic.faults]
+"lamp_fault" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期氙闪光灯光源故障" }
+"tray_jam" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期电动板托盘卡滞故障" }
+
+[devices.unchained_stunner]
+description = "Unchained Labs Stunner high-throughput 96-well UV/Vis and DLS/SLS nanoparticle analyzer (Wave S1 Batch 1)"
+bases = ["sbs_batch1_device"]
+classes = ["WorldStunnerAdapter", "WorldSBSPlateStationAdapter"]
+[devices.unchained_stunner.slots]
+"_blanked" = { visibility = "agent", attribute = "_blanked", description = "是否已采集空白基线" }
+"_blank_absorbance" = { visibility = "evaluator", attribute = "_blank_absorbance", description = "评估方内部空白光谱缓存" }
+[devices.unchained_stunner.capabilities]
+"read_uv_vis" = { visibility = "agent", actions = ["start_operation"], description = "Automated 96-well SBS micro-volume UV/Vis absorbance quantification" }
+"read_uv_vis_dls" = { visibility = "agent", actions = ["start_operation"], description = "Simultaneous 96-well SBS micro-volume UV/Vis quantification and 660 nm DLS/SLS sizing" }
+[devices.unchained_stunner.faults]
+"laser_fault" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期 660 nm DLS/SLS 激光器故障" }
+"tray_jam" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "宿主注入或运行期电动板托盘卡滞故障" }

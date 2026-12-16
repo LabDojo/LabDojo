@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabDojo</title>
+  <link rel="stylesheet" href="archive.css">
+  <script type="importmap">{"imports":{
+    "./archive.js":"./archive.js",
+    "./replay-stage.js":"./replay-stage.js",
+    "./replay-commands.js":"./replay-commands.js",
+    "./brand.js":"./brand.js",
+    "./sample-lineage.js":"./sample-lineage.js",
+    "./optics-replay.js":"./optics-replay.js",
+    "./architecture-preview.js":"./architecture-preview.js",
+    "./i18n.js":"./i18n.js",
+    "./panel_labels.js":"./panel_labels.js",
+    "./instrument_notes.js":"./instrument_notes.js",
+    "three":"./vendor/three/build/three.module.min.js",
+    "./vendor/three/build/three.core.min.js":"./vendor/three/build/three.core.min.js",
+    "./vendor/three/examples/jsm/loaders/GLTFLoader.js":"./vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "./vendor/meshoptimizer/meshopt_decoder.module.js":"./vendor/meshoptimizer/meshopt_decoder.module.js",
+    "./vendor/three/examples/jsm/controls/OrbitControls.js":"./vendor/three/examples/jsm/controls/OrbitControls.js",
+    "./vendor/three/examples/jsm/utils/BufferGeometryUtils.js":"./vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "./scene.js":"./scene.js",
+    "./workcell_gallery.js":"./workcell_gallery.js",
+    "./assembly.js":"./assembly.js",
+    "./sbs96_plate.js":"./sbs96_plate.js",
+    "./sbs96_preview_models.js":"./sbs96_preview_models.js",
+    "./release_models.js":"./release_models.js",
+    "./pf400_parts.js":"./pf400_parts.js",
+    "./mechanical_replay.js":"./mechanical_replay.js",
+    "./plate_analysis_player.js":"./plate_analysis_player.js",
+    "./l5_modular_rail.js":"./l5_modular_rail.js",
+    "./l5_maglev.js":"./l5_maglev.js",
+    "./l5_hall_replay.js":"./l5_hall_replay.js",
+    "./arm_retarget.js":"./arm_retarget.js",
+    "./workcell_placements.js":"./workcell_placements.js",
+    "./instrument_overview.js":"./instrument_overview.js",
+    "./ks4000_inspection.js":"./ks4000_inspection.js",
+    "./contact_shadows.js":"./contact_shadows.js",
+    "./adaptive_render.js":"./adaptive_render.js",
+    "./workcell_lighting.js":"./workcell_lighting.js",
+    "./flex_station.js":"./flex_station.js",
+    "./official_ops_bindings.js":"./official_ops_bindings.js",
+    "./pf400_fine_replay.js":"./pf400_fine_replay.js",
+    "./world_stage.js":"./world_stage.js",
+    "./world_panel_controller.js":"./world_panel_controller.js"
+  }}</script>
+  <script type="module" src="archive.js"></script>
+</head>
+<body class="is-replays-page replays-page">
+  <main id="main-content" class="replays-main">
+    <div class="container">
+      <section class="replay-stage replay-stage--page" id="replay-stage" aria-labelledby="replay-stage-heading">
+        <header class="rs-page-head">
+          <div class="rs-page-title-wrap">
+            <h1 id="replay-stage-heading" data-i18n="rs_title">Interactive simulation replays</h1>
+          </div>
+          <div class="rs-page-meta">
+            <span class="rs-source-badge" id="rs-source-badge">Simulation replay</span>
+            <span class="rs-verdict-pill" id="rs-verdict-pill" data-verdict="running">In Progress</span>
+          </div>
+        </header>
+
+        <div class="rs-capsule-bar">
+          <div id="rs-tabs" hidden></div>
+
+          <div class="rs-variant-bar" id="rs-variant-bar">
+            <div class="rs-variant-toggle" id="rs-colour-cards" role="group" aria-label="Choose colour plate" hidden></div>
+            <span class="rs-budget-summary" id="rs-budget-summary"></span>
+          </div>
+        </div>
+
+        <div class="rs-run-state" id="rs-run-state" role="status" hidden>
+          <span id="rs-run-message"></span>
+          <button type="button" class="rs-chip-btn" id="rs-retry" hidden>Retry</button>
+        </div>
+        <div class="rs-layout-a" id="rs-layout-a" hidden>
+          <div class="rs-a-left">
+            <section class="rs-card rs-cinema-card" aria-label="3D Workcell Stage">
+              <div id="rs-layout-picker" hidden>
+                <button type="button" class="rs-chip-btn" id="rs-layout-maglev">Twin lanes</button>
+                <button type="button" class="rs-chip-btn" id="rs-layout-original">Recorded layout</button>
+                <span id="rs-layout-note"></span>
+              </div>
+              <div class="rs-3d-wrap" id="rs-panel-3d">
+                <span id="rs-station-pin" hidden></span>
+                <canvas id="rs-3d-canvas" class="rs-3d-canvas" aria-label="Interactive 3D workcell replay"></canvas>
+                <div class="rs-3d-hud-top">
+                  <span class="rs-3d-loc" id="rs-3d-loc"></span>
+                  <div class="rs-3d-bar-right">
+                    <span class="rs-3d-status" id="rs-3d-status" role="status"></span>
+                    <button type="button" class="rs-chip-btn" id="rs-3d-reset" disabled>Reset view</button>
+                  </div>
+                </div>
+                <p class="rs-3d-fallback" id="rs-3d-fallback" role="status" hidden></p>
+                <button type="button" class="rs-chip-btn" id="rs-3d-retry" hidden>Reload 3D</button>
+              </div>
+
+              <div class="rs-transport-bar" id="rs-toolbar">
+                <div class="rs-playback-group">
+                  <button type="button" class="rs-ctrl-btn" id="rs-btn-start" aria-label="Start" disabled>|&lsaquo;</button>
+                  <button type="button" class="rs-ctrl-btn" id="rs-btn-prev" aria-label="Previous step" disabled>&lsaquo;</button>
+                  <button type="button" class="rs-ctrl-btn rs-ctrl-play" id="rs-btn-play" aria-pressed="false" disabled>Play</button>
+                  <button type="button" class="rs-ctrl-btn" id="rs-btn-next" aria-label="Next step" disabled>&rsaquo;</button>
+                </div>
+
+                <div class="rs-scrubber-wrap">
+                  <label class="sr-only" for="rs-scrubber" id="rs-scrubber-label">Replay step scrubber</label>
+                  <input type="range" id="rs-scrubber" class="rs-scrubber" min="0" max="4" value="0" step="1" disabled>
+                  <div class="rs-scrubber-ticks">
+                    <span id="rs-clock">t = 0 s</span>
+                    <span id="rs-step-counter"></span>
+                  </div>
+                </div>
+
+                <button type="button" class="rs-chip-btn rs-speed-btn" id="rs-speed-btn" aria-pressed="false" title="Playback speed">1x</button>
+              </div>
+            </section>
+
+            <section class="rs-card rs-data-card" aria-label="Replay data">
+              <div class="rs-card-head">
+                <h2 class="rs-card-title" id="rs-data-heading">Replay data</h2>
+                <label class="rs-pause-on-arrival" hidden>
+                  <input type="checkbox" id="rs-pause-arrival">
+                  <span>Pause after each decision</span>
+                </label>
+                <div class="rs-view-bar" id="rs-view-tabs" role="tablist" aria-label="Replay data views">
+                  <button type="button" role="tab" class="rs-view-btn is-active" id="rs-view-tab-readings" data-rs-view="readings" aria-selected="true" aria-controls="rs-panel-readings" tabindex="0">Readings</button>
+                  <button type="button" role="tab" class="rs-view-btn" id="rs-view-tab-plate" data-rs-view="plate" aria-selected="false" aria-controls="rs-panel-plate" tabindex="-1">96-Well Plate</button>
+                  <button type="button" role="tab" class="rs-view-btn" id="rs-view-tab-occupancy" data-rs-view="occupancy" aria-selected="false" aria-controls="rs-panel-occupancy" tabindex="-1">Occupancy</button>
+                  <button type="button" role="tab" class="rs-view-btn" id="rs-view-tab-lineage" data-rs-view="lineage" aria-selected="false" aria-controls="rs-panel-lineage" tabindex="-1">Sample lineage</button>
+                </div>
+              </div>
+
+              <div class="rs-data-viewport">
+                <section class="rs-panel rs-dispatch" id="rs-dispatch" aria-labelledby="rs-data-heading" hidden></section>
+                <div class="rs-panel rs-panel-readings" id="rs-panel-readings" role="tabpanel" aria-labelledby="rs-view-tab-readings"></div>
+                <div class="rs-panel rs-panel-plate" id="rs-panel-plate" role="tabpanel" aria-labelledby="rs-view-tab-plate" hidden></div>
+                <div class="rs-panel rs-panel-occupancy" id="rs-panel-occupancy" role="tabpanel" aria-labelledby="rs-view-tab-occupancy" hidden></div>
+                <div class="rs-panel rs-panel-lineage" id="rs-panel-lineage" role="tabpanel" aria-labelledby="rs-view-tab-lineage" hidden></div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="rs-a-right" aria-live="polite" aria-atomic="false">
+            <section class="rs-card rs-finding-card" aria-label="Current step summary">
+              <div class="rs-side-meta">
+                <div class="rs-side-badges">
+                  <span class="rs-step-num-pill" id="rs-side-step"></span>
+                  <span class="rs-role-badge" id="rs-side-role" data-role="instrument"></span>
+                  <span class="rs-plate-tag" id="rs-side-plate" hidden></span>
+                </div>
+                <span class="rs-side-time" id="rs-side-time">0 s</span>
+              </div>
+              <div class="rs-side-dev-row">
+                <span class="rs-device-pill" id="rs-side-device"></span>
+                <span class="rs-timelapse-pill" id="rs-side-timelapse" hidden></span>
+              </div>
+              <h2 class="rs-side-title" id="rs-side-title">Loading recorded run...</h2>
+              <p class="rs-side-summary" id="rs-side-summary"></p>
+
+              <div class="rs-side-callout" id="rs-side-callout" data-kind="goal">
+                <span class="rs-callout-label" id="rs-side-callout-label">Task Goal</span>
+                <p class="rs-callout-text" id="rs-side-callout-text"></p>
+              </div>
+              <div id="rs-current-command" class="rs-current-command"></div>
+            </section>
+
+            <section class="rs-card rs-trace-card" aria-label="Step-by-step trace">
+              <div class="rs-card-head">
+                <div class="rs-trace-head-left">
+                  <h2 class="rs-card-title" id="rs-trace-heading">Step-by-Step Trace</h2>
+                  <span class="rs-trace-count" id="rs-trace-count"></span>
+                </div>
+                <div id="rs-optics-filters" hidden>
+                  <button type="button" class="rs-chip-btn" id="rs-optics-calls" aria-pressed="false" aria-controls="rs-trace-list">By command</button>
+                  <button type="button" class="rs-chip-btn" id="rs-optics-scope" aria-pressed="false" aria-controls="rs-trace-list">All plates</button>
+                </div>
+                <div class="rs-trace-filter" id="rs-trace-filter" role="group" aria-label="Filter trace steps">
+                  <button type="button" class="rs-filter-btn is-active" data-rs-filter="all" aria-pressed="true">All</button>
+                  <button type="button" class="rs-filter-btn" data-rs-filter="instrument" aria-pressed="false">Instruments</button>
+                  <button type="button" class="rs-filter-btn" data-rs-filter="turning" aria-pressed="false">Key steps</button>
+                </div>
+              </div>
+
+              <div class="rs-trace-scroll" id="rs-trace-scroll">
+                <ol class="rs-trace-list" id="rs-trace-list"></ol>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <section class="rs-card rs-panel-scale rs-panel-scale--full" id="rs-panel-scale" hidden aria-label="4-Zone Catalog Architecture Schematic"></section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

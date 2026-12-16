@@ -1,0 +1,124 @@
+# 二期称样实例通过 CLI 站点保存。这里登记公开状态、显示值与评估方质量账。
+
+[devices.analytical_balance.slots]
+"_dual_range" = { visibility = "evaluator", description = "实例是否启用精细量程建模" }
+"_seed" = { visibility = "evaluator", description = "可复现的实例随机流" }
+"_repeatability" = { visibility = "evaluator", description = "读数重复性配置" }
+"_zero_rate" = { visibility = "evaluator", description = "零点漂移率" }
+"_containers" = { visibility = "evaluator", description = "真实载具与成分状态" }
+"_time_us" = { visibility = "evaluator", description = "共享时钟的设备镜像" }
+"_running" = { visibility = "evaluator", description = "测量占用标志" }
+"_fault" = { visibility = "evaluator", description = "注入故障标识" }
+"_labware_id" = { visibility = "evaluator", description = "盘上载具内部引用" }
+"_draft_shield_open" = { visibility = "evaluator", description = "防风罩内部标志" }
+"_antistatic" = { visibility = "evaluator", description = "离子风内部标志" }
+"_tare_offset" = { visibility = "evaluator", description = "未舍入的去皮偏移" }
+"_noise" = { visibility = "evaluator", description = "未舍入的读数噪声" }
+"_readings" = { visibility = "evaluator", description = "读数随机流位置" }
+"_spill" = { visibility = "evaluator", description = "累计洒漏干重" }
+"_lineage" = { visibility = "evaluator", description = "称样交接谱系" }
+
+[fragments.cli_analytical_balance_state.fields]
+"draft_shield_open" = { visibility = "agent", description = "防风罩是否打开" }
+"labware_id" = { visibility = "agent", description = "当前载具 ID 或空盘" }
+
+[fragments.cli_analytical_balance_reading.fields]
+"gross_mg" = { visibility = "agent", description = "毛重显示值" }
+"tare_mg" = { visibility = "agent", description = "去皮偏移显示值" }
+"net_mg" = { visibility = "agent", description = "净重显示值" }
+"stable" = { visibility = "agent", description = "当前读数是否达到稳定条件" }
+
+[[fragments.cli_device_view.mounts]]
+at = "public_state"
+fragment = "cli_analytical_balance_state"
+
+[[surfaces.cli_read.mounts]]
+at = "result"
+fragment = "cli_analytical_balance_state"
+
+[[surfaces.cli_read.mounts]]
+at = "result.public_state"
+fragment = "cli_analytical_balance_state"
+
+[[surfaces.cli_call.mounts]]
+at = "result"
+fragment = "cli_analytical_balance_state"
+
+[[surfaces.cli_call.mounts]]
+at = "result"
+fragment = "cli_analytical_balance_reading"
+
+[[surfaces.cli_result.mounts]]
+at = "result"
+fragment = "cli_analytical_balance_reading"
+
+[[surfaces.cli_result.mounts]]
+at = "result"
+fragment = "cli_analytical_balance_state"
+
+[[surfaces.cli_batch_dry_run.mounts]]
+at = "result.state_after.devices.{device}.public_state"
+fragment = "cli_analytical_balance_state"
+
+[wildcards.cli_analytical_balance_fault]
+pattern = '^(?:AccessOpen|Overload|CalibrationFailed|WeighingFailed)$'
+description = "分析天平公开故障 ID"
+
+[surfaces.cli_describe.fields]
+"result.faults.{cli_analytical_balance_fault}" = { visibility = "agent", description = "公开故障条目" }
+"result.faults.{cli_analytical_balance_fault}.description" = { visibility = "agent", description = "故障描述" }
+"result.faults.{cli_analytical_balance_fault}.fix" = { visibility = "agent", description = "故障处理方法" }
+
+[wildcards.balance_vial]
+pattern = '^[a-zA-Z0-9][a-zA-Z0-9_.-]*$'
+description = "分析天平场景登记的载具 ID"
+
+[surfaces.cli_analytical_balance_truth]
+side = "evaluator"
+description = "未舍入的读数分项、载具质量和称样谱系。"
+
+[surfaces.cli_analytical_balance_truth.fields]
+"balance" = { visibility = "evaluator", leak_names = [], description = "称样天平评估方记录" }
+"balance.time_s" = { visibility = "evaluator", leak_names = [], description = "设备时钟" }
+"balance.fault" = { visibility = "evaluator", leak_names = [], description = "当前故障" }
+"balance.labware_id" = { visibility = "evaluator", leak_names = [], description = "当前盘上载具" }
+"balance.draft_shield_open" = { visibility = "evaluator", leak_names = [], description = "防风罩状态" }
+"balance.antistatic" = { visibility = "evaluator", leak_names = [], description = "离子风状态" }
+"balance.state" = { visibility = "evaluator", leak_names = [], description = "天平状态" }
+"balance.reading_count" = { visibility = "evaluator", description = "读数随机流位置" }
+"balance.gross_true_mg" = { visibility = "evaluator", description = "舍入前的毛重示值" }
+"balance.tare_offset_true_mg" = { visibility = "evaluator", description = "去皮时保存的未舍入示值" }
+"balance.net_true_mg" = { visibility = "evaluator", description = "舍入前的净重示值" }
+"balance.reading_noise_mg" = { visibility = "evaluator", description = "当前读数噪声" }
+"balance.true_dry_mass_mg" = { visibility = "evaluator", description = "盘上实际干重" }
+"balance.tare_mass_mg" = { visibility = "evaluator", description = "盘上真实瓶重" }
+"balance.water_uptake_mg" = { visibility = "evaluator", description = "盘上样品的水分" }
+"balance.static_bias_mg" = { visibility = "evaluator", description = "盘上载具的初始静电偏置" }
+"balance.static_force_mg" = { visibility = "evaluator", description = "当前静电力折算质量" }
+"balance.zero_drift_mg" = { visibility = "evaluator", description = "累计零点漂移" }
+"balance.zero_drift_mg_per_min" = { visibility = "evaluator", description = "零点漂移率" }
+"balance.spill_waste_mg" = { visibility = "evaluator", description = "累计洒漏干重" }
+"balance.containers" = { visibility = "evaluator", leak_names = [], description = "载具质量账" }
+"balance.containers.{balance_vial}" = { visibility = "evaluator", leak_names = [], description = "单瓶状态" }
+"balance.containers.{balance_vial}.material" = { visibility = "evaluator", leak_names = [], description = "载具材料" }
+"balance.containers.{balance_vial}.compound" = { visibility = "evaluator", leak_names = [], description = "化合物身份" }
+"balance.containers.{balance_vial}.tare_mass_mg" = { visibility = "evaluator", description = "真实瓶重" }
+"balance.containers.{balance_vial}.true_dry_mass_mg" = { visibility = "evaluator", description = "实际干重" }
+"balance.containers.{balance_vial}.water_uptake_mg" = { visibility = "evaluator", description = "样品水分" }
+"balance.containers.{balance_vial}.static_bias_mg" = { visibility = "evaluator", description = "初始静电偏置" }
+"balance.lineage" = { visibility = "evaluator", leak_names = [], description = "称样交接谱系" }
+"balance.lineage[]" = { visibility = "evaluator", leak_names = [], description = "一次成功交接事件" }
+"balance.lineage[].op" = { visibility = "evaluator", leak_names = [], description = "交接类型" }
+"balance.lineage[].time_s" = { visibility = "evaluator", leak_names = [], description = "交接提交时刻" }
+"balance.lineage[].source_id" = { visibility = "evaluator", leak_names = [], description = "来源载具 ID" }
+"balance.lineage[].target_id" = { visibility = "evaluator", leak_names = [], description = "接收载具 ID" }
+"balance.lineage[].mass_mg" = { visibility = "evaluator", leak_names = [], description = "指令干重" }
+"balance.lineage[].received_dry_mass_mg" = { visibility = "evaluator", description = "实际到达的干重" }
+"balance.lineage[].spill_waste_mg" = { visibility = "evaluator", description = "本次洒漏干重" }
+"balance.lineage[].reading" = { visibility = "evaluator", leak_names = [], description = "提交时的模型读数副本" }
+"balance.lineage[].reading.gross_mg" = { visibility = "evaluator", leak_names = [], description = "公开毛重" }
+"balance.lineage[].reading.tare_mg" = { visibility = "evaluator", leak_names = [], description = "公开皮重" }
+"balance.lineage[].reading.net_mg" = { visibility = "evaluator", leak_names = [], description = "公开净重" }
+"balance.lineage[].reading.stable" = { visibility = "evaluator", leak_names = [], description = "公开稳定标志" }
+"balance.lineage[].reading.drift_mg_per_min" = { visibility = "evaluator", leak_names = [], description = "交接时的模型读数漂移率" }
+"balance.lineage[].reading.labware_id" = { visibility = "evaluator", leak_names = [], description = "公开盘上载具" }

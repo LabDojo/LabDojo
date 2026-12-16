@@ -1,0 +1,89 @@
+"""Verify the Research Preview distribution and its local log contract."""
+
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import tomllib
+import unittest
+
+from labdojo.cli.core import Core
+from labdojo.cli.fingerprint import (
+    cli_evaluation_version, cli_fingerprint_files, cli_public_evaluation_version, fingerprint_files,
+)
+from labdojo.cli.replay import ReplayError, replay_jsonl
+from labdojo.cli.session import Session
+from labdojo.paths import ROOT
+
+# Frozen for v0.1.0 Research Preview only. Never reuse an official evaluation identity.
+PREVIEW_FILES = 369
+PREVIEW_SHA256 = "093d6cd9899fe1c48f9170c34a1a786fdd93aecc3890bfc981372a11ec837d41"
+
+
+def validate_release(files, read):
+    if len(files) != PREVIEW_FILES or len(set(files)) != PREVIEW_FILES:
+        raise ValueError("Runtime file list differs from the preview release")
+    digest = hashlib.sha256()
+    for name in sorted(files):
+        data = read(name)
+        digest.update(name.encode() + bytes([0]) + hashlib.sha256(data).digest())
+    if digest.hexdigest() != PREVIEW_SHA256:
+        raise ValueError("Runtime content differs from the preview release")
+
+
+class SourceChecks(unittest.TestCase):
+    def test_frozen_identity(self):
+        files = cli_fingerprint_files()
+        validate_release(files, lambda name: (ROOT / name).read_bytes())
+        self.assertEqual(cli_evaluation_version(), PREVIEW_SHA256)
+        self.assertEqual(cli_public_evaluation_version(), PREVIEW_SHA256)
+
+    def test_missing_and_tampered_input(self):
+        files = cli_fingerprint_files()
+        with self.assertRaisesRegex(ValueError, "file list"):
+            validate_release(files[1:], lambda name: (ROOT / name).read_bytes())
+        with self.assertRaisesRegex(ValueError, "content"):
+            validate_release(files, lambda name: b"changed" if name == "cli/core.py" else (ROOT / name).read_bytes())
+
+    def test_private_config_does_not_change_public_digest(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "test.toml"
+
+            def fingerprints(label, seed):
+                path.write_text(f"[public]\nlabel = '{label}'\n[hidden]\nseed = {seed}\n", encoding="utf-8")
+                return fingerprint_files([path]), fingerprint_files([path], public_only=True)
+
+            content, public = fingerprints("a", 1)
+            other, other_public = fingerprints("a", 2)
+            self.assertNotEqual(content, other)
+            self.assertEqual(public, other_public)
+            self.assertNotEqual(public, fingerprints("b", 2)[1])
+
+    def test_preview_inputs(self):
+        for relative in ("cli/scenarios", "cli/layouts", "specs/task_briefs.json", "evaluation", "pilots", "task_plugins"):
+            self.assertFalse((ROOT / relative).exists(), relative)
+        for path in ROOT.rglob("*.toml"):
+            with path.open("rb") as src:
+                self.assertNotIn("hidden", tomllib.load(src), path.name)
+
+    def test_receipts_and_strict_replay(self):
+        session = Session()
+        for tokens in (["task"], ["describe", "reader", "--available"], ["status"]):
+            self.assertTrue(Core.execute(session, tokens, interface="cli").ok)
+        session.close()
+        public = session.log.public_entries()
+        self.assertTrue(public)
+        for row in public:
+            self.assertFalse(set(row) & {"hidden_state", "input_manifest", "final_state"})
+            self.assertNotIn("seed", row["source"])
+            self.assertEqual(row["source"]["evaluation_version"], PREVIEW_SHA256)
+        log = session.evaluator_jsonl()
+        self.assertEqual(replay_jsonl(log).task, "preview")
+        records = [json.loads(line) for line in log.splitlines()]
+        records[0]["source"]["evaluation_version"] = "0" * 64
+        with self.assertRaises(ReplayError):
+            replay_jsonl("\n".join(map(json.dumps, records)) + "\n")
+
+
+if __name__ == "__main__":
+    unittest.main()

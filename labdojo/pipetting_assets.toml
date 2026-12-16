@@ -1,0 +1,51 @@
+schema_version = 1
+module = "virtual_lab.simulator.multichannel"
+
+# Standalone pipetting models. Both catalogue entries reuse the Flex workstation preview.
+[instruments.liquid_handler_8ch]
+fidelity = { note = "Flex 8 通道 5 至 1000 µL 移液头，配置 200 µL 枪头，每通道可移取 5 至 200 µL。可从一列孔或储液槽向目标列移液，并选择启用的通道。", source = "https://docs.opentrons.com/flex/system-description/pipettes/" }
+label = "8-channel liquid handling workstation"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["pipette"]
+parameters = { channels = 8, min_transfer_ul = 5.0, max_transfer_ul = 200.0, tip_capacity_ul = 200.0 }
+view = { model = "models/opentrons_flex.glb", catalog_id = "CHEM-175", display_name = "Opentrons Flex 8 通道", up_axis = "Z" }
+
+[instruments.liquid_handler_8ch.ports]
+source = { accepts = ["reagent_reservoir", "microplate_96"], capacity = 1 }
+destination = { accepts = ["microplate_96"], capacity = 1 }
+tip_rack = { accepts = ["tip_rack_96"], capacity = 1 }
+tip_waste = { accepts = ["tip_waste_bin"], capacity = 1 }
+
+[instruments.liquid_handler_8ch.commands]
+transfer = { states = ["idle"], parameters = { source_wells = "string", targets = "string", volume_ul = "number", tip = "string", channels = "string" }, returns = "operation_status" }
+
+[instruments.liquid_handler_8ch.simulation]
+effects = ["Transfer liquid from a source column or a reservoir to one or more destination columns."]
+constraints = ["The caller supplies the source and destination labware.", "Each enabled channel uses the same nominal transfer volume."]
+faults = []
+
+[instruments.liquid_handler_96]
+fidelity = { note = "Flex 96 头 5 至 1000 µL 移液头，配置 200 µL 枪头，每通道可移取 5 至 200 µL。可从整板或储液槽向目标板的 96 个孔移液。", source = "https://docs.opentrons.com/flex/system-description/pipettes/" }
+label = "96-channel liquid handling workstation"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["pipette"]
+parameters = { channels = 96, min_transfer_ul = 5.0, max_transfer_ul = 200.0, tip_capacity_ul = 200.0 }
+view = { model = "models/opentrons_flex.glb", catalog_id = "CHEM-175", display_name = "Opentrons Flex 96 头", up_axis = "Z" }
+
+[instruments.liquid_handler_96.ports]
+source = { accepts = ["reagent_reservoir", "microplate_96"], capacity = 1 }
+destination = { accepts = ["microplate_96"], capacity = 1 }
+tip_rack = { accepts = ["tip_rack_96"], capacity = 1 }
+tip_waste = { accepts = ["tip_waste_bin"], capacity = 1 }
+
+[instruments.liquid_handler_96.commands]
+transfer = { states = ["idle"], parameters = { volume_ul = "number", tip = "string" }, returns = "operation_status" }
+
+[instruments.liquid_handler_96.simulation]
+effects = ["Transfer liquid from matching wells of a 96-well plate or a reservoir into all wells of the destination plate."]
+constraints = ["The caller supplies the source and destination labware.", "All 96 channels use the same nominal transfer volume."]
+faults = []

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "device": "spt-labtech-dragonfly-discovery",
+  "display_name": "Spt Labtech Dragonfly Discovery",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "stage_x_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.118
+      ],
+      "home": 0.0
+    },
+    "stage_y_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.04,
+        0.035
+      ],
+      "home": 0.0
+    },
+    "head_z_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.012,
+        0.008
+      ],
+      "home": 0.0
+    },
+    "plunger_bank_a_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.022,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "plunger_bank_b_slide": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.022,
+        0.0
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "microplate_384_ref_site",
+    "microplate_384_center_site"
+  ]
+}

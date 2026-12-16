@@ -1,0 +1,269 @@
+# Visibility contract for Track D Wave R2-Core SimReady-101 characterization adapters:
+# carterra_lsa_lsaxt, revvity_labchip_gxii_touch, and waters_halo_aura_plus.
+# Staged under [surfaces.simready_r2_public] / [surfaces.simready_r2_evaluator]
+# prior to catalog activation per labdojo-add-instrument Step 5.
+
+[surfaces.simready_r2_public]
+side = "agent"
+description = "Track D Wave R2 三台高通量表征仪器（Carterra LSA / LabChip GXII Touch / Waters Halo Aura+）的公开 inspect 与作业回执字段"
+
+[surfaces.simready_r2_public.fields]
+# Common inspect() fields
+"device_id" = { visibility = "agent", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", description = "仪器资产类型标识" }
+"label" = { visibility = "agent", description = "仪器公开名称" }
+"state" = { visibility = "agent", description = "仪器运行状态（idle / running / faulted）" }
+"attached" = { visibility = "agent", description = "是否已挂载到 LabWorld" }
+"world_id" = { visibility = "agent", description = "所属 LabWorld 标识" }
+"slot_count" = { visibility = "agent", description = "仪器板位总数" }
+"slot_names" = { visibility = "agent", description = "仪器公开板位名称列表" }
+"slot_names[]" = { visibility = "agent", description = "仪器公开板位名称" }
+"accepted_formats" = { visibility = "agent", description = "仪器公开支持的载具格式列表" }
+"accepted_formats[]" = { visibility = "agent", description = "仪器公开支持的载具格式" }
+"door_open" = { visibility = "agent", description = "仪器前舱门开合状态" }
+"confirmed_positions" = { visibility = "agent", open = true, description = "各板位当前已确认在位载具 ID 映射" }
+"occupied_positions" = { visibility = "agent", open = true, description = "非空板位当前在位载具 ID 映射" }
+"active_job_id" = { visibility = "agent", description = "当前正在执行的作业 ID" }
+"fault_code" = { visibility = "agent", description = "仪器公开故障码" }
+"next_public_deadline_s" = { visibility = "agent", description = "当前作业预计完成时刻（秒）" }
+"public_meta" = { visibility = "agent", open = true, description = "仪器公开扩展元数据" }
+
+# Carterra LSA inspect() extra fields
+"deck_temperature_c" = { visibility = "agent", description = "Carterra LSA 样品板仓与流路设定温度（摄氏度）" }
+"sensor_chip_latched" = { visibility = "agent", description = "Carterra LSA 传感芯片是否已锁扣在位" }
+"sensor_chip_type" = { visibility = "agent", description = "Carterra LSA 当前安装的传感芯片类型" }
+"printed_spot_count" = { visibility = "agent", description = "Carterra LSA 当前已打印配体阵列点位总数" }
+"printed_blocks" = { visibility = "agent", description = "Carterra LSA 已打印的 96 通道块索引列表" }
+"printed_blocks[]" = { visibility = "agent", description = "已打印块索引" }
+"regeneration_cycles_completed" = { visibility = "agent", description = "Carterra LSA 当前芯片累计再生循环次数" }
+"kinetics_runs_completed" = { visibility = "agent", description = "Carterra LSA 累计完成动力学运行次数" }
+
+# LabChip GXII Touch inspect() extra fields
+"chip_loaded" = { visibility = "agent", description = "LabChip 微流控芯片是否已装载" }
+"chip_type" = { visibility = "agent", description = "LabChip 当前装载的芯片类型" }
+"chip_primed" = { visibility = "agent", description = "LabChip 微流控芯片是否已完成凝胶染料预灌注" }
+"chip_runs_completed" = { visibility = "agent", description = "当前 LabChip 芯片累计分析样本数" }
+"chip_max_runs" = { visibility = "agent", description = "单枚 LabChip 芯片额定分析寿命上限" }
+
+# Waters Halo Aura+ inspect() extra fields
+"background_calibrated_well_count" = { visibility = "agent", description = "Aura+ 当前在位滤膜板已完成空白背景成像的孔数" }
+"background_calibrated_wells" = { visibility = "agent", description = "Aura+ 已完成空白背景成像的孔位列表" }
+"background_calibrated_wells[]" = { visibility = "agent", description = "已完成空白背景成像的孔位名称" }
+"scans_completed" = { visibility = "agent", description = "Aura+ 累计完成滤膜显微扫描次数" }
+
+# Common job receipt fields
+"ok" = { visibility = "agent", description = "作业是否成功完成" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"op" = { visibility = "agent", description = "执行的公开操作名称" }
+"status" = { visibility = "agent", description = "作业状态（running / completed / failed / cancelled）" }
+"started_s" = { visibility = "agent", description = "作业开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "作业预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "作业实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "作业实际耗时（秒）" }
+"parameters" = { visibility = "agent", open = true, description = "作业公开输入参数" }
+"error" = { visibility = "agent", description = "公开错误说明" }
+"result" = { visibility = "agent", description = "作业公开结果对象" }
+
+# Common result fields
+"result.op" = { visibility = "agent", description = "操作名称" }
+"result.cancelled" = { visibility = "agent", description = "作业是否被提前取消" }
+"result.duration_s" = { visibility = "agent", description = "已运行耗时（秒）" }
+"result.chip_type" = { visibility = "agent", description = "当前运行所用芯片类型" }
+"result.status" = { visibility = "agent", description = "本次操作综合状态" }
+
+# Carterra LSA print_array / run_kinetics result fields
+"result.block_index" = { visibility = "agent", description = "96 通道阵列打印块索引（0 到 3）" }
+"result.printed_ok_count" = { visibility = "agent", description = "本次成功固定化配体的阵列点位数" }
+"result.total_printed_spots" = { visibility = "agent", description = "芯片累计已打印配体点位数" }
+"result.cycle_count" = { visibility = "agent", description = "本次动力学运行分析物进样周期数" }
+"result.regeneration_cycles_applied" = { visibility = "agent", description = "本次运行有效执行的再生脉冲次数" }
+"result.spots" = { visibility = "agent", description = "阵列各点位公开打印或动力学结果列表" }
+"result.spots[]" = { visibility = "agent", description = "阵列单个点位公开结果对象" }
+"result.spots[].spot_id" = { visibility = "agent", description = "阵列点位标识（spot_1 至 spot_384）" }
+"result.spots[].well" = { visibility = "agent", description = "配体来源板孔位" }
+"result.spots[].status" = { visibility = "agent", description = "单点位公开状态（ok / no_ligand / insufficient_sample）" }
+"result.spots[].immobilized_level_ru" = { visibility = "agent", description = "固定化配体水平测量值（RU）" }
+"result.spots[].drawn_volume_ul" = { visibility = "agent", description = "本次打印吸样体积（微升）" }
+"result.spots[].cycles" = { visibility = "agent", description = "单点位多周期传感图列表" }
+"result.spots[].cycles[]" = { visibility = "agent", description = "单点位单周期传感图结果对象" }
+"result.spots[].cycles[].cycle" = { visibility = "agent", description = "周期序号" }
+"result.spots[].cycles[].well" = { visibility = "agent", description = "分析物来源孔位" }
+"result.spots[].cycles[].concentration_M" = { visibility = "agent", description = "调用方声明的名义分析物浓度（M）" }
+"result.spots[].cycles[].status" = { visibility = "agent", description = "单周期进样状态" }
+"result.spots[].cycles[].baseline_ru" = { visibility = "agent", description = "单周期起始基线读数（RU）" }
+"result.spots[].cycles[].max_ru" = { visibility = "agent", description = "单周期结合峰值响应（RU）" }
+"result.spots[].cycles[].end_ru" = { visibility = "agent", description = "单周期解离末点响应（RU）" }
+"result.spots[].cycles[].time_s" = { visibility = "agent", description = "传感图时间轴（秒）" }
+"result.spots[].cycles[].time_s[]" = { visibility = "agent", description = "传感图时间点（秒）" }
+"result.spots[].cycles[].response_ru" = { visibility = "agent", description = "传感图响应值序列（RU）" }
+"result.spots[].cycles[].response_ru[]" = { visibility = "agent", description = "传感图单点响应（RU）" }
+"result.spots[].fit" = { visibility = "agent", open = true, description = "全局 1:1 结合动力学拟合公开结果（ka / kd / KD / Rmax / chi2 / u_value）" }
+
+# LabChip GXII Touch prime_chip / run_plate result fields
+"result.chip_primed" = { visibility = "agent", description = "芯片预灌注状态" }
+"result.gel_dye_volume_ul" = { visibility = "agent", description = "预灌注凝胶染料体积（微升）" }
+"result.marker_channel_ready" = { visibility = "agent", description = "预灌注时是否已装载对齐 Marker 通道" }
+"result.assay_mode" = { visibility = "agent", description = "电泳分析模式（DNA_5K / DNA_1K / RNA / Protein_Express）" }
+"result.marker_detected" = { visibility = "agent", description = "本次运行是否成功检出上下对齐 Marker" }
+"result.wells" = { visibility = "agent", description = "逐孔公开检测结果列表" }
+"result.wells[]" = { visibility = "agent", description = "单孔公开检测结果对象" }
+"result.wells[].well" = { visibility = "agent", description = "样品孔位名称" }
+"result.wells[].status" = { visibility = "agent", description = "单孔公开状态（ok / unprimed_chip_anomaly / marker_missing_anomaly / saturated_overlap / uncalibrated_background / insufficient_sample / no_analyte / calibrated）" }
+"result.wells[].assay_mode" = { visibility = "agent", description = "单孔电泳模式" }
+"result.wells[].drawn_volume_ul" = { visibility = "agent", description = "单孔吸样体积（微升）" }
+"result.wells[].marker_detected" = { visibility = "agent", description = "单孔是否检出对齐 Marker" }
+"result.wells[].sizing_calibrated" = { visibility = "agent", description = "单孔尺寸/分子量校准是否有效" }
+"result.wells[].bubble_spike_count" = { visibility = "agent", description = "电泳基线气泡阻抗尖峰计数" }
+"result.wells[].calibration_residual_rms" = { visibility = "agent", description = "梯标校准残差均方根" }
+"result.wells[].purity_pct" = { visibility = "agent", description = "主峰纯度百分比（%）" }
+"result.wells[].peaks" = { visibility = "agent", description = "检出电泳峰列表" }
+"result.wells[].peaks[]" = { visibility = "agent", open = true, description = "单个电泳峰公开属性" }
+"result.wells[].smears" = { visibility = "agent", description = "片段弥散区间积分结果列表" }
+"result.wells[].smears[]" = { visibility = "agent", open = true, description = "单个弥散区间公开属性" }
+"result.wells[].electropherogram" = { visibility = "agent", description = "电泳图谱公开序列" }
+"result.wells[].electropherogram.x" = { visibility = "agent", description = "电泳图谱横轴坐标（尺寸或迁移时间）" }
+"result.wells[].electropherogram.x[]" = { visibility = "agent", description = "电泳图谱单点横坐标" }
+"result.wells[].electropherogram.rfu" = { visibility = "agent", description = "电泳荧光强度序列（RFU）" }
+"result.wells[].electropherogram.rfu[]" = { visibility = "agent", description = "电泳单点荧光强度（RFU）" }
+
+# Waters Halo Aura+ acquire_blank_background / filter_and_image result fields
+"result.illumination_mode" = { visibility = "agent", description = "空白背景成像通道" }
+"result.calibrated_well_count" = { visibility = "agent", description = "本次完成空白背景成像的孔数" }
+"result.channels" = { visibility = "agent", description = "本次显微成像启用的光学通道列表" }
+"result.channels[]" = { visibility = "agent", description = "光学通道名称" }
+"result.filter_volume_ul" = { visibility = "agent", description = "单孔抽滤上膜液体体积（微升）" }
+"result.min_size_um" = { visibility = "agent", description = "颗粒统计粒径下限（微米）" }
+"result.wells[].membrane_background_objects_mapped" = { visibility = "agent", description = "空白滤膜背景成像记录到的本底对象数" }
+"result.wells[].filtered_volume_ul" = { visibility = "agent", description = "单孔实际抽滤液体体积（微升）" }
+"result.wells[].background_subtracted" = { visibility = "agent", description = "单孔是否已扣除空白滤膜背景图" }
+"result.wells[].saturation_warning" = { visibility = "agent", description = "单孔是否触发高浓度颗粒重叠饱和告警" }
+"result.wells[].membrane_coverage_fraction" = { visibility = "agent", description = "滤膜投影面积覆盖率（0 到 1）" }
+"result.wells[].total_counts" = { visibility = "agent", description = "检出亚可见颗粒总计数" }
+"result.wells[].counts_per_ml" = { visibility = "agent", description = "折算每毫升亚可见颗粒浓度（counts/mL）" }
+"result.wells[].size_bins" = { visibility = "agent", description = "亚可见颗粒分级粒径计数" }
+"result.wells[].size_bins.2_to_10_um" = { visibility = "agent", description = "2 至 10 微米粒径区间颗粒数" }
+"result.wells[].size_bins.10_to_25_um" = { visibility = "agent", description = "10 至 25 微米粒径区间颗粒数" }
+"result.wells[].size_bins.ge_25_um" = { visibility = "agent", description = "大于等于 25 微米粒径区间颗粒数" }
+"result.wells[].mean_ecd_um" = { visibility = "agent", description = "颗粒平均等效圆直径 ECD（微米）" }
+"result.wells[].fmm_tht_rfu" = { visibility = "agent", description = "FMM ThT 通道蛋白聚集体荧光总强度（RFU）" }
+"result.wells[].fmm_nilered_rfu" = { visibility = "agent", description = "FMM Nile Red 通道疏水/非蛋白颗粒荧光总强度（RFU）" }
+
+[surfaces.simready_r2_evaluator]
+side = "evaluator"
+description = "Track D Wave R2 三台高通量表征仪器的评估方隐藏真值、阵列再生衰减、芯片状态与滤膜重叠真值账本"
+
+[surfaces.simready_r2_evaluator.fields]
+"hidden_meta" = { visibility = "evaluator", leak_names = [], description = "评估方隐藏元数据根容器" }
+"hidden_meta.physical_positions" = { visibility = "evaluator", leak_names = [], description = "仪器物理板位真值映射" }
+"hidden_meta.consumable_ledger" = { visibility = "evaluator", description = "评估方耗材累计账本" }
+"hidden_meta.waste_ledger" = { visibility = "evaluator", description = "评估方废液与丢弃组分账本" }
+"hidden_meta.job_ledger" = { visibility = "evaluator", description = "评估方含真值作业全量账本" }
+"hidden_meta.carterra_array_spots" = { visibility = "evaluator", description = "Carterra 384 阵列各点位隐藏真实固定化量、活性与再生容量衰减系数" }
+"hidden_meta.carterra_regen_decay_per_cycle" = { visibility = "evaluator", description = "Carterra 每次再生循环真实衰减率参数" }
+"hidden_meta.labchip_primed_state" = { visibility = "evaluator", description = "LabChip 评估方预灌注状态真值" }
+"hidden_meta.labchip_marker_loaded_state" = { visibility = "evaluator", description = "LabChip 评估方对齐 Marker 装载状态真值" }
+"hidden_meta.labchip_gel_dye_primed_ul" = { visibility = "evaluator", description = "LabChip 评估方预灌注凝胶染料体积真值" }
+"hidden_meta.aura_membrane_area_mm2" = { visibility = "evaluator", description = "Aura+ 滤膜有效成像面积隐藏参数" }
+"hidden_meta.aura_overlap_alpha" = { visibility = "evaluator", description = "Aura+ 泊松颗粒重叠衰减指数隐藏参数" }
+"hidden_meta.aura_blank_artifact_mean_count" = { visibility = "evaluator", description = "Aura+ 未校准滤膜本底缺陷计数均值隐藏参数" }
+"truth.surface_capacity_before" = { visibility = "evaluator", description = "Carterra 动力学运行前阵列点位真实剩余容量比例" }
+"truth.surface_capacity_after" = { visibility = "evaluator", description = "Carterra 动力学运行后阵列点位真实剩余容量比例" }
+"truth.rmax_eff_per_cycle_ru" = { visibility = "evaluator", description = "Carterra 各周期有效 Rmax 真值序列（RU）" }
+"truth.carryover_r0_per_cycle_ru" = { visibility = "evaluator", description = "Carterra 未再生残留初始结合量 r0 真值序列（RU）" }
+"truth.unprimed_anomaly_triggered" = { visibility = "evaluator", description = "LabChip 是否触发未预灌注芯片运行期异常" }
+"truth.marker_missing_anomaly_triggered" = { visibility = "evaluator", description = "LabChip 是否触发对齐 Marker 缺失运行期异常" }
+"truth.true_intact_fraction" = { visibility = "evaluator", description = "Protein Express 蛋白完整比例真值" }
+"truth.true_particle_count" = { visibility = "evaluator", description = "Aura+ 单孔抽滤上膜亚可见颗粒真实总数" }
+"truth.true_protein_particle_count" = { visibility = "evaluator", description = "Aura+ 蛋白源亚可见颗粒真实数量" }
+"truth.true_non_protein_particle_count" = { visibility = "evaluator", description = "Aura+ 非蛋白源亚可见颗粒真实数量" }
+"truth.overlap_retention_fraction" = { visibility = "evaluator", description = "Aura+ 高浓度滤膜重叠后真实可分辨保留比例" }
+"truth.background_false_positives_added" = { visibility = "evaluator", description = "Aura+ 未扣除背景或残余背景引入的假阳性颗粒数真值" }
+"truth.saturation_triggered" = { visibility = "evaluator", description = "Aura+ 是否触发高浓度重叠饱和真值标记" }
+"truth.uncalibrated_background_triggered" = { visibility = "evaluator", description = "Aura+ 是否触发未校准空白背景陷阱真值标记" }
+
+# Formal device base and per-asset [devices.<asset>] declarations (S3)
+[device_bases.simready_r2_device]
+[device_bases.simready_r2_device.slots]
+"device_id" = { visibility = "agent", attribute = "_device_id", description = "仪器实例标识" }
+"asset_id" = { visibility = "agent", attribute = "_asset_id", description = "目录资产标识" }
+"label" = { visibility = "agent", attribute = "_label", description = "公开名称" }
+"state" = { visibility = "agent", attribute = "_state", description = "公开运行状态（idle / running / faulted）" }
+"access_open" = { visibility = "agent", attribute = "_access_open", description = "前舱门公开开合状态" }
+"fault_code" = { visibility = "agent", attribute = "_fault_code", description = "公开故障码" }
+"public_meta" = { visibility = "agent", attribute = "_public_meta", description = "公开元数据字典" }
+"public_jobs" = { visibility = "agent", attribute = "_public_jobs", description = "公开作业回执表" }
+"_world" = { visibility = "evaluator", attribute = "_world", leak_names = [], description = "所属 LabWorld 内部引用" }
+"_positions" = { visibility = "evaluator", attribute = "_positions", leak_names = [], description = "内部物理槽位映射" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", leak_names = [], description = "仪器私有随机流" }
+"_hidden_meta" = { visibility = "evaluator", attribute = "_hidden_meta", leak_names = [], description = "评估方隐藏元数据字典" }
+"_consumable_ledger" = { visibility = "evaluator", attribute = "_consumable_ledger", description = "评估方耗材真值账本" }
+"_waste_ledger" = { visibility = "evaluator", attribute = "_waste_ledger", description = "评估方废液真值账本" }
+"_truth_jobs" = { visibility = "evaluator", attribute = "_truth_jobs", description = "评估方含真值作业账本" }
+"_armed_fault" = { visibility = "evaluator", attribute = "_armed_fault", leak_names = [], description = "宿主预设故障码" }
+[device_bases.simready_r2_device.outputs]
+"ok" = { visibility = "agent", description = "命令或作业执行成功标志" }
+"job_id" = { visibility = "agent", description = "作业唯一标识" }
+"op" = { visibility = "agent", description = "公开操作名" }
+"status" = { visibility = "agent", description = "作业状态" }
+"started_s" = { visibility = "agent", description = "开始时刻（秒）" }
+"expected_finish_s" = { visibility = "agent", description = "名义预计完成时刻（秒）" }
+"finished_s" = { visibility = "agent", description = "实际完成时刻（秒）" }
+"elapsed_s" = { visibility = "agent", description = "实际耗时（秒）" }
+"result" = { visibility = "agent", description = "公开结果摘要" }
+"error" = { visibility = "agent", description = "公开错误标识" }
+[device_bases.simready_r2_device.faults]
+"NotFaulted" = { visibility = "evaluator", homonyms = ["cli_describe:result.faults.NotFaulted"], description = "设备无活动故障时拒绝恢复操作的故障码" }
+"DoorOpen" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "前舱门开启状态下拒绝启动表征作业的互锁故障码" }
+"DoorClosed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "前舱门关闭状态下拒绝装卸板或芯片的互锁故障码" }
+"SlotEmpty" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "表征仪器板位未就位 SBS 微孔板的故障码" }
+"InvalidParameter" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "表征仪器运行参数、温度、电压、体积或孔位非法故障码" }
+"DeviceBusy" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**", "result.commands.set.schema.faults.DeviceBusy"], description = "仪器存在活动运行作业时拒绝新作业的故障码" }
+"DeviceFaulted" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "仪器处于故障态需先调用 recover 的故障码" }
+
+[devices.carterra_lsa_lsaxt]
+description = "Carterra LSA / LSAXT 384-array HT-SPR platform (Wave R2)"
+bases = ["simready_r2_device"]
+classes = ["WorldCarterraLSAAdapter"]
+[devices.carterra_lsa_lsaxt.slots]
+"_array_spots" = { visibility = "evaluator", attribute = "_array_spots", description = "384 点位配体真实固定化量、活性、再生衰减系数与残留结合量" }
+"_deck_temperature_c" = { visibility = "agent", attribute = "_deck_temperature_c", description = "公开样品板仓温度设定值" }
+"_sensor_chip_latched" = { visibility = "agent", attribute = "_sensor_chip_latched", description = "传感芯片锁扣公开状态" }
+"_sensor_chip_type" = { visibility = "agent", attribute = "_sensor_chip_type", description = "当前装载传感芯片型号" }
+"_printed_blocks" = { visibility = "agent", attribute = "_printed_blocks", description = "已打印的 96 通道块索引集合" }
+"_regeneration_cycles_completed" = { visibility = "agent", attribute = "_regeneration_cycles_completed", description = "累计完成再生循环次数" }
+"_kinetics_runs_completed" = { visibility = "agent", attribute = "_kinetics_runs_completed", description = "累计完成动力学运行次数" }
+[devices.carterra_lsa_lsaxt.capabilities]
+"array_spr_printing" = { visibility = "agent", actions = ["print_array"], description = "96-channel printhead 384-spot ligand immobilization" }
+"array_spr_kinetics" = { visibility = "agent", actions = ["run_kinetics"], description = "Single-flow-cell multi-cycle 1:1 mass-transport SPR kinetics" }
+[devices.carterra_lsa_lsaxt.faults]
+"NoSensorChip" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "未锁扣 SPR 传感芯片时拒绝打印或动力学运行的故障码" }
+
+[devices.revvity_labchip_gxii_touch]
+description = "Revvity LabChip GXII Touch automated microfluidic capillary electrophoresis analyzer (Wave R2)"
+bases = ["simready_r2_device"]
+classes = ["WorldLabChipGXIITouchAdapter"]
+[devices.revvity_labchip_gxii_touch.slots]
+"_chip_loaded" = { visibility = "agent", attribute = "_chip_loaded", description = "微流控芯片装载状态" }
+"_chip_type" = { visibility = "agent", attribute = "_chip_type", description = "当前装载微流控芯片类型" }
+"_chip_primed" = { visibility = "agent", attribute = "_chip_primed", description = "芯片凝胶染料预灌注公开状态" }
+"_chip_runs_completed" = { visibility = "agent", attribute = "_chip_runs_completed", description = "芯片累计分析样本数" }
+"_marker_loaded" = { visibility = "evaluator", attribute = "_marker_loaded", description = "评估方对齐 Marker 通道就绪真值" }
+"_gel_dye_primed_ul" = { visibility = "evaluator", attribute = "_gel_dye_primed_ul", description = "评估方预灌注凝胶染料体积真值" }
+[devices.revvity_labchip_gxii_touch.capabilities]
+"microfluidic_ce_dna" = { visibility = "agent", actions = ["prime_chip", "run_plate"], description = "Microfluidic DNA and RNA sizing and smear analysis" }
+"microfluidic_ce_protein" = { visibility = "agent", actions = ["prime_chip", "run_plate"], description = "Microfluidic Protein Express CE-SDS purity analysis" }
+[devices.revvity_labchip_gxii_touch.faults]
+"NoChipLoaded" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "未装载微流控电泳芯片时拒绝预灌注或进样分析的故障码" }
+
+[devices.waters_halo_aura_plus]
+description = "Waters Halo Labs Aura+ 96-well BMI and FMM subvisible particle analyzer (Wave R2)"
+bases = ["simready_r2_device"]
+classes = ["WorldHaloAuraPlusAdapter"]
+[devices.waters_halo_aura_plus.slots]
+"_calibrated_wells_by_plate" = { visibility = "agent", attribute = "_calibrated_wells_by_plate", description = "各滤膜板已完成空白背景校准的孔位映射" }
+"_scans_completed" = { visibility = "agent", attribute = "_scans_completed", description = "累计完成滤膜显微扫描次数" }
+[devices.waters_halo_aura_plus.capabilities]
+"subvisible_particle_bmi" = { visibility = "agent", actions = ["acquire_blank_background", "filter_and_image"], description = "Backgrounded membrane imaging subvisible particle counting" }
+"subvisible_particle_fmm" = { visibility = "agent", actions = ["filter_and_image"], description = "Thioflavin T and Nile Red fluorescence membrane microscopy particle identification" }
+[devices.waters_halo_aura_plus.faults]
+"WrongFormat" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_describe_instance:**", "cli_error:**", "cli_result:**", "cli_batch:**", "cli_log:**"], description = "非 96 孔 SBS 滤膜板载具格式不兼容故障码" }

@@ -1,0 +1,152 @@
+schema_version = 1
+module = "virtual_lab.simulator.compound_management_devices"
+
+# Catalogue of the compound management workstations (workstation expansion plan, batch 2), in the schema of
+# instrument_assets.toml. Kept in its own file so the shared catalogue, the frozen V5 runtime bundle that packages it and
+# the outputs that list it (absorbance_reader.py asset_types) stay byte-identical while no benchmark task uses these
+# instruments. simulator/compound_management_devices.py reads it (CATALOG); simulator/station_catalog.py merges it for the
+# panel and the catalogue checks. Behaviour, settings and manuals live in that module (SETTINGS,
+# COMMANDS, manual()); numeric parameters with evidence in its PARAMETERS table.
+
+[instruments.powder_dosing_station]
+fidelity = { note = "Quantos Q2 自动进样器（QS30，30 位）加 XPE206DR 级称量模块。目标量 0.1 mg 至 220 g、容差 0.1 至 40%、容差模式和敲击设置用操作手册原名。落粉散布按手册推荐容差表拟合；塑料瓶静电和粉末吸湿只有方向依据，幅度和时间常数为仿真假设；敲击设置仅记录。上游 GLB 是未装 QS30 进样器的配置（模型根节点注明），面板只显示单个样品瓶位。", source = "https://www.mt.com/content/dam/product_organizations/laboratory_weighing/quantos/documentation/en/OI_Quantos_11781172K_EN_May2013.pdf" }
+label = "Automated powder dosing"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["powder_dose"]
+parameters = {}
+specifications = { autosampler_positions = 30, target_range_mg = [0.1, 220000.0], readability_mg = 0.01 }
+view = { model = "models/mt_quantos_q2.glb", catalog_id = "CHEM-174", display_name = "METTLER TOLEDO Quantos Q2 + XPE206DR", up_axis = "Z", preview_labware_node = "quantos__sample_container", workcell_access_node = "quantos__front_door_lever", inspection = { open_label = "打开防风罩并取出样品瓶", close_label = "放回样品瓶并关闭防风罩", fit_view = true, parts = [{ node = "quantos__front_door_lever", axis = [1, 0, 0], radians = -2.7751, stage = 0 }, { node = "quantos__front_door_hinge", axis = [1, 0, 0], radians = 1.4226, stage = 0 }, { node = "quantos__side_door_left_slide", translation_m = [0, 0.16, 0], stage = 0 }, { node = "quantos__side_door_right_slide", translation_m = [0, 0.16, 0], stage = 0 }, { node = "quantos__sample_container", translation_m = [0, -0.22, 0.08], stage = 1 }] } }
+
+[instruments.powder_dosing_station.ports]
+autosampler = { accepts = ["dosing_vial_rack"], capacity = 1 }
+dosing_head = { accepts = ["dosing_head"], capacity = 1 }
+
+[instruments.powder_dosing_station.commands]
+load_labware = { states = ["idle"], parameters = { labware_id = "string", port = "string" }, returns = "device_state" }
+unload_labware = { states = ["idle", "faulted"], parameters = { port = "string" }, returns = "device_state" }
+dose = { states = ["idle"], parameters = { positions = "array<position>" }, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+open_draft_shield = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_draft_shield = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.powder_dosing_station.simulation]
+effects = ["Move powder from the dosing head into each vial until the balance reading is inside the tolerance window.", "Hygroscopic powder takes up water; plastic vials carry an electrostatic reading bias."]
+constraints = ["The draft shield must be closed.", "A vial rack and a dosing head must be loaded."]
+faults = []
+
+[instruments.tube_decapper]
+fidelity = { note = "IntelliXcap S1 五种操作模式、三档周期时间（开盖 1.1/1.1/1.9 s，拧盖 1.0/0.7/1.8 s）和 11 至 40 mm 盖径来自手册。仪器不检测螺纹，拧偏后的漏气为隐藏故障；延迟释放 1 s 和管子尺寸为仿真假设。", source = "IntelliXcap S1 user manual 393573 Rev. A and simulation settings" }
+label = "Automated tube decapper and recapper"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["decap_cycle"]
+parameters = {}
+specifications = { cap_diameter_mm = [11.0, 40.0], cycle_time_settings = [1, 2, 3] }
+view = { model = "models/azenta_intellixcap_s1.glb", catalog_id = "CHEM-177", display_name = "Azenta IntelliXcap S1 46-0001", up_axis = "Y", preview_labware_node = "intellixcap_s1__sample_interface", inspection = { open_label = "张开夹爪", close_label = "合拢夹爪", parts = [{ node = "intellixcap_s1__jaw_left", translation_m = [-0.006, 0, 0] }, { node = "intellixcap_s1__jaw_right", translation_m = [0.006, 0, 0] }] } }
+
+[instruments.tube_decapper.ports]
+tube = { accepts = ["screw_cap_tube"], capacity = 1 }
+
+[instruments.tube_decapper.commands]
+load_labware = { states = ["idle"], parameters = { labware_id = "string", port = "string" }, returns = "device_state" }
+unload_labware = { states = ["idle", "faulted"], parameters = { port = "string" }, returns = "device_state" }
+cycle = { states = ["idle"], parameters = {}, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.tube_decapper.simulation]
+effects = ["Remove or replace the screw cap of the loaded tube; an open or loose tube exchanges air with the room."]
+constraints = ["Cap diameter 11 to 40 mm.", "A recap needs a held cap or a cap resting on the tube."]
+faults = ["cross_thread"]
+
+[instruments.vacuum_concentrator]
+fidelity = { note = "miVac 2 Duo：六块浅板、腔温 30 至 80 °C 或不加热、运行类型 H2O/-OH/---、TOTAL 与 HEAT 时间、AUTO 与 MANUAL，泵极限 < 10 mbar。溶剂按 Raoult 分压和 NIST Antoine 蒸气压沸腾除去；传质系数、抽气占空比、样品升温时间常数和配平容差为仿真假设。暴沸和挥发性分析物损失没有可用数据，未建模。", source = "miVac manual 04-5057 section 5 and simulation settings" }
+label = "Centrifugal vacuum concentrator"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["vacuum_evaporation"]
+parameters = {}
+specifications = { plate_positions = 6, chamber_temperature_c = [30.0, 80.0], max_speed_rpm = 1465, ultimate_pressure_mbar = 10 }
+view = { model = "models/genevac_mivac2.glb", catalog_id = "CHEM-036", display_name = "Genevac miVac 2 Duo", up_axis = "Z", preview_labware_node = "genevac_mivac2__plate_0", workcell_access_node = "genevac_mivac2__lid", inspection = { open_label = "开盖并提出前侧摆篮", close_label = "放回摆篮并合盖", fit_view = true, parts = [{ node = "genevac_mivac2__lid", axis = [1, 0, 0], radians = -1.7453, stage = 0 }, { node = "genevac_mivac2__basket_left", translation_m = [0, 0, 0.2], stage = 1 }] } }
+
+[instruments.vacuum_concentrator.ports]
+"1" = { accepts = ["microplate_96", "microplate_384", "echo_384pp", "echo_384ldv"], capacity = 1 }
+"2" = { accepts = ["microplate_96", "microplate_384", "echo_384pp", "echo_384ldv"], capacity = 1 }
+"3" = { accepts = ["microplate_96", "microplate_384", "echo_384pp", "echo_384ldv"], capacity = 1 }
+"4" = { accepts = ["microplate_96", "microplate_384", "echo_384pp", "echo_384ldv"], capacity = 1 }
+"5" = { accepts = ["microplate_96", "microplate_384", "echo_384pp", "echo_384ldv"], capacity = 1 }
+"6" = { accepts = ["microplate_96", "microplate_384", "echo_384pp", "echo_384ldv"], capacity = 1 }
+
+[instruments.vacuum_concentrator.commands]
+open_lid = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+close_lid = { states = ["idle", "faulted"], parameters = {}, returns = "device_state" }
+load_labware = { states = ["idle"], parameters = { labware_id = "string", port = "string" }, returns = "device_state" }
+unload_labware = { states = ["idle", "faulted"], parameters = { port = "string" }, returns = "device_state" }
+start_run = { states = ["idle"], parameters = {}, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.vacuum_concentrator.simulation]
+effects = ["Remove solvent from the wells under vacuum on the fixed grid of the cell clock, faster for volatile solvents and hotter samples."]
+constraints = ["The lid must be closed.", "Both baskets must be balanced, else the run fails with Er07."]
+faults = ["Er07_rotor_imbalance"]
+
+[instruments.acoustic_dispenser]
+# GLB 开口按 650 系列的 655T 报告照片估计，夹具精确行程待查 Site Prep Guide 001-16480。
+# LoadPlates 动作先推出并收回源板，再推出并收回目的板。目的板为带裙边、低于 16 mm 的 SLAS 板。
+fidelity = { note = "Echo 650 系列：2.5 nL 液滴、单次 2.5 nL 至 5 µL、源板 384PP 与 384LDV 及各校准的可用孔体积、DMSO 校准 70 至 100%。每种校准的偏差和 CV 在原厂 <10%、<8% 内按实例抽取（假设）。开口 DMSO 吸水按两篇文献拟合，稀释化合物；测量源板给出体积和 DMSO 比例。自建预览模型：闭合外廓 538 × 915 × 746 mm 按 Beckman 商品页（001-16079），装载开口位置、夹具行程和舱内工位为假设。", source = "https://www.beckman.com/liquid-handlers/echo-acoustic" }
+label = "Acoustic liquid handler"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["acoustic_transfer"]
+parameters = {}
+specifications = { drop_nl = 2.5, transfer_range_nl = [2.5, 5000.0], source_plates = ["echo_384pp", "echo_384ldv"], destination_plates = ["microplate_96", "microplate_384", "microplate_1536"], envelope_whd_mm = [538, 915, 746] }
+view = { model = "models/acoustic_dispenser.glb", display_name = "Beckman Coulter Echo 650", up_axis = "Y", preview = true, source_url = "https://store.beckman.com/en/p/echo-650-series-acoustic-liquid-handlers/001-16079", preview_labware_node = "SourcePlate", workcell_access_node = "SourceGripper", inspection = { open_label = "推出源板与目的板夹具", close_label = "收回夹具", fit_view = true, parts = [{ node = "SourceGripper", translation_m = [0, 0, 0.37] }, { node = "DestinationGripper", translation_m = [0, 0, 0.37] }] } }
+
+[instruments.acoustic_dispenser.ports]
+source = { accepts = ["echo_384pp", "echo_384ldv"], capacity = 1 }
+destination = { accepts = ["microplate_96", "microplate_384", "microplate_1536"], capacity = 1 }
+
+[instruments.acoustic_dispenser.commands]
+load_labware = { states = ["idle"], parameters = { labware_id = "string", port = "string" }, returns = "device_state" }
+unload_labware = { states = ["idle", "faulted"], parameters = { port = "string" }, returns = "device_state" }
+survey = { states = ["idle"], parameters = {}, returns = "job_id" }
+transfer = { states = ["idle"], parameters = { pick_list = "array<pick_list_row>" }, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.acoustic_dispenser.simulation]
+effects = ["Eject droplets from source wells into destination wells at the source composition.", "Survey the volume and DMSO hydration of the source plate."]
+constraints = ["Source wells outside the calibration's working volume or below 70% DMSO are skipped as exceptions.", "Destination wells are not measured and their capacity is not checked; liquid beyond the well capacity overflows to waste and the well is listed in overflow_wells."]
+faults = []
+
+[instruments.reagent_dispenser]
+# GLB 尺寸和布置按原款 N05616 Rev. 1.5。Dispense96/384/1536 包含升降和分相，RotorCoverService 独立。
+# 分液头 up 位、磁浮装载位、走板行程和转子盖的铰接尺寸为预览几何。目录来源是 Combi+ 的规格表。
+fidelity = { note = "Multidrop Combi：小管与标准管分液管的体积范围、增量、死体积、规格准确度和 CV，板型最大体积、预分液和选列来自规格表与手册。实例偏差和 CV 在规格内抽取；8 个枪嘴之一部分堵塞为隐藏故障，公开线索是每列同一行位偏低。速度和分液高度仅记录。自建预览模型：闭合外廓 355 × 220 × 330 mm（宽 × 高 × 深）按原款 Multidrop Combi 用户手册 N05616 Rev. 1.5 表 7-12，分液管盒（上部件、8 根管绕泵转子、带 8 个枪嘴的下部件）和前视布局按手册图 2-2、4-10 至 4-16；枪嘴行位置、载板装板位、轨道和 179.5 mm 走板行程（第 12 列到枪嘴下）是假设。", source = "https://assets.thermofisher.com/TFS-Assets/LPD/Specification-Sheets/multidrop-combi-specsheet.pdf" }
+label = "Reagent dispenser"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["reagent_dispense"]
+parameters = {}
+specifications = { tips = 8, small_cassette_ul = [0.5, 50.0], standard_cassette_ul = [5.0, 2500.0], envelope_whd_mm = [355, 220, 330] }
+view = { model = "models/reagent_dispenser.glb", display_name = "Thermo Scientific Multidrop Combi", up_axis = "Y", preview = true, source_url = "https://documents.thermofisher.com/TFS-Assets/LED/manuals/Multidrop%20Combi%20User%20Manual.pdf", preview_labware_node = "CarrierPlate", inspection = { open_label = "走板至第 12 列", close_label = "退回装板位", parts = [{ node = "PlateCarrier", translation_m = [-0.1795, 0, 0] }] } }
+
+[instruments.reagent_dispenser.ports]
+plate = { accepts = ["echo_384pp", "echo_384ldv", "microplate_96", "microplate_384", "microplate_1536"], capacity = 1 }
+bottle = { accepts = ["reagent_bottle"], capacity = 1 }
+
+[instruments.reagent_dispenser.commands]
+load_labware = { states = ["idle"], parameters = { labware_id = "string", port = "string" }, returns = "device_state" }
+unload_labware = { states = ["idle", "faulted"], parameters = { port = "string" }, returns = "device_state" }
+prime = { states = ["idle"], parameters = { volume_ul = "number" }, returns = "job_id" }
+dispense = { states = ["idle"], parameters = { volume_ul = "number", columns = "array<integer>" }, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.reagent_dispenser.simulation]
+effects = ["Pump reagent from the bottle through the primed cassette into every well of the selected columns."]
+constraints = ["The cassette must be primed with the loaded bottle.", "volume_ul within the cassette range and the plate type maximum.", "Liquid already in the wells is not checked; liquid beyond the well capacity overflows to waste and the well is listed in overflow_wells."]
+faults = ["tip_clogged"]

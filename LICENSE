@@ -1,0 +1,49 @@
+LabDojo v0.1.0 Research Preview
+Copyright (c) 2026 LabDojo
+
+The following licenses apply to the material in this release to the extent
+that LabDojo holds the relevant rights. The linked license texts govern
+each category. Third-party terms and the exclusions below apply throughout.
+
+1. Software
+
+LabDojo licenses its original software under the PolyForm Noncommercial
+License 1.0.0. This includes the simulator, instrument adapters, CLI,
+Python API, 3D panel code, runtime configuration, examples and tests.
+
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Required Notice: Copyright (c) 2026 LabDojo (https://labdojo.github.io/)
+
+2. Documentation and 3D assets
+
+LabDojo licenses its original documentation, including the README text,
+and its original 3D models and geometry under the Creative Commons
+Attribution-NonCommercial 4.0 International Public License (CC BY-NC 4.0).
+
+https://creativecommons.org/licenses/by-nc/4.0/legalcode.en
+
+Credit LabDojo, link to the license and indicate any changes in accordance
+with its terms. Project source: https://github.com/LabDojo/LabDojo
+
+3. Branding and media
+
+LabDojo reserves its rights in the LabDojo name, logos, wordmarks, film,
+posters, cover images, screenshots and soundtrack. These materials are
+excluded from the grants above. No trademark rights are granted. Use of
+the project name for attribution does not imply sponsorship or endorsement.
+
+4. Third-party material
+
+Third-party code, models and other materials retain their own terms.
+For mixed works, the licenses above cover only LabDojo's contributions
+where the underlying terms allow. See source file notices, the licenses under
+labdojo/panel/models/ and labdojo/panel/vendor/, and the model and film
+credits in README.md.
+
+5. Commercial use
+
+Commercial use of LabDojo material outside the permissions granted above
+requires a separate written license from LabDojo. LabDojo cannot grant
+rights held by others. Nothing here limits existing permissions or rights
+under applicable law.

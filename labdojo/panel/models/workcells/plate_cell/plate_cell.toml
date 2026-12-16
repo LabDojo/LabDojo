@@ -1,0 +1,36 @@
+# 官网三维布局，单位为米，Y 轴向上。
+schema_version = 1
+id = "plate_cell"
+hide = ["plate_washer:C405StagingSeat", "plate_washer:C405PlateLift"]
+inserts = [
+  { target = "plate_mover:pf400__j1_z", where = "above", names = ["preview_lift"], translations = { preview_lift = [0, 0, 0.32] } },
+]
+instances = [
+  { name = "deck_worktop", part = "deck_worktop", position_m = [0, 0.14, 0] },
+  { name = "deck_trim", part = "deck_trim", position_m = [0, 0.132, 0] },
+  { name = "deck_l_rail", part = "deck_l_rail", position_m = [0, 0.092, -0.673] },
+  { name = "deck_l_leg0", part = "deck_l_leg0", position_m = [-0.534, 0.015, -0.673] },
+  { name = "deck_l_foot0", part = "deck_l_foot0", position_m = [-0.534, 0, -0.673] },
+  { name = "deck_l_leg1", part = "deck_l_leg0", position_m = [0.534, 0.015, -0.673] },
+  { name = "deck_l_foot1", part = "deck_l_foot0", position_m = [0.534, 0, -0.673] },
+  { name = "deck_r_rail", part = "deck_l_rail", position_m = [0, 0.092, 0.673] },
+  { name = "deck_r_leg0", part = "deck_l_leg0", position_m = [-0.534, 0.015, 0.673] },
+  { name = "deck_r_foot0", part = "deck_l_foot0", position_m = [-0.534, 0, 0.673] },
+  { name = "deck_r_leg1", part = "deck_l_leg0", position_m = [0.534, 0.015, 0.673] },
+  { name = "deck_r_foot1", part = "deck_l_foot0", position_m = [0.534, 0, 0.673] },
+  { name = "plate_mover", part = "plate_mover", position_m = [-0.215, 0.175, 0] },
+  { name = "plate_washer", part = "plate_washer", position_m = [-0.03, 0.175, -0.46] },
+  { name = "reagent_dispenser", part = "reagent_dispenser", position_m = [0.158, 0.175, 0.394], yaw_deg = 180 },
+  { name = "plate_shaker", part = "plate_shaker", position_m = [0.364, 0.175, 0] },
+]
+
+[parts]
+deck_worktop = { procedural = { kind = "box", size_m = [1.218, 0.035, 1.466], color = "#cad5da" }, up_axis = "Y", license = "project" }
+deck_trim = { procedural = { kind = "box", size_m = [1.21, 0.008, 1.458], color = "#406892" }, up_axis = "Y", license = "project" }
+deck_l_rail = { procedural = { kind = "box", size_m = [1.144, 0.04, 0.043], color = "#586a78" }, up_axis = "Y", license = "project" }
+deck_l_leg0 = { procedural = { kind = "box", size_m = [0.052, 0.077, 0.052], color = "#778995" }, up_axis = "Y", license = "project" }
+deck_l_foot0 = { procedural = { kind = "box", size_m = [0.058, 0.015, 0.058], color = "#303d49" }, up_axis = "Y", license = "project" }
+plate_mover = { model = "models/pf400_standard.glb", up_axis = "Y", license = "pylabrobot" }
+plate_washer = { model = "models/biotek_405ts_inspection.glb", up_axis = "Y", license = "chemlab" }
+reagent_dispenser = { model = "models/reagent_dispenser.glb", up_axis = "Y", license = "project" }
+plate_shaker = { model = "models/plate_shaker.glb", up_axis = "Y", license = "project" }

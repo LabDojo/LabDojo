@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "device": "carterra-lsa-lsaxt",
+  "display_name": "Carterra Lsa Lsaxt",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "stage_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.08,
+        0.08
+      ],
+      "home": 0.0
+    },
+    "stage_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.045,
+        0.045
+      ],
+      "home": 0.0
+    },
+    "printhead_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.065
+      ],
+      "home": 0.0
+    },
+    "flowcell_valve_joint": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.5708
+      ],
+      "home": 0.0
+    },
+    "front_door_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        1.8326
+      ],
+      "home": 0.0
+    },
+    "chip_latch_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.045
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "sample_microplate_384_ref_site",
+    "sample_microplate_384_center_site"
+  ]
+}

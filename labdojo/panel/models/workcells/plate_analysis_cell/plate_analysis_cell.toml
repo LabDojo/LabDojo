@@ -1,0 +1,164 @@
+# 官网静态装配，工艺设备与固定 PF400 位于同侧，两条磁悬浮主路全长并列。米制，Y 轴朝上。
+schema_version = 1
+id = "plate_analysis_cell"
+hide = [
+  "absorbance_reader:bmg_clariostarplus__microplate",
+  "plate_sealer:ahs__sample_frame",
+  "plate_peeler:PreviewLabware",
+  "plate_shaker:InspectionPlate",
+  "incubated_shaker:ika_ks4000__fixture_frame",
+  "incubated_shaker:ika_ks4000__sample_port_0",
+  "incubated_shaker:ika_ks4000__sample_port_1",
+  "incubated_shaker:ika_ks4000__sample_port_2",
+  "incubated_shaker:ika_ks4000__sample_port_3",
+  "incubated_shaker:ika_ks4000__sample_port_4",
+  "incubated_shaker:ika_ks4000__sample_port_5",
+  "incubated_shaker:ika_ks4000__sample_port_6",
+  "incubated_shaker:ika_ks4000__sample_port_7",
+  "incubated_shaker:ika_ks4000__sample_port_8",
+]
+inserts = [
+  { target = "plate_incubator:cytomat__automatic_gate", where = "above", names = ["open_gate"], translations = { open_gate = [0, 0.070, 0] } },
+  # 臂座正对后排设备，夹指张开。各臂从成对泊位之间向设备侧展开。
+  { target = "arm_m1:pf400__j1_z", where = "above", names = ["pose_j1_z"], translations = { pose_j1_z = [0, 0, 0.34] } },
+  { target = "arm_m1:pf400__j2_shoulder", where = "below", names = ["pose_j2_shoulder"], rotations = { pose_j2_shoulder = [0, 0, -0.1798313364, 0.9836974588] } },
+  { target = "arm_m1:pf400__j3_elbow", where = "below", names = ["pose_j3_elbow"], rotations = { pose_j3_elbow = [0, 0, -0.9089472951, 0.4169110394] } },
+  { target = "arm_m1:pf400__j4_wrist", where = "below", names = ["pose_j4_wrist"], rotations = { pose_j4_wrist = [0, 0, 0.9691028137, 0.2466571232] } },
+  { target = "arm_m2:pf400__j1_z", where = "above", names = ["pose_j1_z"], translations = { pose_j1_z = [0, 0, 0.16] } },
+  { target = "arm_m2:pf400__j2_shoulder", where = "below", names = ["pose_j2_shoulder"], rotations = { pose_j2_shoulder = [0, 0, 0.3441407747, 0.938918062] } },
+  { target = "arm_m2:pf400__j3_elbow", where = "below", names = ["pose_j3_elbow"], rotations = { pose_j3_elbow = [0, 0, -0.9627081838, 0.2705419614] } },
+  { target = "arm_m2:pf400__j4_wrist", where = "below", names = ["pose_j4_wrist"], rotations = { pose_j4_wrist = [0, 0, 0.6648931211, 0.7469385098] } },
+  { target = "arm_m3:pf400__j1_z", where = "above", names = ["pose_j1_z"], translations = { pose_j1_z = [0, 0, 0.34] } },
+  { target = "arm_m3:pf400__j2_shoulder", where = "below", names = ["pose_j2_shoulder"], rotations = { pose_j2_shoulder = [0, 0, -0.1813845731, 0.9834122415] } },
+  { target = "arm_m3:pf400__j3_elbow", where = "below", names = ["pose_j3_elbow"], rotations = { pose_j3_elbow = [0, 0, -0.8282410849, 0.5603719347] } },
+  { target = "arm_m3:pf400__j4_wrist", where = "below", names = ["pose_j4_wrist"], rotations = { pose_j4_wrist = [0, 0, 0.9161452459, 0.4008464648] } },
+  { target = "arm_m4:pf400__j1_z", where = "above", names = ["pose_j1_z"], translations = { pose_j1_z = [0, 0, 0.34] } },
+  { target = "arm_m4:pf400__j2_shoulder", where = "below", names = ["pose_j2_shoulder"], rotations = { pose_j2_shoulder = [0, 0, 0.1535609159, 0.9881391831] } },
+  { target = "arm_m4:pf400__j3_elbow", where = "below", names = ["pose_j3_elbow"], rotations = { pose_j3_elbow = [0, 0, 0.9029935498, 0.4296541039] } },
+  { target = "arm_m4:pf400__j4_wrist", where = "below", names = ["pose_j4_wrist"], rotations = { pose_j4_wrist = [0, 0, -0.9582613863, 0.2858935387] } },
+  { target = "absorbance_reader:bmg_clariostarplus__plate_carrier", where = "above", names = ["pose_bmg_clariostarplus__plate_carrier"], translations = { pose_bmg_clariostarplus__plate_carrier = [0, -0.185, 0] } },
+  { target = "plate_peeler:PlateStage", where = "above", names = ["pose_PlateStage"], translations = { pose_PlateStage = [0, 0, -0.161] } },
+  { target = "plate_sealer:ahs__plate_carriage__00", where = "above", names = ["pose_ahs__plate_carriage__00"], translations = { pose_ahs__plate_carriage__00 = [0, -0.13988, 0] } },
+  { target = "plate_sealer:ahs__plate_adapter__00", where = "above", names = ["pose_ahs__plate_adapter__00"], translations = { pose_ahs__plate_adapter__00 = [0, -0.13988, 0] } },
+  { target = "centrifuge:lid_hinge", where = "below", names = ["pose_lid_hinge"], rotations = { pose_lid_hinge = [-0.7071067812, 0, 0, 0.7071067812] } },
+  { target = "centrifuge:rotor_spin", where = "below", names = ["pose_rotor_spin"], rotations = { pose_rotor_spin = [0, -0.7071067812, 0, 0.7071067812] } },
+  { target = "incubated_shaker:ika_ks4000__hood", where = "below", names = ["pose_ika_ks4000__hood"], rotations = { pose_ika_ks4000__hood = [-0.5646424734, 0, 0, 0.8253356149] } },
+]
+instances = [
+  { name = "rear_worktop", part = "rear_worktop", position_m = [3.3825, 0.104, -2.3475] },
+  { name = "rear_trim", part = "rear_trim", position_m = [3.3825, 0.096, -2.3475] },
+  { name = "rear_left_rail", part = "rear_rail", position_m = [3.3825, 0.07, -2.979] },
+  { name = "rear_left_leg_0", part = "leg", position_m = [0.045, 0.012, -2.979] },
+  { name = "rear_left_foot_0", part = "foot", position_m = [0.045, 0, -2.979] },
+  { name = "rear_left_leg_1", part = "leg", position_m = [0.99857143, 0.012, -2.979] },
+  { name = "rear_left_foot_1", part = "foot", position_m = [0.99857143, 0, -2.979] },
+  { name = "rear_left_leg_2", part = "leg", position_m = [1.95214286, 0.012, -2.979] },
+  { name = "rear_left_foot_2", part = "foot", position_m = [1.95214286, 0, -2.979] },
+  { name = "rear_left_leg_3", part = "leg", position_m = [2.90571429, 0.012, -2.979] },
+  { name = "rear_left_foot_3", part = "foot", position_m = [2.90571429, 0, -2.979] },
+  { name = "rear_left_leg_4", part = "leg", position_m = [3.85928571, 0.012, -2.979] },
+  { name = "rear_left_foot_4", part = "foot", position_m = [3.85928571, 0, -2.979] },
+  { name = "rear_left_leg_5", part = "leg", position_m = [4.81285714, 0.012, -2.979] },
+  { name = "rear_left_foot_5", part = "foot", position_m = [4.81285714, 0, -2.979] },
+  { name = "rear_left_leg_6", part = "leg", position_m = [5.76642857, 0.012, -2.979] },
+  { name = "rear_left_foot_6", part = "foot", position_m = [5.76642857, 0, -2.979] },
+  { name = "rear_left_leg_7", part = "leg", position_m = [6.72, 0.012, -2.979] },
+  { name = "rear_left_foot_7", part = "foot", position_m = [6.72, 0, -2.979] },
+  { name = "rear_right_rail", part = "rear_rail", position_m = [3.3825, 0.07, -1.716] },
+  { name = "rear_right_leg_0", part = "leg", position_m = [0.045, 0.012, -1.716] },
+  { name = "rear_right_foot_0", part = "foot", position_m = [0.045, 0, -1.716] },
+  { name = "rear_right_leg_1", part = "leg", position_m = [0.99857143, 0.012, -1.716] },
+  { name = "rear_right_foot_1", part = "foot", position_m = [0.99857143, 0, -1.716] },
+  { name = "rear_right_leg_2", part = "leg", position_m = [1.95214286, 0.012, -1.716] },
+  { name = "rear_right_foot_2", part = "foot", position_m = [1.95214286, 0, -1.716] },
+  { name = "rear_right_leg_3", part = "leg", position_m = [2.90571429, 0.012, -1.716] },
+  { name = "rear_right_foot_3", part = "foot", position_m = [2.90571429, 0, -1.716] },
+  { name = "rear_right_leg_4", part = "leg", position_m = [3.85928571, 0.012, -1.716] },
+  { name = "rear_right_foot_4", part = "foot", position_m = [3.85928571, 0, -1.716] },
+  { name = "rear_right_leg_5", part = "leg", position_m = [4.81285714, 0.012, -1.716] },
+  { name = "rear_right_foot_5", part = "foot", position_m = [4.81285714, 0, -1.716] },
+  { name = "rear_right_leg_6", part = "leg", position_m = [5.76642857, 0.012, -1.716] },
+  { name = "rear_right_foot_6", part = "foot", position_m = [5.76642857, 0, -1.716] },
+  { name = "rear_right_leg_7", part = "leg", position_m = [6.72, 0.012, -1.716] },
+  { name = "rear_right_foot_7", part = "foot", position_m = [6.72, 0, -1.716] },
+  { name = "rear_cross_0", part = "rear_cross", position_m = [0.045, 0.07, -2.3475] },
+  { name = "rear_cross_1", part = "rear_cross", position_m = [1.965, 0.07, -2.3475] },
+  { name = "rear_cross_2", part = "rear_cross", position_m = [3.3825, 0.07, -2.3475] },
+  { name = "rear_cross_3", part = "rear_cross", position_m = [4.8, 0.07, -2.3475] },
+  { name = "rear_cross_4", part = "rear_cross", position_m = [6.72, 0.07, -2.3475] },
+  # 以主壳前沿 z = -2.100 m 为基准，封板机后退 250 mm，移液工作站、培养箱、剥膜机和读板仪后退 120 mm，为外伸件与机械臂留出净空。
+  { name = "liquid_handler", part = "liquid_handler", position_m = [0.47, 0.122, -2.565], yaw_deg = 0.0 },
+  { name = "plate_sealer", part = "plate_sealer", position_m = [1.255, 0.122, -2.424], yaw_deg = 0.0 },
+  { name = "incubated_shaker", part = "incubated_shaker", position_m = [2.035, 0.122, -2.475], yaw_deg = 0.0 },
+  { name = "centrifuge", part = "centrifuge", position_m = [4.175, 0.122, -2.44], yaw_deg = 0.0 },
+  { name = "plate_peeler", part = "plate_peeler", position_m = [5.386181, 0.122, -2.3641], yaw_deg = 0.0 },
+  { name = "absorbance_reader", part = "absorbance_reader", position_m = [5.9944, 0.122, -2.475], yaw_deg = 0.0 },
+  { name = "incubated_shaker_nest", part = "ks4000_sbs_nest_v2", position_m = [0, 0, 0], parent = "incubated_shaker:ika_ks4000__platform" },
+  { name = "plate_incubator", part = "plate_incubator", position_m = [2.91, 0.122, -2.43525] },
+  { name = "plate_shaker", part = "plate_shaker", position_m = [4.82, 0.122, -2.171], yaw_deg = 90 },
+  { name = "arm_m1", part = "standard_z400", position_m = [0.841, 0.122, -1.895], yaw_deg = 90 },
+  { name = "arm_m2", part = "extended_z400", position_m = [2.35, 0.122, -1.895], yaw_deg = 90 },
+  { name = "arm_m3", part = "extended_z400", position_m = [4.2, 0.122, -1.895], yaw_deg = 90 },
+  { name = "arm_m4", part = "extended_z400", position_m = [5.95, 0.122, -1.895], yaw_deg = 90 },
+  # 八个工位各有一格独立侧泊位，与主环相邻。两端等候泊位另设独立底座。
+  { name = "dock_liquid_handler", part = "stator", position_m = [0.6, 0.122, -1.8] },
+  { name = "dock_plate_sealer", part = "stator", position_m = [1.08, 0.122, -1.8] },
+  { name = "dock_incubated_shaker", part = "stator", position_m = [2.04, 0.122, -1.8] },
+  { name = "dock_plate_incubator", part = "stator", position_m = [2.76, 0.122, -1.8] },
+  { name = "dock_centrifuge", part = "stator", position_m = [3.96, 0.122, -1.8] },
+  { name = "dock_plate_shaker", part = "stator", position_m = [4.44, 0.122, -1.8] },
+  { name = "dock_plate_peeler", part = "stator", position_m = [5.4, 0.122, -1.8] },
+  { name = "dock_absorbance_reader", part = "stator", position_m = [6.6, 0.122, -1.8] },
+  { name = "wait_west_base", part = "track_base", position_m = [-0.12, 0, -1.32] },
+  { name = "wait_west", part = "stator", position_m = [-0.12, 0.122, -1.32] },
+  { name = "wait_east_base", part = "track_base", position_m = [6.84, 0, -1.32] },
+  { name = "wait_east", part = "stator", position_m = [6.84, 0.122, -1.32] },
+  # SBS 板随动子。板底相对动子升高 12 mm。
+  { name = "mover_1", part = "mover", position_m = [0.6, 0.194, -1.8] },
+  { name = "onboard_1", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_1" },
+  { name = "mover_2", part = "mover", position_m = [3.96, 0.194, -1.8] },
+  { name = "onboard_2", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_2" },
+  { name = "mover_3", part = "mover", position_m = [2.04, 0.194, -1.8] },
+  { name = "onboard_3", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_3" },
+  { name = "mover_4", part = "mover", position_m = [5.4, 0.194, -1.8] },
+  { name = "onboard_4", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_4" },
+  { name = "mover_5", part = "mover", position_m = [-0.12, 0.194, -1.32] },
+  { name = "onboard_5", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_5" },
+  { name = "mover_6", part = "mover", position_m = [6.84, 0.194, -1.32] },
+  { name = "onboard_6", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_6" },
+  { name = "mover_7", part = "mover", position_m = [1.08, 0.194, -1.56] },
+  { name = "onboard_7", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_7" },
+  { name = "mover_8", part = "mover", position_m = [1.08, 0.194, -1.32] },
+  { name = "onboard_8", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_8" },
+  { name = "mover_9", part = "mover", position_m = [5.64, 0.194, -1.32] },
+  { name = "onboard_9", part = "onboard", position_m = [0, 0.012, 0], parent = "mover_9" },
+]
+
+# 两条主路全长相邻。每列两个定子共边，支持横移换道与越行。
+arrays = [
+  { part = "track_base", name = "base", grid = { cols = 28, rows = 2, pitch_m = 0.24, origin_m = [0.12, 0.0, -1.56], mask = ["############################", "############################"] } },
+  { part = "stator", name = "tile", grid = { cols = 28, rows = 2, pitch_m = 0.24, origin_m = [0.12, 0.122, -1.56], mask = ["############################", "############################"] } },
+]
+
+[parts]
+track_base = { model = "models/workcells/shared/maglev_track_base.glb", up_axis = "Y", license = "project" }
+stator = { model = "models/workcells/shared/maglev_stator.glb", up_axis = "Y", license = "project" }
+mover = { model = "models/workcells/shared/maglev_mover.glb", up_axis = "Y", license = "project" }
+standard_z400 = { model = "models/pf400_standard.glb", up_axis = "Y", license = "pylabrobot" }
+extended_z400 = { model = "models/pf400_extended.glb", up_axis = "Y", license = "pylabrobot" }
+ks4000_sbs_nest_v2 = { model = "models/ika_ks4000_sbs_nest.glb", up_axis = "Y", license = "project" }
+liquid_handler = { model = "models/opentrons_flex.glb", up_axis = "Z", license = "chemlab" }
+absorbance_reader = { model = "models/bmg_clariostarplus_robot_tray.glb", up_axis = "Z", license = "chemlab" }
+plate_shaker = { model = "models/plate_shaker.glb", up_axis = "Y", license = "project" }
+incubated_shaker = { model = "models/ika_ks4000.glb", up_axis = "Z", license = "chemlab" }
+plate_incubator = { model = "models/cytomat_2c.glb", up_axis = "Y", license = "project" }
+centrifuge = { model = "models/eppendorf_5910ri.glb", up_axis = "Y", license = "chemlab" }
+plate_sealer = { model = "models/azenta_a4s.glb", up_axis = "Z", license = "chemlab" }
+plate_peeler = { model = "models/plate_peeler.glb", up_axis = "Y", license = "project" }
+onboard = { model = "models/sbs96-standard.glb", up_axis = "Y", license = "project" }
+rear_worktop = { procedural = { kind = "box", size_m = [6.795, 0.018, 1.335], color = "#cad5da" }, license = "project", up_axis = "Y" }
+rear_trim = { procedural = { kind = "box", size_m = [6.791, 0.008, 1.331], color = "#397393" }, license = "project", up_axis = "Y" }
+rear_rail = { procedural = { kind = "box", size_m = [6.747, 0.026, 0.036], color = "#526976" }, license = "project", up_axis = "Y" }
+rear_cross = { procedural = { kind = "box", size_m = [0.036, 0.026, 1.227], color = "#657c89" }, license = "project", up_axis = "Y" }
+leg = { procedural = { kind = "box", size_m = [0.045, 0.058, 0.045], color = "#82939c" }, license = "project", up_axis = "Y" }
+foot = { procedural = { kind = "box", size_m = [0.052, 0.012, 0.052], color = "#33414a" }, license = "project", up_axis = "Y" }

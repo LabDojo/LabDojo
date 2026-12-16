@@ -1,0 +1,67 @@
+# Visibility contract of Lab Loop Bench (loader: visibility_contract.py, check: validate_visibility.py).
+#
+# The contract is split by section into the files of this directory. The loader reads every *.toml here in
+# file-name order and merges them: a table may continue in a later file (its keys are merged), a key defined
+# in two files is an error, and [[...]] arrays of tables are concatenated in file order. The two-digit prefixes
+# fix that order; a new batch station gets its own file.
+#
+# Every output field, state slot, capability and fault carries visibility = "agent" (public interface)
+# or "evaluator" (hidden truth, injected faults, scoring and simulator internals; behaves as if it did
+# not exist for the agent). The contract describes and
+# checks the interface; it never changes what a session or the MCP server returns.
+#
+# Paths: dot-separated keys, "[]" for list items, "{name}" for a dynamic key defined under [wildcards].
+# Entry keys:
+#   visibility, description   required
+#   open = true               opaque subtree: every deeper path is covered by this entry
+#   probe = true              evaluator slot holding hidden draws: its float values (full precision or
+#                             rounded to 5 or 6 digits) must not appear as numbers in agent output ...
+#   revealed_at = [paths]     ... except at these agent paths, where the value is a designed observation
+#   leak_names = [names]      key names the evaluator entry must never appear under in agent output
+#                             (default: its last literal key; [] when the name is generic)
+#   homonyms = [paths]        agent paths that reuse such a name with a public meaning
+#   attribute                 Python attribute that holds a session, workcell or device slot
+#   actions                   protocol actions that exercise a capability
+schema_version = 1
+
+# ---------------------------------------------------------------- dynamic keys
+
+[wildcards.well]
+pattern = '^[A-H](?:[1-9]|1[0-2])$'
+description = "96-well position"
+
+[wildcards.plate]
+domain = "plates"
+description = "plate ID of the instance (the scheduling task holds two plates)"
+
+[wildcards.stock]
+domain = "stocks"
+description = "stock name of the instance (task.stocks_ul)"
+
+[wildcards.device]
+domain = "devices"
+description = "device ID of the workcell layout"
+
+[wildcards.port]
+domain = "ports"
+description = "port ID of the workcell layout, such as flex.destination"
+
+[wildcards.liquid_class]
+domain = "liquid_classes"
+description = "liquid class name of liquid_model.LIQUID_CLASSES"
+
+[wildcards.budget]
+pattern = '^(?:captures|commands|read_jobs|recovery_attempts|time_s|tips)$'
+description = "budget item"
+
+[wildcards.cause]
+pattern = '^(?:none|mixing|tip_carryover|volume_bias|tip_height|reader)$'
+description = "cause choice of the dilution_review answer"
+
+[wildcards.assay_station]
+pattern = '^(?:spectrum|cycles|reporter)$'
+description = "diagnostic station of the assay_controls task"
+
+[wildcards.server_meta]
+pattern = '^io\.modelcontextprotocol/serverInfo$'
+description = "MCP 2026-07-28 per-result server metadata key"

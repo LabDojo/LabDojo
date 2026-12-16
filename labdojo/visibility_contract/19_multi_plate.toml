@@ -1,0 +1,29 @@
+[workcell.slots]
+"extra_plates" = { visibility = "evaluator", attribute = "extra_plates", probe = true, leak_names = [], description = "Extra plate objects and true well contents" }
+"extra_locations" = { visibility = "agent", attribute = "extra_locations", description = "Extra plate locations, published as plates[].port" }
+"extra_nominal_ul" = { visibility = "agent", attribute = "extra_nominal_ul", description = "Extra plate nominal well volumes, published as plates[].well_volume_ul" }
+"seat_methods" = { visibility = "evaluator", attribute = "seat_methods", leak_names = [], description = "Layout bindings for additional device seats" }
+
+[fragments.cli_plate_view.fields]
+"same_consumable_as" = { visibility = "agent", description = "ID of the declared reference plate with matching consumable properties, when supplied" }
+
+[[fragments.cli_snapshot_view.mounts]]
+at = "plates[]"
+fragment = "cli_plate_view"
+
+[fragments.cli_snapshot_view.fields]
+"plates" = { visibility = "agent", description = "All plate records in a multi-plate session, primary first" }
+"plates[]" = { visibility = "agent", description = "One public plate record" }
+
+[surfaces.cli_list.fields]
+"result.plates[].same_consumable_as" = { visibility = "agent", description = "Declared reference plate ID, when supplied" }
+
+[surfaces.cli_multi_plate_audit]
+side = "evaluator"
+description = "True extra plate state in the evaluator log"
+
+[surfaces.cli_multi_plate_audit.fields]
+"hidden_state" = { visibility = "evaluator", description = "Private audit log payload" }
+"hidden_state.extra_plates" = { visibility = "evaluator", open = true, description = "Extra plate objects and true per-well contents at each command receipt" }
+"final_state" = { visibility = "evaluator", description = "Private session close payload" }
+"final_state.extra_plates" = { visibility = "evaluator", open = true, description = "Extra plate objects and their final true per-well contents" }

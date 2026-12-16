@@ -1,0 +1,58 @@
+# ---------------------------------------------------------------- sample lineage (simulator/lineage.py, sample_lineage_plan.md)
+# Entries of the opt-in sample lineage. A task whose spec declares lineage = true shows the agent its notebook (labels,
+# commanded volumes, its own command parameters) and keeps the lineage truth (internal IDs, actual volumes) in the
+# report; rna_relative_expression keeps an evaluator-only log (LINEAGE = "internal") and shows neither.
+
+[wildcards.sample_id]
+pattern = '^[a-z0-9_.-]+\.s[0-9]+$'
+description = "internal lineage ID of a sample (simulator/lineage.py; holds task, seed, version and owner, evaluator only)"
+
+[wildcards.sample_label]
+pattern = '^[^\n]+$'
+description = "agent label of a sample in the lineage notebook: the agent's own name, tube-N or an instrument label"
+
+[surfaces.inspect.fields]
+"notebook" = { visibility = "agent", description = "lineage tasks (simulator/lineage.py): the agent's lab notebook, one row per sample an event made or used" }
+"notebook[]" = { visibility = "agent", description = "one notebook row" }
+"notebook[].label" = { visibility = "agent", description = "sample label: the agent's own name, tube-N in the order of the samples the agent can see, or an instrument label" }
+"notebook[].parents" = { visibility = "agent", description = "labels of the samples it came from" }
+"notebook[].parents[]" = { visibility = "agent", description = "one parent label" }
+"notebook[].op" = { visibility = "agent", description = "operation (transfer, aliquot, merge, purify, fractionate, transform, consume, store, retrieve, hold, origin)" }
+"notebook[].instrument" = { visibility = "agent", description = "instrument or bench position of the event" }
+"notebook[].container" = { visibility = "agent", description = "container and position the sample went to (empty when the event made no sample)" }
+"notebook[].set_volume_ul" = { visibility = "agent", description = "volume the agent commanded (the actual volume stays in lineage_truth)" }
+"notebook[].time_s" = { visibility = "agent", description = "workcell time at the start of the command" }
+"notebook[].params" = { visibility = "agent", open = true, description = "parameters of the agent's own command (tip, mix, washes, dnase, enzyme, ...)" }
+
+[surfaces.report.fields]
+"lineage_truth" = { visibility = "evaluator", open = true, description = "lineage tasks (simulator/lineage.py): the lineage truth, declared and probed field by field as surface lineage_truth" }
+
+[surfaces.task_spec.fields]
+"lineage" = { visibility = "evaluator", leak_names = [], description = "switch for the sample lineage (simulator/lineage.py); the agent sees its effect, the notebook" }
+
+[workcell.slots]
+"lineage" = { visibility = "evaluator", attribute = "lineage", open = true, leak_names = [], description = "lineage tasks: the LineageLog (nodes, parents, events with actual volumes); the agent sees its notebook only (inspect().notebook)" }
+
+[surfaces.lineage_truth]
+side = "evaluator"
+description = "LineageLog.truth() (simulator/lineage.py), in the report of a lineage task: internal IDs, parents and events with actual volumes"
+[surfaces.lineage_truth.fields]
+"namespace" = { visibility = "evaluator", leak_names = [], description = "task, seed and version of the internal IDs" }
+"events" = { visibility = "evaluator", leak_names = [], description = "the append-only event log" }
+"events[]" = { visibility = "evaluator", leak_names = [], description = "one event" }
+"events[].seq" = { visibility = "evaluator", leak_names = [], description = "position in the log (1, 2, 3 ...)" }
+"events[].time_s" = { visibility = "evaluator", leak_names = [], description = "workcell time of the command (also in the notebook)" }
+"events[].op" = { visibility = "evaluator", leak_names = [], description = "operation (also in the notebook)" }
+"events[].instrument" = { visibility = "evaluator", leak_names = [], description = "instrument (also in the notebook)" }
+"events[].inputs" = { visibility = "evaluator", open = true, probe = true, leak_names = [], description = "(sample_id, actual volume taken in uL) per input" }
+"events[].outputs" = { visibility = "evaluator", open = true, probe = true, leak_names = [], description = "(sample_id, container, actual volume in uL) per output vessel" }
+"events[].loss_ul" = { visibility = "evaluator", probe = true, leak_names = [], description = "actual volume that left the record (dead volume, tip film, waste)" }
+"events[].set_volume_ul" = { visibility = "evaluator", leak_names = [], description = "commanded volume (public, also in the notebook; not probed)" }
+"events[].params" = { visibility = "evaluator", open = true, leak_names = [], description = "the agent's own command parameters (public, also in the notebook; not probed)" }
+"samples" = { visibility = "evaluator", leak_names = [], description = "every node by internal ID" }
+"samples.{sample_id}" = { visibility = "evaluator", leak_names = ["sample_id"], description = "one node: its internal ID must never reach agent output" }
+"samples.{sample_id}.parents" = { visibility = "evaluator", leak_names = [], description = "internal IDs of its parents" }
+"samples.{sample_id}.parents[]" = { visibility = "evaluator", leak_names = [], description = "one parent ID" }
+"samples.{sample_id}.origin" = { visibility = "evaluator", leak_names = [], description = "stock, cells, station or plate for a root node" }
+"samples.{sample_id}.label" = { visibility = "evaluator", leak_names = [], description = "its agent label (public, also in the notebook)" }
+"samples.{sample_id}.external" = { visibility = "evaluator", leak_names = [], description = "for a root node: the internal ID of the node of another owner's log the contents were handed over from" }

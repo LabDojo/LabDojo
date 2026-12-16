@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "device": "bionex-hig-centrifuge",
+  "display_name": "Bionex Hig Centrifuge",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "rotor_spindle_joint": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "home": 0.0
+    },
+    "bucket_1_swing_hinge": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.6057
+      ],
+      "home": 0.0
+    },
+    "bucket_2_swing_hinge": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.6057
+      ],
+      "home": 0.0
+    },
+    "access_door_hinge": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.96
+      ],
+      "home": 0.0
+    },
+    "door_lock_pin_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.014
+      ],
+      "home": 0.0
+    },
+    "manual_service_hatch_hinge": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        1.5708
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "site_optical_bucket_home",
+    "site_mems_imbalance_accel",
+    "site_door_lock_sensor",
+    "site_bucket_1_center",
+    "site_bucket_2_center"
+  ]
+}

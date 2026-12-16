@@ -1,0 +1,588 @@
+# ---------------------------------------------------------------- batch 3 stations (simulator/biophysics_devices.py)
+# Biophysics and protein instruments on their own BiophysicsStation (catalogue biophysics_assets.toml). No benchmark task
+# offers them yet, so their capabilities are evaluator; tests/validate_biophysics_devices.py checks the station's agent
+# surfaces with the checker of validate_visibility.py. Job result fields mirror biophysics_devices.RESULT_FIELDS.
+
+[wildcards.biophysics_device]
+pattern = '^(?:cytiva_biacoret200|ta_dsc2500|malvern_peaqitc_automated|wyatt_dynapro_pr3|unchained_uncle|proteinsimple_maurice)$'
+description = "batch-3 instrument ID (the asset key)"
+
+[wildcards.biophysics_setting]
+pattern = '^(?:acquisition_time|analysis_temperature|application|auto_attenuation|contact_time|control_subtraction|data_collection_rate|detection|dissociation_time|dls_acquisition_time|dls_acquisitions|end_temperature|feedback|first_injection_volume|flow_cell|flow_rate|focus_time|focus_voltage|immobilization_contact_time|immobilization_flow_rate|initial_delay|injection_duration|injection_spacing|injection_volume|laser_power|maximum_sos|minimum_amplitude|native_fluorescence_exposure|number_of_acquisitions|number_of_injections|prefocus_time|prefocus_voltage|ramp_rate|reference_power|regeneration_contact_time|sample_compartment_temperature|sample_injection_time|sample_injection_voltage|sampling_interval|segments|separation_time|separation_voltage|set_temperature|start_temperature|stir_speed|temperature)$'
+description = "method parameter of a batch-3 instrument (biophysics_devices.SETTINGS)"
+
+[wildcards.biophysics_position]
+pattern = '^(?:[1-9]|[1-4][0-9]|5[0-4]|rack|plate[1-4]?|uni[1-3]|cartridge)$'
+description = "position of a batch-3 instrument (positions_spec)"
+
+[wildcards.biophysics_fc]
+pattern = '^[1-4]$'
+description = "Biacore flow cell number"
+
+[wildcards.biophysics_carrier]
+pattern = '^[A-Za-z0-9_.:-]{1,64}$'
+description = "carrier label on the bench"
+
+[fragments.biophysics_job]
+description = "Batch-3 job record (get_results job, JobFailed job, protocol run_method job); results by instrument"
+[fragments.biophysics_job.fields]
+"job_id" = { visibility = "agent", description = "job ID" }
+"command" = { visibility = "agent", description = "start command" }
+"status" = { visibility = "agent", description = "running, completed, failed or cancelled" }
+"parameters" = { visibility = "agent", open = true, description = "start-command arguments as given" }
+"method" = { visibility = "agent", open = true, description = "method parameters the job ran with (every setting)" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "planned end" }
+"finished_s" = { visibility = "agent", description = "end time" }
+"error" = { visibility = "agent", description = "fault of a failed job (no results are kept)" }
+"flow_cell" = { visibility = "agent", description = "active flow cell of the job" }
+"aim_for_immobilized_level_ru" = { visibility = "agent", description = "immobilize: target level (RU)" }
+"immobilized_level_ru" = { visibility = "agent", description = "immobilize: level reached (RU)" }
+"aim_reached" = { visibility = "agent", description = "immobilize: level within 2 % of the aim" }
+"pulses" = { visibility = "agent", description = "immobilize: ligand injections of the wizard" }
+"pulses[].pulse" = { visibility = "agent", description = "injection number" }
+"pulses[].contact_time_s" = { visibility = "agent", description = "contact time used" }
+"pulses[].level_ru" = { visibility = "agent", description = "immobilized level after the injection" }
+"reference_flow_cell" = { visibility = "agent", description = "run_kinetics: reference flow cell (1)" }
+"cycles" = { visibility = "agent", description = "run_kinetics: one record per cycle" }
+"cycles[].cycle" = { visibility = "agent", description = "cycle number" }
+"cycles[].position" = { visibility = "agent", description = "rack well" }
+"cycles[].sample_name" = { visibility = "agent", description = "label" }
+"cycles[].concentration" = { visibility = "agent", description = "concentration entered (M)" }
+"cycles[].injection_start_s" = { visibility = "agent", description = "injection start (cycle time, s)" }
+"cycles[].injection_end_s" = { visibility = "agent", description = "injection end (cycle time, s)" }
+"cycles[].time_s" = { visibility = "agent", description = "cycle time of each data point (s)" }
+"cycles[].reference_ru" = { visibility = "agent", description = "Fc1 response (RU)" }
+"cycles[].active_ru" = { visibility = "agent", description = "active flow-cell response (RU)" }
+"cycles[].subtracted_ru" = { visibility = "agent", description = "active minus reference (RU)" }
+"cycles[].binding_late_ru" = { visibility = "agent", description = "report point: subtracted response averaged over the last 5 s of the injection" }
+"kinetics" = { visibility = "agent", description = "1:1 binding with mass transfer, global fit of the subtracted (and blank-subtracted when blank cycles exist) curves; null without sample cycles" }
+"kinetics.model" = { visibility = "agent", description = "fit model" }
+"kinetics.ka" = { visibility = "agent", description = "association rate constant (1/(M s))" }
+"kinetics.kd" = { visibility = "agent", description = "dissociation rate constant (1/s)" }
+"kinetics.KD" = { visibility = "agent", description = "equilibrium dissociation constant kd / ka (M)" }
+"kinetics.Rmax" = { visibility = "agent", description = "maximum response (RU)" }
+"kinetics.tc" = { visibility = "agent", description = "flow-rate independent mass transfer term" }
+"kinetics.kt" = { visibility = "agent", description = "mass transfer constant tc f^(1/3) (RU/(M s))" }
+"kinetics.chi2" = { visibility = "agent", description = "mean squared residual (RU²)" }
+"kinetics.u_value" = { visibility = "agent", description = "uniqueness: below 15 unique, above 25 correlated" }
+"kinetics.ka_se" = { visibility = "agent", description = "standard error of ka" }
+"kinetics.kd_se" = { visibility = "agent", description = "standard error of kd" }
+"kinetics.Rmax_se" = { visibility = "agent", description = "standard error of Rmax" }
+"kinetics.quality" = { visibility = "agent", description = "quality control items" }
+"kinetics.quality[].item" = { visibility = "agent", description = "kinetic_constants_range, parameter_uniqueness or mass_transfer" }
+"kinetics.quality[].status" = { visibility = "agent", description = "pass, warning or fail" }
+"kinetics.cycles" = { visibility = "agent", description = "cycles in the fit" }
+"kinetics.points" = { visibility = "agent", description = "data points in the fit" }
+"kinetics.double_referenced" = { visibility = "agent", description = "true if blank cycles were subtracted" }
+"runs" = { visibility = "agent", description = "one record per sequence row" }
+"runs[].row" = { visibility = "agent", description = "row number" }
+"runs[].position" = { visibility = "agent", description = "sample pan position" }
+"runs[].reference_position" = { visibility = "agent", description = "reference pan position" }
+"runs[].sample_name" = { visibility = "agent", description = "label" }
+"runs[].sample_mass_mg" = { visibility = "agent", description = "mass entered" }
+"runs[].segments" = { visibility = "agent", description = "recorded Ramp and Isothermal segments" }
+"runs[].segments[].segment" = { visibility = "agent", description = "segment number of the procedure" }
+"runs[].segments[].type" = { visibility = "agent", description = "Ramp or Isothermal" }
+"runs[].segments[].rate_c_min" = { visibility = "agent", description = "ramp rate (0 for Isothermal)" }
+"runs[].segments[].time_s" = { visibility = "agent", description = "time from the segment start" }
+"runs[].segments[].temperature_c" = { visibility = "agent", description = "sample temperature (sensor)" }
+"runs[].segments[].heat_flow_mw" = { visibility = "agent", description = "heat flow, endothermic positive (mW)" }
+"runs[].transitions" = { visibility = "agent", description = "automatic analysis of each heating ramp" }
+"runs[].transitions[].segment" = { visibility = "agent", description = "segment number" }
+"runs[].transitions[].rate_c_min" = { visibility = "agent", description = "heating rate" }
+"runs[].transitions[].transition_detected" = { visibility = "agent", description = "a peak above 5 noise SD" }
+"runs[].transitions[].onset_temperature_c" = { visibility = "agent", description = "extrapolated onset (tangent at the steepest leading-edge point)" }
+"runs[].transitions[].peak_temperature_c" = { visibility = "agent", description = "temperature of the peak maximum (Tm)" }
+"runs[].transitions[].peak_height_mw" = { visibility = "agent", description = "peak height above the baseline" }
+"runs[].transitions[].area_mj" = { visibility = "agent", description = "peak area (mJ)" }
+"runs[].transitions[].enthalpy_j_g" = { visibility = "agent", description = "area divided by the sample mass entered (J/g)" }
+"runs[].warnings" = { visibility = "agent", description = "instrument messages" }
+"scan_rate_analysis" = { visibility = "agent", description = "peak temperature against heating rate when the job has detected peaks at two or more rates (else null)" }
+"scan_rate_analysis.points" = { visibility = "agent", description = "rate and peak temperature pairs" }
+"scan_rate_analysis.points[].rate_c_min" = { visibility = "agent", description = "heating rate" }
+"scan_rate_analysis.points[].peak_temperature_c" = { visibility = "agent", description = "peak temperature" }
+"scan_rate_analysis.kissinger_activation_kj_mol" = { visibility = "agent", description = "apparent activation energy from the slope of ln(rate / Tp²) against 1 / Tp" }
+"experiments" = { visibility = "agent", description = "one record per experiment" }
+"experiments[].experiment" = { visibility = "agent", description = "experiment number" }
+"experiments[].cell_position" = { visibility = "agent", description = "cell sample well" }
+"experiments[].syringe_position" = { visibility = "agent", description = "titrant well" }
+"experiments[].sample_name" = { visibility = "agent", description = "label" }
+"experiments[].cell_concentration_um" = { visibility = "agent", description = "cell concentration entered" }
+"experiments[].syringe_concentration_um" = { visibility = "agent", description = "syringe concentration entered" }
+"experiments[].time_s" = { visibility = "agent", description = "time from the cell loading" }
+"experiments[].dp_ucal_s" = { visibility = "agent", description = "differential power (µcal/s); exothermic heats lower it" }
+"experiments[].injection_times_s" = { visibility = "agent", description = "injection starts" }
+"experiments[].isotherm" = { visibility = "agent", description = "integrated injections" }
+"experiments[].isotherm[].injection" = { visibility = "agent", description = "injection number" }
+"experiments[].isotherm[].volume_ul" = { visibility = "agent", description = "volume" }
+"experiments[].isotherm[].heat_ucal" = { visibility = "agent", description = "integrated heat (µcal)" }
+"experiments[].isotherm[].dh_kcal_mol_injectant" = { visibility = "agent", description = "heat per mole injected (kcal/mol)" }
+"experiments[].isotherm[].molar_ratio" = { visibility = "agent", description = "syringe to cell molar ratio from the entered concentrations" }
+"experiments[].isotherm[].fit_kcal_mol_injectant" = { visibility = "agent", description = "fitted value" }
+"experiments[].isotherm[].excluded" = { visibility = "agent", description = "excluded from the fit" }
+"experiments[].fit" = { visibility = "agent", description = "One Set of Sites fit (null with fewer than 4 injections)" }
+"experiments[].fit.model" = { visibility = "agent", description = "model" }
+"experiments[].fit.N" = { visibility = "agent", description = "stoichiometry (sites per cell molecule at the entered concentration)" }
+"experiments[].fit.KD_m" = { visibility = "agent", description = "KD (M)" }
+"experiments[].fit.dH_kcal_mol" = { visibility = "agent", description = "binding enthalpy" }
+"experiments[].fit.dG_kcal_mol" = { visibility = "agent", description = "RT ln KD" }
+"experiments[].fit.minus_TdS_kcal_mol" = { visibility = "agent", description = "dG - dH" }
+"experiments[].fit.offset_ucal_per_ul" = { visibility = "agent", description = "fitted offset (heat per µL injected)" }
+"experiments[].fit.c_value" = { visibility = "agent", description = "N x cell concentration / KD" }
+"experiments[].fit.N_se" = { visibility = "agent", description = "standard error of N" }
+"experiments[].fit.KD_se_m" = { visibility = "agent", description = "standard error of KD" }
+"experiments[].fit.chi2" = { visibility = "agent", description = "reduced chi-squared (µcal²)" }
+"experiments[].fit.control_subtraction" = { visibility = "agent", description = "control subtraction of the analysis" }
+"experiments[].bin" = { visibility = "agent", description = "automatic quality bin" }
+"experiments[].dp_clipped" = { visibility = "agent", description = "true if the DP reached 0 (reference power too low)" }
+"wells" = { visibility = "agent", description = "one record per well" }
+"wells[].well" = { visibility = "agent", description = "well" }
+"wells[].temperature_c" = { visibility = "agent", description = "sample temperature" }
+"wells[].volume_ul" = { visibility = "agent", description = "liquid volume in the well" }
+"wells[].attenuation_percent" = { visibility = "agent", description = "attenuation applied (%)" }
+"wells[].acquisitions" = { visibility = "agent", description = "datalog of the acquisitions" }
+"wells[].acquisitions[].acquisition" = { visibility = "agent", description = "number" }
+"wells[].acquisitions[].radius_nm" = { visibility = "agent", description = "cumulants radius" }
+"wells[].acquisitions[].pd_index" = { visibility = "agent", description = "polydispersity index" }
+"wells[].acquisitions[].amplitude" = { visibility = "agent", description = "correlation amplitude" }
+"wells[].acquisitions[].baseline" = { visibility = "agent", description = "correlation baseline" }
+"wells[].acquisitions[].sos" = { visibility = "agent", description = "sum of squares of the fit" }
+"wells[].acquisitions[].intensity_cnt_s" = { visibility = "agent", description = "count rate" }
+"wells[].acquisitions[].marked" = { visibility = "agent", description = "excluded from well-level cumulants and regularization results" }
+"wells[].acquisitions[].saturated" = { visibility = "agent", description = "detector saturated, so the acquisition is marked" }
+"wells[].percent_acqs_unmarked" = { visibility = "agent", description = "% of acquisitions kept" }
+"wells[].radius_nm" = { visibility = "agent", description = "mean cumulants radius of kept acquisitions (null if all are marked)" }
+"wells[].pd_index" = { visibility = "agent", description = "mean Pd Index" }
+"wells[].percent_pd" = { visibility = "agent", description = "%Pd = 100 sqrt(Pd Index)" }
+"wells[].diffusion_coefficient_cm2_s" = { visibility = "agent", description = "Stokes-Einstein diffusion coefficient" }
+"wells[].peaks" = { visibility = "agent", description = "regularization peaks (empty if all acquisitions are marked)" }
+"wells[].peaks[].radius_nm" = { visibility = "agent", description = "peak radius" }
+"wells[].peaks[].percent_intensity" = { visibility = "agent", description = "%Intensity" }
+"wells[].peaks[].percent_mass" = { visibility = "agent", description = "%Mass (Rayleigh sphere model)" }
+"wells[].peaks[].percent_pd" = { visibility = "agent", description = "%Pd of the peak" }
+"wells[].flags" = { visibility = "agent", description = "volume_below_plate_minimum, detector_saturated (saturated acquisitions are marked) or low_amplitude" }
+"application" = { visibility = "agent", description = "application run" }
+"samples" = { visibility = "agent", description = "one record per cuvette" }
+"samples[].sample" = { visibility = "agent", description = "cuvette" }
+"samples[].temperature_c" = { visibility = "agent", description = "block temperature of each point" }
+"samples[].bcm_nm" = { visibility = "agent", description = "barycentric mean of the fluorescence 300 to 430 nm" }
+"samples[].sls_266_au" = { visibility = "agent", description = "static light scattering at 266 nm" }
+"samples[].sls_473_au" = { visibility = "agent", description = "static light scattering at 473 nm" }
+"samples[].tm_c" = { visibility = "agent", description = "maximum of dBCM/dT" }
+"samples[].tonset_c" = { visibility = "agent", description = "BCM rise of 10 % of the transition" }
+"samples[].tagg_266_c" = { visibility = "agent", description = "SLS 266 rise of 10 % (null without aggregation)" }
+"samples[].tagg_473_c" = { visibility = "agent", description = "SLS 473 rise of 10 %" }
+"samples[].sizing" = { visibility = "agent", description = "DLS measurements" }
+"samples[].sizing[].temperature_c" = { visibility = "agent", description = "temperature" }
+"samples[].sizing[].z_average_diameter_nm" = { visibility = "agent", description = "Z-average diameter" }
+"samples[].sizing[].pdi" = { visibility = "agent", description = "polydispersity" }
+"samples[].z_average_diameter_nm" = { visibility = "agent", description = "first Z-average diameter" }
+"samples[].pdi" = { visibility = "agent", description = "first polydispersity" }
+"samples[].tsize_c" = { visibility = "agent", description = "Sizing with thermal ramp: Z-average rise of 10 %" }
+"assay" = { visibility = "agent", description = "cIEF or CE-SDS" }
+"injections" = { visibility = "agent", description = "one record per injection" }
+"injections[].injection" = { visibility = "agent", description = "number" }
+"injections[].well" = { visibility = "agent", description = "plate well" }
+"injections[].sample_name" = { visibility = "agent", description = "label" }
+"injections[].cartridge_injection" = { visibility = "agent", description = "cartridge injection count" }
+"injections[].warning" = { visibility = "agent", description = "cartridge beyond its guaranteed injections" }
+"injections[].absorbance_280" = { visibility = "agent", description = "cIEF absorbance electropherogram" }
+"injections[].native_fluorescence" = { visibility = "agent", description = "cIEF native fluorescence" }
+"injections[].absorbance_280.pi" = { visibility = "agent", description = "pI axis (marker calibrated)" }
+"injections[].absorbance_280.signal" = { visibility = "agent", description = "signal" }
+"injections[].absorbance_280.peaks" = { visibility = "agent", description = "peak table" }
+"injections[].absorbance_280.peaks[].pi" = { visibility = "agent", description = "peak pI" }
+"injections[].absorbance_280.peaks[].area" = { visibility = "agent", description = "area" }
+"injections[].absorbance_280.peaks[].percent_area" = { visibility = "agent", description = "% area" }
+"injections[].absorbance_280.peaks[].peak_type" = { visibility = "agent", description = "main (largest), acidic or basic" }
+"injections[].absorbance_280.summary" = { visibility = "agent", description = "% acidic, % main, % basic" }
+"injections[].absorbance_280.summary.percent_acidic" = { visibility = "agent", description = "% acidic" }
+"injections[].absorbance_280.summary.percent_main" = { visibility = "agent", description = "% main" }
+"injections[].absorbance_280.summary.percent_basic" = { visibility = "agent", description = "% basic" }
+"injections[].uv_220" = { visibility = "agent", description = "CE-SDS electropherogram at 220 nm" }
+"injections[].uv_220.time_min" = { visibility = "agent", description = "migration time axis" }
+"injections[].uv_220.signal" = { visibility = "agent", description = "signal" }
+"injections[].uv_220.peaks" = { visibility = "agent", description = "peak table" }
+"injections[].uv_220.peaks[].migration_time_min" = { visibility = "agent", description = "migration time" }
+"injections[].uv_220.peaks[].area" = { visibility = "agent", description = "area" }
+"injections[].uv_220.peaks[].corrected_area" = { visibility = "agent", description = "area / migration time" }
+"injections[].uv_220.peaks[].percent_corrected_area" = { visibility = "agent", description = "% corrected area" }
+"injections[].uv_220.peaks[].peak_type" = { visibility = "agent", description = "main (largest), LMW or HMW" }
+"injections[].uv_220.percent_purity" = { visibility = "agent", description = "% corrected area of the main peak" }
+"injections[].native_fluorescence.pi" = { visibility = "agent", description = "pI axis (marker calibrated)" }
+"injections[].native_fluorescence.signal" = { visibility = "agent", description = "signal" }
+"injections[].native_fluorescence.peaks" = { visibility = "agent", description = "peak table" }
+"injections[].native_fluorescence.peaks[].pi" = { visibility = "agent", description = "peak pI" }
+"injections[].native_fluorescence.peaks[].area" = { visibility = "agent", description = "area" }
+"injections[].native_fluorescence.peaks[].percent_area" = { visibility = "agent", description = "% area" }
+"injections[].native_fluorescence.peaks[].peak_type" = { visibility = "agent", description = "main (largest), acidic or basic" }
+"injections[].native_fluorescence.summary" = { visibility = "agent", description = "% acidic, % main, % basic" }
+"injections[].native_fluorescence.summary.percent_acidic" = { visibility = "agent", description = "% acidic" }
+"injections[].native_fluorescence.summary.percent_main" = { visibility = "agent", description = "% main" }
+"injections[].native_fluorescence.summary.percent_basic" = { visibility = "agent", description = "% basic" }
+
+[surfaces.biophysics_command]
+side = "agent"
+description = "BiophysicsStation.call result (generic verbs and start commands)"
+[surfaces.biophysics_command.fields]
+"device" = { visibility = "agent", description = "device ID" }
+"command" = { visibility = "agent", description = "command name" }
+"time_s" = { visibility = "agent", description = "station clock after the command" }
+"effects" = { visibility = "agent", description = "set_parameters: effect of each setting just set" }
+"effects.{biophysics_setting}" = { visibility = "agent", description = "modelled" }
+"job_id" = { visibility = "agent", description = "job started, cancelled or reported" }
+"status" = { visibility = "agent", description = "job status" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "planned end" }
+"waited_s" = { visibility = "agent", description = "wait: time that passed" }
+"job" = { visibility = "agent", description = "wait: job progress; get_results: the job record" }
+"asset" = { visibility = "agent", description = "asset type" }
+"state" = { visibility = "agent", description = "idle, running or faulted" }
+"settings" = { visibility = "agent", open = true, description = "settings set on this instrument" }
+"method" = { visibility = "agent", open = true, description = "current method (defaults plus settings)" }
+"positions" = { visibility = "agent", description = "occupied positions: carrier label and format" }
+"positions.{biophysics_position}" = { visibility = "agent", description = "one occupied position" }
+"positions.{biophysics_position}.carrier_id" = { visibility = "agent", description = "carrier label" }
+"positions.{biophysics_position}.format" = { visibility = "agent", description = "carrier format" }
+"active_job" = { visibility = "agent", description = "running job or null" }
+"active_job.job_id" = { visibility = "agent", description = "job ID" }
+"active_job.started_s" = { visibility = "agent", description = "start" }
+"active_job.expected_finish_s" = { visibility = "agent", description = "planned end" }
+"jobs" = { visibility = "agent", description = "job IDs started" }
+"flow_cells" = { visibility = "agent", description = "Biacore: immobilized level per flow cell" }
+"flow_cells.{biophysics_fc}" = { visibility = "agent", description = "one flow cell" }
+"flow_cells.{biophysics_fc}.immobilized_level_ru" = { visibility = "agent", description = "level (RU)" }
+"chip" = { visibility = "agent", description = "Biacore: docked sensor chip" }
+"cartridge_injections" = { visibility = "agent", description = "Maurice: injections used on the installed cartridge" }
+[[surfaces.biophysics_command.mounts]]
+at = "job"
+fragment = "biophysics_job"
+
+[surfaces.biophysics_protocol]
+side = "agent"
+description = "BiophysicsStation.dispatch result (protocol layer)"
+[surfaces.biophysics_protocol.fields]
+"action" = { visibility = "agent", description = "protocol action" }
+"time_s" = { visibility = "agent", description = "station clock" }
+"carrier_id" = { visibility = "agent", description = "carrier label" }
+"device" = { visibility = "agent", description = "instrument" }
+"position" = { visibility = "agent", description = "position" }
+"job_id" = { visibility = "agent", description = "job ID" }
+"status" = { visibility = "agent", description = "job status" }
+"job" = { visibility = "agent", description = "job record (as get_results)" }
+[[surfaces.biophysics_protocol.mounts]]
+at = "job"
+fragment = "biophysics_job"
+
+[surfaces.biophysics_bench]
+side = "agent"
+description = "BiophysicsStation.bench_view: carriers on the bench (label, format and liquid volumes)"
+[surfaces.biophysics_bench.fields]
+"{biophysics_carrier}" = { visibility = "agent", open = true, description = "one bench carrier: carrier_id, format, wells with volume_ul (cartridges: injections_used)" }
+
+[surfaces.biophysics_describe]
+side = "agent"
+description = "BiophysicsStation.describe: commands, settings with ranges, positions, protocol actions and errors"
+[surfaces.biophysics_describe.fields]
+"time_s" = { visibility = "agent", description = "station clock" }
+"devices" = { visibility = "agent", description = "instruments of the station" }
+"devices.{biophysics_device}" = { visibility = "agent", description = "one instrument" }
+"devices.{biophysics_device}.asset" = { visibility = "agent", description = "asset type" }
+"devices.{biophysics_device}.commands" = { visibility = "agent", open = true, description = "commands with arguments" }
+"devices.{biophysics_device}.settings" = { visibility = "agent", open = true, description = "method parameters with unit, range, default and effect" }
+"devices.{biophysics_device}.positions" = { visibility = "agent", open = true, description = "positions and the carrier formats they accept" }
+"protocol_actions" = { visibility = "agent", open = true, description = "protocol actions and their fields" }
+"errors" = { visibility = "agent", open = true, description = "SiLA 2 error classes and identifiers" }
+
+[surfaces.biophysics_manual]
+side = "agent"
+description = "biophysics_devices.manual: the agent-visible instrument manual"
+[surfaces.biophysics_manual.fields]
+"asset" = { visibility = "agent", description = "asset type" }
+"purpose" = { visibility = "agent", description = "what the instrument is for" }
+"principle" = { visibility = "agent", description = "measurement principle" }
+"operation" = { visibility = "agent", description = "operation and preconditions" }
+"positions" = { visibility = "agent", open = true, description = "positions and accepted formats" }
+"protocol_actions" = { visibility = "agent", open = true, description = "protocol actions" }
+"commands" = { visibility = "agent", open = true, description = "instrument commands" }
+"settings" = { visibility = "agent", open = true, description = "method parameters" }
+"returns" = { visibility = "agent", open = true, description = "returned fields and their meaning" }
+"errors" = { visibility = "agent", open = true, description = "error identifiers" }
+
+[surfaces.biophysics_error]
+side = "agent"
+description = "mcp_error of a batch-3 station SiLA error"
+[surfaces.biophysics_error.fields]
+"error" = { visibility = "agent", description = "message (Invalid arguments for a ValidationError)" }
+"details" = { visibility = "agent", description = "ValidationError: the invalid argument" }
+"sila_error" = { visibility = "agent", description = "SiLA 2 error" }
+"sila_error.type" = { visibility = "agent", description = "error class" }
+"sila_error.parameter" = { visibility = "agent", description = "ValidationError: parameter" }
+"sila_error.error_id" = { visibility = "agent", description = "DefinedExecutionError: identifier" }
+"sila_error.error_type" = { visibility = "agent", description = "FrameworkError: type" }
+"sila_error.fix" = { visibility = "agent", description = "how to fix the command" }
+"sila_error.message" = { visibility = "agent", description = "message" }
+"job" = { visibility = "agent", description = "JobFailed: the job record" }
+[[surfaces.biophysics_error.mounts]]
+at = "job"
+fragment = "biophysics_job"
+
+[surfaces.biophysics_truth]
+side = "evaluator"
+description = "BiophysicsStation.truth: device truth (hidden draws, true concentrations and heats), ledgers and true carrier contents"
+[surfaces.biophysics_truth.fields]
+"devices" = { visibility = "evaluator", open = true, leak_names = [], description = "per device: theta draws, per-job truth and the material ledger" }
+"totals" = { visibility = "evaluator", open = true, leak_names = [], description = "conservation totals" }
+"carriers" = { visibility = "evaluator", open = true, leak_names = [], description = "true composition and protein A properties of every carrier" }
+
+[device_bases.biophysics_device]
+[device_bases.biophysics_device.slots]
+"station" = { visibility = "evaluator", attribute = "station", description = "the owning station (holds the shared sample state)" }
+"id" = { visibility = "agent", attribute = "id", description = "device ID" }
+"positions" = { visibility = "agent", attribute = "positions", description = "positions; views show carrier labels and formats, not contents" }
+"state" = { visibility = "agent", attribute = "_state", description = "idle, running or faulted" }
+"active_job" = { visibility = "agent", attribute = "_active", description = "running job" }
+"_jobs" = { visibility = "agent", attribute = "_jobs", description = "job records (get_results)" }
+"_truth" = { visibility = "evaluator", attribute = "_truth", description = "per-job hidden effects: armed fault, true concentrations, heats and responses" }
+"_faults" = { visibility = "evaluator", attribute = "_faults", description = "armed injected faults by job number" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", description = "noise stream" }
+"_events" = { visibility = "evaluator", attribute = "_events", description = "scheduled job events" }
+"_sequence" = { visibility = "evaluator", attribute = "_sequence", description = "event counter" }
+"_ledger" = { visibility = "evaluator", attribute = "_ledger", description = "material ledgers (waste, chip)" }
+"_theta" = { visibility = "evaluator", attribute = "_theta", description = "hidden per-run draws (drift, baseline bow)" }
+"_seed" = { visibility = "evaluator", attribute = "_seed", description = "seed of the hidden draws" }
+"_run" = { visibility = "evaluator", attribute = "_run", description = "state of the running job" }
+"_chip" = { visibility = "evaluator", attribute = "_chip", description = "Biacore flow-cell ligand levels, activities and bound analyte (public: immobilized levels)" }
+"_cell" = { visibility = "evaluator", attribute = "_cell", description = "DSC cell program or ITC cell contents" }
+"_syringe" = { visibility = "evaluator", attribute = "_syringe", description = "ITC syringe contents" }
+"_program" = { visibility = "evaluator", attribute = "_program", description = "Uncle holder temperature program" }
+"_plan" = { visibility = "evaluator", attribute = "_plan", description = "planned steps" }
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops control state and hidden preparation deficits (present only when official_ops=True)" }
+[device_bases.biophysics_device.outputs]
+"job_id" = { visibility = "agent", description = "job ID" }
+"command" = { visibility = "agent", description = "start command" }
+"status" = { visibility = "agent", description = "running, completed, failed or cancelled" }
+"parameters" = { visibility = "agent", description = "start-command arguments as given" }
+"method" = { visibility = "agent", description = "method parameters the job ran with (every setting)" }
+"started_s" = { visibility = "agent", description = "start time" }
+"expected_finish_s" = { visibility = "agent", description = "planned end" }
+"finished_s" = { visibility = "agent", description = "end time" }
+"error" = { visibility = "agent", description = "fault of a failed job (no results are kept)" }
+[device_bases.biophysics_device.faults]
+"readout_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "armed failing readout; observable as a failed job (JobFailed) with error readout_failed" }
+
+[devices.cytiva_biacoret200]
+description = "Cytiva Biacore T200 SPR (biophysics_devices.py; no benchmark task yet)"
+bases = ["biophysics_device"]
+classes = ["BiacoreT200"]
+[devices.cytiva_biacoret200.capabilities]
+"spr_kinetics" = { visibility = "evaluator", actions = [], description = "batch-3 station only; no benchmark protocol action offers it" }
+
+[devices.ta_dsc2500]
+description = "TA Instruments Discovery DSC 2500 with autosampler (biophysics_devices.py; no benchmark task yet)"
+bases = ["biophysics_device"]
+classes = ["DSC2500"]
+[devices.ta_dsc2500.slots]
+"_cell_pan_declarations" = { visibility = "evaluator", attribute = "_cell_pan_declarations", description = "explicit layout declarations for optional manual DSC pan seating" }
+"_autosampler_origins" = { visibility = "evaluator", attribute = "_autosampler_origins", description = "recorded source tray slots for the two DSC cell seats" }
+[devices.ta_dsc2500.capabilities]
+"dsc_sequence" = { visibility = "evaluator", actions = [], description = "batch-3 station only; no benchmark protocol action offers it" }
+
+[devices.malvern_peaqitc_automated]
+description = "MicroCal PEAQ-ITC Automated (biophysics_devices.py; no benchmark task yet)"
+bases = ["biophysics_device"]
+classes = ["PeaqITCAutomated"]
+[devices.malvern_peaqitc_automated.capabilities]
+"itc_titration" = { visibility = "evaluator", actions = [], description = "batch-3 station only; no benchmark protocol action offers it" }
+
+[devices.wyatt_dynapro_pr3]
+description = "Wyatt DynaPro Plate Reader III (biophysics_devices.py; no benchmark task yet)"
+bases = ["biophysics_device"]
+classes = ["DynaProPR3"]
+[devices.wyatt_dynapro_pr3.capabilities]
+"dls_plate_read" = { visibility = "evaluator", actions = [], description = "batch-3 station only; no benchmark protocol action offers it" }
+
+[devices.unchained_uncle]
+description = "Unchained Labs Uncle (biophysics_devices.py; no benchmark task yet)"
+bases = ["biophysics_device"]
+classes = ["Uncle"]
+[devices.unchained_uncle.capabilities]
+"stability_ramp" = { visibility = "evaluator", actions = [], description = "batch-3 station only; no benchmark protocol action offers it" }
+
+[devices.proteinsimple_maurice]
+description = "Bio-Techne ProteinSimple Maurice (biophysics_devices.py; no benchmark task yet)"
+bases = ["biophysics_device"]
+classes = ["Maurice"]
+[devices.proteinsimple_maurice.capabilities]
+"ce_batch" = { visibility = "evaluator", actions = [], description = "batch-3 station only; no benchmark protocol action offers it" }
+
+# Batch 5c standalone workcell. No benchmark task exposes these stations.
+[wildcards.cell_bead_port]
+pattern = '^(?:plate|multi_sample_tray|sample|wash|elution)$'
+description = "plate or tray port of a batch 5c station"
+
+[fragments.cell_bead_job]
+description = "Job shared by the protocol and instrument layers"
+[fragments.cell_bead_job.fields]
+"job_id" = { visibility = "agent", description = "job ID" }
+"device" = { visibility = "agent", description = "station" }
+"command" = { visibility = "agent", description = "start command" }
+"status" = { visibility = "agent", description = "running, completed, failed or cancelled" }
+"parameters" = { visibility = "agent", open = true, description = "arguments and the full settings of the job" }
+"started_s" = { visibility = "agent", description = "start time (s)" }
+"expected_finish_s" = { visibility = "agent", description = "planned end (s)" }
+"finished_s" = { visibility = "agent", description = "end time (s)" }
+"error" = { visibility = "agent", description = "fault name once the job failed" }
+"result" = { visibility = "agent", description = "the station's result (null on failure)" }
+"result.rows" = { visibility = "agent", description = "one record per well, in worklist order" }
+"result.rows[].well" = { visibility = "agent", description = "well or cup ID" }
+"result.rows[].acquired_ul" = { visibility = "agent", description = "liquid delivered during acquisition in µL" }
+"result.rows[].acquisition_s" = { visibility = "agent", description = "duration of the sampled acquisition window in seconds" }
+"result.rows[].threshold_events" = { visibility = "agent", description = "events exceeding FSC-A Threshold" }
+"result.rows[].processed_events" = { visibility = "agent", description = "threshold events retained after electronic aborts" }
+"result.rows[].electronic_abort_count" = { visibility = "agent", description = "threshold events rejected by the electronics capacity" }
+"result.rows[].event_rate_eps" = { visibility = "agent", description = "threshold events per second" }
+"result.rows[].abort_rate_eps" = { visibility = "agent", description = "electronic aborts per second" }
+"result.rows[].abort_fraction" = { visibility = "agent", description = "aborts divided by threshold events, or null if no events" }
+"result.rows[].viable_fraction" = { visibility = "agent", description = "unstained objects divided by total objects, or null if no objects" }
+"result.rows[].marker_positive_fraction" = { visibility = "agent", description = "marker-positive events divided by viable events, or null if none qualify" }
+"result.rows[].event_bins" = { visibility = "agent", description = "compressed acquired events grouped by observed channel values" }
+"result.rows[].event_bins[].events" = { visibility = "agent", description = "number of processed events in this bin" }
+"result.rows[].event_bins[].fsc_a" = { visibility = "agent", description = "raw forward scatter area in ADC channels" }
+"result.rows[].event_bins[].ssc_a" = { visibility = "agent", description = "raw side scatter area in ADC channels" }
+"result.rows[].event_bins[].b530_30_a" = { visibility = "agent", description = "raw B530/30 fluorescence area in ADC channels" }
+"result.rows[].event_bins[].yg582_15_a" = { visibility = "agent", description = "raw YG582/15 fluorescence area in ADC channels" }
+"result.rows[].event_bins[].b530_30_compensated_a" = { visibility = "agent", description = "compensated marker fluorescence area" }
+"result.rows[].event_bins[].yg582_15_compensated_a" = { visibility = "agent", description = "compensated viability fluorescence area" }
+"result.rows[].sampled_ul" = { visibility = "agent", description = "liquid withdrawn from the cup in µL" }
+"result.rows[].status" = { visibility = "agent", description = "completed well status" }
+"result.rows[].imaged_ul" = { visibility = "agent", description = "calibrated volume represented by the images, on the cup sample basis" }
+"result.rows[].images" = { visibility = "agent", description = "segmented image summaries, one record per frame" }
+"result.rows[].images[].objects" = { visibility = "agent", description = "groups of objects of equal area and optical density in the image" }
+"result.rows[].images[].objects[].count" = { visibility = "agent", description = "segmented objects in the group" }
+"result.rows[].images[].objects[].area_px2" = { visibility = "agent", description = "projected area of each object in square pixels" }
+"result.rows[].images[].objects[].stain_od" = { visibility = "agent", description = "optical density of the trypan-blue readout" }
+"result.rows[].total_cells_ml" = { visibility = "agent", description = "post-dilution-corrected total density, or null for an empty cup" }
+"result.rows[].viable_cells_ml" = { visibility = "agent", description = "post-dilution-corrected unstained cell density, or null for an empty cup" }
+"result.rows[].mean_diameter_um" = { visibility = "agent", description = "mean equivalent circular diameter in µm, or null if no objects" }
+"result.rows[].eluate_plate" = { visibility = "agent", description = "public labware ID containing the eluate at the named well" }
+"result.rows[].steps_completed" = { visibility = "agent", description = "ordered method steps completed" }
+"result.rows[].trace" = { visibility = "agent", description = "forward scatter measurements from all cycles" }
+"result.rows[].trace[].elapsed_s" = { visibility = "agent", description = "seconds since the measurement started" }
+"result.rows[].trace[].scatter_rnu" = { visibility = "agent", description = "raw relative nephelometry units at the selected gain and laser intensity" }
+"result.rows[].trace[].saturated" = { visibility = "agent", description = "the detector clipped on this cycle" }
+"result.rows[].precipitation_onset_s" = { visibility = "agent", description = "first unsaturated cycle above the blank threshold, or null" }
+
+[surfaces.cell_bead_dispatch]
+side = "agent"
+description = "Completed protocol-layer job"
+[[surfaces.cell_bead_dispatch.mounts]]
+at = ""
+fragment = "cell_bead_job"
+
+[surfaces.cell_bead_command]
+side = "agent"
+description = "Instrument-layer command response"
+[surfaces.cell_bead_command.fields]
+"device" = { visibility = "agent", description = "station ID" }
+"command" = { visibility = "agent", description = "instrument-layer command" }
+"time_s" = { visibility = "agent", description = "cell clock in seconds" }
+"asset" = { visibility = "agent", description = "instrument catalogue ID" }
+"settings" = { visibility = "agent", open = true, description = "explicit settings saved by set_parameters" }
+"public_state" = { visibility = "agent", description = "state and loaded carriers" }
+"active_job" = { visibility = "agent", description = "running job progress, or null" }
+"active_job.job_id" = { visibility = "agent", description = "running job ID" }
+"active_job.command" = { visibility = "agent", description = "command that started the job" }
+"active_job.started_s" = { visibility = "agent", description = "start time in seconds" }
+"active_job.expected_finish_s" = { visibility = "agent", description = "planned end in seconds" }
+"active_job.elapsed_s" = { visibility = "agent", description = "elapsed time in seconds" }
+"jobs" = { visibility = "agent", description = "all job IDs for the station" }
+"job_id" = { visibility = "agent", description = "ID of the returned or started job" }
+"job" = { visibility = "agent", description = "job record" }
+"status" = { visibility = "agent", description = "job status" }
+"started_s" = { visibility = "agent", description = "start time in seconds" }
+"expected_finish_s" = { visibility = "agent", description = "planned finish in seconds" }
+"waited_s" = { visibility = "agent", description = "time advanced by wait in seconds" }
+"state" = { visibility = "agent", description = "instrument state after recovery" }
+"public_state.state" = { visibility = "agent", description = "idle, running or faulted" }
+"public_state.tray" = { visibility = "agent", description = "labware information by loaded port" }
+"public_state.tray.{cell_bead_port}.container_id" = { visibility = "agent", description = "loaded labware ID" }
+"public_state.tray.{cell_bead_port}.format" = { visibility = "agent", description = "loaded labware format" }
+"public_state.tray.{cell_bead_port}.label" = { visibility = "agent", description = "label from loading" }
+"public_state.tray.{cell_bead_port}.sample_mass_mg" = { visibility = "agent", description = "balance mass for weighed carriers, null for these plates" }
+"public_state.tray.{cell_bead_port}.sealed" = { visibility = "agent", description = "whether the carrier is sealed" }
+"public_state.last_completed_step" = { visibility = "agent", description = "KingFisher only, last completed step of the latest job, or null" }
+"public_state.tray.{cell_bead_port}" = { visibility = "agent", description = "one carrier at a loaded port" }
+[[surfaces.cell_bead_command.mounts]]
+at = "job"
+fragment = "cell_bead_job"
+
+[surfaces.cell_bead_describe]
+side = "agent"
+description = "Public schemas, manuals and SiLA errors"
+[surfaces.cell_bead_describe.fields]
+"time_s" = { visibility = "agent", description = "cell clock in seconds" }
+"devices" = { visibility = "agent", open = true, description = "manuals and schemas by station ID" }
+"errors" = { visibility = "agent", open = true, description = "SiLA classes and declared station errors" }
+
+[surfaces.cell_bead_error]
+side = "agent"
+description = "Structured MCP tool error for both layers"
+[surfaces.cell_bead_error.fields]
+"error" = { visibility = "agent", description = "public error summary" }
+"details" = { visibility = "agent", description = "validation details" }
+"sila_error" = { visibility = "agent", open = true, description = "public SiLA fields" }
+"job" = { visibility = "agent", description = "failed job with no readout" }
+[[surfaces.cell_bead_error.mounts]]
+at = "job"
+fragment = "cell_bead_job"
+
+[surfaces.cell_bead_truth]
+side = "evaluator"
+description = "Private sample and instrument state"
+[surfaces.cell_bead_truth.fields]
+# The outer snapshot keys are also used by public surfaces. Only unique truth names are global leak probes.
+"time_s" = { visibility = "evaluator", leak_names = [], description = "cell clock in seconds" }
+"plates" = { visibility = "evaluator", open = true, leak_names = ["cell_bead_marker_label", "cell_bead_magnetic_particles", "cell_bead_bound_1", "cell_bead_bound_2"], description = "true well composition and plate location" }
+"counter_residual" = { visibility = "evaluator", open = true, description = "fluid and components in the counter line" }
+"waste" = { visibility = "evaluator", open = true, leak_names = [], description = "conserved waste inventory" }
+"stations" = { visibility = "evaluator", open = true, leak_names = ["fault_s"], description = "armed and triggered fault times and identities" }
+
+[device_bases.cell_bead_station]
+[device_bases.cell_bead_station.slots]
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict for Stage 3B-4 cell, flow, and bead stations" }
+[device_bases.cell_bead_station.faults]
+"instrument_fault" = { visibility = "evaluator", description = "Injected mid-run fault, reported as a failed job without measurement" }
+
+[devices.bd_facsariaiii]
+description = "BD FACSAria III analysis with simulated plate loader (batch 5c standalone workcell)"
+bases = ["cell_bead_station"]
+classes = ["FlowCytometer"]
+[devices.bd_facsariaiii.capabilities]
+"record_data" = { visibility = "evaluator", actions = [], description = "Record Data for the configured plate worklist." }
+
+[devices.cedex_hires]
+description = "Roche Cedex HiRes Analyzer with Multi Sampler (batch 5c standalone workcell)"
+bases = ["cell_bead_station"]
+classes = ["CellCounter"]
+[devices.cedex_hires.capabilities]
+"start_multi_run" = { visibility = "evaluator", actions = [], description = "Start the Multi Run sequence." }
+
+[devices.cedex_hires.slots]
+"_counting_profile" = { visibility = "evaluator", description = "Versioned counting rule for this Cedex instance." }
+"_pixel_um" = { visibility = "evaluator", description = "Fixed pixel scale for this Cedex instance in micrometres per pixel." }
+
+[devices.kingfisher_flex]
+description = "Thermo Scientific KingFisher Flex, 96 deep-well head (batch 5c standalone workcell)"
+bases = ["cell_bead_station"]
+classes = ["MagneticBeadProcessor"]
+[devices.kingfisher_flex.capabilities]
+"start_run" = { visibility = "evaluator", actions = [], description = "Start the loaded bind, wash and elute sequence." }
+
+[devices.nephelostar_plus]
+description = "BMG LABTECH NEPHELOstar Plus (batch 5c standalone workcell)"
+bases = ["cell_bead_station"]
+classes = ["Nephelometer"]
+[devices.nephelostar_plus.capabilities]
+"start_measurement" = { visibility = "evaluator", actions = [], description = "Run the Plate Mode Kinetic measurement." }

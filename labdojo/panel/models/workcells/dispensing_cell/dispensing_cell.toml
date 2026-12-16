@@ -1,0 +1,83 @@
+# 官网三维布局，单位为米，Y 轴向上。
+schema_version = 1
+id = "dispensing_cell"
+inserts = [
+  { target = "transfer_arm:pf400__j1_z", where = "above", names = ["raised"], translations = { raised = [0, 0, 0.30] } },
+  { target = "transfer_arm:pf400__j2_shoulder", where = "below", names = ["turn_j2_shoulder"], rotations = { turn_j2_shoulder = [0, 0, -0.2730465237, 0.9620008295] } },
+  { target = "transfer_arm:pf400__j3_elbow", where = "below", names = ["turn_j3_elbow"], rotations = { turn_j3_elbow = [0, 0, 0.6669547164, 0.7450982528] } },
+  { target = "transfer_arm:pf400__j4_wrist", where = "below", names = ["turn_j4_wrist"], rotations = { turn_j4_wrist = [0, 0, -0.4381645026, 0.898894804] } },
+]
+instances = [
+  { name = "rear_worktop", part = "rear_worktop", position_m = [0.3275, 0.14, -0.714] },
+  { name = "rear_trim", part = "rear_trim", position_m = [0.3275, 0.132, -0.714] },
+  { name = "rear_l_rail", part = "rear_l_rail", position_m = [0.3275, 0.092, -1.159] },
+  { name = "rear_l_leg0", part = "rear_l_leg0", position_m = [-0.785, 0.015, -1.159] },
+  { name = "rear_l_foot0", part = "rear_l_foot0", position_m = [-0.785, 0, -1.159] },
+  { name = "rear_l_leg1", part = "rear_l_leg0", position_m = [-0.043333, 0.015, -1.159] },
+  { name = "rear_l_foot1", part = "rear_l_foot0", position_m = [-0.043333, 0, -1.159] },
+  { name = "rear_l_leg2", part = "rear_l_leg0", position_m = [0.698333, 0.015, -1.159] },
+  { name = "rear_l_foot2", part = "rear_l_foot0", position_m = [0.698333, 0, -1.159] },
+  { name = "rear_l_leg3", part = "rear_l_leg0", position_m = [1.44, 0.015, -1.159] },
+  { name = "rear_l_foot3", part = "rear_l_foot0", position_m = [1.44, 0, -1.159] },
+  { name = "rear_r_rail", part = "rear_l_rail", position_m = [0.3275, 0.092, -0.269] },
+  { name = "rear_r_leg0", part = "rear_l_leg0", position_m = [-0.785, 0.015, -0.269] },
+  { name = "rear_r_foot0", part = "rear_l_foot0", position_m = [-0.785, 0, -0.269] },
+  { name = "rear_r_leg1", part = "rear_l_leg0", position_m = [-0.043333, 0.015, -0.269] },
+  { name = "rear_r_foot1", part = "rear_l_foot0", position_m = [-0.043333, 0, -0.269] },
+  { name = "rear_r_leg2", part = "rear_l_leg0", position_m = [0.698333, 0.015, -0.269] },
+  { name = "rear_r_foot2", part = "rear_l_foot0", position_m = [0.698333, 0, -0.269] },
+  { name = "rear_r_leg3", part = "rear_l_leg0", position_m = [1.44, 0.015, -0.269] },
+  { name = "rear_r_foot3", part = "rear_l_foot0", position_m = [1.44, 0, -0.269] },
+  # 柜脚与轨道均落地，后部自动闸门朝 +Z。出库板绑定实际交接台，独立于车上六板。
+  { name = "plate_hotel", part = "plate_hotel", position_m = [-1.18, 0, -0.655], yaw_deg = 180 },
+  { name = "hotel_plate", part = "payload", position_m = [0, 0.206, 0], parent = "plate_hotel:TransferStation" },
+  { name = "liquid_handler", part = "liquid_handler", position_m = [-0.343, 0.175, -0.712] },
+  { name = "reagent_dispenser", part = "reagent_dispenser", position_m = [0.459, 0.175, -0.593] },
+  { name = "rgb_imager", part = "rgb_imager", position_m = [0.98, 0.175, -0.62] },
+  { name = "seat0", part = "plate_seat", position_m = [-0.343, 0.175, -0.287] },
+  { name = "plate0", part = "payload", position_m = [-0.343, 0.199, -0.287] },
+  { name = "seat1", part = "plate_seat", position_m = [0.459, 0.175, -0.287] },
+  { name = "plate1", part = "payload", position_m = [0.459, 0.199, -0.287] },
+  { name = "rail0", part = "rail", position_m = [-1.5, 0, 0] },
+  { name = "rail1", part = "rail", position_m = [-0.5, 0, 0] },
+  { name = "rail2", part = "rail", position_m = [0.5, 0, 0] },
+  { name = "end_neg", part = "end_neg", position_m = [-1.55, 0, 0] },
+  { name = "end_pos", part = "end_pos", position_m = [1.5, 0, 0] },
+  { name = "cart", part = "cart", position_m = [-0.58, 0, 0] },
+  { name = "runner0", part = "runner0", position_m = [0, 0.11, 0], parent = "cart" },
+  { name = "runner1", part = "runner0", position_m = [0.98, 0.11, 0], parent = "cart" },
+  { name = "nest0", part = "nest", position_m = [0.275, 0.181, -0.069], parent = "cart" },
+  { name = "onboard0", part = "onboard", position_m = [0.275, 0.205, -0.069], parent = "cart" },
+  { name = "nest1", part = "nest", position_m = [0.275, 0.181, 0.069], parent = "cart" },
+  { name = "onboard1", part = "onboard", position_m = [0.275, 0.205, 0.069], parent = "cart" },
+  { name = "nest2", part = "nest", position_m = [0.45, 0.181, -0.069], parent = "cart" },
+  { name = "onboard2", part = "onboard", position_m = [0.45, 0.205, -0.069], parent = "cart" },
+  { name = "nest3", part = "nest", position_m = [0.45, 0.181, 0.069], parent = "cart" },
+  { name = "onboard3", part = "onboard", position_m = [0.45, 0.205, 0.069], parent = "cart" },
+  { name = "nest4", part = "nest", position_m = [0.625, 0.181, -0.069], parent = "cart" },
+  { name = "onboard4", part = "onboard", position_m = [0.625, 0.205, -0.069], parent = "cart" },
+  { name = "nest5", part = "nest", position_m = [0.625, 0.181, 0.069], parent = "cart" },
+  { name = "onboard5", part = "onboard", position_m = [0.625, 0.205, 0.069], parent = "cart" },
+  { name = "transfer_arm", part = "pf400", position_m = [0, 0.181, 0], parent = "cart" },
+]
+
+[parts]
+rear_worktop = { procedural = { kind = "box", size_m = [2.375, 0.035, 1.01], color = "#cad5da" }, up_axis = "Y", license = "project" }
+rear_trim = { procedural = { kind = "box", size_m = [2.367, 0.008, 1.002], color = "#348792" }, up_axis = "Y", license = "project" }
+rear_l_rail = { procedural = { kind = "box", size_m = [2.301, 0.04, 0.043], color = "#586a78" }, up_axis = "Y", license = "project" }
+rear_l_leg0 = { procedural = { kind = "box", size_m = [0.052, 0.077, 0.052], color = "#778995" }, up_axis = "Y", license = "project" }
+rear_l_foot0 = { procedural = { kind = "box", size_m = [0.058, 0.015, 0.058], color = "#303d49" }, up_axis = "Y", license = "project" }
+plate_hotel = { model = "models/plate_hotel.glb", up_axis = "Y", license = "project" }
+liquid_handler = { model = "models/opentrons_flex.glb", up_axis = "Z", license = "chemlab" }
+reagent_dispenser = { model = "models/reagent_dispenser.glb", up_axis = "Y", license = "project" }
+rgb_imager = { model = "models/rgb_imager.glb", up_axis = "Y", license = "project" }
+plate_seat = { model = "models/workcells/shared/dna_empty_seat.glb", up_axis = "Y", license = "project" }
+payload = { model = "models/sbs96-standard.glb", up_axis = "Y", license = "project" }
+rail = { model = "models/workcells/shared/rail_mid_1000.glb", up_axis = "Y", license = "project" }
+end_neg = { model = "models/workcells/shared/rail_end_neg.glb", up_axis = "Y", license = "project" }
+end_pos = { model = "models/workcells/shared/rail_end_pos.glb", up_axis = "Y", license = "project" }
+cart = { model = "models/workcells/shared/l5_dual_arm_6seat_deck.glb", up_axis = "Y", license = "project" }
+runner0 = { procedural = { kind = "box", size_m = [0.3, 0.041, 0.226], color = "#455f73" }, up_axis = "Y", license = "project" }
+nest = { model = "models/workcells/shared/dna_empty_seat.glb", up_axis = "Y", license = "project" }
+onboard = { model = "models/sbs96-standard.glb", up_axis = "Y", license = "project" }
+pf400 = { model = "models/pf400_extended.glb", up_axis = "Y", license = "pylabrobot" }

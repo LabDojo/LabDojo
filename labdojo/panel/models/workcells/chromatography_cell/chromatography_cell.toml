@@ -1,0 +1,92 @@
+# 官网三维布局，单位为米，Y 轴向上。
+schema_version = 1
+id = "chromatography_cell"
+inserts = [
+  { target = "transfer_arm:pf400__j1_z", where = "above", names = ["raised"], translations = { raised = [0, 0, 0.30] } },
+  { target = "vial_arm:xarm6__j2", where = "below", names = ["pose2"], rotations = { pose2 = [0, 0, 0.0323924212, 0.9994752278] } },
+  { target = "vial_arm:xarm6__j3", where = "below", names = ["pose3"], rotations = { pose3 = [0, 0, -0.2786135397, 0.9604032984] } },
+  { target = "vial_arm:xarm6__j5", where = "below", names = ["pose5"], rotations = { pose5 = [0, 0, 0.2473575429, 0.9689242726] } },
+]
+instances = [
+  { name = "rear_worktop", part = "rear_worktop", position_m = [0, 0.14, -0.748] },
+  { name = "rear_trim", part = "rear_trim", position_m = [0, 0.132, -0.748] },
+  { name = "rear_l_rail", part = "rear_l_rail", position_m = [0, 0.092, -1.228] },
+  { name = "rear_l_leg0", part = "rear_l_leg0", position_m = [-1.255, 0.015, -1.228] },
+  { name = "rear_l_foot0", part = "rear_l_foot0", position_m = [-1.255, 0, -1.228] },
+  { name = "rear_l_leg1", part = "rear_l_leg0", position_m = [-0.418333, 0.015, -1.228] },
+  { name = "rear_l_foot1", part = "rear_l_foot0", position_m = [-0.418333, 0, -1.228] },
+  { name = "rear_l_leg2", part = "rear_l_leg0", position_m = [0.418333, 0.015, -1.228] },
+  { name = "rear_l_foot2", part = "rear_l_foot0", position_m = [0.418333, 0, -1.228] },
+  { name = "rear_l_leg3", part = "rear_l_leg0", position_m = [1.255, 0.015, -1.228] },
+  { name = "rear_l_foot3", part = "rear_l_foot0", position_m = [1.255, 0, -1.228] },
+  { name = "rear_r_rail", part = "rear_l_rail", position_m = [0, 0.092, -0.268] },
+  { name = "rear_r_leg0", part = "rear_l_leg0", position_m = [-1.255, 0.015, -0.268] },
+  { name = "rear_r_foot0", part = "rear_l_foot0", position_m = [-1.255, 0, -0.268] },
+  { name = "rear_r_leg1", part = "rear_l_leg0", position_m = [-0.418333, 0.015, -0.268] },
+  { name = "rear_r_foot1", part = "rear_l_foot0", position_m = [-0.418333, 0, -0.268] },
+  { name = "rear_r_leg2", part = "rear_l_leg0", position_m = [0.418333, 0.015, -0.268] },
+  { name = "rear_r_foot2", part = "rear_l_foot0", position_m = [0.418333, 0, -0.268] },
+  { name = "rear_r_leg3", part = "rear_l_leg0", position_m = [1.255, 0.015, -0.268] },
+  { name = "rear_r_foot3", part = "rear_l_foot0", position_m = [1.255, 0, -0.268] },
+  { name = "agilent_hplc1260", part = "agilent_hplc1260", position_m = [-1.026, 0.175, -0.846] },
+  { name = "rack0", part = "vial_rack", position_m = [-1.026, 0.175, -0.38] },
+  { name = "agilent_1290infinity", part = "agilent_1290infinity", position_m = [-0.504, 0.175, -0.846] },
+  { name = "rack1", part = "vial_rack", position_m = [-0.504, 0.175, -0.38] },
+  { name = "agilent_gc8890b", part = "agilent_gc8890b", position_m = [0.173, 0.175, -0.846] },
+  { name = "rack2", part = "vial_rack", position_m = [0.173, 0.175, -0.38] },
+  { name = "agilent_hs8697", part = "agilent_hs8697", position_m = [0.852, 0.175, -0.846] },
+  { name = "rack3", part = "vial_rack", position_m = [0.852, 0.175, -0.38] },
+  { name = "rail0", part = "rail", position_m = [-1.5, 0, 0] },
+  { name = "rail1", part = "rail", position_m = [-0.5, 0, 0] },
+  { name = "rail2", part = "rail", position_m = [0.5, 0, 0] },
+  { name = "end_neg", part = "end_neg", position_m = [-1.55, 0, 0] },
+  { name = "end_pos", part = "end_pos", position_m = [1.5, 0, 0] },
+  { name = "cart", part = "cart", position_m = [-0.807, 0, 0] },
+  { name = "runner0", part = "runner0", position_m = [0, 0.11, 0], parent = "cart" },
+  { name = "runner1", part = "runner0", position_m = [0.98, 0.11, 0], parent = "cart" },
+  { name = "nest0", part = "nest", position_m = [0.275, 0.181, -0.069], parent = "cart" },
+  { name = "onboard0", part = "onboard", position_m = [0.275, 0.205, -0.069], parent = "cart" },
+  { name = "nest1", part = "nest", position_m = [0.275, 0.181, 0.069], parent = "cart" },
+  { name = "onboard1", part = "onboard", position_m = [0.275, 0.205, 0.069], parent = "cart" },
+  { name = "nest2", part = "nest", position_m = [0.45, 0.181, -0.069], parent = "cart" },
+  { name = "onboard2", part = "onboard", position_m = [0.45, 0.205, -0.069], parent = "cart" },
+  { name = "nest3", part = "nest", position_m = [0.45, 0.181, 0.069], parent = "cart" },
+  { name = "onboard3", part = "onboard", position_m = [0.45, 0.205, 0.069], parent = "cart" },
+  { name = "nest4", part = "nest", position_m = [0.625, 0.181, -0.069], parent = "cart" },
+  { name = "onboard4", part = "onboard", position_m = [0.625, 0.205, -0.069], parent = "cart" },
+  { name = "nest5", part = "nest", position_m = [0.625, 0.181, 0.069], parent = "cart" },
+  { name = "onboard5", part = "onboard", position_m = [0.625, 0.205, 0.069], parent = "cart" },
+  { name = "transfer_arm", part = "pf400", position_m = [0, 0.181, 0], parent = "cart" },
+  { name = "vial_arm", part = "xarm6", position_m = [0.98, 0.181, 0], yaw_deg = 90, parent = "cart" },
+  { name = "adapter", part = "adapter", position_m = [0, -0.028, 0.01], parent = "vial_arm:xarm6__j6" },
+  { name = "actuator", part = "actuator", position_m = [0, -0.036, 0.036], parent = "vial_arm:xarm6__j6" },
+  { name = "near_finger", part = "near_finger", position_m = [0, -0.024, 0.072], parent = "vial_arm:xarm6__j6" },
+  { name = "near_pad", part = "near_pad", position_m = [0, -0.012, 0.084], parent = "vial_arm:xarm6__j6" },
+  { name = "far_finger", part = "near_finger", position_m = [0, 0.012, 0.072], parent = "vial_arm:xarm6__j6" },
+  { name = "far_pad", part = "near_pad", position_m = [0, 0.009, 0.084], parent = "vial_arm:xarm6__j6" },
+]
+
+[parts]
+rear_worktop = { procedural = { kind = "box", size_m = [2.66, 0.035, 1.08], color = "#cad5da" }, up_axis = "Y", license = "project" }
+rear_trim = { procedural = { kind = "box", size_m = [2.652, 0.008, 1.072], color = "#2e88af" }, up_axis = "Y", license = "project" }
+rear_l_rail = { procedural = { kind = "box", size_m = [2.586, 0.04, 0.043], color = "#586a78" }, up_axis = "Y", license = "project" }
+rear_l_leg0 = { procedural = { kind = "box", size_m = [0.052, 0.077, 0.052], color = "#778995" }, up_axis = "Y", license = "project" }
+rear_l_foot0 = { procedural = { kind = "box", size_m = [0.058, 0.015, 0.058], color = "#303d49" }, up_axis = "Y", license = "project" }
+agilent_hplc1260 = { model = "models/agilent_hplc1260.glb", up_axis = "Y", license = "chemlab" }
+vial_rack = { model = "models/sbs_vial_rack_48.glb", up_axis = "Y", license = "project" }
+agilent_1290infinity = { model = "models/agilent_1290infinity.glb", up_axis = "Z", license = "chemlab" }
+agilent_gc8890b = { model = "models/agilent_gc8890b.glb", up_axis = "Z", license = "chemlab" }
+agilent_hs8697 = { model = "models/agilent_hs8697.glb", up_axis = "Z", license = "chemlab" }
+rail = { model = "models/workcells/shared/rail_mid_1000.glb", up_axis = "Y", license = "project" }
+end_neg = { model = "models/workcells/shared/rail_end_neg.glb", up_axis = "Y", license = "project" }
+end_pos = { model = "models/workcells/shared/rail_end_pos.glb", up_axis = "Y", license = "project" }
+cart = { model = "models/workcells/shared/l5_dual_arm_6seat_deck.glb", up_axis = "Y", license = "project" }
+runner0 = { procedural = { kind = "box", size_m = [0.3, 0.041, 0.226], color = "#455f73" }, up_axis = "Y", license = "project" }
+nest = { model = "models/workcells/shared/dna_empty_seat.glb", up_axis = "Y", license = "project" }
+onboard = { model = "models/sbs96-standard.glb", up_axis = "Y", license = "project" }
+pf400 = { model = "models/pf400_extended.glb", up_axis = "Y", license = "pylabrobot" }
+xarm6 = { model = "models/xarm6.glb", up_axis = "Y", license = "ufactory" }
+adapter = { procedural = { kind = "box", size_m = [0.05, 0.056, 0.02], color = "#344050" }, up_axis = "Y", license = "project" }
+actuator = { procedural = { kind = "box", size_m = [0.044, 0.072, 0.032], color = "#157fa5" }, up_axis = "Y", license = "project" }
+near_finger = { procedural = { kind = "box", size_m = [0.018, 0.012, 0.04], color = "#354451" }, up_axis = "Y", license = "project" }
+near_pad = { procedural = { kind = "box", size_m = [0.016, 0.003, 0.016], color = "#8092a1" }, up_axis = "Y", license = "project" }

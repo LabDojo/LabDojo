@@ -1,0 +1,29 @@
+seed = 61
+fault_on_read = 2
+
+[device]
+id = "reader-01"
+asset = "absorbance_reader"
+
+[device.parameters]
+seconds_per_read = 5.0
+
+[plate]
+id = "dye-plate-01"
+format = "microplate_96"
+well_area_mm2 = 32.0
+well_capacity_ul = 200.0
+
+[plate.extinction_per_mM_cm]
+"450" = 20.0
+"600" = 1.0
+
+[plate.wells]
+A1 = { volume_ul = 160.0, dye_nmol = 0.0 }   # Water blank
+A2 = { volume_ul = 160.0, dye_nmol = 3.2 }
+A3 = { volume_ul = 160.0, dye_nmol = 12.8 }
+A4 = { volume_ul = 160.0, dye_nmol = 80.0 }  # Saturates at 450 nm
+
+[read_plan]
+wells = ["A1", "A2", "A3", "A4", "A5"]  # A5 is empty
+wavelengths_nm = [450, 600]

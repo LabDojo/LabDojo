@@ -1,0 +1,89 @@
+# DNA 合成（B2）命令层：MerMade 192E 可执行站点的公开回执与评估方记录。
+# 站点由 cli/stations/mermade.py 登记（opt-in，布局实例 cli_enabled = true），设备本身在
+# dna_chain_assets.toml 的目录条目里；这里只补 17_cli.toml 未覆盖的字段，不重复已有条目。
+
+[fragments.dna_synthesis_results]
+description = "MerMade 192E 合成与交接作业的公开结果字段（cli_result、cli_call result）"
+[fragments.dna_synthesis_results.fields]
+"columns" = { visibility = "agent", description = "合成作业：每柱一条记录" }
+"columns[].column" = { visibility = "agent", description = "柱位名" }
+"columns[].length" = { visibility = "agent", description = "该柱的方法单位数" }
+"columns[].completed_cycles" = { visibility = "agent", description = "已完成的偶联循环数" }
+"columns[].finished" = { visibility = "agent", description = "柱位达到方法长度且最后一步已运行" }
+"reagents_used_ml" = { visibility = "agent", description = "各试剂位抽取的体积（mL）" }
+"reagents_used_ml.monomer_N" = { visibility = "agent", description = "单体溶液（mL）" }
+"reagents_used_ml.activator" = { visibility = "agent", description = "活化剂溶液（mL）" }
+"reagents_used_ml.oxidation" = { visibility = "agent", description = "氧化液（mL）" }
+"reagents_used_ml.cap_a" = { visibility = "agent", description = "封端 A（mL）" }
+"reagents_used_ml.cap_b" = { visibility = "agent", description = "封端 B（mL）" }
+"reagents_used_ml.detritylation" = { visibility = "agent", description = "脱三苯甲基溶液（mL）" }
+"reagents_used_ml.wash" = { visibility = "agent", description = "洗涤溶剂（mL）" }
+"duration_s" = { visibility = "agent", description = "作业实际时长（s）" }
+"handoff_plate" = { visibility = "agent", description = "交接作业的柱板位" }
+"handoff_columns" = { visibility = "agent", description = "交接作业收取的柱位" }
+"handoff_stock" = { visibility = "agent", description = "接收引物的储液名" }
+"handoff_volume_ul" = { visibility = "agent", description = "储液体积（µL）" }
+"handoff_length_nt" = { visibility = "agent", description = "交接引物长度（nt）" }
+"nominal_scale_pmol" = { visibility = "agent", description = "收取柱位的名义合成规模（pmol）" }
+"nominal_concentration_uM" = { visibility = "agent", description = "储液的名义引物浓度（µM）" }
+"handoff_completed" = { visibility = "agent", description = "交接作业到达终点且储液已建立" }
+
+[[surfaces.cli_call.mounts]]
+at = "result"
+fragment = "dna_synthesis_results"
+
+[[surfaces.cli_result.mounts]]
+at = "result"
+fragment = "dna_synthesis_results"
+
+[[surfaces.cli_cancel.mounts]]
+at = "result"
+fragment = "dna_synthesis_results"
+
+[surfaces.cli_read.fields]
+"result.head_door_open" = { visibility = "agent", description = "read DEVICE head_door_open 选取时的门状态" }
+
+[surfaces.cli_call.fields]
+"result.head_door_open" = { visibility = "agent", description = "注液头检修门动作后的门状态" }
+
+# 设备公开视图额外字段：cli_device_view 同时挂进 read、call 失败快照和错误回执的 state_after。
+[fragments.cli_device_view.fields]
+"public_state.head_door_open" = { visibility = "agent", description = "注液头检修门状态" }
+"public_state.plate_positions" = { visibility = "agent", open = true, description = "板位（left、right）到所装柱板 ID 的映射" }
+"public_state.columns" = { visibility = "agent", open = true, description = "各板位（left、right）柱位名到 empty、loaded、synthesized、harvested 的映射，harvested 表示产物已交接到储液" }
+"head_door_open" = { visibility = "agent", description = "read DEVICE head_door_open 选取时的门状态" }
+
+[surfaces.cli_list.fields]
+"result.inventory.primer_f" = { visibility = "agent", description = "正向引物储液的名义库存" }
+"result.inventory.primer_f.volume_ul" = { visibility = "agent", description = "正向引物储液名义余量（µL）" }
+"result.inventory.primer_r" = { visibility = "agent", description = "反向引物储液的名义库存" }
+"result.inventory.primer_r.volume_ul" = { visibility = "agent", description = "反向引物储液名义余量（µL）" }
+"result.inventory.primer_seq" = { visibility = "agent", description = "测序引物储液的名义库存" }
+"result.inventory.primer_seq.volume_ul" = { visibility = "agent", description = "测序引物储液名义余量（µL）" }
+
+# 返回字段名含大写字母（如 reagents_used_ml.monomer_N）时 cli_return 不覆盖，用一个允许大写的通配符。
+[wildcards.dna_return]
+pattern = '^[a-z][a-z0-9_.\[\]A-Z]*$'
+description = "返回规格里含大写字母的扁平字段名"
+
+[surfaces.cli_describe.fields]
+"result.returns.{dna_return}" = { visibility = "agent", open = true, description = "一个返回字段的公开规格（化学试剂名含大写）" }
+"result.faults.instrument_fault" = { visibility = "agent", open = true, description = "运行中故障的说明与修复提示" }
+"result.faults.DeviceBusy" = { visibility = "agent", open = true, description = "设备忙碌的说明与修复提示" }
+"result.faults.DeviceFaulted" = { visibility = "agent", open = true, description = "设备故障态的说明与修复提示" }
+"result.faults.CarrierMissing" = { visibility = "agent", open = true, description = "载具缺失的说明与修复提示" }
+"result.faults.PositionOccupied" = { visibility = "agent", open = true, description = "位置占用的说明与修复提示" }
+"result.faults.IncompatibleLabware" = { visibility = "agent", open = true, description = "格式不符的说明与修复提示" }
+"result.faults.InsufficientSample" = { visibility = "agent", open = true, description = "试剂或样品不足的说明与修复提示" }
+"result.faults.CommandRejected" = { visibility = "agent", open = true, description = "命令被拒的说明与修复提示" }
+"result.faults.CancelNotSupported" = { visibility = "agent", open = true, description = "不可取消的说明与修复提示" }
+"result.faults.NoActiveJob" = { visibility = "agent", open = true, description = "无运行作业的说明与修复提示" }
+
+# 评估方记录：dna_synthesis.MerMadeStation 的真值、隐藏抽样和批次层时钟，只进评估方日志。
+[surfaces.dna_synthesis_truth]
+side = "evaluator"
+description = "MerMade 192E 的合成真值与隐藏抽样（session.evaluator_state()['stations'][设备]）"
+[surfaces.dna_synthesis_truth.fields]
+"truth" = { visibility = "evaluator", open = true, leak_names = ["oligo_N", "oligo_N_capped"], description = "柱板各孔真实组分、体积与批次层账本" }
+"station_hidden" = { visibility = "evaluator", open = true, leak_names = ["draws", "coupling_ceiling", "fault_s"], description = "逐作业隐藏抽样、耦合上限与注入故障时点" }
+"layer_time_s" = { visibility = "evaluator", description = "批次层时钟（s）" }

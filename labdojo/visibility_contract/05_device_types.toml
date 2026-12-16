@@ -1,0 +1,483 @@
+# ---------------------------------------------------------------- device types (instrument_assets.toml and plugin CATALOGs)
+
+[device_bases.plate_device]
+[device_bases.plate_device.slots]
+"device_id" = { visibility = "agent", attribute = "id", description = "device ID" }
+"asset" = { visibility = "agent", description = "asset type (class key)" }
+"state" = { visibility = "agent", attribute = "_state", description = "idle, running or faulted" }
+"time_s" = { visibility = "agent", attribute = "_time_s", description = "device clock" }
+"plate_id" = { visibility = "agent", attribute = "_plate", description = "seated plate (the plate object itself, with true contents, is not shown)" }
+"plate_seal" = { visibility = "agent", description = "public seal of the seated plate" }
+"active_job" = { visibility = "agent", attribute = "_active", description = "running job" }
+"_jobs" = { visibility = "agent", attribute = "_jobs", description = "job records (device_job events, captures)" }
+"_access_open" = { visibility = "agent", attribute = "_access_open", description = "lid, door or hood flag (shown as *_open)" }
+"_truth" = { visibility = "evaluator", attribute = "_truth", probe = true, ignore = ["fault_s"], description = "per-job hidden effects: injected fault, spills, evaporation, seal quality, droplets" }
+"_truth.fault_s" = { visibility = "evaluator", attribute = "_truth", only = ["fault_s"], probe = true, leak_names = ["fault_s"], revealed_at = ["**.time_s", "**.finished_s", "**.elapsed_s", "instrument_command:**.expected_finish_s", "instrument_error:**.expected_finish_s"], description = "planned time of an injected fault; once the fault happens it is the public end of the failed job (event, job and device clock times); a fault at the end of a job happens at its planned finish, which the instrument layer shows as expected_finish_s before the job runs" }
+"_faults" = { visibility = "evaluator", attribute = "_faults", description = "armed injected faults by job number" }
+"_fault_fractions" = { visibility = "evaluator", attribute = "_fault_fractions", probe = true, description = "armed per-job mid-run fault stop fractions overriding default 0.5" }
+"_ledger" = { visibility = "evaluator", attribute = "_ledger", probe = true, description = "hidden totals: spilled, evaporated and film-removed liquid" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", description = "device noise stream" }
+"clock" = { visibility = "evaluator", attribute = "clock", description = "integrated sample clock of the workcell (set only in that mode)" }
+"_clock_marks" = { visibility = "evaluator", attribute = "_clock_marks", description = "integrated clock: evaporation ledger marks per job" }
+"_commands" = { visibility = "evaluator", attribute = "_commands", description = "catalog command table" }
+"_accepts" = { visibility = "evaluator", attribute = "_accepts", description = "accepted labware" }
+"parameters" = { visibility = "evaluator", attribute = "parameters", leak_names = [], description = "catalog parameters (limits are restated in instructions where they matter)" }
+"official_ops" = { visibility = "evaluator", attribute = "official_ops", description = "opt-in official_ops mode switch (default False)" }
+[device_bases.plate_device.outputs]
+"job_id" = { visibility = "agent", description = "job ID" }
+"command" = { visibility = "agent", description = "command" }
+"status" = { visibility = "agent", description = "status" }
+"error" = { visibility = "agent", description = "fault name once it happened" }
+"result" = { visibility = "agent", description = "public result" }
+"plate_id" = { visibility = "agent", description = "plate" }
+"parameters" = { visibility = "agent", description = "command parameters" }
+"started_s" = { visibility = "agent", description = "start" }
+"expected_finish_s" = { visibility = "agent", description = "expected end" }
+"finished_s" = { visibility = "agent", description = "end" }
+"elapsed_s" = { visibility = "agent", description = "duration" }
+
+[devices.liquid_handler]
+description = "Opentrons Flex workstation (workcell-level device; its liquid physics is the hidden machine)"
+[devices.liquid_handler.capabilities]
+"pipette" = { visibility = "agent", actions = ["pipette"], description = "pipette steps" }
+"mix" = { visibility = "agent", actions = ["pipette"], description = "mix knob of a dispense" }
+[devices.liquid_handler.slots]
+"parameters" = { visibility = "agent", description = "published as task.liquid_handler (goal tasks)" }
+"tip_mounted" = { visibility = "agent", description = "whether a tip is mounted" }
+"machine" = { visibility = "evaluator", leak_names = [], description = "hidden machine ([workcell.slots] machine)" }
+"official_ops" = { visibility = "agent", attribute = "official_ops", description = "whether official_ops mode is active on FlexLiquidHandler" }
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict for Opentrons Flex" }
+[devices.liquid_handler.faults]
+"partial_transfer" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_instance_batch_v1:result.commands.transfer.schema.faults.partial_transfer", "cli_instance_batch_v1:result.commands.resume_dispense.schema.faults.partial_transfer", "cli_instance_batch_v1:result.commands.discard_loaded_tip.schema.faults.partial_transfer"], description = "catalog fault; not armed by any task" }
+"tip_pickup_failure" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_instance_batch_v1:result.commands.transfer.schema.faults.tip_pickup_failure", "cli_instance_batch_v1:result.commands.resume_dispense.schema.faults.tip_pickup_failure", "cli_instance_batch_v1:result.commands.discard_loaded_tip.schema.faults.tip_pickup_failure"], description = "catalog fault; not armed by any task" }
+"tip_leak" = { visibility = "evaluator", description = "fault recovery: one transfer delivers part of its volume (silent; only readings show it)" }
+"dispense_interrupted" = { visibility = "evaluator", homonyms = ["cli_instance_batch_v1:result.commands.transfer.schema.faults.dispense_interrupted", "cli_instance_batch_v1:result.commands.resume_dispense.schema.faults.dispense_interrupted", "cli_instance_batch_v1:result.commands.discard_loaded_tip.schema.faults.dispense_interrupted"], description = "host-injected interruption (--fail-dispense); shows as a failed run with pending_dispense" }
+
+[devices.plate_mover]
+description = "PreciseFlex 400 plate arm (workcell-level device)"
+[devices.plate_mover.capabilities]
+"move_plate" = { visibility = "agent", actions = ["move_plate", "pipette", "read_absorbance"], description = "explicit move_plate and automatic moves" }
+[devices.plate_mover.slots]
+"routes" = { visibility = "agent", description = "port pairs (inspect().routes)" }
+"motion" = { visibility = "evaluator", description = "arm kinematics" }
+[devices.plate_mover.faults]
+"pickup_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "catalog fault; not armed by any task" }
+"placement_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "catalog fault; not armed by any task" }
+
+[devices.arx_x5]
+description = "ARX X5 arm (3D panel model only)"
+[devices.arx_x5.capabilities]
+"articulated_manipulation" = { visibility = "evaluator", actions = [], description = "no protocol action exposes it" }
+
+[devices.absorbance_reader]
+description = "CLARIOstar Plus absorbance and fluorescence reader"
+classes = ["AbsorbanceReader", "MatrixReader", "RecoveryReader"]
+[devices.absorbance_reader.capabilities]
+"read_absorbance" = { visibility = "agent", actions = ["read_absorbance"], description = "450 nm absorbance reads" }
+"read_fluorescence" = { visibility = "agent", actions = ["read_fluorescence"], description = "485/520 fluorescence reads (goal tasks)" }
+[devices.absorbance_reader.slots]
+"id" = { visibility = "agent", attribute = "id", description = "device ID" }
+"loaded_plate_id" = { visibility = "agent", attribute = "_plate_loaded", description = "inspect().loaded_plate_id" }
+"_jobs" = { visibility = "agent", attribute = "_jobs", description = "read job records (reads)" }
+"_state" = { visibility = "agent", attribute = "_state", description = "reader state (run failures)" }
+"_time_s" = { visibility = "agent", attribute = "_time_s", description = "reader clock" }
+"_tray_open" = { visibility = "agent", attribute = "_tray_open", description = "tray flag" }
+"_active_job" = { visibility = "agent", attribute = "_active_job", description = "running read" }
+"_plate" = { visibility = "evaluator", attribute = "_plate", leak_names = [], description = "plate object with true contents" }
+"_gain" = { visibility = "evaluator", attribute = "_gain", probe = true, description = "hidden optical gain" }
+"_well_offsets_od" = { visibility = "evaluator", attribute = "_well_offsets_od", probe = true, description = "hidden per-well OD offsets (concentration anomaly)" }
+"_fault_on_read" = { visibility = "evaluator", attribute = "_fault_on_read", description = "armed read fault" }
+"_rng" = { visibility = "evaluator", attribute = "_rng", description = "absorbance noise stream" }
+"_fluorescence_rng" = { visibility = "evaluator", attribute = "_fluorescence_rng", description = "fluorescence noise stream" }
+"_commands" = { visibility = "evaluator", attribute = "_commands", description = "catalog command table" }
+"_tray_definition" = { visibility = "evaluator", attribute = "_tray_definition", description = "tray port definition" }
+"parameters" = { visibility = "evaluator", attribute = "parameters", leak_names = [], description = "catalog and assumed optics parameters" }
+"od_devices" = { visibility = "evaluator", attribute = "od_devices", description = "PLR executor hook" }
+"clock" = { visibility = "evaluator", attribute = "clock", description = "integrated sample clock of the workcell (set only in that mode)" }
+"matrix" = { visibility = "evaluator", attribute = "matrix", probe = true, leak_names = [], description = "unknown_wide_range: hidden matrix optics" }
+"matrix_fraction" = { visibility = "evaluator", attribute = "matrix_fraction", probe = true, description = "unknown_wide_range: matrix share per well" }
+"_plan" = { visibility = "evaluator", attribute = "_plan", probe = true, description = "reader_fault_recovery: armed fault plan" }
+"_degraded" = { visibility = "evaluator", attribute = "_degraded", probe = true, description = "reader_fault_recovery: active lamp or carrier fault" }
+"_effect" = { visibility = "evaluator", attribute = "_effect", probe = true, description = "reader_fault_recovery: current fault effect" }
+"_fault_log" = { visibility = "evaluator", attribute = "_fault_log", description = "reader_fault_recovery: fault log" }
+"_order" = { visibility = "evaluator", attribute = "_order", description = "reader_fault_recovery: read order bookkeeping" }
+"_tilt" = { visibility = "evaluator", attribute = "_tilt", probe = true, description = "reader_fault_recovery: plate tilt" }
+"_stray_light" = { visibility = "evaluator", attribute = "_stray_light", probe = true, description = "read-out model: hidden stray-light fraction" }
+"_plate_lot_od" = { visibility = "evaluator", attribute = "_plate_lot_od", probe = true, description = "read-out model: hidden plate lot absorbance background" }
+"_plate_lot_rfu" = { visibility = "evaluator", attribute = "_plate_lot_rfu", probe = true, description = "read-out model: hidden plate lot autofluorescence" }
+"_timed" = { visibility = "evaluator", attribute = "_timed", description = "read-out model: every read is timed (read times are public in each row)" }
+"_fixed_focus" = { visibility = "evaluator", attribute = "_fixed_focus", description = "read-out model: no auto-focus (stated in the task prompt)" }
+"_options" = { visibility = "evaluator", attribute = "_options", description = "read-out model: options of the job being measured (public in the job record)" }
+"_view" = { visibility = "evaluator", attribute = "_view", leak_names = [], description = "read-out model: true wells at a well's read time (integrated clock)" }
+"_path_rng" = { visibility = "evaluator", attribute = "_path_rng", description = "path-length read noise stream" }
+"official_ops" = { visibility = "agent", attribute = "official_ops", description = "whether official_ops mode is active on AbsorbanceReader" }
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict including hidden dark/lamp/Z-focus parameters" }
+[devices.absorbance_reader.outputs]
+"job_id" = { visibility = "agent", description = "read job ID" }
+"status" = { visibility = "agent", description = "status" }
+"error" = { visibility = "agent", description = "read_failed, or read_overdue for direct kernel callers that advance the tracked plate clock past a measurement" }
+"plate_id" = { visibility = "agent", description = "plate" }
+"mode" = { visibility = "agent", description = "fluorescence or cell_viability" }
+"wavelength_nm" = { visibility = "agent", description = "wavelength" }
+"excitation_nm" = { visibility = "agent", description = "excitation" }
+"emission_nm" = { visibility = "agent", description = "emission" }
+"gain" = { visibility = "agent", description = "detector gain" }
+"wells" = { visibility = "agent", description = "wells" }
+"started_s" = { visibility = "agent", description = "start" }
+"expected_finish_s" = { visibility = "agent", description = "expected end" }
+"finished_s" = { visibility = "agent", description = "end" }
+"measurements" = { visibility = "agent", description = "rows" }
+"measurements_withheld" = { visibility = "agent", description = "verify_protocol marker" }
+"after_incubation_s" = { visibility = "agent", description = "scheduling" }
+"options" = { visibility = "agent", description = "read options of the job" }
+[devices.absorbance_reader.faults]
+"read_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "armed failing read; observable as a failed read job with error read_failed" }
+"column_offset" = { visibility = "evaluator", description = "reader_fault_recovery: silent column offset" }
+"lamp_drift" = { visibility = "evaluator", description = "reader_fault_recovery: silent lamp drift" }
+"plate_tilt" = { visibility = "evaluator", description = "reader_fault_recovery: silent plate tilt" }
+
+[devices.plate_shaker]
+description = "Microplate shaker"
+bases = ["plate_device"]
+classes = ["PlateShaker"]
+[devices.plate_shaker.capabilities]
+"shake_plate" = { visibility = "agent", actions = ["shake_plate"], description = "shake_plate step" }
+[devices.plate_shaker.slots]
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict for PlateShaker" }
+"_track_spilled_components" = { visibility = "evaluator", attribute = "_track_spilled_components", description = "internal flag enabling per-component spill tracking on PlateShaker" }
+[devices.plate_shaker.outputs]
+"result.shaken_s" = { visibility = "agent", description = "shaking performed" }
+[devices.plate_shaker.faults]
+"motion_stopped" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "stops mid-run; observable as error motion_stopped" }
+
+[devices.incubated_shaker]
+description = "IKA KS 4000 incubated shaker"
+bases = ["plate_device"]
+classes = ["IncubatedShaker", "IncubationShaker", "RecoveryShaker", "HoldShaker"]
+[devices.incubated_shaker.capabilities]
+"shake_plate" = { visibility = "agent", actions = ["heated_shake", "shake_plate"], description = "shaking" }
+"heat_plate" = { visibility = "agent", actions = ["heated_shake"], description = "heated_shake" }
+[devices.incubated_shaker.slots]
+"hood_open" = { visibility = "agent", description = "hood flag" }
+"_plan" = { visibility = "evaluator", attribute = "_plan", probe = true, description = "hidden offset or fault plan" }
+"_chamber_state" = { visibility = "evaluator", attribute = "_chamber_state", description = "time model 2: true chamber target, ramp and drift (its start times are public event times; the offset and drift it carries are probed through truth.theta)" }
+"_probe_marks" = { visibility = "evaluator", attribute = "_probe_marks", description = "sealed_hold: plate-probe ledger marks per job" }
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict for IncubatedShaker" }
+"_track_spilled_components" = { visibility = "evaluator", attribute = "_track_spilled_components", description = "internal flag enabling per-component spill tracking on IncubatedShaker" }
+[devices.incubated_shaker.outputs]
+"result.shaken_s" = { visibility = "agent", description = "shaking performed" }
+"result.reference_probe_c" = { visibility = "agent", description = "independent probe (warm_incubation)" }
+"result.warning" = { visibility = "agent", description = "setpoint_below_ambient" }
+"result.recovery_s" = { visibility = "agent", description = "scheduling recovery" }
+"result.at_temperature_s" = { visibility = "agent", description = "scheduling time at temperature" }
+"result.reference_probe_end_c" = { visibility = "agent", description = "sealed_hold: independent probe at the end of the job" }
+"result.plate_probe_c" = { visibility = "agent", description = "sealed_hold: plate thermocouple in the probe well at the end of the job" }
+"result.plate_probe_at_temperature_s" = { visibility = "agent", description = "sealed_hold: seconds the probe well spent in the band while shaken" }
+[devices.incubated_shaker.faults]
+"motion_stopped" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "stops mid-run; observable as error motion_stopped" }
+
+[devices.plate_incubator]
+description = "CellXpert C170i incubator"
+bases = ["plate_device"]
+classes = ["PlateIncubator"]
+[devices.plate_incubator.capabilities]
+"incubate_plate" = { visibility = "agent", actions = ["incubate_plate"], description = "incubate_plate step" }
+[devices.plate_incubator.slots]
+"door_open" = { visibility = "agent", description = "door flag" }
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict for PlateIncubator" }
+[devices.plate_incubator.outputs]
+"result.incubated_s" = { visibility = "agent", description = "incubation performed" }
+"result.warning" = { visibility = "agent", description = "setpoint not held" }
+[devices.plate_incubator.faults]
+"power_failure" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "stops mid-run; observable as error power_failure" }
+
+[devices.centrifuge]
+description = "Eppendorf 5910 Ri centrifuge"
+bases = ["plate_device"]
+classes = ["Centrifuge", "RecoveryCentrifuge"]
+[devices.centrifuge.capabilities]
+"spin_plate" = { visibility = "agent", actions = ["centrifuge_plate"], description = "centrifuge_plate step" }
+[devices.centrifuge.slots]
+"lid_open" = { visibility = "agent", description = "lid flag" }
+"counterbalance_loaded" = { visibility = "agent", attribute = "_counterbalance", description = "counterbalance flag" }
+"_plan" = { visibility = "evaluator", attribute = "_plan", probe = true, description = "fault plan" }
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict for Centrifuge" }
+[devices.centrifuge.outputs]
+"result.spun_s" = { visibility = "agent", description = "spin performed" }
+[devices.centrifuge.faults]
+"imbalance" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "trips at start; observable as error imbalance" }
+
+[devices.plate_sealer]
+description = "Azenta a4S heat sealer"
+bases = ["plate_device"]
+classes = ["PlateSealer", "IncubationSealer", "RecoverySealer"]
+[devices.plate_sealer.capabilities]
+"seal_plate" = { visibility = "agent", actions = ["seal_plate"], description = "seal_plate step" }
+[devices.plate_sealer.slots]
+"_plan" = { visibility = "evaluator", attribute = "_plan", probe = true, description = "hidden droop or fault plan" }
+"_platen_temp_c" = { visibility = "agent", attribute = "_platen_temp_c", description = "official_ops current heated platen temperature (shown as platen_temperature_c)" }
+"_platen_ready" = { visibility = "agent", attribute = "_platen_ready", description = "official_ops whether heated platen reached recommended sealing temperature (shown as platen_ready)" }
+"_foil_remaining" = { visibility = "agent", attribute = "_foil_remaining", description = "official_ops remaining seal segments on the foil roll (shown as foil_remaining_seals)" }
+"_foil_needs_advance" = { visibility = "agent", attribute = "_foil_needs_advance", description = "official_ops whether advance_foil is required after a jam or cancelled seal (shown as foil_needs_advance)" }
+[devices.plate_sealer.outputs]
+"result.seal" = { visibility = "agent", description = "public seal (a leaky seal reads sealed)" }
+"result.platen_temperature_c" = { visibility = "agent", description = "logged platen temperature (warm_incubation)" }
+[devices.plate_sealer.faults]
+"film_jam" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "jams; observable as error film_jam" }
+
+[devices.plate_peeler]
+description = "Plate seal peeler"
+bases = ["plate_device"]
+classes = ["PlatePeeler", "IncubationPeeler", "RecoveryPeeler"]
+[devices.plate_peeler.capabilities]
+"peel_plate" = { visibility = "agent", actions = ["peel_plate"], description = "peel_plate step" }
+[devices.plate_peeler.slots]
+"_plan" = { visibility = "evaluator", attribute = "_plan", probe = true, description = "weld plan (warm_incubation)" }
+"_tape_remaining" = { visibility = "agent", attribute = "_tape_remaining", description = "official_ops remaining peel segments on the adhesive tape roll (shown as tape_remaining_peels)" }
+"_tape_checked" = { visibility = "agent", attribute = "_tape_checked", description = "official_ops whether check_tape_supply was run since last peel (shown as tape_checked)" }
+"_tape_fresh" = { visibility = "agent", attribute = "_tape_fresh", description = "official_ops whether a fresh adhesive tape segment is staged (shown as tape_fresh)" }
+[devices.plate_peeler.outputs]
+"result.seal" = { visibility = "agent", description = "none after peeling" }
+[devices.plate_peeler.faults]
+"peel_incomplete" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "observable as error peel_incomplete; device_fault_recovery version 2 also arms it with the film already off (the plate's seal state tells the two apart)" }
+"film_welded" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "warm_incubation: an overheated film cannot be peeled; observable as error film_welded" }
+
+[devices.rgb_imager]
+description = "RGB plate imager"
+bases = ["plate_device"]
+classes = ["RGBImager"]
+[devices.rgb_imager.capabilities]
+"capture_rgb" = { visibility = "agent", actions = ["capture_rgb"], description = "capture_rgb step" }
+[devices.rgb_imager.slots]
+"_focus_locked" = { visibility = "agent", attribute = "_focus_locked", description = "official_ops whether optical autofocus is locked on the seated plate (shown as focus_locked)" }
+"_white_balance_calibrated" = { visibility = "agent", attribute = "_white_balance_calibrated", description = "official_ops whether transmitted white-balance calibration completed (shown as white_balance_calibrated)" }
+"_white_balance_elapsed_s" = { visibility = "evaluator", attribute = "_white_balance_elapsed_s", description = "official_ops cumulative white-balance calibration elapsed duration toward threshold" }
+"_white_level_offset_dn" = { visibility = "evaluator", attribute = "_white_level_offset_dn", probe = true, description = "official_ops hidden uncalibrated transmitted white-level offset in DN (never exposed to agent)" }
+[devices.rgb_imager.outputs]
+"result.well" = { visibility = "agent", description = "imaged well" }
+"result.width" = { visibility = "agent", description = "width" }
+"result.height" = { visibility = "agent", description = "height" }
+"result.encoding" = { visibility = "agent", description = "encoding" }
+"result.rows" = { visibility = "agent", description = "pixels" }
+[devices.rgb_imager.faults]
+"capture_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "observable as error capture_failed" }
+
+[devices.cell_imager]
+description = "Synthetic cell imager with sampling noise and overlap saturation"
+bases = ["plate_device"]
+classes = ["CellImager"]
+[devices.cell_imager.capabilities]
+"capture_cells" = { visibility = "evaluator", description = "Python device capability pending task and protocol integration" }
+[devices.cell_imager.slots]
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict including hidden defocus and illumination bias" }
+[devices.cell_imager.outputs]
+"parameters.wells" = { visibility = "agent", description = "selected imaged wells" }
+"result.measurements" = { visibility = "agent", description = "per-well apparent count and confluence" }
+[devices.cell_imager.faults]
+"capture_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "observable as error capture_failed" }
+
+[devices.synthetic_assay_station]
+description = "Synthetic assay station (assay_controls plugin CATALOG)"
+bases = ["plate_device"]
+classes = ["SyntheticAssayStation"]
+[devices.synthetic_assay_station.capabilities]
+"run_assay" = { visibility = "agent", actions = ["run_assay"], description = "run_assay step" }
+[devices.synthetic_assay_station.slots]
+"panel" = { visibility = "evaluator", attribute = "panel", probe = true, ignore = ["diagnoses"], homonyms = ["**.device_job.result.panel", "**.qpcr_analysis.panel", "mcp_tools_list:**.properties.panel", "**.steps[].panel", "**.protocol.steps[].panel", "instrument_command:**.panel", "instrument_error:**.panel", "describe_instruments:**.returns.panel", "instrument_manual:**.returns.panel"], description = "AssayPanel with the true ratio, mode and samples (diagnoses keeps copies of public results)" }
+[devices.synthetic_assay_station.outputs]
+"result.stage" = { visibility = "agent", description = "stage" }
+"result.marker_cycles" = { visibility = "agent", description = "survey" }
+"result.reference_cycles" = { visibility = "agent", description = "survey" }
+"result.apparent_ratio" = { visibility = "agent", description = "survey" }
+"result.qc_indices" = { visibility = "agent", description = "survey cues" }
+"result.control" = { visibility = "agent", description = "diagnostic" }
+"result.corrected_ratio" = { visibility = "agent", description = "diagnostic" }
+"result.material_scale" = { visibility = "agent", description = "spectrum diagnostic (4 decimals)" }
+"result.reference_scale" = { visibility = "agent", description = "cycles diagnostic (4 decimals)" }
+"result.observed_reporter_ratio" = { visibility = "agent", description = "reporter diagnostic" }
+"result.relative_blank" = { visibility = "agent", description = "reporter diagnostic" }
+
+[devices.sample_handling_station]
+description = "Virtual sample handling station for generic protein, cell and template screening and preparation"
+bases = ["plate_device"]
+classes = ["SampleHandlingStation"]
+[devices.sample_handling_station.capabilities]
+"screen_samples" = { visibility = "agent", actions = ["screen_samples"], description = "Screen matched controls for the candidate lots" }
+"prepare_samples" = { visibility = "agent", actions = ["prepare_samples"], description = "Prepare the selected samples and observe the output" }
+[devices.sample_handling_station.outputs]
+"result.measurements" = { visibility = "agent", description = "Observed optical and counter measurements. The plan, waste, actual yield and suitability criteria remain evaluator state." }
+
+[devices.microvolume_uv]
+description = "Shared microvolume UV spectrophotometer for purified dsDNA; reads the dsDNA sample_state component"
+bases = ["plate_device"]
+classes = ["MicrovolumeUV"]
+[devices.microvolume_uv.capabilities]
+"measure_uv" = { visibility = "agent", actions = ["measure_uv"], description = "measure_uv step on the unknown wells" }
+"blank_uv" = { visibility = "agent", actions = ["blank_uv"], description = "acquire a matched-buffer spectrum from the designated well" }
+[devices.microvolume_uv.slots]
+"application" = { visibility = "agent", attribute = "application", description = "UV wavelength and concentration units selected by the operator" }
+"factor" = { visibility = "agent", attribute = "factor", description = "optional operator override of the concentration conversion factor" }
+"legacy_readout" = { visibility = "evaluator", attribute = "legacy_readout", leak_names = [], description = "version 1 device mode for archival replay" }
+"_purity" = { visibility = "evaluator", attribute = "_purity", probe = true, leak_names = [], description = "true A260/A280 purity per unknown well" }
+"_blank_absorbance" = { visibility = "evaluator", attribute = "_blank_absorbance", description = "full precision measured absorbances used to correct subsequent UV jobs" }
+"_arm_open" = { visibility = "agent", attribute = "_arm_open", description = "official_ops whether the sampling arm is raised open (shown as arm_open)" }
+"_pedestal_clean" = { visibility = "evaluator", attribute = "_pedestal_clean", description = "Internal current cleanliness predicate. The explicit check and completed cleaning have separate public results." }
+"_blank_measured" = { visibility = "agent", attribute = "_blank_measured", description = "official_ops whether a blank spectrum was acquired (shown as blank_measured)" }
+"_pedestal_checked" = { visibility = "evaluator", attribute = "_pedestal_checked", description = "Internal check validity invalidated by latent carryover. The completed check receipt is public." }
+"_pedestal_carryover" = { visibility = "evaluator", attribute = "_pedestal_carryover", probe = true, description = "official_ops hidden wavelength-resolved pedestal carryover absorbance (never exposed to agent)" }
+"_pedestal_residue_ng" = { visibility = "evaluator", attribute = "_pedestal_residue_ng", probe = true, description = "official_ops hidden nucleic-acid carryover mass on the pedestal in ng (never exposed to agent)" }
+[devices.microvolume_uv.outputs]
+"result.measurements" = { visibility = "agent", description = "per-well absorbances, estimate and purity ratio" }
+"result.sample_ul" = { visibility = "agent", description = "aliquot consumed per well" }
+"result.application" = { visibility = "agent", description = "sample application and quantification units" }
+"result.factor" = { visibility = "agent", description = "application factor per 10 mm absorbance unit" }
+"result.blank_applied" = { visibility = "agent", description = "whether the measured blank was applied" }
+
+[devices.qpcr_cycler]
+description = "Bio-Rad CFX Opus 96 with a readout-level qPCR model; the quantification task derives template amounts from dsDNA integrity"
+bases = ["plate_device"]
+classes = ["RealTimePCR", "PreparativeCycler"]
+[devices.qpcr_cycler.capabilities]
+"run_qpcr" = { visibility = "agent", actions = ["run_qpcr"], description = "run_qpcr step with a panel" }
+"run_thermal_program" = { visibility = "agent", actions = ["run_thermal_program"], description = "Run a thermal program on the opt-in DNA CFX without reporting measurements." }
+[devices.qpcr_cycler.slots]
+"protocol" = { visibility = "agent", attribute = "protocol", description = "configured block temperature program" }
+"default_protocol" = { visibility = "agent", attribute = "default_protocol", description = "initial thermal program advertised in the protocol setting" }
+"legacy_readout" = { visibility = "evaluator", attribute = "legacy_readout", leak_names = [], description = "version 1 device mode for archival replay" }
+"amplify_non_read_cycles" = { visibility = "evaluator", attribute = "amplify_non_read_cycles", description = "task-version switch for amplification between plate reads" }
+"_specifications" = { visibility = "evaluator", attribute = "_specifications", leak_names = [], description = "cached hardware specifications used to compile the thermal program" }
+"_acquisitions" = { visibility = "evaluator", attribute = "_acquisitions", description = "Full-precision detector data used for reanalysis. Completed measurements expose rounded fluorescence and derivatives." }
+"_thermal_runs" = { visibility = "evaluator", attribute = "_thermal_runs", description = "Pending acquisition schedule computed from the public thermal program." }
+"_programs" = { visibility = "evaluator", attribute = "_programs", description = "DNA CFX block programs and pending fluorescence acquisitions." }
+"_ambient" = { visibility = "evaluator", attribute = "_ambient", description = "DNA CFX ambient conditions used to settle the plate after a block program." }
+"_truth" = { visibility = "evaluator", attribute = "_truth", probe = true, ignore = ["fault_s", "efficiency", "plateau_rfu"], description = "hidden reaction inputs and detector drift" }
+"_truth.trace_efficiency" = { visibility = "evaluator", attribute = "_truth", only = ["efficiency"], probe = true, leak_names = [], revealed_at = ["**.result.standard_curve.efficiency", "**.qpcr_analysis.standard_curve.efficiency"], description = "synthetic gain can be recovered by fitting the observed standard curve" }
+"_truth.trace_plateau" = { visibility = "evaluator", attribute = "_truth", only = ["plateau_rfu"], probe = true, leak_names = [], revealed_at = ["**.result.measurements[].raw_rfu[]", "**.result.measurements[].corrected_rfu[]", "**.qpcr_analysis.measurements[].raw_rfu[]", "**.qpcr_analysis.measurements[].corrected_rfu[]"], description = "synthetic fluorescence ceiling can be observed in the completed trace" }
+"_lid_open" = { visibility = "agent", attribute = "_lid_open", description = "official_ops whether the heated lid is open (shown as lid_open)" }
+"_lid_preheated" = { visibility = "agent", attribute = "_lid_preheated", description = "official_ops whether heated lid reached anti-condensation temperature (shown as lid_preheated)" }
+"_lid_temperature_c" = { visibility = "agent", attribute = "_lid_temperature_c", description = "official_ops current heated lid temperature in C (shown as lid_temperature_c)" }
+"_optics_verified" = { visibility = "agent", attribute = "_optics_verified", description = "official_ops whether LED/photodiode optical verification completed (shown as optics_verified)" }
+"_lid_seal_checked" = { visibility = "agent", attribute = "_lid_seal_checked", description = "official_ops whether heated lid clamping and optical film seal check passed (shown as lid_seal_checked)" }
+"_optics_drift_rfu" = { visibility = "evaluator", attribute = "_optics_drift_rfu", probe = true, description = "official_ops hidden unverified optical baseline drift per cycle in RFU (never exposed to agent)" }
+"_optics_ct_bias" = { visibility = "evaluator", attribute = "_optics_ct_bias", probe = true, description = "official_ops hidden unverified optical Ct offset in cycles (never exposed to agent)" }
+[devices.qpcr_cycler.outputs]
+"result.measurements" = { visibility = "agent", description = "Ct per well and target" }
+"result.panel" = { visibility = "agent", description = "panel that ran" }
+"result.threshold_rfu" = { visibility = "agent", description = "analysis threshold in RFU" }
+"result.standard_curve" = { visibility = "agent", description = "standard curve fit (primary panel)" }
+"result.cycles_completed" = { visibility = "agent", description = "number of qPCR readings acquired after cycle zero" }
+"result.baseline_window" = { visibility = "agent", description = "inclusive baseline cycle range, if fitted" }
+
+[devices.plate_washer]
+description = "Agilent BioTek 405 TS full-plate wash model"
+bases = ["plate_device"]
+classes = ["PlateWasher"]
+[devices.plate_washer.capabilities]
+"wash_plate" = { visibility = "agent", actions = ["wash_plate"], description = "full plate wash" }
+[devices.plate_washer.slots]
+"_ops" = { visibility = "evaluator", attribute = "_ops", probe = true, description = "official_ops internal state dict for PlateWasher" }
+[devices.plate_washer.outputs]
+"parameters.cycles" = { visibility = "agent", description = "requested wash cycles" }
+"parameters.volume_ul" = { visibility = "agent", description = "buffer volume per well per cycle" }
+"result.cycles_completed" = { visibility = "agent", description = "completed wash cycles" }
+"result.wells_washed" = { visibility = "agent", description = "configuration's full manifold size" }
+"result.buffer_used_ul" = { visibility = "agent", description = "total programmed wash buffer volume" }
+[devices.plate_washer.faults]
+"manifold_blocked" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "pre-run blockage, reported as an error" }
+
+# Protein characterization demos (protein_characterization.py, driven by protein_pipeline.py and its separate
+# MCP server protein_pipeline_mcp.py). No benchmark task or protocol action uses them, so their capabilities are
+# evaluator here; the job records and views they return follow the plate_device base.
+[device_bases.characterization]
+[device_bases.characterization.slots]
+"tray_open" = { visibility = "agent", description = "front access flag (cover, door or drawer), shown as tray_open" }
+[device_bases.characterization.outputs]
+"result.x_label" = { visibility = "agent", description = "axis label of the synthetic trace" }
+"result.y_label" = { visibility = "agent", description = "axis label of the synthetic trace" }
+"result.curves" = { visibility = "agent", description = "synthetic traces (label, x, y) with readout noise" }
+"result.summary" = { visibility = "agent", description = "rows of derived public values" }
+[device_bases.characterization.faults]
+"readout_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**"], description = "armed failing readout; observable as a failed job with error readout_failed" }
+
+[devices.protein_sec]
+description = "Cytiva AKTA pure 25 L with F9-C collector: synthetic SEC trace and physical fraction collection of demo standards"
+bases = ["plate_device", "characterization"]
+classes = ["SEC"]
+[devices.protein_sec.capabilities]
+"run_sec" = { visibility = "evaluator", actions = [], description = "standalone demo and protein_pipeline_mcp.py only; no benchmark protocol action offers it" }
+[devices.protein_sec.slots]
+"collector_id" = { visibility = "agent", attribute = "_collector", description = "seated fraction carrier (the carrier object itself, with true contents, is not shown)" }
+"cassette_extended" = { visibility = "agent", attribute = "_cassette_extended", description = "cassette tray position" }
+"_fraction_formats" = { visibility = "evaluator", attribute = "_fraction_formats", description = "accepted fraction labware" }
+"pumps_primed" = { visibility = "agent", attribute = "_pumps_primed", description = "official_ops: whether A/B system pump priming cleared air bubbles" }
+"column_equilibrated" = { visibility = "agent", attribute = "_column_equilibrated", description = "official_ops: whether cumulative column equilibration reached >= 1.5 CV" }
+"equilibrated_column" = { visibility = "agent", attribute = "_equilibrated_column", description = "official_ops: Superdex column model equilibrated" }
+"equilibrated_cv" = { visibility = "agent", attribute = "_equilibrated_cv", description = "official_ops: cumulative equilibrated column volumes" }
+"uv_zeroed" = { visibility = "agent", attribute = "_uv_zeroed", description = "official_ops: whether UV 280 nm detector baseline is zeroed" }
+"standby" = { visibility = "agent", attribute = "_standby", description = "official_ops: whether AKTA SEC system is in standby" }
+"_uv_raw_offset_mau" = { visibility = "evaluator", attribute = "_uv_raw_offset_mau", probe = true, description = "official_ops hidden S2 unzeroed UV baseline offset (mAU)" }
+"_pump_air_fraction" = { visibility = "evaluator", attribute = "_pump_air_fraction", probe = true, description = "official_ops hidden S2 unprimed pump head air fraction" }
+"_unequilibrated_shift_ml" = { visibility = "evaluator", attribute = "_unequilibrated_shift_ml", probe = true, description = "official_ops hidden S2 unequilibrated column retention shift (mL)" }
+[devices.protein_sec.outputs]
+"result.fractions" = { visibility = "agent", description = "collected fraction intervals and volumes" }
+"parameters.column" = { visibility = "agent", description = "method run: Superdex column" }
+"parameters.flow_rate" = { visibility = "agent", description = "method run: pump flow" }
+"parameters.sample_volume" = { visibility = "agent", description = "method run: injected volume" }
+"parameters.elution_volume" = { visibility = "agent", description = "method run: eluted volume" }
+"parameters.fractionation" = { visibility = "agent", description = "method run: fixed-volume collection window" }
+"result.elution_volume_ml" = { visibility = "agent", description = "method run: elution volume axis" }
+"result.time_s" = { visibility = "agent", description = "method run: run time axis" }
+"result.uv280_mau" = { visibility = "agent", description = "method run: UV 280 nm trace with readout noise" }
+"result.above_linear_range" = { visibility = "agent", description = "method run: points above the detector's linear range" }
+"result.saturated" = { visibility = "agent", description = "method run: points at the detector's upper limit" }
+
+[devices.protein_bli]
+description = "Sartorius Octet RH16: synthetic optical shift of a sample and a reference well"
+bases = ["plate_device", "characterization"]
+classes = ["BLI"]
+[devices.protein_bli.capabilities]
+"run_bli" = { visibility = "evaluator", actions = [], description = "standalone demo and protein_pipeline_mcp.py only; no benchmark protocol action offers it" }
+[devices.protein_bli.slots]
+"biosensors_hydrated" = { visibility = "agent", attribute = "_biosensors_hydrated", description = "official_ops: whether cumulative biosensor hydration reached >= 300 s" }
+"hydrated_s" = { visibility = "agent", attribute = "_hydrated_s", description = "official_ops: cumulative biosensor hydration duration (s)" }
+"plate_temperature_ready" = { visibility = "agent", attribute = "_plate_temperature_ready", description = "official_ops: whether assay plate chamber temperature equilibration met threshold" }
+"plate_temperature_c" = { visibility = "agent", attribute = "_plate_temperature_c", description = "official_ops: assay plate chamber temperature (C)" }
+"standby" = { visibility = "agent", attribute = "_standby", description = "official_ops: whether Octet BLI is in standby" }
+"_hydration_drift_scale" = { visibility = "evaluator", attribute = "_hydration_drift_scale", probe = true, description = "official_ops hidden S2 unhydrated dry-tip swelling drift amplitude (nm)" }
+"_temp_drift_nm_s" = { visibility = "evaluator", attribute = "_temp_drift_nm_s", probe = true, description = "official_ops hidden S2 unequilibrated thermal refractive drift rate (nm/s)" }
+[devices.protein_bli.outputs]
+"parameters.wells" = { visibility = "agent", description = "sample and reference wells" }
+"result.phases" = { visibility = "agent", description = "baseline, association and dissociation start times (method run: baseline, loading, association, dissociation with their times and shake speeds)" }
+"parameters.steps" = { visibility = "agent", description = "method run: the four steps as run" }
+"parameters.shake_speed" = { visibility = "agent", description = "method run: plate shaking" }
+"parameters.plate_temperature" = { visibility = "agent", description = "method run: plate temperature" }
+"parameters.data_rate" = { visibility = "agent", description = "method run: acquisition rate" }
+"result.time_s" = { visibility = "agent", description = "method run: reading times" }
+"result.shift_nm" = { visibility = "agent", description = "method run: sample sensor shift with readout noise" }
+"result.reference_shift_nm" = { visibility = "agent", description = "method run: reference sensor shift with readout noise" }
+"result.reference_corrected_shift_nm" = { visibility = "agent", description = "method run: sample minus reference shift" }
+
+[devices.protein_nanodsf]
+description = "NanoTemper Prometheus Panta: synthetic F350/F330 transitions on a capillary chip"
+bases = ["plate_device", "characterization"]
+classes = ["NanoDSF"]
+[devices.protein_nanodsf.capabilities]
+"run_nanodsf" = { visibility = "evaluator", actions = [], description = "standalone demo and protein_pipeline_mcp.py only; no benchmark protocol action offers it" }
+[devices.protein_nanodsf.slots]
+"lid_id" = { visibility = "agent", attribute = "_lid", description = "seated capillary lid" }
+"discovery_completed" = { visibility = "agent", attribute = "_discovery_completed", description = "official_ops: whether discovery_scan completed" }
+"recommended_excitation_power_pct" = { visibility = "agent", attribute = "_recommended_excitation_power_pct", description = "official_ops: recommended LED excitation power percentage disclosed after discovery_scan" }
+"stage_equilibrated" = { visibility = "agent", attribute = "_stage_equilibrated", description = "official_ops: whether thermal stage equilibration met threshold" }
+"stage_temperature_c" = { visibility = "agent", attribute = "_stage_temperature_c", description = "official_ops: current thermal stage temperature (C)" }
+"standby" = { visibility = "agent", attribute = "_standby", description = "official_ops: whether Prometheus Panta is in standby" }
+"_optimal_excitation_power_pct" = { visibility = "evaluator", attribute = "_optimal_excitation_power_pct", probe = true, description = "official_ops hidden S2 optimal excitation power percentage" }
+"_thermal_lag_c" = { visibility = "evaluator", attribute = "_thermal_lag_c", probe = true, description = "official_ops hidden S2 unequilibrated thermal stage lag (C)" }
+[devices.protein_nanodsf.outputs]
+"parameters.wells" = { visibility = "agent", description = "measured capillary positions" }
+"parameters.start_temperature" = { visibility = "agent", description = "method run: start of the thermal ramp" }
+"parameters.end_temperature" = { visibility = "agent", description = "method run: end of the thermal ramp" }
+"parameters.heating_rate" = { visibility = "agent", description = "method run: heating (and refolding) rate" }
+"parameters.refolding" = { visibility = "agent", description = "method run: a refolding ramp was run" }
+"parameters.excitation_power" = { visibility = "agent", description = "method run: excitation power" }
+"parameters.capillaries_sealed" = { visibility = "agent", description = "method run: the capillaries were declared sealed" }
+"result.capillaries" = { visibility = "agent", description = "method run: per capillary, F330, F350, ratio, back-reflection and derived transition temperatures of each scan" }

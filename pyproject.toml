@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "labdojo"
+version = "0.1.0"
+description = "LabDojo Research Preview. Local wet lab simulation for AI agents."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://labdojo.github.io/"
+Repository = "https://github.com/LabDojo/LabDojo"
+
+[project.optional-dependencies]
+plr = ["pylabrobot==0.2.2"]
+visual-wgpu = ["pygfx>=0.18", "wgpu>=0.30", "gltflib>=1.0", "imageio>=2.35", "pillow>=11.0", "numpy>=2.0"]
+visual-mujoco = ["mujoco>=3.2", "numpy>=2.0"]
+visual = ["pygfx>=0.18", "wgpu>=0.30", "gltflib>=1.0", "imageio>=2.35", "pillow>=11.0", "mujoco>=3.2", "numpy>=2.0"]
+
+[project.scripts]
+labdojo = "labdojo.__main__:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = [
+    "labdojo", "labdojo.cli", "labdojo.cli.stations", "labdojo.cli.stations.official_ops",
+    "labdojo.simulator",
+    "labdojo.simulator.*", "labdojo.interfaces", "labdojo.tests", "labdojo.tools",
+]
+namespaces = false
+
+[tool.setuptools.package-data]
+labdojo = [
+    "analytical_assets.toml",
+    "analytical_extra_assets.toml",
+    "biophysics_assets.toml",
+    "cell_bead_assets.toml",
+    "compound_management_assets.toml",
+    "dna_chain_assets.toml",
+    "instrument_assets.toml",
+    "physchem_assets.toml",
+    "pipetting_assets.toml",
+    "sbs_plate_assets.toml",
+    "simready_sbs_assets.toml",
+    "synthesis_assets.toml",
+    "transport_assets.toml",
+    "cli/lab",
+    "specs/cli_action_log.schema.json",
+    "simulator/time_window_assets.toml",
+    "visibility_contract/*.toml",
+    "examples/absorbance_reader.toml",
+    "examples/minimal_workflow.toml",
+    "examples/imaging_workcell.toml",
+    "examples/multichannel_8ch.toml",
+    "examples/multichannel_96.toml",
+    "examples/preview.toml",
+    "examples/preview_8ch.toml",
+    "examples/preview_96.toml",
+    "panel/labdojo-lockup.png",
+    "panel/favicon.png",
+    "panel/*.css",
+    "panel/*.html",
+    "panel/*.js",
+    "panel/*.json",
+    "panel/data/public-replays/*.json",
+    "panel/models/*.glb",
+    "panel/models/*.json",
+    "panel/models/workcells/*/*.glb",
+    "panel/models/workcells/*/*.toml",
+    "panel/models/workcells/*/*.json",
+    "panel/models/LICENSE-*",
+    "panel/vendor/**/*.js",
+    "panel/vendor/**/LICENSE",
+    "panel/vendor/**/ATTRIBUTION.md",
+]

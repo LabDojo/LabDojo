@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "device": "thermo-cytomat-incubator",
+  "display_name": "Thermo Cytomat Incubator",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "outer_service_door_hinge": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        1.91986
+      ],
+      "home": 0.0
+    },
+    "inner_glass_door_hinge": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        1.8326
+      ],
+      "home": 0.0
+    },
+    "transfer_gate_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.125
+      ],
+      "home": 0.0
+    },
+    "carousel_rot_joint": {
+      "type": "hinge",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -3.14159,
+        3.14159
+      ],
+      "home": 0.0
+    },
+    "z_elevator_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.47
+      ],
+      "home": 0.0
+    },
+    "shovel_extend_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.155,
+        0.185
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "handoff_nest_site",
+    "slot1_ref_site",
+    "slot42_ref_site",
+    "plate1_site",
+    "plate42_site"
+  ]
+}

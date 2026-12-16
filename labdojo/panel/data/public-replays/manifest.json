@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "runs": {
+    "serial_dilution_adaptive": {
+      "file": "data/public-replays/serial_dilution_adaptive.json",
+      "task": "serial_dilution",
+      "seed": 101,
+      "agent": "adaptive",
+      "success": true,
+      "verification": "matched",
+      "steps": 5,
+      "devices": 3
+    },
+    "serial_dilution_blind": {
+      "file": "data/public-replays/serial_dilution_blind.json",
+      "task": "serial_dilution",
+      "seed": 101,
+      "agent": "blind",
+      "success": false,
+      "verification": "matched",
+      "steps": 3,
+      "devices": 3
+    },
+    "schedule_two_plates": {
+      "file": "data/public-replays/schedule_two_plates.json",
+      "task": "schedule_two_plates",
+      "seed": 801,
+      "agent": "claude-opus-5-5",
+      "success": null,
+      "verification": "mismatch",
+      "steps": 33,
+      "devices": 7
+    },
+    "device_fault_recovery": {
+      "file": "data/public-replays/device_fault_recovery.json",
+      "task": "device_fault_recovery",
+      "seed": 904,
+      "agent": "claude-sonnet-5-5",
+      "success": true,
+      "verification": "matched",
+      "steps": 14,
+      "devices": 9
+    },
+    "unknown_wide_range": {
+      "file": "data/public-replays/unknown_wide_range.json",
+      "task": "unknown_wide_range",
+      "seed": 904,
+      "agent": "claude-opus-5-5",
+      "success": null,
+      "verification": "missing_estimate",
+      "steps": 9,
+      "devices": 3
+    },
+    "l5_sirna_lnp_recorded": {
+      "file": "data/public-replays/l5_sirna_lnp_recorded.json",
+      "task": "l5_sirna_lnp_campaign_b",
+      "kind": "recorded_replay",
+      "provenance": "recorded",
+      "physics_kernel_coupled": true,
+      "topology_id": "labdojo_4zone_standard_v1",
+      "seed": 20261210,
+      "agent": "adaptive",
+      "default_variant": "adaptive",
+      "success": true,
+      "steps": 42,
+      "devices": 15,
+      "source_digest_sha256": "cd89b505c96f6ac25fc038065313d5d30af949b003cd603d7b337ac9bd952177",
+      "variants": {
+        "adaptive": {
+          "agent": "adaptive",
+          "success": true,
+          "verdict": "pass",
+          "score": 1.0,
+          "steps": 42,
+          "handoffs": 13,
+          "final_dls_z_average_nm": 69.82,
+          "final_dls_pdi": 0.09585,
+          "delta_ct_vs_untreated": 3.0807
+        },
+        "blind": {
+          "agent": "blind",
+          "success": false,
+          "verdict": "fail",
+          "score": 0.15,
+          "steps": 32,
+          "handoffs": 10,
+          "final_dls_z_average_nm": 171.7,
+          "final_dls_pdi": 0.482,
+          "delta_ct_vs_untreated": 0.1188
+        }
+      }
+    },
+    "foundry_optics": {
+      "kind": "recorded_optics",
+      "provenance": "recorded",
+      "scored": false,
+      "physics_kernel_coupled": true,
+      "visual_motion": "recorded_kinematics",
+      "command_interface": "labdojo_cli",
+      "agent": "cli_qc_policy",
+      "sample": "synthetic_dye",
+      "world_backend": "legacy",
+      "clock": "IntegratedClock",
+      "local_handling": "recorded_rail_arm",
+      "file": "data/public-replays/foundry_optics.json",
+      "task": "foundry_optics_v3",
+      "mechanical_schema_version": 1,
+      "steps": 179,
+      "counts": {
+        "operation": 111,
+        "handling": 60,
+        "transport": 8
+      },
+      "source_digest_sha256": "59e0d46825751289bb85bbdaa16128f736253ecb45358cd21f74445348ad689d"
+    }
+  },
+  "tabs": [
+    {
+      "id": "serial_dilution",
+      "kind": "replay",
+      "badge": {
+        "zh": "仿真记录",
+        "en": "Simulation replay"
+      },
+      "title": {
+        "zh": "闭环梯度稀释纠偏",
+        "en": "Closed-Loop Serial Dilution"
+      },
+      "primary_run": "serial_dilution_adaptive",
+      "contrast_run": "serial_dilution_blind",
+      "summary_metrics": {
+        "devices": 3,
+        "steps": 5,
+        "seed": 101
+      }
+    },
+    {
+      "id": "schedule_two_plates",
+      "kind": "replay",
+      "badge": {
+        "zh": "仿真记录",
+        "en": "Simulation replay"
+      },
+      "title": {
+        "zh": "双板多机并发调度",
+        "en": "Two-Plate Scheduling"
+      },
+      "primary_run": "schedule_two_plates",
+      "summary_metrics": {
+        "devices": 7,
+        "steps": 33,
+        "seed": 801
+      }
+    },
+    {
+      "id": "device_fault_recovery",
+      "kind": "replay",
+      "badge": {
+        "zh": "仿真记录",
+        "en": "Simulation replay"
+      },
+      "title": {
+        "zh": "多机故障检测与恢复",
+        "en": "Multi-Device Fault Recovery"
+      },
+      "primary_run": "device_fault_recovery",
+      "summary_metrics": {
+        "devices": 9,
+        "steps": 14,
+        "seed": 904
+      }
+    },
+    {
+      "id": "unknown_wide_range",
+      "kind": "replay",
+      "badge": {
+        "zh": "仿真记录",
+        "en": "Simulation replay"
+      },
+      "title": {
+        "zh": "宽量程跨数量级定量",
+        "en": "Wide-Range Quantification"
+      },
+      "primary_run": "unknown_wide_range",
+      "summary_metrics": {
+        "devices": 3,
+        "steps": 9,
+        "seed": 904
+      }
+    },
+    {
+      "id": "scale_pool",
+      "kind": "recorded_hall",
+      "topology_id": "labdojo_4zone_standard_v1",
+      "badge": {
+        "zh": "规则策略仿真记录 · LabDojo Foundry One",
+        "en": "Rule-based simulation · LabDojo Foundry One"
+      },
+      "title": {
+        "zh": "四工区策略对照",
+        "en": "Four-zone policy comparison"
+      },
+      "shown_count": 24,
+      "catalog_process_total": 73,
+      "transport_backbone_count": 10,
+      "zones": [
+        {
+          "id": "zone_synthesis_prep",
+          "title": {
+            "zh": "工区 A · 合成与制剂制备工区（展示 6/17 台）",
+            "en": "Zone A · Synthesis and Formulation Prep (6/17)"
+          },
+          "catalog_count": 17,
+          "instruments": [
+            {
+              "asset": "mermade_192e",
+              "name": "MerMade 192E",
+              "image": "assets/instrument-studio/mermade_192e.webp",
+              "note": {
+                "zh": "寡核苷酸合成（战役 B）",
+                "en": "Oligo synth (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "vacuum_concentrator",
+              "name": "miVac 2 Duo",
+              "image": "assets/instrument-studio/vacuum_concentrator.webp",
+              "note": {
+                "zh": "真空浓缩（战役 B）",
+                "en": "Evaporation (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "ignite",
+              "name": "NanoAssemblr Ignite",
+              "image": "assets/instrument-studio/ignite.webp",
+              "note": {
+                "zh": "微流控 LNP（战役 B）",
+                "en": "LNP mix (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "liconic_stx44_dfsa",
+              "name": "STX44-DFSA",
+              "image": "assets/instrument-studio/liconic_stx44_dfsa.webp",
+              "note": {
+                "zh": "-20 C 冻存（战役 B）",
+                "en": "-20 C store (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "powder_dosing_station",
+              "name": "Quantos Q2",
+              "image": "assets/instrument-studio/powder_dosing_station.webp",
+              "note": {
+                "zh": "自动粉末称量",
+                "en": "Powder dosing"
+              },
+              "campaign_b": false
+            },
+            {
+              "asset": "buchi_lyo",
+              "name": "Lyovapor L-250",
+              "image": "assets/instrument-studio/buchi_lyo.webp",
+              "note": {
+                "zh": "冷冻干燥",
+                "en": "Lyophilization"
+              },
+              "campaign_b": false
+            }
+          ]
+        },
+        {
+          "id": "zone_liquid_handling",
+          "title": {
+            "zh": "工区 B · 液体处理与微孔板调度工区（展示 6/13 台）",
+            "en": "Zone B · Liquid Handling and Plate Workcell (6/13)"
+          },
+          "catalog_count": 13,
+          "instruments": [
+            {
+              "asset": "liquid_handler",
+              "name": "Opentrons Flex",
+              "image": "assets/instrument-studio/liquid_handler.webp",
+              "note": {
+                "zh": "移液分样（战役 B）",
+                "en": "Pipetting (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "plate_sealer",
+              "name": "Azenta a4S",
+              "image": "assets/instrument-studio/plate_sealer.webp",
+              "note": {
+                "zh": "热封膜（战役 B）",
+                "en": "Heat seal (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "plate_shaker",
+              "name": "BioShake 3000 elm",
+              "image": "assets/instrument-studio/plate_shaker.webp",
+              "note": {
+                "zh": "控温混匀（战役 B）",
+                "en": "Shaking (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "centrifuge",
+              "name": "Centrifuge 5910 Ri",
+              "image": "assets/instrument-studio/centrifuge.webp",
+              "note": {
+                "zh": "离心沉降（战役 B）",
+                "en": "Centrifuge (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "plate_peeler",
+              "name": "Azenta XPeel",
+              "image": "assets/instrument-studio/plate_peeler.webp",
+              "note": {
+                "zh": "自动撕膜（战役 B）",
+                "en": "Film peel (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "acoustic_dispenser",
+              "name": "Echo 650",
+              "image": "assets/instrument-studio/acoustic_dispenser.webp",
+              "note": {
+                "zh": "声波微量转移",
+                "en": "Acoustic transfer"
+              },
+              "campaign_b": false
+            }
+          ]
+        },
+        {
+          "id": "zone_analytical_biophysics",
+          "title": {
+            "zh": "工区 C · 分析表征与生物物理质控工区（展示 6/29 台）",
+            "en": "Zone C · Analytical and Biophysical QC (6/29)"
+          },
+          "catalog_count": 29,
+          "instruments": [
+            {
+              "asset": "agilent_hplc1260",
+              "name": "Agilent 1260 LC",
+              "image": "assets/instrument-studio/agilent_hplc1260.webp",
+              "note": {
+                "zh": "纯度液相",
+                "en": "HPLC QC"
+              },
+              "campaign_b": false
+            },
+            {
+              "asset": "wyatt_dynapro_pr3",
+              "name": "Wyatt DynaPro III",
+              "image": "assets/instrument-studio/wyatt_dynapro_pr3.webp",
+              "note": {
+                "zh": "粒径 DLS（战役 B）",
+                "en": "Plate DLS (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "thermo_orbitrapexploris",
+              "name": "Orbitrap 120",
+              "image": "assets/instrument-studio/thermo_orbitrapexploris.webp",
+              "note": {
+                "zh": "高分辨液质",
+                "en": "HRMS analysis"
+              },
+              "campaign_b": false
+            },
+            {
+              "asset": "protein_sec",
+              "name": "AKTA pure 25 L",
+              "image": "assets/instrument-studio/protein_sec.webp",
+              "note": {
+                "zh": "体积排阻色谱",
+                "en": "Protein SEC"
+              },
+              "campaign_b": false
+            },
+            {
+              "asset": "protein_bli",
+              "name": "Octet RH16",
+              "image": "assets/instrument-studio/protein_bli.webp",
+              "note": {
+                "zh": "生物膜干涉",
+                "en": "BLI kinetics"
+              },
+              "campaign_b": false
+            },
+            {
+              "asset": "protein_nanodsf",
+              "name": "Prometheus Panta",
+              "image": "assets/instrument-studio/protein_nanodsf.webp",
+              "note": {
+                "zh": "蛋白热稳定性",
+                "en": "Protein nanoDSF"
+              },
+              "campaign_b": false
+            }
+          ]
+        },
+        {
+          "id": "zone_nucleic_cell_assay",
+          "title": {
+            "zh": "工区 D · 核酸细胞培养与功能验证工区（展示 6/14 台）",
+            "en": "Zone D · Nucleic Acid, Cell Culture and Functional Assay (6/14)"
+          },
+          "catalog_count": 14,
+          "instruments": [
+            {
+              "asset": "plate_incubator",
+              "name": "CellXpert C170i",
+              "image": "assets/instrument-studio/plate_incubator.webp",
+              "note": {
+                "zh": "细胞孵育（战役 B）",
+                "en": "Incubation (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "kingfisher_flex",
+              "name": "KingFisher Flex",
+              "image": "assets/instrument-studio/kingfisher_flex.webp",
+              "note": {
+                "zh": "磁珠提取（战役 B）",
+                "en": "Bead prep (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "qpcr_cycler",
+              "name": "CFX Opus 96",
+              "image": "assets/instrument-studio/qpcr_cycler.webp",
+              "note": {
+                "zh": "RT-qPCR（战役 B）",
+                "en": "RT-qPCR (B)"
+              },
+              "campaign_b": true
+            },
+            {
+              "asset": "agilent_5400",
+              "name": "Agilent 5400",
+              "image": "assets/instrument-studio/agilent_5400.webp",
+              "note": {
+                "zh": "片段分析",
+                "en": "Fragment analysis"
+              },
+              "campaign_b": false
+            },
+            {
+              "asset": "cedex_hires",
+              "name": "Cedex HiRes",
+              "image": "assets/instrument-studio/cedex_hires.webp",
+              "note": {
+                "zh": "细胞计数",
+                "en": "Cell counting"
+              },
+              "campaign_b": false
+            },
+            {
+              "asset": "absorbance_reader",
+              "name": "CLARIOstar Plus",
+              "image": "assets/instrument-studio/absorbance_reader.webp",
+              "note": {
+                "zh": "微孔板读板",
+                "en": "Plate readout"
+              },
+              "campaign_b": false
+            }
+          ]
+        }
+      ],
+      "primary_run": "l5_sirna_lnp_recorded",
+      "physics_kernel_coupled": true,
+      "summary_metrics": {
+        "devices": 15,
+        "steps": 42,
+        "seed": 20261210
+      }
+    },
+    {
+      "id": "foundry_optics",
+      "primary_run": "foundry_optics",
+      "kind": "recorded_optics",
+      "provenance": "recorded",
+      "scored": false,
+      "physics_kernel_coupled": true,
+      "visual_motion": "recorded_kinematics",
+      "command_interface": "labdojo_cli",
+      "agent": "cli_qc_policy",
+      "sample": "synthetic_dye",
+      "world_backend": "legacy",
+      "clock": "IntegratedClock",
+      "local_handling": "recorded_rail_arm",
+      "title": {
+        "zh": "Foundry One · 色板质检",
+        "en": "Foundry One · Colour QC"
+      },
+      "badge": {
+        "zh": "Agent 决策实录",
+        "en": "Agent decisions"
+      }
+    }
+  ]
+}

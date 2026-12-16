@@ -1,0 +1,77 @@
+# StoreX 的公开板位与评估方温控账本。
+
+[device_bases.storex]
+[device_bases.storex.slots]
+"key" = { visibility = "agent", description = "资产型号" }
+"transfer_port" = { visibility = "agent", description = "传递站端口 ID" }
+"_cell" = { visibility = "evaluator", description = "载具归属账本引用" }
+"_session" = { visibility = "evaluator", description = "CLI 会话弱引用" }
+"_slots" = { visibility = "evaluator", description = "带实体样品引用的库内槽位" }
+"_temperature_range" = { visibility = "agent", description = "型号设定范围，经设置规格给出" }
+"_setpoint_c" = { visibility = "agent", description = "公开名义设定，经设置投影给出" }
+"_door_peak_offset_c" = { visibility = "evaluator", description = "开门造成的仿真舱温偏移" }
+"_temperature_bias_c" = { visibility = "evaluator", description = "仿真传感器偏差" }
+"_ramp_c_s" = { visibility = "evaluator", description = "内部温度变化速率" }
+"_chamber" = { visibility = "evaluator", description = "当前真实舱温条件" }
+"_door_events" = { visibility = "evaluator", description = "内核门事件账本" }
+"_frozen" = { visibility = "evaluator", description = "各板的温度滞后状态" }
+"_freeze_thaw_counts" = { visibility = "evaluator", description = "逐板冻融计数" }
+"_thermal_lineage" = { visibility = "evaluator", description = "内部温度事件谱系" }
+"_lineage" = { visibility = "evaluator", description = "宿主谱系引用" }
+
+[devices.liconic_stx44_dc2sa]
+bases = ["plate_device", "storex"]
+
+[devices.liconic_stx44_dfsa]
+bases = ["plate_device", "storex"]
+
+[wildcards.storex_slot]
+pattern = '^[LR](?:0[1-9]|1[0-9]|2[0-2])$'
+description = "StoreX 的 44 个库内槽位"
+
+[fragments.cli_storex_state.fields]
+"auto_gate_open" = { visibility = "agent", description = "自动门是否打开" }
+"slots" = { visibility = "agent", description = "库内槽位占用情况" }
+"slots.{storex_slot}" = { visibility = "agent", description = "在库板 ID 或 null" }
+"stored_since_s" = { visibility = "agent", description = "各在库板的入库时刻" }
+"stored_since_s.{storex_slot}" = { visibility = "agent", description = "入库时刻（秒），推演未知时为 null" }
+"transfer_port" = { visibility = "agent", description = "工作站的传递站端口 ID" }
+"transfer_job" = { visibility = "agent", description = "正在执行的存取计划，空闲时为 null" }
+"transfer_job.job" = { visibility = "agent", description = "存取作业的 CLI 句柄" }
+"transfer_job.slot" = { visibility = "agent", description = "正在存取的槽位" }
+"transfer_job.plate_id" = { visibility = "agent", description = "正在存取的板 ID" }
+
+[[fragments.cli_device_view.mounts]]
+at = "public_state"
+fragment = "cli_storex_state"
+
+[[surfaces.cli_read.mounts]]
+at = "result"
+fragment = "cli_storex_state"
+
+[[surfaces.cli_read.mounts]]
+at = "result.public_state"
+fragment = "cli_storex_state"
+
+[[surfaces.cli_batch_dry_run.mounts]]
+at = "result.state_after.devices.{device}.public_state"
+fragment = "cli_storex_state"
+
+[surfaces.cli_result.fields]
+"result.slot" = { visibility = "agent", description = "StoreX 完成作业所用槽位" }
+
+[surfaces.cli_storex_truth]
+side = "evaluator"
+description = "StoreX 评估方温控与冻融账本。"
+
+[surfaces.cli_storex_truth.fields]
+"storex" = { visibility = "evaluator", leak_names = [], description = "站点评估方记录" }
+"storex.temperature_bias_c" = { visibility = "evaluator", description = "模拟传感器偏差" }
+"storex.ramp_c_s" = { visibility = "evaluator", description = "舱温变化速率" }
+"storex.freeze_thaw_count" = { visibility = "evaluator", description = "逐板冻融计数" }
+"storex.freeze_thaw_count.{plate}" = { visibility = "evaluator", description = "一块板的冻融次数" }
+"storex.lineage" = { visibility = "evaluator", leak_names = [], description = "按时序记录的冻融事件" }
+"storex.lineage[]" = { visibility = "evaluator", leak_names = [], description = "一次冻融事件" }
+"storex.lineage[].time_s" = { visibility = "evaluator", leak_names = [], description = "冻融事件时刻" }
+"storex.lineage[].plate_id" = { visibility = "evaluator", leak_names = [], description = "发生冻融的板 ID" }
+"storex.lineage[].freeze_thaw_count" = { visibility = "evaluator", description = "该板累计冻融次数" }

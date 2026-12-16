@@ -1,0 +1,193 @@
+schema_version = 1
+module = "virtual_lab.simulator.biophysics_devices"
+
+# Catalogue of the biophysics and protein station (workstation expansion plan, batch 3), in the schema of
+# instrument_assets.toml. Kept in its own file so the shared catalogue, the frozen V5 runtime bundle and the outputs that
+# list it stay byte-identical; simulator/station_catalog.py merges it for the panel and the catalogue checks.
+# Behaviour, settings, manuals: simulator/biophysics_devices.py (SETTINGS: vendor names, units, ranges, defaults,
+# evidence). No benchmark task uses these instruments yet.
+
+[instruments.cytiva_biacoret200]
+fidelity = { note = "Biacore T200：流速 1 至 100 µL/min、进样 2 至 350 µL、分析温度 4 至 45 °C、1 或 10 Hz、噪声 < 0.03 RU、漂移 < 0.3 RU/min 按厂商资料。CM5 芯片四个流通池，Fc1 在线参比。偶联速率、偶联活性、体折射率系数和再生效率为仿真假设；单循环动力学、捕获法、溶剂校正和稳态亲和拟合未接入。三维模型为 ChemLab CHEM-170 原件：外廓 600 × 690 × 615 mm（宽 × 高 × 深，GLB 量得深 616 mm）按 T200 仪器手册 28-9768-63 AC 附录 D.2；样品架托盘从前方托盘口弹出、芯片口盖由软件打开并按上缘关闭，按同一手册 3.1.3、3.1.4 和 4.4.1 节。弹出行程 170 mm 与盖开角 90° 为假设。", source = "https://cdn.cytivalifesciences.com/api/public/content/digi-23615-pdf" }
+label = "Surface plasmon resonance system"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["spr_kinetics"]
+parameters = {}
+specifications = { flow_range_ul_min = [1, 100], injection_volume_ul = [2, 350], analysis_temperature_c = [4, 45], flow_cells = 4, data_rates_hz = [1, 10], noise_ru = 0.03, envelope_whd_mm = [600, 690, 615] }
+view = { model = "models/cytiva_biacoret200.glb", catalog_id = "CHEM-170", display_name = "Cytiva Biacore T200", up_axis = "Z", preview_labware_node = "cytiva_biacoret200__rack_tray", inspection = { open_label = "弹出样品架托盘并打开芯片口盖", close_label = "收回样品架托盘并关闭芯片口盖", fit_view = true, parts = [{ node = "cytiva_biacoret200__rack_tray_carriage", translation_m = [0, -0.17, 0] }, { node = "cytiva_biacoret200__chip_port_cover", axis = [1, 0, 0], radians = 1.5708 }] } }
+
+[instruments.cytiva_biacoret200.ports]
+rack = { accepts = ["microplate_96", "microplate_384"], capacity = 1 }
+
+[instruments.cytiva_biacoret200.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+immobilize = { states = ["idle"], parameters = { position = "string", aim_for_immobilized_level = "number" }, returns = "job_id" }
+run_kinetics = { states = ["idle"], parameters = { cycles = "array<cycle>", regeneration_position = "string" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.cytiva_biacoret200.simulation]
+effects = ["Draw each injection from its rack well, couple protein A onto the active flow cell and book the rest to waste.", "Integrate 1:1 binding with mass transport on the active and the reference flow cell, then fit ka, kd, KD and Rmax."]
+constraints = ["contact_time x flow_rate must be 2 to 350 µL.", "run_kinetics needs a ligand on the active flow cell."]
+faults = ["readout_failed"]
+
+[instruments.ta_dsc2500]
+fidelity = { note = "Discovery DSC 2500：54 位自动进样器、RCS40 冷却（-40 至 400 °C）、基线平直度 ≤ 5 µW、Tzero 密封盘 300 kPa 按厂商资料；升温速率范围与噪声来自设施页面，未核实。三维模型为 ChemLab CHEM-131 原件：带自动进样器的外廓 530 × 610 × 510 mm（宽 × 高 × 深）按 TA 场地准备指南 DSC25XX Rev J（2023-08），与 GLB 一致；自动炉盖装在线性 X-Y-Z 进样器上按 TA 产品页。GLB 的炉盖带一根斜向导杆（与水平成 18.4°，向后上方）和导套，开盖按此导向滑移 60 mm（再远碰到盖架横梁），夹爪升 30 mm 离开样品池，再由 Y 滑架后移 100 mm 让出炉口；三段行程为假设。上游网格中夹爪竖杆穿过炉盖实体（未建中心孔），碰撞检查略去这对既有重叠。样品热滞后、蛋白展开焓（由 nanoDSF 转变宽度换算）和自动积分基线为仿真假设；调制 DSC 和 TRIOS 的手动积分界限未接入。", source = "https://www.tainstruments.com/pdf/brochure/Discovery-DSC-Brochure.pdf" }
+label = "Differential scanning calorimeter"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["dsc_sequence"]
+parameters = {}
+specifications = { autosampler_positions = 54, temperature_range_c = [-40, 400], baseline_flatness_uw = 5, hermetic_pan_kpa = 300, envelope_whd_mm = [530, 610, 510] }
+view = { model = "models/ta_dsc2500.glb", catalog_id = "CHEM-131", display_name = "TA Instruments Discovery DSC 2500", up_axis = "Z", preview_labware_node = "ta_dsc2500__tray_a", inspection = { open_label = "滑开自动炉盖并移开进样头", close_label = "移回进样头并盖上自动炉盖", fit_view = true, parts = [{ node = "ta_dsc2500__lid", translation_m = [0, 0.0569, 0.019], stage = 0 }, { node = "ta_dsc2500__sampler_z", translation_m = [0, 0, 0.03], stage = 1 }, { node = "ta_dsc2500__sampler_y", translation_m = [0, 0.1, 0], stage = 2 }] } }
+
+[instruments.ta_dsc2500.ports]
+tray = { accepts = ["tzero_hermetic_pan"], capacity = 54 }
+
+[instruments.ta_dsc2500.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<dsc_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.ta_dsc2500.simulation]
+effects = ["Heat the sample and reference pans by the TRIOS procedure on the station clock; protein A unfolds, loses folded fraction above Tm and aggregates.", "Record the differential heat flow and analyse each heating ramp (onset, peak, enthalpy, scan-rate series)."]
+constraints = ["Sealed aqueous pans stay at or below 133 °C.", "Pans wait in the tray at room temperature."]
+faults = ["readout_failed"]
+
+# Batch 4 精修说明（仅注释，按 A4 不改 fidelity.note 与 view）：
+# - 外廓 610 x 760 x 580 mm（W x H x D）按产品页（原厂）。
+# - 按宣传册 PN12309 p.10-11 整机照片：补中部自动进样臂竖杆与横臂吊针（x=-16 mm）、三台注射泵左移 60 mm（x=20/90/160 mm）、双门外侧钢琴铰链、右门下部百叶与警示标签、底座降至 160 mm 并补前面两处标识。
+# - 量热单元原厂规格 17 x 36 x 16 cm（照片约 178 mm 宽），沿用的 ChemLab CHEM-169 网格宽 256 mm（宽约 86 mm）；因 validate_workstation_models_biophysics.py::test_peaqitc_upstream_meshes_unchanged 要求上游网格逐字节与位姿不变，本次保留上游网格不改。
+# - 四块板的位置与装入方式、抽屉行程（340 mm）、滴定针抬升（95 mm）、门开角（内嵌预览轨 150 deg，目录 view 保持 120 deg）原厂无公开手册，均标为预览；已内嵌 PreviewLoadPlates 三态预览动画。缺失证据：Malvern PEAQ-ITC Automated 用户手册（支持页标注无可用手册）。
+[instruments.malvern_peaqitc_automated]
+fidelity = { note = "MicroCal PEAQ-ITC Automated（ChemLab 收录的是标准型 CHEM-169，此处换成自动版型号）：池 200 µL、注射器 40 µL、每个实验取样 370 µL、四块 96 孔板、样品盘 4 °C、噪声 0.15 ncal/s、高反馈响应 8 s 按厂商资料。三维模型是项目派生 GLB：外廓 610 × 760 × 580 mm（宽 × 高 × 深）按产品页“61 x 58 x 76 cm”（宣传册 PN12309 写作 63 × 77 × 35 cm，深度小于量热单元自身的 36 cm，未采用）；双前门、蓝色顶盖、左下量热单元与滴定针竖轴、右上三台注射泵按宣传册整机照片；量热单元和滴定针沿用 ChemLab CHEM-169 原网格并保留署名，其余为项目几何。四板 4 °C 样品盘做成右下抽屉（2 × 2 深孔板）、其上带孔黑块作清洗站、门开角 120°、抽屉行程 340 mm、针抬升 95 mm 均为假设。清洗残留、注射机械热和两组位点等模型未接入。", source = "https://www.malvernpanalytical.com/en/products/product-range/microcal-range/microcal-itc-range/microcal-peaq-itc-automated" }
+label = "Isothermal titration calorimeter (automated)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["itc_titration"]
+parameters = {}
+specifications = { cell_volume_ul = 200, syringe_volume_ul = 40, sample_volume_ul = 370, plates = 4, temperature_range_c = [2, 80], noise_ncal_s = 0.15, envelope_whd_mm = [610, 760, 580] }
+view = { model = "models/biophysics_peaqitc_automated.glb", catalog_id = "CHEM-169", display_name = "Malvern Panalytical MicroCal PEAQ-ITC Automated (derived preview: ChemLab cell unit, project autosampler)", up_axis = "Y", preview = true, preview_labware_node = "SamplePlate1", inspection = { open_label = "打开前门、抬起滴定针并拉出样品盘", close_label = "推回样品盘、放下滴定针并关门", fit_view = true, parts = [{ node = "LeftDoor", axis = [0, 1, 0], radians = -2.0944, stage = 0 }, { node = "RightDoor", axis = [0, 1, 0], radians = 2.0944, stage = 0 }, { node = "TitrationArm", translation_m = [0, 0.095, 0], stage = 1 }, { node = "SampleTray", translation_m = [0, 0, 0.34], stage = 1 }] } }
+
+[instruments.malvern_peaqitc_automated.ports]
+plates = { accepts = ["deepwell_96"], capacity = 4 }
+
+[instruments.malvern_peaqitc_automated.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_experiments = { states = ["idle"], parameters = { rows = "array<itc_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.malvern_peaqitc_automated.simulation]
+effects = ["Load the cell and the syringe from the plates, titrate with the binding equilibrium of protein A and ligand X, wash to waste.", "Integrate the differential power and fit One Set of Sites (N, KD, dH)."]
+constraints = ["The injections must fit in the 40 µL syringe.", "Each experiment needs 370 µL of cell sample and 75 µL of titrant."]
+faults = ["readout_failed"]
+
+# Batch 3 精修说明（仅注释，按 A4 不改 fidelity.note 与 view）：
+# - 外廓 360 x 250 x 600 mm（W x H x D）与银灰机身+黑底座按 PR III 宣传册 W3400C（不采用现行 PR 4 黑色机身与 WP5003）。
+# - 顶面开口与板座中心由 x=-25 mm 移至 x=0（左右居中，W3400C 照片图估），补载盘卡缘、19 键竖条键盘、左侧独立铭牌面板缝与螺钉、顶/侧/底座/后部通风。
+# - TopDoor 为电动门（依据：屏幕 Quick Controls Door 控件及 Wyatt 机器人集成 API），但运动方式与行程（-135 mm Z）无原厂尺寸，已做待机/运动/复位三态预览动画（PreviewMotorizedDoor、PreviewDoorAndPlate）。
+# - 现有 55 mm 抬板无原厂证据，保留现值作展示假设；缺失证据：Wyatt DynaPro Plate Reader III 用户手册与原版 PR III 白皮书。
+[instruments.wyatt_dynapro_pr3]
+fidelity = { note = "自建预览模型。外廓 360 × 250 × 600 mm（宽 × 高 × 深）按 Wyatt 宣传册 W3400C 规格表“60 cm (l) x 36 cm (w) x 25 cm (h)”，36 cm 一侧为正面（宣传册照片）；顶盖凹门滑开、板从上方放入载台按 PRIII 白皮书图 2（PlateCrane 从上方装板）与图 3（激光和检测器在板下方），A1 朝前按 Harvard CMI 入门指南。模型带 384 孔板，96 与 384 孔板共用 SBS 外形落位。开口 170 × 125 mm、门行程 135 mm、取板抬升 55 mm 为假设。DynaPro Plate Reader III：96、384 孔板，830 nm 激光，Rh 0.5 至 1000 nm，板温 4 至 85 °C，激光功率 10 % 至 100 %，最低 0.125 mg/mL 溶菌酶按厂商资料；检测角未核实（按上一代 158°）。灰尘概率、低体积外差比例、计数率标定为仿真假设；升温程序和 SLS 分子量未接入。", source = "https://www.wyatt.com/products/instruments/dynapro-dynamic-light-scattering-plate-reader.html" }
+label = "Plate dynamic light scattering reader"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["dls_plate_read"]
+parameters = {}
+specifications = { plate_formats = ["96", "384"], laser_nm = 830, rh_range_nm = [0.5, 1000], temperature_range_c = [4, 85], envelope_whd_mm = [360, 250, 600] }
+view = { model = "models/biophysics_dynapro.glb", display_name = "Wyatt DynaPro Plate Reader III (preview model)", up_axis = "Y", source_url = "https://www.wyatt.com/products/instruments/dynapro-dynamic-light-scattering-plate-reader.html", preview = true, preview_labware_node = "SamplePlate", workcell_access_node = "TopDoor", inspection = { open_label = "打开顶门并取出样品板", close_label = "放入样品板并关闭顶门", fit_view = true, parts = [{ node = "TopDoor", translation_m = [0, 0, -0.135], stage = 0 }, { node = "SamplePlate", translation_m = [0, 0.055, 0], stage = 1 }] } }
+
+[instruments.wyatt_dynapro_pr3.ports]
+plate = { accepts = ["microplate_96", "halfarea_96", "microplate_384"], capacity = 1 }
+
+[instruments.wyatt_dynapro_pr3.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+read_plate = { states = ["idle"], parameters = { wells = "array<well_id>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.wyatt_dynapro_pr3.simulation]
+effects = ["Hold the plate at Set Temp on the station clock and read each well at its own time.", "Report cumulants and regularization results from the protein A species, with dust and low-volume artefacts."]
+constraints = ["Wells below the plate minimum volume give stray light from the meniscus and the bottom."]
+faults = ["readout_failed"]
+
+# Batch 3 精修说明（仅注释，按 A4 不改 fidelity.note 与 view）：
+# - 外廓 540 x 580 x 500 mm（W x H x D）按 Uncle 宣传册 Rev G；壳体顶部纵边与白色前面板上角改为大圆角，补底座、四角螺钉、顶前通风带、状态钮右移至 (+142, 501)、玻璃门框与门缝、前部把手、背板接口与风扇栅。
+# - 样品窗、抽屉与铜座整体右移 23 mm、下移 20 mm（x=-72..48, y=218..402, SEAT_TOP=277 mm），为宣传册 Rev G 第 2 页照片估计；保留 UniSet/SampleDoor/SampleDrawer/InsulatingLid 四处绑定。
+# - Uni 细化为先装入带硅胶密封的 Uni frame 再置入铜座（SelectScience 访谈二手佐证）。
+# - 门下滑 190 mm、抽屉前拉 230 mm、隔热盖抬升 60 mm 原厂未公开，已做待机/运动/复位三态预览动画（PreviewLoadUnis）；缺失证据：Unchained Labs Uncle 用户手册与开门实拍图。
+[instruments.unchained_uncle]
+fidelity = { note = "自建预览模型。外廓 540 × 580 × 500 mm（宽 × 高 × 深）按 Uncle 宣传册 Rev G“54 cm W x 50 cm D x 58 cm H, 50 kg”，正面白板、黑色机柜、方形样品门和状态钮按其产品照片。Uncle 未公开装载机构，装载方式按前代平台 Avacta Optim 1000 手册 v1.5：电动门、拉出样品抽屉、样品架自左向右放上加热铜板并由黄铜定位销固定、再盖隔热盖。门下滑 190 mm、抽屉行程 230 mm、Uni 外形 96 × 14 × 12 mm（池距 4.5 mm）、盖抬升 60 mm 与光学块位置为假设。Uncle：每个 Uni 16 个 9 µL 石英微池、每次 48 个样品、15 至 95 °C、0.1 至 10 °C/min、266 与 473 nm SLS、660 nm DLS 按厂商资料。荧光重心、SLS 检测角和起始温度判据为仿真假设；SYPRO、kD、B22 和粘度应用未接入。", source = "https://unchainedlabs.com/wp-content/uploads/2022/07/UNcle_brochure_RevG.pdf" }
+label = "Multi-mode protein stability platform"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["stability_ramp"]
+parameters = {}
+specifications = { unis = 3, cuvettes_per_uni = 16, cuvette_volume_ul = 9, temperature_range_c = [15, 95], ramp_rate_c_min = [0.1, 10], sls_nm = [266, 473], envelope_whd_mm = [540, 580, 500] }
+view = { model = "models/biophysics_uncle.glb", display_name = "Unchained Labs Uncle (preview model)", up_axis = "Y", source_url = "https://unchainedlabs.com/wp-content/uploads/2022/07/UNcle_brochure_RevG.pdf", preview = true, preview_labware_node = "UniSet", inspection = { open_label = "开门、拉出抽屉并取下隔热盖", close_label = "盖上隔热盖、推回抽屉并关门", fit_view = true, parts = [{ node = "SampleDoor", translation_m = [0, -0.19, 0], stage = 0 }, { node = "SampleDrawer", translation_m = [0, 0, 0.23], stage = 1 }, { node = "InsulatingLid", translation_m = [0, 0.06, 0], stage = 2 }] } }
+
+[instruments.unchained_uncle.ports]
+uni = { accepts = ["uncle_uni"], capacity = 3 }
+
+[instruments.unchained_uncle.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_experiment = { states = ["idle"], parameters = { samples = "array<cuvette>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.unchained_uncle.simulation]
+effects = ["Ramp the Uni holder on the station clock; protein A unfolds, loses folded fraction above Tm and aggregates in the cuvettes.", "Record BCM, SLS 266 and 473 nm and DLS, and derive Tm, Tonset, Tagg and Z-average."]
+constraints = ["end_temperature must be above start_temperature for the thermal applications."]
+faults = ["readout_failed"]
+
+# Batch 4 精修说明（按 A4 不改 fidelity.note 与 display_name；view.inspection.parts[0].radians 由 2.2459 同步为 2.5559 以配合 180 mm 门宽满足 570 mm 原厂开门宽测试）：
+# - 外廓 420 x 440 x 610 mm、开门宽 570 mm 按原厂用户指南（FCC 备案副本 Part 1 p.5）；门顶部补触摸金属片（自动解锁、手动外摆、关门自动上锁，p.9-10/88/91）。
+# - 门宽由 240 mm 调整为 180 mm（图估 155-190 mm），左固定板加宽至 240 mm。开门角 146.44 deg（2.5559 rad）不是原厂值：它由原厂开门宽 570 mm 和图估门宽 180 mm 反推，用来让开门宽测试成立，属于预览。缺失证据：门的实际最大开角和门轴位置（用户指南只给开门宽）。
+# - 卡盒竖插、入口朝下、标签面朝操作者，槽两侧补蓝灯条；样品座改为固定温控块与金属插件（A1 在左上/-X,-Z），放 96 孔 V 底板；试剂台改为 2 x 6 位（P1..P6 后排压力盖，N1..N6 前排透明螺盖）。
+# - 外观补顶面蓝色嵌板、左侧通风条、ProteinSimple 圆形标识、背面蓝色凹板（电源座/开关/RJ-45/铭牌）与通风孔；已内嵌 PreviewDoorCycle 与 PreviewDoorAndManualLoad 三态预览动画，门开关时板与卡盒相对各自座零漂移。
+# - 缺失证据：门轴精确位置、开角、门厚、舱口尺寸、卡盒外形尺寸、样品座高度与试剂台精确坐标（原厂只公开 570 mm 开门宽）。
+[instruments.proteinsimple_maurice]
+fidelity = { note = "自建预览模型。Maurice：iCIEF（280 nm 吸光度与天然荧光）和 CE-SDS（220 nm）卡盒，96 孔板。厂商页面无法读取，聚焦与分离电压时间、卡盒进样次数（保证 100、最多 200）和检出限均来自搜索摘要，未核实。电荷变体比例、峰宽和迁移模型为仿真假设；还原 CE-SDS 和 Turbo 卡盒未接入。", source = "https://www.bio-techne.com/p/image-capillary-electrophoresis-ice/maurice_090-000" }
+label = "Automated capillary electrophoresis (iCIEF and CE-SDS)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["ce_batch"]
+parameters = {}
+specifications = { plate = "96-well", cartridge_injections_max = 200, cief_detection = ["280 nm absorbance", "native fluorescence"], cesds_detection_nm = 220, envelope_whd_mm = [420, 440, 610], door_open_width_mm = 570 }
+view = { model = "models/biophysics_maurice.glb", display_name = "Bio-Techne ProteinSimple Maurice (preview model)", up_axis = "Y", source_url = "https://www.bio-techne.com/p/image-capillary-electrophoresis-ice/maurice_090-000", preview = true, preview_labware_node = "SamplePlate", workcell_access_node = "Door", inspection = { open_label = "开门并取出卡盒和样品板", close_label = "装入卡盒和样品板并关门", fit_view = true, parts = [{ node = "Door", axis = [0, 1, 0], radians = 2.5559, stage = 0 }, { node = "Cartridge", translation_m = [0, 0, 0.36], stage = 1 }, { node = "SamplePlate", translation_m = [0, 0, 0.24], stage = 1 }] } }
+
+[instruments.proteinsimple_maurice.ports]
+plate = { accepts = ["microplate_96"], capacity = 1 }
+cartridge = { accepts = ["maurice_cief_cartridge", "maurice_cesds_cartridge"], capacity = 1 }
+
+[instruments.proteinsimple_maurice.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_batch = { states = ["idle"], parameters = { rows = "array<maurice_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.proteinsimple_maurice.simulation]
+effects = ["Draw each injection from its plate well and book it to waste; count cartridge injections.", "Generate the iCIEF or CE-SDS electropherogram from protein A and integrate the peaks."]
+constraints = ["Wells need at least 50 µL.", "A cartridge takes at most 200 injections."]
+faults = ["readout_failed"]

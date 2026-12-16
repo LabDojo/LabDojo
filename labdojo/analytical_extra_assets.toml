@@ -1,0 +1,171 @@
+schema_version = 1
+module = "virtual_lab.simulator.analytical_extra_devices"
+
+# Catalogue of the batch-5a analytical stations (workstation expansion plan, batch 5), in the schema of
+# instrument_assets.toml. Kept in its own file so the shared catalogue, the frozen V5 runtime bundle and the outputs that
+# list it stay byte-identical; simulator/station_catalog.py merges it for the panel and the catalogue checks.
+# Behaviour, settings, manuals: simulator/analytical_extra_devices.py (settings in SETTINGS, evidence in SETTING_EVIDENCE
+# and PARAMETERS). No benchmark task uses these instruments yet.
+[instruments.thermo_dionexintegrion]
+fidelity = { note = "Integrion HPIC 的 RFIC 配置：EGC 500 KOH 淋洗液发生器 0.1 至 100 mM、RFIC 流速 0.1 至 3 mL/min、5000 psi、柱温 30 至 80 °C、电导池温度、温度补偿和上升时间按手册值；极限摩尔电导取 PHREEQC 数据。AS18 保留常数、柱压、噪声和自动进样器位数为仿真假设；只接入阴离子模式，阳离子（MSA）和电化学检测未接入。3D：GLB 闭合外廓 300 × 625 × 577 mm（深度含后接口），厂商 30 W × 62.5 H × 55.9 D cm（操作手册 22153-97003 第 224 页）。面板绑定下前门（右铰，手册第 10 页 Fig. 3）和显示门（铰链侧手册未写，按上游取右铰）。样品由独立的 AS-AP 或 AS-DV 自动进样器送入注射阀（手册第 2 页），主机里没有样品载具，未设 preview_labware_node。", source = "https://www.thermofisher.com/order/catalog/product/22153-60305" }
+label = "Ion chromatograph (HPIC)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["ic_sequence"]
+parameters = {}
+specifications = { flow_range_ml_min = [0.001, 5.0], rfic_flow_range_ml_min = [0.1, 3.0], eluent_range_mm = [0.1, 100.0], max_pressure_psi = 5000, column_temperature_c = [30, 80], vial_positions = 120, envelope_whd_mm = [300, 625, 577] }
+view = { model = "models/thermo_dionexintegrion.glb", catalog_id = "CHEM-098", display_name = "Thermo Scientific Dionex Integrion HPIC", up_axis = "Z", inspection = { open_label = "打开下前门和显示门", close_label = "关闭显示门和下前门", parts = [{ node = "thermo_dionexintegrion__main_door", axis = [0, 0, 1], radians = 1.91986 }, { node = "thermo_dionexintegrion__display_door", axis = [0, 0, 1], radians = 1.65806 }], fit_view = true } }
+
+[instruments.thermo_dionexintegrion.ports]
+tray = { accepts = ["vial_1_5ml"], capacity = 120 }
+
+[instruments.thermo_dionexintegrion.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.thermo_dionexintegrion.simulation]
+effects = ["Draw flush plus injection volume from the vial, separate the anions on a KOH program and book the material to waste or carry-over.", "Record the suppressed conductivity chromatogram, integrate and quantify named components against standard rows."]
+constraints = ["The eluent generator needs 0.1 to 3 mL/min and at most 100 mM x 1 mL/min / flow.", "The pressure must stay under max_pressure (5000 psi)."]
+faults = ["readout_failed"]
+
+[instruments.agilent_1260sfc]
+fidelity = { note = "1260 Infinity III SFC：流速 0.001 至 5 mL/min、泵 600 bar、BPR 100 至 400 bar 与 40 至 70 °C、进样 0.1 至 90 µL、4 × 108 瓶位、DAD 190 至 950 nm 与噪声漂移按 Agilent 规格；CO2 密度用 Peng-Robinson。保留常数、手性选择性和改性剂强度为仿真假设；质谱检测和样品盘控温未接入。3D：GLB 闭合外廓 694.5 × 1061 × 494 mm（高度含顶上溶剂柜和瓶）；厂商 G4301A 60 H × 26 W × 48 D cm、G4782A 180 × 396 × 436 mm、G4767A 320 × 396 × 468 mm、G7116A 160 × 435 × 436 mm、G7115A 140 × 396 × 436 mm（高 × 宽 × 深，各模块手册），系统总占地厂商未给。面板绑定进样器门（右铰 1.75 rad）、装有样品盘的 1 号抽屉（前拉 300 mm，上游行程，G4767A 手册第 28 页确认抽屉式装样，行程未给）和柱温箱翻门；另 3 个抽屉为空，未绑定。", source = "https://www.agilent.com/en/product/liquid-chromatography/hplc-systems/supercritical-fluid-chromatography-sfc" }
+label = "Supercritical fluid chromatograph (SFC)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["sfc_sequence"]
+parameters = {}
+specifications = { flow_range_ml_min = [0.001, 5.0], max_pressure_bar = 600, bpr_range_bar = [100, 400], injection_volume_ul = [0.1, 90.0], vial_positions = 432, wavelength_range_nm = [190, 950], envelope_whd_mm = [694.5, 1061, 494] }
+view = { model = "models/agilent_1260infinity.glb", catalog_id = "CHEM-094", display_name = "Agilent 1260 Infinity III SFC", up_axis = "Z", preview_labware_node = "agilent_1260infinity__vial_tray_1", workcell_access_node = "agilent_1260infinity__drawer_1", inspection = { open_label = "打开进样器门、拉出 1 号抽屉、放下柱温箱翻门", close_label = "收回抽屉并关门", parts = [{ node = "agilent_1260infinity__sampler_door", axis = [0, 0, 1], radians = 1.75 }, { node = "agilent_1260infinity__drawer_1", translation_m = [0, -0.3, 0] }, { node = "agilent_1260infinity__mct_door", axis = [1, 0, 0], radians = 1.5 }], fit_view = true } }
+
+[instruments.agilent_1260sfc.ports]
+tray = { accepts = ["vial_2ml"], capacity = 432 }
+
+[instruments.agilent_1260sfc.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.agilent_1260sfc.simulation]
+effects = ["Draw the injection volume, separate on a CO2 and modifier program at the set back pressure and column temperature.", "Record the DAD chromatogram and integrate it into a peak table."]
+constraints = ["The pump pressure must stay under max_pressure, the pump limit and the column limit."]
+faults = ["readout_failed"]
+
+[instruments.shimadzu_icpms2030]
+fidelity = { note = "ICPMS-2030：射频 27 MHz、500 至 1400 W，氦气 0 至 10 mL/min，总氩气约 11 L/min 按岛津资料；仿真计数模型含电离、传输、氦气损失、死时间校正与内标比。灵敏度、Saha 电离温度、多原子离子产率、基体抑制、记忆效应和自动进样器位数为仿真假设；双电荷离子和模拟模式未接入。3D：GLB 闭合外廓 1013.3 × 857 × 645.7 mm，含右侧蠕动泵与进样接口和上游自加的仿真读数板；厂商本体 870 W × 587 H × 645 D mm（不含突出物，宣传册 C113-E018C 第 15 页，第三方托管副本）。面板绑定炬管室盖（上掀，宣传册第 9 页照片；上游上限 1.7 rad 在 1.58 rad 处碰铰链座，取 1.55 rad）。样品由独立的 AS-10 自动进样器送入（宣传册第 13 页），主机上没有样品载具，未设 preview_labware_node。", source = "https://www.shimadzu.com/an/products/elemental-analysis/icp-ms/icpms-2030/index.html" }
+label = "ICP mass spectrometer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["icpms_sequence"]
+parameters = {}
+specifications = { rf_power_w = [500, 1400], cell_gas_he_ml_min = [0, 10], argon_total_l_min = 11, vial_positions = 240, envelope_whd_mm = [1013.3, 857, 645.7] }
+view = { model = "models/shimadzu_icpms2030.glb", catalog_id = "CHEM-083", display_name = "Shimadzu ICPMS-2030", up_axis = "Z", inspection = { open_label = "掀起炬管室盖", close_label = "关闭炬管室盖", parts = [{ node = "shimadzu_icpms2030__plasma_cover", axis = [-1, 0, 0], radians = 1.55 }], fit_view = true } }
+
+[instruments.shimadzu_icpms2030.ports]
+tray = { accepts = ["tube_15ml"], capacity = 240 }
+
+[instruments.shimadzu_icpms2030.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.shimadzu_icpms2030.simulation]
+effects = ["Aspirate the sample for uptake and readings; a share of each element stays in the introduction system and washes out into later rows.", "Count every isotope in replicates and quantify against blank and standard rows with an internal standard."]
+constraints = ["Standard rows name element symbols in µg/L; the internal standard is added to every solution by the analyst."]
+faults = ["readout_failed"]
+
+[instruments.elementar_varioel]
+fidelity = { note = "vario EL cube：CHNS、CHN、CNS、CN 模式，炉温至 1200 °C，80 位进样盘，有机样品不超过 20 mg 与单次元素上限，释放顺序 N2、CO2、H2O、SO2，按 Elementar 资料。燃烧和还原动力学、供氧流量、锡舟耗氧、TCD 增益和曲率、空白为仿真假设；O 模式和 Cl 未接入。3D：GLB 闭合外廓 815 × 570 × 562 mm，宽度含上游自加的仿真读数屏；厂商本体 48 W × 57 H × 55 D cm（产品页 Specifications）。面板绑定前门（左铰，产品页 open door 照片）和可拉出的燃烧炉（产品页 slide-out furnace，行程 120 mm 为上游值）。80 位进样盘嵌在机顶，常开可装样，作为 preview_labware_node；转盘是连续转动，不作开合部件。", source = "https://www.elementar.com/en/products/organic-elemental-analyzers/vario-el-cube" }
+label = "CHNS elemental analyzer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["chns_sequence"]
+parameters = {}
+specifications = { furnace_max_c = 1200, carousel_positions = 80, organic_sample_max_mg = 20, modes = ["CHNS", "CHN", "CNS", "CN"], envelope_whd_mm = [815, 570, 562] }
+view = { model = "models/elementar_varioel.glb", catalog_id = "CHEM-079", display_name = "Elementar vario EL cube", up_axis = "Z", preview_labware_node = "elementar_varioel__autosampler_carousel", inspection = { open_label = "打开前门并拉出燃烧炉", close_label = "推回燃烧炉并关门", parts = [{ node = "elementar_varioel__front_door", axis = [0, 0, -1], radians = 1.75 }, { node = "elementar_varioel__furnace_carriage", translation_m = [0, -0.12, 0], stage = 1 }], fit_view = true } }
+
+[instruments.elementar_varioel.ports]
+carousel = { accepts = ["tin_capsule"], capacity = 80 }
+
+[instruments.elementar_varioel.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.elementar_varioel.simulation]
+effects = ["Burn the whole capsule; the element masses that reach the TCD follow the oxygen supply and the furnace temperatures.", "Integrate the N2, CO2, H2O and SO2 peaks and convert them with blank and standard rows into percentages of the weight."]
+constraints = ["Organic samples at most 20 mg; element masses within the combustion limits."]
+faults = ["readout_failed"]
+
+[instruments.shimadzu_tocl]
+fidelity = { note = "TOC-L CSH：680 °C 催化燃烧与 NDIR，TC 0 至 30000 mg/L、IC 0 至 35000 mg/L、检出限 4 µg/L、进样 10 至 2000 µL、自动稀释至 50 倍，按岛津规格；仿真按加酸量限制 IC 转化，并模拟 NPOC 吹扫。NDIR 增益、系统空白、吹扫气流量、进样周期和自动进样器位数为仿真假设；POC 和 TN 未接入。3D：GLB 闭合外廓 353.4 × 480 × 674.7 mm，厂商 340 W × 480 H × 660 D mm（不含突出物，岛津 TOC-L 规格页）。未绑定部件：上游前门绕右铰转 0.16 rad 即与右侧板相碰，厂商资料未给铰链侧；上游顶盖为拧下螺钉后取下的维护盖，不是开合部件。样品在独立的 ASI-L 自动进样器（24 mL × 93 位，规格页），主机上没有样品载具，未设 preview_labware_node。", source = "https://www.shimadzu.com/an/products/total-organic-carbon-analysis/toc-system-solutions/toc-l/index.html" }
+label = "Total organic carbon analyzer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["toc_sequence"]
+parameters = {}
+specifications = { tc_range_mg_l = 30000, ic_range_mg_l = 35000, detection_limit_ug_l = 4, injection_volume_ul = [10, 2000], dilution_max = 50, vial_positions = 68, envelope_whd_mm = [353.4, 480, 674.7] }
+view = { model = "models/shimadzu_tocl.glb", catalog_id = "CHEM-080", display_name = "Shimadzu TOC-L CSH", up_axis = "Z" }
+
+[instruments.shimadzu_tocl.ports]
+tray = { accepts = ["vial_24ml"], capacity = 68 }
+
+[instruments.shimadzu_tocl.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.shimadzu_tocl.simulation]
+effects = ["Draw rinse and aliquots; NPOC acidifies and sparges the syringe content (CO2 and purgeable organics are vented).", "Integrate NDIR peaks per injection, repeat until the CV rule holds and quantify against standard rows."]
+constraints = ["max_injections at least number_of_injections."]
+faults = ["readout_failed"]
+
+[instruments.biotage_extrahera]
+fidelity = { note = "Extrahera Classic：24 位柱架与 96 位板两种格式、4 或 8 通道、单次吸液 1000 µL、正压 0 至 5 bar（0.1 bar 步长）、加压时间 0 至 3600 s、体积 1 至 10000 µL、干燥默认 60 s、试剂瓶死体积 4 mL，按用户手册 P/N 414158。吸附剂保留、容量、柱床体积、渗透率、干燥速率为仿真假设；回收率按保留因子和柱床塔板数模拟。SLE、PPT 和 48 位格式未接入。3D：GLB 闭合外廓 860 × 730 × 570 mm，与厂商含触摸屏尺寸一致（本体 610 × 730 × 510 mm，biotage.co.jp Extrahera Classic 规格）。面板只绑定正压歧管升起 80 mm（上游关节，行程未经厂商核实）。前防护罩厂商资料未写开启方式，上游注明铰链形式未验证，且罩体嵌在两侧立柱之间，任何转动都会穿过立柱，未绑定；下层 4 位收集转盘与收集板在上游是分开的节点，转盘转动无法带动收集板，未绑定。", source = "https://www.biotage.com/extrahera-classic" }
+label = "Automated solid-phase extraction"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["spe_method"]
+parameters = {}
+specifications = { formats = ["24 Positions, Column Rack", "96 Positions, Plate/Columns"], pressure_range_bar = [0, 5], pipette_stroke_ul = 1000, solvent_bottles = 5, collection_positions = 3, envelope_whd_mm = [860, 730, 570] }
+view = { model = "models/biotage_extrahera.glb", catalog_id = "CHEM-031", display_name = "Biotage Extrahera Classic", up_axis = "Z", preview_labware_node = "extrahera__plate_96", inspection = { open_label = "升起正压歧管", close_label = "压下正压歧管", parts = [{ node = "extrahera__pressure_manifold", translation_m = [0, 0, 0.08] }] } }
+
+[instruments.biotage_extrahera.ports]
+samples = { accepts = ["deep_well_plate_96", "tube_12x75"], capacity = 96 }
+collection = { accepts = ["deep_well_plate_96", "tube_12x75"], capacity = 288 }
+solvents = { accepts = ["solvent_bottle"], capacity = 5 }
+
+[instruments.biotage_extrahera.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_method = { states = ["idle"], parameters = { rows = "array<sample_well>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.biotage_extrahera.simulation]
+effects = ["Pipette solvents and samples onto the beds and push them through with gas; retained analytes move as bands, break through or elute into collection vials.", "Report per step the volumes dispensed and passed and the wells with liquid left standing."]
+constraints = ["Bottles need the method volume plus 4 mL dead volume; collection vials must be in place for collected steps."]
+faults = ["gas_supply_failed"]

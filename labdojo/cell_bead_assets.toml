@@ -1,0 +1,171 @@
+schema_version = 1
+module = "virtual_lab.simulator.cell_bead_devices"
+
+# BD FACSAria III User's Guide 23-11654-01 Rev. 01 手册补正（显示层）。
+# p.276 表 8-7 液流车宽 × 高 × 深为 810 × 660 × 660 mm，上游框架含脚轮符合尺寸，压力表和脐带管线外伸。
+# pp.27-28、50 真机用可换试管托和升降装载口，支持 1 mL 微管、12 × 75 mm 试管、15 mL 离心管。
+# pp.243-244、302 样品注入室有铰链护罩。预览采用图 1-7 推定的右侧铰轴、80° 开角和 70 mm 装载口升程。
+# pp.34-35、304-305、325-328 分选收集在独立舱内进行。当分选块门关闭时可开收集室门，收集门机构保留预览。
+# 150 mm 行程的 SimulatedPlateLoader 保留为仿真附件，独立摆放于光学箱前方以避开护罩。
+[instruments.bd_facsariaiii]
+label = "BD FACSAria III analysis with simulated plate loader"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["record_data"]
+parameters = {  }
+specifications = { format = "microplate_96", analysis_only = true }
+fidelity = { note = "Record Data，FSC、SSC、两条荧光及串色补偿。96 孔进样器为 HTS 风格的仿真附件。3D 用项目派生的 GLB：主机为上游 ChemLab-Assets 网格原样保留并署名，前方加一台项目自建、标明为仿真假设的示意进板器（BD 资料中 FACSAria III 没有板式进样附件，板只用于分选收集）。样品室按 BD FACSAria III User's Guide 23-11654-01 Rev. 01 补了可换试管托（pp.27-28、50：1 mL 微管、12 × 75 mm 试管、15 mL 离心管，装在升降装载口上）和可动的样品注入室护罩（pp.243-244、302），替换原来固定的透明片。装载口 70 mm 升程和护罩右铰 80° 开角是预览。液流车外廓 810 × 660 × 660 mm（宽 × 高 × 深，p.276）。", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD_FACSAria_III_User_Guide.pdf" }
+view = { model = "models/bd_facsariaiii_plate_loader.glb", catalog_id = "CHEM-168", up_axis = "Z", display_name = "BD FACSAria III analysis with simulated plate loader", preview_labware_node = "LoaderPlate", workcell_access_node = "PlateStage", inspection = { open_label = "预览试管托、样品护罩与模拟进板台", close_label = "复位试管托、样品护罩与模拟进板台", fit_view = true, parts = [{ node = "SampleInjectionShield", axis = [0, 0, 1], radians = 1.396263402, stage = 0 }, { node = "bd_facsariaiii__loading_port", translation_m = [0, 0, 0.07], stage = 1 }, { node = "PlateStage", translation_m = [0, 0, 0.15], stage = 1 }] } }
+
+[instruments.bd_facsariaiii.ports]
+plate = { accepts = ["microplate_96"], capacity = 1 }
+
+[instruments.bd_facsariaiii.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+record_data = { states = ["idle"], parameters = { wells = "array<worklist_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {  }, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+wait = { states = ["idle", "running", "faulted"], parameters = { duration_s = "number" }, returns = "device_state" }
+recover = { states = ["faulted"], parameters = {  }, returns = "device_state" }
+
+[instruments.bd_facsariaiii.settings]
+flow_rate = { effect = "modelled", type = "number", unit = "setting", minimum = 1, maximum = 11, default = 1, required = true, description = "Flow Rate on the Acquisition Dashboard", evidence = "spec", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD_FACSAria_III_User_Guide.pdf", affects = "采集体积流率与事件率" }
+sample_volume = { effect = "modelled", type = "number", unit = "µL", minimum = 2, maximum = 200, default = 10, required = true, description = "Sample Volume of the simulated HTS-style loader", evidence = "assumption", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/facsdivav6_lsr_quickrefguide_hts.pdf", affects = "单孔的采集量与耗时" }
+stopping_time = { effect = "modelled", type = "integer", unit = "s", minimum = 0, maximum = 1200, default = 0, required = true, description = "Stopping Time per well, zero means use Sample Volume", evidence = "assumption", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD_FACSAria_III_User_Guide.pdf", affects = "最长采集时间" }
+fsc_voltage = { effect = "modelled", type = "number", unit = "V", minimum = 0, maximum = 1000, default = 500, required = true, description = "FSC amplifier Voltage", evidence = "assumption", source = "Simulation detector voltage, reference voltage and gain settings", affects = "通道增益、饱和及设门" }
+ssc_voltage = { effect = "modelled", type = "number", unit = "V", minimum = 0, maximum = 1000, default = 500, required = true, description = "SSC PMT Voltage", evidence = "assumption", source = "Simulation detector voltage, reference voltage and gain settings", affects = "通道增益、饱和及设门" }
+marker_voltage = { effect = "modelled", type = "number", unit = "V", minimum = 0, maximum = 1000, default = 500, required = true, description = "B530/30 PMT Voltage", evidence = "assumption", source = "Simulation detector voltage, reference voltage and gain settings", affects = "通道增益、饱和及设门" }
+viability_voltage = { effect = "modelled", type = "number", unit = "V", minimum = 0, maximum = 1000, default = 500, required = true, description = "YG582/15 PMT Voltage", evidence = "assumption", source = "Simulation detector voltage, reference voltage and gain settings", affects = "通道增益、饱和及设门" }
+marker_to_viability = { effect = "modelled", type = "number", unit = "%", minimum = 0, maximum = 95, default = 0, required = true, description = "Compensation, B530/30 spillover into YG582/15", evidence = "assumption", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD_FACSAria_III_User_Guide.pdf", affects = "校正串色及活性门" }
+viability_to_marker = { effect = "modelled", type = "number", unit = "%", minimum = 0, maximum = 95, default = 0, required = true, description = "Compensation, YG582/15 spillover into B530/30", evidence = "assumption", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD_FACSAria_III_User_Guide.pdf", affects = "校正串色及标记门" }
+fsc_threshold = { effect = "modelled", type = "number", unit = "channel", minimum = 0, maximum = 262143, default = 1000, required = true, description = "Threshold on FSC-A", evidence = "assumption", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD_FACSAria_III_User_Guide.pdf", affects = "触发事件的最低散射" }
+viability_gate = { effect = "modelled", type = "number", unit = "channel", minimum = 0, maximum = 262143, default = 6000, required = true, description = "Upper YG582/15-A gate for viable events", evidence = "assumption", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD_FACSAria_III_User_Guide.pdf", affects = "活细胞门阈值" }
+marker_gate = { effect = "modelled", type = "number", unit = "channel", minimum = 0, maximum = 262143, default = 6000, required = true, description = "Lower B530/30-A gate among viable events", evidence = "assumption", source = "https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD_FACSAria_III_User_Guide.pdf", affects = "活细胞中的阳性门阈值" }
+
+[instruments.bd_facsariaiii.simulation]
+effects = ["FSC uses a photodiode amplifier. SSC and both fluorescence bands use PMTs. Compensation inverts the two-band spillover matrix before fluorescence gating."]
+constraints = ["Use the simulated 96-well loader. BD documents HTS for other BD platforms and tube input for FACSAria III.", "Supply open wells containing the labelled or unlabelled synthetic cell suspension."]
+faults = ["instrument_fault"]
+
+# Roche Cedex HiRes Analyzer 手册补正（软件 2.3.2，显示层）。下列页码为 PDF 页序。
+# p.73（Training Guide p.12）20 杯按照片改为 4 列 × 5 排，由右前角触发弹出。杯距 18 mm 和行程 135 mm 为预览。
+# pp.141、253（Operator's Guide pp.18、130）确认 8 通阀及 5 个容器，试剂前盖向上开启，110 mm 为预览行程。
+# p.144（Operator's Guide p.21）给外廓 405 × 470 × 505 mm（Height 470 mm、Width 405 mm、Depth 505 mm），产品页 INS-2157 为 40.5 × 53.5 × 46.5 cm（W × D × H）。取手册值是因为手册更新、更权威。
+[instruments.cedex_hires]
+label = "Roche Cedex HiRes Analyzer with Multi Sampler"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_multi_run"]
+parameters = {  }
+specifications = { cups = 20, sample_ul = 300, envelope_whd_mm = [405, 470, 505] }
+fidelity = { note = "Multi Sampler 可装 20 份样品。台盼蓝排斥、分割对象计数、活率与直径。Dilution 是外部预稀释的回算因子。自建预览模型，依据 Cedex HiRes Analyzer Operator's Manual（软件 2.3.2，2020-10，页码为 PDF 页序）。手册给出的：闭合外廓 405 × 470 × 505 mm（宽 × 高 × 深，p.144），Roche 产品页 INS-2157 写作 40.5 × 53.5 × 46.5 cm（宽 × 深 × 高），取较新的手册值；20 杯按 4 列 × 5 排排列，由右前角弹出（p.73 照片）；8 通分配阀和 5 个容器，分别为清洗剂、台盼蓝、清洁液、废液和去离子水（pp.141、253-255）。预览假设：杯距 18 mm、托盘推出 135 mm、试剂舱前盖上推 110 mm、取样针位置、瓶体尺寸和管路走向。", source = "https://custombiotech.roche.com/global/en/products/instruments/cedex-hires-ins-2157.html" }
+view = { model = "models/cedex_hires.glb", up_axis = "Y", display_name = "Roche Cedex HiRes Analyzer with Multi Sampler", preview = true, source_url = "https://custombiotech.roche.com/global/en/products/instruments/cedex-hires-ins-2157.html", preview_labware_node = "SampleCups", workcell_access_node = "SampleTray", inspection = { open_label = "弹出 20 杯样品托盘并推开试剂舱盖", close_label = "收回样品托盘并合上试剂舱盖", fit_view = true, parts = [{ node = "SampleTray", translation_m = [0, 0, 0.135], stage = 0 }, { node = "ReagentDoor", translation_m = [0, 0.11, 0], stage = 0 }] } }
+
+[instruments.cedex_hires.ports]
+multi_sample_tray = { accepts = ["cedex_multi_sample_tray"], capacity = 1 }
+
+[instruments.cedex_hires.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_multi_run = { states = ["idle"], parameters = { wells = "array<worklist_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {  }, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+wait = { states = ["idle", "running", "faulted"], parameters = { duration_s = "number" }, returns = "device_state" }
+recover = { states = ["faulted"], parameters = {  }, returns = "device_state" }
+
+[instruments.cedex_hires.settings]
+dilution = { effect = "modelled", type = "number", unit = "1", minimum = 1, maximum = 20, default = 1, required = true, description = "Dilution factor of the prepared cup, 1 means undiluted. The number multiplies reported densities and does not dispense diluent.", evidence = "assumption", source = "https://manuzoid.com/manuals/Nx1Xq-Roche%20Cedex%20HiRes%20Operators%20Manual", affects = "按预稀释因子回算浓度" }
+precision = { effect = "modelled", type = "string", enum = ["Minimum", "Normal", "Superior", "Maximum"], default = "Normal", required = true, description = "Precision, the number of images evaluated per cup", evidence = "spec", source = "https://manuzoid.com/manuals/lLqny-Roche%20Cedex%20HiRes%20Reference%20guide", affects = "成像数量及密度的计数量化" }
+
+[instruments.cedex_hires.simulation]
+effects = ["Trypan blue exclusion classifies cells from optical density. Cell diameter comes from the segmented projected area. Fluid remaining in the detector path can appear in the next cup result."]
+constraints = ["Use up to 20 open filled sample cups. The simulated reagent path is primed.", "Enter the factor of any dilution made before loading. Labels and gates are fixed for this synthetic population."]
+faults = ["instrument_fault"]
+
+# Blender Batch 5b 精修说明（按 A4 记于注释，不改 fidelity.note 与 view.display_name）：
+# - 外廓 680 × 380 × 600 mm：[原厂] User Manual MAN0019870 Table 7（ca. 680 × 600 × 380 mm，28 kg）。
+# - 8 工位转盘与左前装板位：[原厂] MAN0019870 p.51 Fig. 40-42（基础位 1 号工位在磁头正下方 180°，4 号工位为装板位，
+#   距 1 号工位 135°、位于左前方 -45°/315° 紧挨控制塔；A1 排位于内圈侧）；滑门开口改至 -75°..+25°。
+# - 磁头竖直行程（52 mm）、双平台差动行程、滑门弧长（100°）与开角（95°）、转盘工位半径（215 mm）：[缺] 预览假设（手册无内部尺寸）。
+[instruments.kingfisher_flex]
+label = "Thermo Scientific KingFisher Flex, 96 deep-well head"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_run"]
+parameters = {  }
+specifications = { well_volume_ul = [50.0, 1000.0], head = "96 deep-well", envelope_whd_mm = [680, 380, 600] }
+fidelity = { note = "96 deep-well 磁头兼容的样品、洗涤和洗脱板。BindIt 控制混匀与加热，合成磁珠的传质和带液采用仿真假设。", source = "https://tools.thermofisher.com/content/sfs/manuals/D01475~.pdf" }
+view = { model = "models/kingfisher_flex.glb", up_axis = "Y", display_name = "Thermo Scientific KingFisher Flex, 96 deep-well head", preview = true, source_url = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0019870_KingFisherFlex_UG.pdf", preview_labware_node = "SamplePlate", workcell_access_node = "SlidingDoor", inspection = { open_label = "打开滑门、转位并下降磁头", close_label = "升起磁头、转回并关门", parts = [{ node = "SlidingDoor", axis = [0, 1, 0], radians = 1.6581, stage = 0 }, { node = "PlateTurntable", axis = [0, 1, 0], radians = 0.7854, stage = 1 }, { node = "MagnetHead", translation_m = [0, -0.052, 0], stage = 2 }] } }
+
+[instruments.kingfisher_flex.ports]
+sample = { accepts = ["kf_96_deep_well"], capacity = 1 }
+wash = { accepts = ["kf_96_deep_well"], capacity = 1 }
+elution = { accepts = ["kf_96_deep_well"], capacity = 1 }
+
+[instruments.kingfisher_flex.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_run = { states = ["idle"], parameters = { wells = "array<worklist_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {  }, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+wait = { states = ["idle", "running", "faulted"], parameters = { duration_s = "number" }, returns = "device_state" }
+recover = { states = ["faulted"], parameters = {  }, returns = "device_state" }
+
+[instruments.kingfisher_flex.settings]
+bind_mix_time = { effect = "modelled", type = "integer", unit = "s", minimum = 1, maximum = 3600, default = 30, required = true, description = "Bind: Mix time", evidence = "assumption", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "合成磁珠与液相接触时长" }
+bind_speed = { effect = "modelled", type = "string", enum = ["Paused", "Slow", "Medium", "Fast", "Half mix", "Bottom mix"], default = "Medium", required = true, description = "Bind: Speed", evidence = "spec", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "混合传质速率" }
+bind_heating_during_mixing = { effect = "modelled", type = "boolean", enum = [false, true], default = false, required = true, description = "Bind: Heating during mixing", evidence = "spec", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "启用当前工位加热" }
+bind_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 27.0, maximum = 115, default = 30, required = true, description = "Bind: Temperature setpoint, used only with Heating during mixing", evidence = "assumption", source = "https://tools.thermofisher.com/content/sfs/manuals/D01475~.pdf", affects = "加热时的合成传质速率" }
+wash_mix_time = { effect = "modelled", type = "integer", unit = "s", minimum = 1, maximum = 3600, default = 30, required = true, description = "Wash: Mix time", evidence = "assumption", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "合成磁珠与液相接触时长" }
+wash_speed = { effect = "modelled", type = "string", enum = ["Paused", "Slow", "Medium", "Fast", "Half mix", "Bottom mix"], default = "Medium", required = true, description = "Wash: Speed", evidence = "spec", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "混合传质速率" }
+wash_heating_during_mixing = { effect = "modelled", type = "boolean", enum = [false, true], default = false, required = true, description = "Wash: Heating during mixing", evidence = "spec", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "启用当前工位加热" }
+wash_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 27.0, maximum = 115, default = 30, required = true, description = "Wash: Temperature setpoint, used only with Heating during mixing", evidence = "assumption", source = "https://tools.thermofisher.com/content/sfs/manuals/D01475~.pdf", affects = "加热时的合成传质速率" }
+elute_mix_time = { effect = "modelled", type = "integer", unit = "s", minimum = 1, maximum = 3600, default = 30, required = true, description = "Elute: Mix time", evidence = "assumption", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "合成磁珠与液相接触时长" }
+elute_speed = { effect = "modelled", type = "string", enum = ["Paused", "Slow", "Medium", "Fast", "Half mix", "Bottom mix"], default = "Medium", required = true, description = "Elute: Speed", evidence = "spec", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "混合传质速率" }
+elute_heating_during_mixing = { effect = "modelled", type = "boolean", enum = [false, true], default = false, required = true, description = "Elute: Heating during mixing", evidence = "spec", source = "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/BindIt_4_KingFisherInstrumentsUserManual.pdf", affects = "启用当前工位加热" }
+elute_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 27.0, maximum = 115, default = 30, required = true, description = "Elute: Temperature setpoint, used only with Heating during mixing", evidence = "assumption", source = "https://tools.thermofisher.com/content/sfs/manuals/D01475~.pdf", affects = "加热时的合成传质速率" }
+
+[instruments.kingfisher_flex.simulation]
+effects = ["The magnet head collects bead-associated material and a residual liquid film. Mixing and optional heating change synthetic transfer kinetics. Remaining bead-associated material goes to the tip comb."]
+constraints = ["Use open 96 deep-well plates and the simulated fitted 96 deep-well head and tip comb.", "Load 50 to 1000 µL in every selected sample, wash and elution well. Leave headroom in the wash and elution wells for the transferred liquid film.", "Start with fresh wash and elution plates. A bead-free sample can be used as a blank. After a failed run, check its stage and replace partially processed plates before a fresh run."]
+faults = ["instrument_fault"]
+
+# Blender 精修说明（按 A4 记于注释，不改 fidelity.note 与 view）：
+# - 外廓 440 × 320 × 480 mm：[原厂] BMG LABTECH 产品页规格区（44 × 48 × 32 cm，25 kg）。
+# - 前左板口（x -197..-2、y 20..87 mm）、上大下小机身比例、内收紫色带、左侧状态灯钮与顶部后凸台：[图估] BMG 产品照片。
+# - 托架行程 260 mm、隐藏导轨、开放式板框与前沿、扫描位（z = 40 mm）、A1 朝向与板口推拉按钮位：[缺] 预览假设；
+#   厂商操作手册 0506B0001B 与运输锁说明 0506B0002A 未取得，待取得后复核装载行程、板座细节与 A1 朝向。
+[instruments.nephelostar_plus]
+label = "BMG LABTECH NEPHELOstar Plus"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_measurement"]
+parameters = {  }
+specifications = { wavelength_nm = 635, plate_formats = [96, 384], envelope_whd_mm = [440, 320, 480] }
+fidelity = { note = "96 或 384 孔板前向散射。固定红激光，增益及强度可设，由动力学读数判定析出检出时间。自建预览模型：闭合外廓 440 × 320 × 480 mm 按 BMG 产品页（宽 44、深 48、高 32 cm），前左板口位置按产品照片比例估计；舱内导轨、扫描位置和托架行程是假设。", source = "https://www.bmglabtech.com/en/nephelostar-plus/" }
+view = { model = "models/nephelostar_plus.glb", up_axis = "Y", display_name = "BMG LABTECH NEPHELOstar Plus", preview = true, source_url = "https://www.bmglabtech.com/en/nephelostar-plus/", preview_labware_node = "SamplePlate", workcell_access_node = "PlateCarrier", inspection = { open_label = "推出板架", close_label = "收回板架至扫描位", fit_view = true, parts = [{ node = "PlateCarrier", translation_m = [0, 0, 0.26] }] } }
+
+[instruments.nephelostar_plus.ports]
+plate = { accepts = ["microplate_96", "microplate_384"], capacity = 1 }
+
+[instruments.nephelostar_plus.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_measurement = { states = ["idle"], parameters = { wells = "array<worklist_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {  }, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+wait = { states = ["idle", "running", "faulted"], parameters = { duration_s = "number" }, returns = "device_state" }
+recover = { states = ["faulted"], parameters = {  }, returns = "device_state" }
+
+[instruments.nephelostar_plus.settings]
+gain = { effect = "modelled", type = "integer", unit = "gain setting", minimum = 1, maximum = 200, default = 100, required = true, description = "Gain of the light-scatter detector", evidence = "assumption", source = "https://www.bmglabtech.com/en/application-notes/a-fully-automated-kinetic-solubility-screen-in-384-well-plate-format-using-nephelometry/", affects = "缩放原始散射读数" }
+laser_intensity = { effect = "modelled", type = "integer", unit = "%", minimum = 1, maximum = 100, default = 90, required = true, description = "Laser Intensity", evidence = "assumption", source = "https://www.bmglabtech.com/en/nephelostar-plus/", affects = "激光功率与散射读数" }
+number_of_cycles = { effect = "modelled", type = "integer", unit = "cycles", minimum = 1, maximum = 240, default = 5, required = true, description = "Number of Cycles", evidence = "assumption", source = "https://www.bmglabtech.com/en/application-notes/measuring-of-rheumatoid-factors-by-the-nephelostar-plus-microplate-reader/", affects = "记录的动力学点数" }
+cycle_time = { effect = "modelled", type = "integer", unit = "s", minimum = 1, maximum = 3600, default = 10, required = true, description = "Cycle Time", evidence = "assumption", source = "https://www.bmglabtech.com/en/application-notes/measuring-of-rheumatoid-factors-by-the-nephelostar-plus-microplate-reader/", affects = "每两个读数之间的间隔" }
+onset_threshold = { effect = "modelled", type = "number", unit = "RNU", minimum = 0.1, maximum = 65535.0, default = 5.0, required = true, description = "Onset analysis: signal above the optical blank required to report precipitation", evidence = "assumption", source = "Simulator post-processing rule", affects = "首次检出析出的散射阈值" }
+
+[instruments.nephelostar_plus.simulation]
+effects = ["Suspended precipitate raises the forward scatter from the fixed red laser. Gain and intensity scale the optical signal. Onset is the first usable acquisition above the set threshold against the blank."]
+constraints = ["Load an open plate with prepared wells at the concentrations to screen.", "Choose a gain and intensity that avoid detector clipping."]
+faults = ["instrument_fault"]

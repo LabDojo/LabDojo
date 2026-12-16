@@ -1,0 +1,60 @@
+# 证据等级及精确出处见 time_window_devices.py。
+[instruments.clariostar_kinetic]
+base_asset = "absorbance_reader"
+label = "CLARIOstar Plus kinetic absorbance reader"
+cycles_min = 1
+cycles_max = 1000
+cycle_s_min = 1.0
+cycle_s_max = 10000.0
+
+[instruments.culture_incubator]
+base_asset = "plate_incubator"
+label = "Continuous culture incubator"
+access_duration_s = 2.0 # assumption: one simulated door action, no measured timing
+note = "A seated plate remains in culture conditions even while the door is open. The model records door-open time and CO2, holds liquid volume constant, and applies no recovery waveform."
+
+[instruments.culture_incubator.parameters]
+# spec: CellXpert C170i operating manual, sections 5.1, 5.2.1, and 5.2.3.
+default_temperature = 37.0
+min_temperature = 22.0
+max_temperature = 50.0
+min_above_ambient_c = 4.0
+default_co2 = 5.0
+min_co2 = 0.1
+max_co2 = 20.0
+ambient_temperature_c = 22.0 # assumption: culture workcell room profile
+
+[instruments.culture_imager]
+base_asset = "cell_imager"
+label = "Culture confluence imager"
+access_duration_s = 1.0 # assumption: one simulated tray action, no measured timing
+note = "Ambient imaging with no active environmental control. The Environmental Control Cover (1450009), Gas Controller (1210013-S), and humidity chamber (1450006) are separately sold options and are not fitted. See Agilent 5994-3591EN pp. 1 to 2 and 5994-5533EN p. 2."
+sources = [
+    "https://www.agilent.com/cs/library/specifications/public/Lionheart-FX-technical-details-5994-3591EN-agilent.pdf",
+    "https://www.agilent.com/cs/library/datasheets/public/ds-biotek-gas-controller-5994-5533en-agilent.pdf#page=2",
+    "https://www.agilent.com/store/en_US/Prod-1450009/1450009",
+    "https://www.agilent.com/store/en_US/Prod-1450006/1450006",
+]
+
+[instruments.culture_imager.parameters]
+seconds_per_capture = 4.0 # assumption: inherited CLI cell_imager timing, not a vendor cycle time
+# The confluence rule and noise reuse the registered culture_time_window.PARAMETERS.
+
+[instruments.centrifuge_5910ri]
+base_asset = "centrifuge"
+label = "Eppendorf Centrifuge 5910 Ri (refrigerated)"
+access_duration_s = 2.0 # assumption: one simulated lid or counterbalance action, no measured timing
+note = "Refrigerated S-4x750 plate rotor centrifuge (-11 to 40 C, Eppendorf 5910 Ri operating manual sections 6.1.2 and 13.5). Fast Temp precooling follows section 6.3; the linear cooling rate (1.0 C/min, 1200 s from 24 to 4 C), access duration, counterbalance state and droplet recovery are simulation assumptions. Acceleration and deceleration settings are recorded only."
+sources = [
+    "https://www.eppendorf.com/product-media/doc/en/987972/Centrifugation_Operating-manual_Centrifuge-5910-Ri.pdf",
+    "https://www.eppendorf.com/product-media/doc/en/2632146/Centrifugation_Operating-manual_Centrifuge-5910Ri-compliant-2017-746-EC.pdf",
+]
+
+[instruments.centrifuge_5910ri.parameters]
+# spec: Eppendorf Centrifuge 5910 Ri operating manual, sections 6.1.2 (p. 48) and 13.5 (p. 90).
+min_temperature = -11.0
+max_temperature = 40.0
+# assumption: pelleting baseline room temperature (24 C) and linear cooling rate (20 C / 1200 s = 1.0 C/min; vendor manual does not publish a general plate-rotor precooling duration).
+default_temperature = 24.0
+ambient_temperature_c = 24.0
+cooling_rate_c_min = 1.0

@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "device": "unchained-labs-big-tuna",
+  "display_name": "Unchained Labs Big Tuna",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "unfilter_orbital_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.0025,
+        0.0025
+      ],
+      "home": 0.0
+    },
+    "unfilter_orbital_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.0025,
+        0.0025
+      ],
+      "home": 0.0
+    },
+    "chamber_seal_lid_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.115
+      ],
+      "home": 0.0
+    },
+    "gantry_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.075,
+        0.34
+      ],
+      "home": 0.0
+    },
+    "gantry_z_head_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.055
+      ],
+      "home": 0.0
+    },
+    "syringe_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.028
+      ],
+      "home": 0.0
+    },
+    "front_sash_door_joint": {
+      "type": "hinge",
+      "role": "manual",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.35
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "unfilter_plate_96_center"
+  ]
+}

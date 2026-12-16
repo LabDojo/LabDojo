@@ -1,0 +1,176 @@
+schema_version = 1
+module = "virtual_lab.simulator.analytical_station"
+
+# Catalogue of the analytical QC station (workstation expansion plan, batch 1), in the schema of instrument_assets.toml.
+# Kept in its own file so that the shared catalogue, the frozen V5 runtime bundle that packages it and the outputs that
+# list it (absorbance_reader.py asset_types) stay byte-identical while no benchmark task uses these instruments. The
+# panel (/api/instruments) and the visibility checks merge it after instrument_assets.toml (analytical_station.CATALOG).
+# Behaviour, settings, manuals: simulator/analytical_devices.py and simulator/analytical_station.py. Settings live in
+# analytical_station.SETTINGS (vendor names, units, ranges, defaults, evidence); no benchmark task uses these yet.
+[instruments.agilent_hplc1260]
+fidelity = { note = "1260 Infinity III：G7111B 四元泵、G7129C Vialsampler（132 × 2 mL）、G7116A 柱温箱、G7114A VWD。流速、压力、进样量、波长、噪声、漂移和线性上限按厂商手册。保留常数、柱效系数和流动相粘度为仿真假设；溶剂 C、D 通道、样品盘控温和光谱扫描未接入。3D：GLB 闭合外廓 396 × 660 × 468 mm（宽 × 高 × 深，上游 CHEM-097 标准外形）；厂商模块高 × 宽 × 深为 G7111B 180 × 396 × 436、G7129C 320 × 396 × 468、G7116A 160 × 435 × 436、G7114A 140 × 396 × 436 mm（各模块用户手册尺寸表），四模块叠高 800 mm，模型矮 140 mm。面板绑定进样器门，绕左铰链外开 90°（上游关节）。G7129C 实为左右两扇门和两个 66 位抽屉（G7129 手册 SD-29000242 第 123、130 页），上游只有一扇门且样品槽是整块网格，抽屉未绑定。", source = "https://www.agilent.com/cs/library/usermanuals/public/G7110-G7111-G5654-Iso-Quat-Pumps_UseMa-en-SD-29000225.pdf" }
+label = "HPLC system"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["lc_sequence"]
+parameters = {}
+specifications = { flow_range_ml_min = [0.001, 10.0], max_pressure_bar = 600, injection_volume_ul = [0.1, 100.0], vial_positions = 132, wavelength_range_nm = [190, 600], column_temperature_max_c = 85, envelope_whd_mm = [396, 660, 468] }
+view = { model = "models/agilent_hplc1260.glb", catalog_id = "CHEM-097", display_name = "Agilent 1260 Infinity III LC", up_axis = "Y", preview_labware_node = "hplc1260__sample_vial", workcell_access_node = "hplc1260__injector_door", inspection = { open_label = "打开进样器门", close_label = "关闭进样器门", parts = [{ node = "hplc1260__injector_door", axis = [0, 1, 0], radians = -1.5708 }] } }
+
+[instruments.agilent_hplc1260.ports]
+tray = { accepts = ["vial_2ml"], capacity = 132 }
+
+[instruments.agilent_hplc1260.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.agilent_hplc1260.simulation]
+effects = ["Draw the injection volume from the vial, separate on the gradient and book the material to waste or carry-over.", "Record a VWD chromatogram and integrate it into a peak table."]
+constraints = ["The column pressure must stay under max_pressure, the pump and the column limits.", "Vials sit in tray positions 1 to 132."]
+faults = ["readout_failed"]
+
+[instruments.thermo_orbitrapexploris]
+# 3D: B5a Vanquish rack height 24.5 mm (PS73319). PreviewVanquishLoad mirrors the inspection sequence.
+fidelity = { note = "Orbitrap Exploris 120 全扫描（质量范围、分辨率档、扫描速度、外标定 3 ppm 与 EASY-IC 1 ppm 按规格），前端为 Vanquish Horizon（泵 0.001 至 5 mL/min、1517 bar，Split Sampler HT 0.01 至 25 µL）。ESI 响应、饱和、背景和质心精度为仿真假设；MS2、DDA、APCI 和 FAIMS 未接入；3D：派生 GLB（tools/build_analytical_models.py）把未改动的上游质谱网格 CHEM-088（CC BY-NC 4.0，保留署名）与项目自建的 Vanquish Horizon 示意前端合在一起，ChemLab-Assets 没有 Vanquish 或同类 UHPLC 模块网格。质谱 534 W × 703 H × 763 D mm（PS65655 第 5 页），源向前突出后 GLB 深 939.1 mm；前端按厂商尺寸自建：System Base 60 × 420 × 420、Binary Pump H 192 × 420 × 620、Split Sampler HT 290 × 420 × 620、溶剂架 120 × 420 × 620、Column Compartment H 700 × 111 × 422 mm（高 × 宽 × 深，PS73056、PS73319、PS73046 与系统手册 4820.3601 第 135 页），叠在质谱左侧（预安装指南 BRE0015334 第 18 页），整套闭合外廓 1075 × 703 × 939.1 mm。面板依次打开进样器门（外开 100°）、把转盘转 90° 让 A 段到前、前移 200 mm 取出 54 位样品架；门向外摆和四段转盘取自同系列 Vanquish Access Split Sampler 手册 4821.9201，铰链在左、开角、转盘半径和取架路径为假设。", source = "https://documents.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/ps-65655-ms-orbitrap-exploris-120-ps65655-en.pdf" }
+label = "High-resolution LC-MS"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["lcms_sequence"]
+parameters = {}
+specifications = { mass_range_mz = [40, 3000], resolution_at_mz200 = [15000, 120000], max_scan_rate_hz = 22, flow_range_ml_min = [0.001, 5.0], max_pressure_bar = 1517, vial_positions = 216, envelope_whd_mm = [1075, 703, 939.1] }
+view = { model = "models/thermo_orbitrapexploris_vanquish.glb", catalog_id = "CHEM-088", display_name = "Thermo Scientific Orbitrap Exploris 120 with Vanquish Horizon (front end: project-generated preview)", up_axis = "Z", preview_labware_node = "VH_SampleRackA", workcell_access_node = "VH_SamplerDoor", inspection = { open_label = "打开进样器门、转出 A 段并取出样品架", close_label = "放回样品架、转回转盘并关门", parts = [{ node = "VH_SamplerDoor", axis = [0, 1, 0], radians = -1.7453 }, { node = "VH_SampleCarousel", axis = [0, 1, 0], radians = 1.5708, stage = 1 }, { node = "VH_SampleRackA", translation_m = [-0.2, 0, 0], stage = 2 }], fit_view = true } }
+
+[instruments.thermo_orbitrapexploris.ports]
+tray = { accepts = ["vial_12mm"], capacity = 216 }
+
+[instruments.thermo_orbitrapexploris.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.thermo_orbitrapexploris.simulation]
+effects = ["Separate the injected aliquot on the UHPLC front end and acquire centroided full scans.", "Extract ion chromatograms for the target m/z values and report accurate masses."]
+constraints = ["Last mass of the scan range at most 15 x the first mass.", "Vials sit in rack positions R:A1 to Y:F9."]
+faults = ["readout_failed"]
+
+[instruments.agilent_1290infinity]
+fidelity = { note = "1290 Infinity II GPC/SEC：泵压力 1300 bar 至 2 mL/min、5 mL/min 降到 800 bar，G7116B 柱温，G7117B DAD 和 G7162B 示差检测器（±600 µRIU、样品池最大 1 mL/min）按厂商手册。排阻范围、柱效与蛋白扩散为仿真假设；多角度光散射和粘度检测未接入。3D：GLB 闭合外廓 436.5 × 900 × 481 mm（上游 CHEM-099）；厂商 G7167B 320 × 396 × 468 mm（高 × 宽 × 深，手册 SD-29000238 第 43 页），系统宽 435、深 468 mm（产品页）。面板绑定针门（绕右铰链 1.8 rad）、样品抽屉（前拉 220 mm，上游行程，厂商未给行程）和柱温箱翻门（底铰下翻 90°，G7116B 手册第 41 页写明可开 90° 和 180°）。", source = "https://www.agilent.com/en/product/liquid-chromatography/hplc-systems/gpc-sec-solutions/1290-infinity-ii-gpc-sec-system" }
+label = "GPC/SEC system"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["sec_sequence"]
+parameters = {}
+specifications = { flow_range_ml_min = [0.001, 5.0], max_pressure_bar = 1300, injection_volume_ul = [0.1, 100.0], wavelength_range_nm = [190, 640], rid_range_riu = 0.0006, vial_positions = 108, envelope_whd_mm = [436.5, 900, 481] }
+view = { model = "models/agilent_1290infinity.glb", catalog_id = "CHEM-099", display_name = "Agilent 1290 Infinity II GPC/SEC", up_axis = "Z", preview_labware_node = "agilent_1290infinity__sample_vial", workcell_access_node = "agilent_1290infinity__sample_drawer", inspection = { open_label = "打开针门、拉出样品抽屉、放下柱温箱翻门", close_label = "收回抽屉并关门", parts = [{ node = "agilent_1290infinity__sampler_door", axis = [0, 0, 1], radians = 1.8 }, { node = "agilent_1290infinity__sample_drawer", translation_m = [0, -0.22, 0] }, { node = "agilent_1290infinity__column_cover", axis = [1, 0, 0], radians = 1.5708 }], fit_view = true } }
+
+[instruments.agilent_1290infinity.ports]
+tray = { accepts = ["vial_2ml"], capacity = 108 }
+
+[instruments.agilent_1290infinity.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.agilent_1290infinity.simulation]
+effects = ["Separate protein standards by size; record DAD and RID traces against elution volume.", "Report HMW, monomer and LMW shares and molar masses from a log M calibration."]
+constraints = ["Flow at most 1 mL/min while the RID cell is in the flow path."]
+faults = ["readout_failed"]
+
+[instruments.sciex_pa800]
+fidelity = { note = "PA 800 Plus：电压 1 至 30 kV、电流 3 至 300 µA、压力 -5 至 100 psi、毛细管 15 至 60 °C、样品盘 2 × 48 与缓冲盘 2 × 36、总长等于有效长度加 10.2 cm（厂商手册）。筛分迁移率、凝胶电导和噪声为仿真假设；本工作站只接入 CE-SDS，CZE、cIEF 和 LIF 未接入。3D：GLB 闭合外廓 635.3 × 742 × 723.2 mm，厂商 63.5 W × 74.2 H × 72.1 D cm、开门高 98.6 cm（PA 800 Plus 宣传册第 10 页）。面板先掀起样品盖（后铰上翻 90°），再掀起内侧卡盒盖（上游上限 1.4 rad 末端碰机壳，取 1.35 rad）；两道铰链门见 Methods Development Guide 第 24 页，铰链位置与开角来自上游。", source = "https://sciex.com/content/dam/SCIEX/pdf/brochures/PA800Plus_brochure.pdf" }
+label = "Capillary electrophoresis system"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["ce_sequence"]
+parameters = {}
+specifications = { voltage_range_kv = [1, 30], current_range_ua = [3, 300], pressure_range_psi = [-5, 100], capillary_temperature_c = [15, 60], wavelength_range_nm = [190, 600], sample_positions = 96, buffer_positions = 72, envelope_whd_mm = [635.3, 742, 723.2] }
+view = { model = "models/sciex_pa800.glb", catalog_id = "CHEM-093", display_name = "SCIEX PA 800 Plus", up_axis = "Z", preview_labware_node = "sciex_pa800__sample_tray_inlet", workcell_access_node = "sciex_pa800__sample_cover", inspection = { open_label = "掀起样品盖和卡盒盖", close_label = "关闭卡盒盖和样品盖", parts = [{ node = "sciex_pa800__sample_cover", axis = [-1, 0, 0], radians = 1.5708 }, { node = "sciex_pa800__cartridge_cover", axis = [1, 0, 0], radians = 1.35, stage = 1 }], fit_view = true } }
+
+[instruments.sciex_pa800.ports]
+sample_trays = { accepts = ["universal_vial"], capacity = 96 }
+buffer_trays = { accepts = ["universal_vial"], capacity = 72 }
+
+[instruments.sciex_pa800.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.sciex_pa800.simulation]
+effects = ["Rinse the capillary from buffer vials into outlet vials, inject the sample electrokinetically or by pressure, separate by size in the SDS gel.", "Record the electropherogram and report corrected areas."]
+constraints = ["Reverse polarity moves SDS-protein complexes towards the detector.", "Sieving needs at least one capillary volume of SDS gel buffer from a rinse."]
+faults = ["readout_failed"]
+
+[instruments.agilent_gc8890b]
+fidelity = { note = "8890B：柱温箱环境 +4 至 450 °C、32 段程序升温、按温度区间的实际升温上限、分流比 13,500:1、柱前压 100 psig、FID 检出限和采样频率与噪声按厂商资料。保留热力学、柱流阻和柱流失为仿真假设；样品只经 8697 顶空进入，液体自动进样器未接入。3D：GLB 闭合外廓 580.3 × 490 × 550 mm（深度含前触摸屏），厂商 58 W × 49 H × 51 D cm（数据表 5994-9064EN 第 2 页），场地指南 G3540-90012 表 4 为 59 × 50 × 54 cm 并要求前方留 27 cm 开炉门。面板绑定柱温箱门（左铰，G3540-90023 第 16、29 页）和检测器顶盖（上掀，同手册第 18 页）；上游门限 1.92 rad 在 1.1 rad 处碰进样口前盖，取 1.05 rad，此时门外缘离前面板约 26 cm。样品只经 8697 传输线以气相进入，GC 上没有样品载具，未设 preview_labware_node。", source = "https://www.agilent.com/cs/library/datasheets/public/ds-8890-gas-chromatograph-5994-9064en-agilent.pdf" }
+label = "Gas chromatograph"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["gc_run"]
+parameters = {}
+specifications = { oven_max_c = 450, oven_ramps = 32, split_ratio_max = 13500, inlet_max_c = 400, inlet_pressure_max_psi = 100, fid_data_rate_max_hz = 500, envelope_whd_mm = [580.3, 490, 550] }
+view = { model = "models/agilent_gc8890b.glb", catalog_id = "CHEM-096", display_name = "Agilent 8890B GC", up_axis = "Z", inspection = { open_label = "打开柱温箱门和检测器顶盖", close_label = "关闭柱温箱门和检测器顶盖", parts = [{ node = "GC7890B__oven_door", axis = [0, 0, -1], radians = 1.05 }, { node = "GC7890B__detector_cover", axis = [-1, 0, 0], radians = 1.92 }], fit_view = true } }
+
+[instruments.agilent_gc8890b.ports]
+inlet = { accepts = ["headspace_transfer_line"], capacity = 1 }
+
+[instruments.agilent_gc8890b.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_blank = { states = ["idle"], parameters = {}, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.agilent_gc8890b.simulation]
+effects = ["Separate the vapour delivered by the headspace sampler on a temperature program and record the FID signal."]
+constraints = ["The head pressure for the column flow must stay within 100 psig.", "The GC is busy while a headspace sequence runs."]
+faults = ["readout_failed"]
+
+[instruments.agilent_hs8697]
+# 3D B5a: project geometry replaces the historical CHEM-108 display mesh. Closed GLB is 460 x 800 x 640 mm
+# (G4511-90002 p. 17). specifications and fidelity.note still describe the previous display.
+# PreviewRack1/2 and PreviewVialTransfer are GLB clips. Inspection exposes rack 1 without a new panel binding.
+fidelity = { note = "8697：48 位托盘、12 位炉、10/20/22 mL 顶空瓶、温区环境 +5 至 300 °C、时间 0 至 999.99 min、压力 0 至 75 psi、9 档振荡按厂商资料。分配系数、平衡速率、振荡加速和冷凝份额为仿真假设；多次萃取和恒体积加压未接入。3D：项目几何（tools/build_analytical_models.py），不再沿用上游 CHEM-108 网格，出处保留在 ATTRIBUTION。闭合外廓 460 × 800 × 640 mm（宽、高、深），与厂商 46 W × 80 H × 64 D cm 一致（场地指南 G4511-90002 表 2）。炉在左侧高罩内，传输线向左接 GC（场地指南第 17 页）。两架样品瓶各 2 列 × 12 行，沿前后方向摆放（操作手册 G4511-90004 第 37 页）。面板绑定 1 号样品架：按 Park 后抬起前端，沿后端卡扣抽出（操作手册第 35 至 37 页写明可手动取放，抬角和行程为预览）。12 位炉只由机内夹爪经挡板进出（维护手册 G4511-90005 第 59 页），夹爪转移为预览。", source = "https://www.agilent.com/cs/library/datasheets/public/data-sheet-headspace-8697-headspace-sampler-5994-2961EN-agilent.pdf" }
+label = "Headspace autosampler (48-vial tray)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["headspace_sequence"]
+parameters = {}
+specifications = { tray_positions = 48, oven_positions = 12, vial_sizes_ml = [10, 20, 22], temperature_max_c = 300, pressure_max_psi = 75, shake_levels = 9, envelope_whd_mm = [599, 800, 730.5] }
+view = { model = "models/agilent_hs8697_racks.glb", catalog_id = "CHEM-108", display_name = "Agilent 8697 Headspace Sampler", up_axis = "Z", preview_labware_node = "vial_tray_01", inspection = { open_label = "取出 1 号样品架（1 至 24 位）", close_label = "放回 1 号样品架", parts = [{ node = "tray_rack_a", axis = [1, 0, 0], radians = -0.1745329252 }, { node = "rack_slide_a", translation_m = [0, 0, 0.535], stage = 1 }], fit_view = true } }
+
+[instruments.agilent_hs8697.ports]
+tray = { accepts = ["headspace_vial"], capacity = 48 }
+transfer_line = { accepts = ["agilent_gc8890b"], capacity = 1 }
+
+[instruments.agilent_hs8697.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { rows = "array<sequence_row>" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.agilent_hs8697.simulation]
+effects = ["Equilibrate each vial, vent the headspace through the loop and inject the loop into the GC; vented gas leaves the vial for good."]
+constraints = ["The GC method must be set before the sequence starts.", "Liquid volume below the selected vial size."]
+faults = ["readout_failed"]

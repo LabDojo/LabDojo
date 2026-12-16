@@ -1,0 +1,249 @@
+schema_version = 1
+module = "virtual_lab.simulator.synthesis_devices"
+
+# Catalogue of the automated synthesis and purification stations (workstation expansion plan, batch 5b), in the
+# schema of instrument_assets.toml. Kept in its own file so that the shared catalogue, the frozen V5 bundle that
+# packages it and the outputs that list it stay byte-identical while no benchmark task uses these stations.
+# Behaviour, commands, manuals: simulator/synthesis_devices.py; the settings tables below are the station
+# SETTINGS (validate_synthesis_devices.py checks that both agree).
+
+[instruments.antonpaar_monowave400]
+fidelity = { note = "密封瓶微波加热：功率平衡 C dT/dt = ηP - UA(T - Ta)，压力为溶剂蒸气压加顶空空气；红外或红宝石测温控温，压力上限时降功率。限值和默认值按上游运行时与厂商资料；吸收效率、红外偏差和 MAS 24 节拍为仿真假设。", source = "https://www.anton-paar.com/corp-en/products/details/microwave-synthesis-monowave-400200/" }
+label = "Anton Paar Monowave 400 with MAS 24 autosampler"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_experiment"]
+parameters = {}
+specifications = { temperature_range_c = [15, 300], max_pressure_bar = 30, max_power_w = 850, autosampler_positions = 24, envelope_whd_mm = [420.4, 310.1, 559.4] }
+# 3D: closed GLB 420.4 x 310.1 x 559.4 mm; upstream cites the Anton Paar annex, 420 W x 560 D x 310 H (not re-found
+# here). The MAS 24 autosampler is not in the GLB. The cavity lid lifts 150 mm (upstream joint, travel assumed).
+view = { model = "models/antonpaar_monowave400.glb", catalog_id = "CHEM-015", display_name = "Anton Paar Monowave 400", up_axis = "Z", preview_labware_node = "antonpaar_monowave400__sample_vial", workcell_access_node = "antonpaar_monowave400__lid", inspection = { open_label = "抬起反应腔盖", close_label = "盖上反应腔盖", parts = [{ node = "antonpaar_monowave400__lid", translation_m = [0, 0, 0.15] }] } }
+
+[instruments.antonpaar_monowave400.ports]
+tray = { accepts = ["g10_vial", "g30_vial"], capacity = 24 }
+
+[instruments.antonpaar_monowave400.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_experiment = { states = ["idle"], parameters = { positions = "positions" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.antonpaar_monowave400.settings]
+temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 15.0, maximum = 300.0, default = 120.0, required = true, description = "target temperature of the heating step", evidence = "spec", source = "Anton Paar Monowave 400 product page and brochure XCAIP014EN-G; simulation experiment limits: 15 to 300 °C, heat and hold time to 360000 s, cool-to 25 to 300 °C, 0 to 1200 rpm, 0 to 850 W, 1 to 30 bar; defaults 120 °C, 60 s, 600 s, 55 °C, 600 rpm, 850 W, 30 bar", affects = "反应温度：转化率与选择性" }
+heating_mode = { effect = "modelled", type = "string", enum = ["as_fast_as_possible", "heat_in_time"], default = "as_fast_as_possible", required = true, description = "heat as fast as possible, or ramp to the target in heat_time", evidence = "spec", source = "Anton Paar Monowave 400 product page and brochure XCAIP014EN-G; simulation experiment limits: 15 to 300 °C, heat and hold time to 360000 s, cool-to 25 to 300 °C, 0 to 1200 rpm, 0 to 850 W, 1 to 30 bar; defaults 120 °C, 60 s, 600 s, 55 °C, 600 rpm, 850 W, 30 bar; modes 'As fast as possible' and 'In time'", affects = "升温曲线" }
+heat_time = { effect = "modelled", type = "number", unit = "s", minimum = 1.0, maximum = 360000.0, default = 60.0, required = true, description = "ramp time of heat_in_time", evidence = "spec", source = "Anton Paar Monowave 400 product page and brochure XCAIP014EN-G; simulation experiment limits: 15 to 300 °C, heat and hold time to 360000 s, cool-to 25 to 300 °C, 0 to 1200 rpm, 0 to 850 W, 1 to 30 bar; defaults 120 °C, 60 s, 600 s, 55 °C, 600 rpm, 850 W, 30 bar", affects = "升温时间" }
+hold_time = { effect = "modelled", type = "number", unit = "s", minimum = 0.0, maximum = 360000.0, default = 600.0, required = true, description = "hold time at the target temperature", evidence = "spec", source = "Anton Paar Monowave 400 product page and brochure XCAIP014EN-G; simulation experiment limits: 15 to 300 °C, heat and hold time to 360000 s, cool-to 25 to 300 °C, 0 to 1200 rpm, 0 to 850 W, 1 to 30 bar; defaults 120 °C, 60 s, 600 s, 55 °C, 600 rpm, 850 W, 30 bar", affects = "反应时间" }
+cool_to = { effect = "modelled", type = "number", unit = "°C", minimum = 25.0, maximum = 300.0, default = 55.0, required = true, description = "compressed-air cooling ends at this temperature", evidence = "spec", source = "Anton Paar Monowave 400 product page and brochure XCAIP014EN-G; simulation experiment limits: 15 to 300 °C, heat and hold time to 360000 s, cool-to 25 to 300 °C, 0 to 1200 rpm, 0 to 850 W, 1 to 30 bar; defaults 120 °C, 60 s, 600 s, 55 °C, 600 rpm, 850 W, 30 bar", affects = "冷却时长与冷却中反应" }
+stirring = { effect = "modelled", type = "number", unit = "rpm", minimum = 0.0, maximum = 1200.0, default = 600.0, required = true, description = "magnetic stirrer speed", evidence = "spec", source = "Anton Paar Monowave 400 product page and brochure XCAIP014EN-G; simulation experiment limits: 15 to 300 °C, heat and hold time to 360000 s, cool-to 25 to 300 °C, 0 to 1200 rpm, 0 to 850 W, 1 to 30 bar; defaults 120 °C, 60 s, 600 s, 55 °C, 600 rpm, 850 W, 30 bar", affects = "温度均匀性：不搅拌时红外读数偏差加倍" }
+max_power = { effect = "modelled", type = "number", unit = "W", minimum = 0.0, maximum = 850.0, default = 850.0, required = true, description = "microwave power limit", evidence = "spec", source = "Anton Paar Monowave 400 product page and brochure XCAIP014EN-G; simulation experiment limits: 15 to 300 °C, heat and hold time to 360000 s, cool-to 25 to 300 °C, 0 to 1200 rpm, 0 to 850 W, 1 to 30 bar; defaults 120 °C, 60 s, 600 s, 55 °C, 600 rpm, 850 W, 30 bar", affects = "升温速度" }
+pressure_limit = { effect = "modelled", type = "number", unit = "bar", minimum = 1.0, maximum = 30.0, default = 30.0, required = true, description = "the power is reduced to keep the pressure below this value", evidence = "spec", source = "Anton Paar Monowave 400 product page and brochure XCAIP014EN-G; simulation experiment limits: 15 to 300 °C, heat and hold time to 360000 s, cool-to 25 to 300 °C, 0 to 1200 rpm, 0 to 850 W, 1 to 30 bar; defaults 120 °C, 60 s, 600 s, 55 °C, 600 rpm, 850 W, 30 bar", affects = "压力限制时温度达不到设定值" }
+temperature_sensor = { effect = "modelled", type = "string", enum = ["IR", "Ruby"], default = "IR", required = true, description = "sensor that controls the temperature (Ruby: fibre-optic ruby thermometer immersed in the vial)", evidence = "assumption", source = "Anton Paar Monowave 400 product page: IR sensor and optional ruby thermometer; ranges not checked", affects = "控温传感器：红外控温时内部温度偏高" }
+
+[instruments.antonpaar_monowave400.simulation]
+effects = ["for each vial: move it into the cavity, heat to temperature, hold for hold_time, cool with compressed air to cool_to (and until the lid unlocks below 50 °C and 1.2 bar), return it to its rack position"]
+constraints = ["the fill volume within the vial range (G10 2 to 6 mL, G30 6 to 20 mL)", "a solvent with microwave absorption data whose vapour pressure table covers the target temperature", "cool_to not above temperature"]
+faults = ["instrument_fault"]
+
+[instruments.syrris_asiadiscovery]
+fidelity = { note = "两路注射泵经进样环或储液瓶进料，T 型混合后进入玻璃芯片反应器，背压阀维持压力，自动收集器按窗口收集。输运为串联 CSTR 单元（上游做法），反应在芯片内按反应器温度进行；轴向扩散单元数、死体积与管路阻力为仿真假设。", source = "https://www.syrris.com/product/asia-discovery-flow-chemistry-system/" }
+label = "Syrris Asia Discovery flow chemistry system (two channels)"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_run"]
+parameters = {}
+specifications = { flow_range_ul_min = [1, 10000], temperature_range_c = [-15, 150], back_pressure_bar = [1, 20], envelope_whd_mm = [1230.0, 512.4, 309.0] }
+# 3D: closed GLB 1230 x 512.4 x 309 mm, a module row assembled by upstream (no Syrris system size; Climate module
+# 130 H x 160 W x 310 D, Syrris Asia brochure 2017 p4). Chip clamp pulled 40 mm forward (travel upstream, direction
+# assumed); the collector arm is merged into the collector mesh and is not bound.
+view = { model = "models/syrris_asiadiscovery.glb", catalog_id = "CHEM-019", display_name = "Syrris Asia Discovery", up_axis = "Z", preview_labware_node = "syrris_asiadiscovery__chip", workcell_access_node = "syrris_asiadiscovery__chip_clamp", inspection = { open_label = "松开芯片夹", close_label = "夹紧芯片", parts = [{ node = "syrris_asiadiscovery__chip_clamp", translation_m = [0, -0.04, 0] }] } }
+
+[instruments.syrris_asiadiscovery.ports]
+tray = { accepts = ["asia_reservoir", "asia_sample_vial", "asia_collection_tube"], capacity = 12 }
+
+[instruments.syrris_asiadiscovery.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_run = { states = ["idle"], parameters = { collect = "string", position = "integer", windows = "records" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.syrris_asiadiscovery.settings]
+reactor = { effect = "modelled", type = "string", enum = ["chip_250ul", "chip_1000ul"], default = "chip_1000ul", required = true, description = "installed glass microreactor chip", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges: chip volumes 250 µL and 1 mL", affects = "停留时间" }
+syringe_a = { effect = "modelled", type = "string", enum = ["yellow", "green", "blue", "red"], default = "blue", required = true, description = "syringe of pump A (colour code)", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges", affects = "泵 A 流速范围" }
+syringe_b = { effect = "modelled", type = "string", enum = ["yellow", "green", "blue", "red"], default = "blue", required = true, description = "syringe of pump B (colour code)", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges", affects = "泵 B 流速范围" }
+flow_a = { effect = "modelled", type = "number", unit = "µL/min", minimum = 1.0, maximum = 10000.0, default = 250.0, required = true, description = "flow rate of pump A", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges", affects = "停留时间与混合比" }
+flow_b = { effect = "modelled", type = "number", unit = "µL/min", minimum = 1.0, maximum = 10000.0, default = 250.0, required = true, description = "flow rate of pump B", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges", affects = "停留时间与混合比" }
+source_a = { effect = "modelled", type = "string", enum = ["loop", "reservoir"], default = "loop", required = true, description = "channel A feed: the reagent loop (carrier from reservoir_a) or reservoir_a itself", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges: reagent injector fill/inject", affects = "进料方式" }
+source_b = { effect = "modelled", type = "string", enum = ["loop", "reservoir"], default = "loop", required = true, description = "channel B feed: the reagent loop (carrier from reservoir_b) or reservoir_b itself", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges", affects = "进料方式" }
+loop_volume_a = { effect = "modelled", type = "number", unit = "mL", enum = [0.1, 1.0, 5.0, 10.0], default = 1.0, required = true, description = "sample loop of channel A", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges: loop volumes 0.1, 1, 5, 10 mL", affects = "试剂段长度" }
+loop_volume_b = { effect = "modelled", type = "number", unit = "mL", enum = [0.1, 1.0, 5.0, 10.0], default = 1.0, required = true, description = "sample loop of channel B", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges", affects = "试剂段长度" }
+reactor_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = -15.0, maximum = 150.0, default = 25.0, required = true, description = "chip climate controller setpoint", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges: -15 to 150 °C (Regular)", affects = "反应速率" }
+back_pressure = { effect = "modelled", type = "number", unit = "bar", minimum = 1.0, maximum = 20.0, default = 5.0, required = true, description = "back pressure regulator setpoint (gauge)", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges: 1 to 20 bar; default of this project", affects = "溶剂沸点：低于蒸气压时出气泡、停留时间缩短" }
+run_time = { effect = "modelled", type = "number", unit = "s", minimum = 0.01, maximum = 86400.0, default = 600.0, required = true, description = "pumping time when a channel feeds from its reservoir", evidence = "spec", source = "Syrris Asia flow chemistry brochure (November 2017) and module pages; simulation ranges: duration 0.01 to 86400 s", affects = "连续进料时长" }
+
+[instruments.syrris_asiadiscovery.simulation]
+effects = ["fill the loops from loop_a and loop_b, inject both at t = 0 (or pump the reservoirs for run_time), pass the merged stream through the heated chip and the back pressure regulator, collect the outlet by window and send the rest to waste"]
+constraints = ["flow within the range of the fitted syringe", "loop vials holding at least the loop volume", "reservoirs holding the pumped volume", "pump pressure (back pressure plus line drop) at most 20 bar", "collected volume within 20 mL per vial"]
+faults = ["instrument_fault"]
+
+[instruments.radleys_mya4]
+fidelity = { note = "四个独立温区，各自按步骤（起止温度、时长、搅拌）运行，块温或反应温度探头控温；块的热容、加热与制冷功率、块到液体的传热为上游假设，搅拌对传热的影响为仿真假设。", source = "https://www.radleys.com/range/mya-4-reaction-station/" }
+label = "Radleys Mya 4 reaction station"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_experiment"]
+parameters = {}
+specifications = { zones = 4, temperature_range_c = [-30, 180], vessel_volume_ml = [10, 400], stirring_rpm = [100, 1000], envelope_whd_mm = [600.0, 499.2, 611.0] }
+# 3D: closed GLB 600 x 499.2 x 611 mm with reflux head, probes, console and coolant manifold; Radleys station 600 W x
+# 360 D x 370 H without glassware, console 266 x 186 x 104 (as cited by upstream). Vessels, caps, probes and the
+# reflux head interpenetrate in the upstream assembly, so no removal path is bound: static, preview at zone 1.
+view = { model = "models/radleys_mya4.glb", catalog_id = "CHEM-021", display_name = "Radleys Mya 4", up_axis = "Y", preview_labware_node = "radleys_mya4__zone_1_vessel" }
+
+[instruments.radleys_mya4.ports]
+tray = { accepts = ["mya_vessel_10ml", "mya_vessel_50ml", "mya_vessel_100ml", "mya_vessel_250ml", "mya_vessel_400ml"], capacity = 4 }
+
+[instruments.radleys_mya4.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_experiment = { states = ["idle"], parameters = { zones = "records" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.radleys_mya4.settings]
+max_delta_t = { effect = "modelled", type = "number", unit = "K", minimum = 1.0, maximum = 50.0, default = 50.0, required = true, description = "largest block minus reaction temperature in reaction control", evidence = "spec", source = "Radleys Mya 4 instructions issue 16 (Control Pad, limits, specification pp. 81-164) and technical specification October 2023; simulation ranges", affects = "反应探头控温的响应速度" }
+storage_interval = { effect = "modelled", type = "number", unit = "s", minimum = 2.0, maximum = 360.0, default = 60.0, required = true, description = "data storage interval", evidence = "spec", source = "Radleys Mya 4 instructions issue 16 (Control Pad, limits, specification pp. 81-164) and technical specification October 2023; simulation ranges", affects = "记录点数" }
+
+[instruments.radleys_mya4.simulation]
+effects = ["run the step programs of the listed zones together; each zone heats or cools its vessel and stirs it; a zone switches off after its last step until the experiment ends"]
+constraints = ["a vessel at every programmed zone", "block setpoints -30 to 180 °C (reaction probe -25 to 175 °C), not below the coolant limit", "setpoints of different zones at most 200 K apart", "stirring off (0) or 100 to 1000 rpm"]
+faults = ["instrument_fault"]
+
+[instruments.biotage_selekt]
+fidelity = { note = "Sfar 柱上的梯度洗脱：正相按溶剂强度 eps 的指数保留，C18 按分析模块的线性溶剂强度保留；双波长紫外检测与阈值触发收集，馏分进入全局样品状态。柱表、架表和设置范围按上游与厂商资料；塔板数、光程、溶剂紫外背景为仿真假设。", source = "https://www.biotage.com/products/selekt-flash-chromatography-system" }
+label = "Biotage Selekt flash chromatography system"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_run"]
+parameters = {}
+specifications = { flow_range_ml_min = [1, 300], wavelength_range_nm = [200, 400], max_pressure_bar = 20, rack_positions = 144, envelope_whd_mm = [335.0, 545.0, 393.0] }
+# 3D: closed GLB 335 x 545 x 393 mm = Biotage Selekt product page, 335 W (one tray) x 393 D x 545 H. Collection tray
+# pulled 150 mm forward (upstream joint 120 mm leaves the front rack inside the bay; 150 mm is an assumption).
+view = { model = "models/biotage_selekt.glb", catalog_id = "CHEM-034", display_name = "Biotage Selekt", up_axis = "Z", preview_labware_node = "biotage_selekt__rack_0", workcell_access_node = "biotage_selekt__tray", inspection = { open_label = "拉出收集架托盘", close_label = "推回收集架托盘", parts = [{ node = "biotage_selekt__tray", translation_m = [0, -0.15, 0] }] } }
+
+[instruments.biotage_selekt.ports]
+tray = { accepts = ["selekt_samplet", "selekt_load_vial"], capacity = 145 }
+
+[instruments.biotage_selekt.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_run = { states = ["idle"], parameters = {  }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.biotage_selekt.settings]
+cartridge = { effect = "modelled", type = "string", enum = ["Sfar Silica D 5g", "Sfar Silica D 10g", "Sfar Silica D 25g", "Sfar Silica D 50g", "Sfar Silica D 100g", "Sfar C18 D 12g"], default = "Sfar Silica D 10g", required = true, description = "installed cartridge", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "柱体积、容量、正相或反相" }
+flow_rate = { effect = "modelled", type = "integer", unit = "mL/min", minimum = 1, maximum = 300, default = 12, required = true, description = "flow rate", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables: 1 to 300 mL/min in 1 mL/min steps", affects = "运行时间与压力" }
+solvent_a = { effect = "modelled", type = "string", enum = ["acetone", "acetonitrile", "dichloromethane", "ethanol", "ethyl_acetate", "heptane", "hexane", "methanol", "propan_2_ol", "toluene", "water"], default = "heptane", required = true, description = "weak solvent A", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables: Solvent Administration", affects = "洗脱强度" }
+solvent_b = { effect = "modelled", type = "string", enum = ["acetone", "acetonitrile", "dichloromethane", "ethanol", "ethyl_acetate", "heptane", "hexane", "methanol", "propan_2_ol", "toluene", "water"], default = "ethyl_acetate", required = true, description = "strong solvent B", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "洗脱强度与紫外背景" }
+gradient = { effect = "modelled", type = "records", default = [{ length_cv = 1.0, start_b = 5.0, end_b = 5.0 }, { length_cv = 10.0, start_b = 5.0, end_b = 50.0 }, { length_cv = 2.0, start_b = 50.0, end_b = 50.0 }], required = true, fields = { length_cv = { type = "number", unit = "CV", minimum = 0.1, maximum = 100.0, required = true, description = "segment length", evidence = "assumption", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables; segment length range chosen by this project", affects = "梯度长度" }, start_b = { type = "number", unit = "%", minimum = 0.0, maximum = 100.0, required = true, description = "%B at the segment start", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "洗脱强度" }, end_b = { type = "number", unit = "%", minimum = 0.0, maximum = 100.0, required = true, description = "%B at the segment end", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "洗脱强度" } }, min_items = 1, max_items = 10, description = "gradient segments in column volumes", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables: up to 10 segments; default 5 % for 1 CV, 5 to 50 % over 10 CV, 50 % for 2 CV", affects = "保留与分离" }
+equilibration = { effect = "modelled", type = "number", unit = "CV", minimum = 0.0, maximum = 10.0, default = 3.0, required = true, description = "equilibration before the load", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables: 3 CV equilibration", affects = "运行时间与溶剂用量" }
+uv1_wavelength = { effect = "modelled", type = "number", unit = "nm", minimum = 200.0, maximum = 400.0, default = 254.0, required = true, description = "UV channel 1", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "检测与触发" }
+uv2_wavelength = { effect = "modelled", type = "number", unit = "nm", minimum = 200.0, maximum = 400.0, default = 280.0, required = true, description = "UV channel 2", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "检测与触发" }
+collection = { effect = "modelled", type = "string", enum = ["threshold", "all", "none"], default = "threshold", required = true, description = "fractionation: threshold (UV-triggered), all, or none", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables, collection modes", affects = "哪些洗脱液进入馏分管" }
+threshold = { effect = "modelled", type = "number", unit = "mAU", minimum = 1.0, maximum = 6400.0, default = 20.0, required = true, description = "UV threshold for collection (either channel)", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "触发收集" }
+max_fraction_volume = { effect = "modelled", type = "number", unit = "mL", minimum = 0.1, maximum = 480.0, default = 9.0, required = true, description = "largest volume per tube", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "馏分切分" }
+rack = { effect = "modelled", type = "string", enum = ["48x13x100 mm (9 mL)", "35x16x100 mm (14 mL)", "35x16x150 mm (22 mL)", "28x18x150 mm (27 mL)", "15x25x150 mm (45 mL)", "6x120 mL", "10x240 mL", "8x480 mL"], default = "48x13x100 mm (9 mL)", required = true, description = "rack type (all three racks)", evidence = "spec", source = "Biotage Selekt user manual 416183-G (fractionation pp. 11-18) and technical specification PPS494; simulation tables", affects = "馏分管数量与体积" }
+
+[instruments.biotage_selekt.simulation]
+effects = ["equilibrate the cartridge, load the sample at position 'sample', run the gradient, monitor both UV channels and collect fractions into the next free rack positions"]
+constraints = ["a sample at position 'sample'", "C18 cartridges need water as A and acetonitrile or methanol as B; silica cartridges need non-aqueous solvents", "pressure at most 20 bar", "max_fraction_volume within the tube volume of the rack", "enough free rack positions"]
+faults = ["instrument_fault"]
+
+[instruments.cem_libertyblue]
+fidelity = { note = "每循环脱保护、洗涤、偶联、洗涤；脱保护和偶联的完成度按 Arrhenius 速率随微波温度和时间变化，未偶联或未脱保护的链成为缺失序列。通用多肽由中性残基 X 组成，只以长度命名；动力学、聚集与逐残基难度为仿真假设。", source = "https://cem.com/liberty-blue-2" }
+label = "CEM Liberty Blue 2.0 automated microwave peptide synthesizer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_synthesis"]
+parameters = {}
+specifications = { scale_mmol = [0.005, 5], temperature_range_c = [25, 90], envelope_whd_mm = [1149.0, 750.0, 500.0] }
+# 3D: closed GLB 1149 x 750 x 500 mm incl. HT12 resin loader and external reagents; CEM 750 W x 500 D x 750 H without
+# loader, 1000 W with it (as cited by upstream). Reactor cover lifts 80 mm, then the clamp 40 mm (upstream virtual
+# travel, real mechanism unknown); the vessel removal path is not modelled.
+view = { model = "models/cem_libertyblue.glb", catalog_id = "CHEM-022", display_name = "CEM Liberty Blue 2.0", up_axis = "Z", preview_labware_node = "cem_libertyblue__reactor", workcell_access_node = "cem_libertyblue__reactor_cover", inspection = { open_label = "抬起反应器盖和夹具", close_label = "放下夹具和反应器盖", parts = [{ node = "cem_libertyblue__reactor_cover", translation_m = [0, 0, 0.08], stage = 0 }, { node = "cem_libertyblue__reactor_clamp", translation_m = [0, 0, 0.04], stage = 1 }] } }
+
+[instruments.cem_libertyblue.ports]
+tray = { accepts = ["lb_reaction_vessel", "lb_reagent_bottle"], capacity = 6 }
+
+[instruments.cem_libertyblue.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_synthesis = { states = ["idle"], parameters = { sequence = "string", scale = "number", double_couple = "number_list" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.cem_libertyblue.settings]
+deprotection_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 25.0, maximum = 90.0, default = 90.0, required = true, description = "microwave temperature of the deprotection step", evidence = "assumption", source = "standard CEM microwave method: deprotection 1 min at 90 °C, coupling 2 min at 90 °C (Collins et al., Org. Lett. 16 (2014) 940-943); ranges chosen by this project, not checked against the Liberty Blue software", affects = "脱保护完成度" }
+deprotection_time = { effect = "modelled", type = "number", unit = "s", minimum = 10.0, maximum = 1800.0, default = 60.0, required = true, description = "deprotection time", evidence = "assumption", source = "standard CEM microwave method: deprotection 1 min at 90 °C, coupling 2 min at 90 °C (Collins et al., Org. Lett. 16 (2014) 940-943); ranges chosen by this project, not checked against the Liberty Blue software", affects = "脱保护完成度与循环时长" }
+coupling_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 25.0, maximum = 90.0, default = 90.0, required = true, description = "microwave temperature of the coupling step", evidence = "assumption", source = "standard CEM microwave method: deprotection 1 min at 90 °C, coupling 2 min at 90 °C (Collins et al., Org. Lett. 16 (2014) 940-943); ranges chosen by this project, not checked against the Liberty Blue software", affects = "偶联完成度、聚集缓解" }
+coupling_time = { effect = "modelled", type = "number", unit = "s", minimum = 30.0, maximum = 3600.0, default = 120.0, required = true, description = "coupling time", evidence = "assumption", source = "standard CEM microwave method: deprotection 1 min at 90 °C, coupling 2 min at 90 °C (Collins et al., Org. Lett. 16 (2014) 940-943); ranges chosen by this project, not checked against the Liberty Blue software", affects = "偶联完成度与循环时长" }
+amino_acid_excess = { effect = "modelled", type = "number", unit = "eq", minimum = 2.0, maximum = 10.0, default = 5.0, required = true, description = "amino acid equivalents per coupling relative to the scale", evidence = "assumption", source = "standard CEM microwave method: deprotection 1 min at 90 °C, coupling 2 min at 90 °C (Collins et al., Org. Lett. 16 (2014) 940-943); ranges chosen by this project, not checked against the Liberty Blue software; 5 equivalents at 0.2 M", affects = "偶联速率与试剂消耗" }
+washes = { effect = "modelled", type = "integer", minimum = 1, maximum = 10, default = 4, required = true, description = "washes after each deprotection and coupling", evidence = "assumption", source = "CEM standard methods; range chosen by this project", affects = "洗涤溶剂消耗与时长" }
+final_deprotection = { effect = "modelled", type = "boolean", enum = [true, false], default = true, required = true, description = "remove the last protecting group at the end", evidence = "assumption", source = "standard CEM microwave method: deprotection 1 min at 90 °C, coupling 2 min at 90 °C (Collins et al., Org. Lett. 16 (2014) 940-943); ranges chosen by this project, not checked against the Liberty Blue software", affects = "末次脱保护" }
+
+[instruments.cem_libertyblue.simulation]
+effects = ["for each residue: deprotect, wash, deliver amino acid, activator and base, couple under microwave heating, wash; the peptide stays on the resin in the reaction vessel"]
+constraints = ["sequence of the letter X only, 2 to 60 residues", "bottles holding the reagent volumes of the run", "resin in the reaction vessel"]
+faults = ["instrument_fault"]
+
+[instruments.cytiva_oligosynt]
+fidelity = { note = "固相循环：脱三苯甲基、偶联（循环流动接触）、氧化、封端、洗涤。三苯甲基阳离子由紫外监测读出，相邻循环峰面积之比给逐步产率；未封端的失败链成为 n-1 缺失。通用寡聚物只以长度描述；动力学、偶联上限与 DMT 谱带为仿真假设。", source = "https://www.cytivalifesciences.com/en/us/shop/chromatography/chromatography-systems/akta-oligosynt-p-23434" }
+label = "Cytiva ÄKTA oligosynt oligonucleotide synthesizer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_synthesis"]
+parameters = {}
+specifications = { scale_umol = [10, 12000], max_pressure_bar = 25, wavelength_range_nm = [190, 700], envelope_whd_mm = [701.8, 630.0, 507.5] }
+# 3D: closed GLB 701.8 x 630 x 507.5 mm; Cytiva user manual 700 W x 540 D x 630 H fully equipped (as cited by
+# upstream). Column clamp lifts 40 mm (upstream virtual travel).
+view = { model = "models/cytiva_ktaoligosynt.glb", catalog_id = "CHEM-023", display_name = "Cytiva ÄKTA oligosynt", up_axis = "Z", preview_labware_node = "cytiva_ktaoligosynt__column", workcell_access_node = "cytiva_ktaoligosynt__column_clamp", inspection = { open_label = "抬起色谱柱夹", close_label = "放下色谱柱夹", parts = [{ node = "cytiva_ktaoligosynt__column_clamp", translation_m = [0, 0, 0.04] }] } }
+
+[instruments.cytiva_oligosynt.ports]
+tray = { accepts = ["oligo_column_1_2ml", "oligo_column_6_3ml", "oligo_column_24ml", "oligo_reagent_bottle"], capacity = 8 }
+
+[instruments.cytiva_oligosynt.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_synthesis = { states = ["idle"], parameters = { length = "integer", scale = "number" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_id" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.cytiva_oligosynt.settings]
+flow_rate = { effect = "modelled", type = "number", unit = "mL/min", minimum = 0.1, maximum = 150.0, default = 10.0, required = true, description = "flow rate through the column", evidence = "spec", source = "Cytiva AKTA oligosynt data file CY26389 (0.01 to 12 mmol, 25 bar, 16 + 14 inlets, UV 190 to 700 nm with up to three wavelengths, 2 mm cell); simulation range of 0.1 to 150 mL/min per pump", affects = "循环时长与柱压" }
+detritylation_volume = { effect = "modelled", type = "number", unit = "CV", minimum = 0.5, maximum = 30.0, default = 6.0, required = true, description = "detritylation solution per cycle", evidence = "assumption", source = "method parameters of this project in column volumes (CV) and equivalents; not checked against UNICORN", affects = "脱三苯甲基完成度" }
+monomer_equivalents = { effect = "modelled", type = "number", unit = "eq", minimum = 1.0, maximum = 5.0, default = 2.0, required = true, description = "monomer equivalents per coupling relative to the scale", evidence = "assumption", source = "method parameters of this project in column volumes (CV) and equivalents; not checked against UNICORN", affects = "偶联效率与单体消耗" }
+recirculation_time = { effect = "modelled", type = "number", unit = "min", minimum = 0.0, maximum = 30.0, default = 5.0, required = true, description = "contact time of the coupling mixture (recirculation)", evidence = "assumption", source = "method parameters of this project in column volumes (CV) and equivalents; not checked against UNICORN", affects = "偶联效率与循环时长" }
+oxidation_volume = { effect = "modelled", type = "number", unit = "CV", minimum = 0.5, maximum = 10.0, default = 2.0, required = true, description = "oxidation solution per cycle", evidence = "assumption", source = "method parameters of this project in column volumes (CV) and equivalents; not checked against UNICORN", affects = "试剂消耗" }
+capping_volume = { effect = "modelled", type = "number", unit = "CV", minimum = 0.0, maximum = 10.0, default = 2.0, required = true, description = "capping solutions A plus B per cycle", evidence = "assumption", source = "method parameters of this project in column volumes (CV) and equivalents; not checked against UNICORN", affects = "封端效率：未封端失败链成为缺失序列" }
+wash_volume = { effect = "modelled", type = "number", unit = "CV", minimum = 1.0, maximum = 30.0, default = 5.0, required = true, description = "wash solvent after each step", evidence = "assumption", source = "method parameters of this project in column volumes (CV) and equivalents; not checked against UNICORN", affects = "洗涤溶剂消耗与时长" }
+uv_wavelengths = { effect = "modelled", type = "number_list", unit = "nm", minimum = 190.0, maximum = 700.0, default = [498.0], required = true, min_items = 1, max_items = 3, description = "UV monitor wavelengths (up to three)", evidence = "spec", source = "Cytiva AKTA oligosynt data file CY26389 (0.01 to 12 mmol, 25 bar, 16 + 14 inlets, UV 190 to 700 nm with up to three wavelengths, 2 mm cell)", affects = "三苯甲基读数与饱和" }
+final_detritylation = { effect = "modelled", type = "boolean", enum = [true, false], default = true, required = true, description = "remove the last DMT group (DMT-off product)", evidence = "assumption", source = "method parameters of this project in column volumes (CV) and equivalents; not checked against UNICORN", affects = "末次脱三苯甲基与读数" }
+
+[instruments.cytiva_oligosynt.simulation]
+effects = ["for each added unit: detritylate (trityl monitor), wash, couple with monomer and activator under recirculation, oxidise, cap, wash; the oligomer stays on the support in the column"]
+constraints = ["bottles holding the reagent volumes of the run", "flow below the column pressure limit (25 bar)", "a column with support"]
+faults = ["instrument_fault"]
+

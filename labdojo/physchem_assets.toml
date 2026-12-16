@@ -1,0 +1,358 @@
+schema_version = 1
+module = "virtual_lab.simulator.physchem_devices"
+
+# Catalogue of the physicochemical, solid-state and formulation stations (workstation expansion plan, batch 4), in
+# the schema of instrument_assets.toml. Kept in its own file so that the shared catalogue, the frozen V5 bundle that
+# packages it and the outputs that list it (absorbance_reader.py asset_types) stay byte-identical while no benchmark
+# task uses these stations. Behaviour, commands, manuals: simulator/physchem_devices.py, which reads this file; the
+# settings tables below are the station SETTINGS (validate_physchem_devices.py checks that both agree).
+
+[instruments.metrohm_omnis]
+fidelity = { note = "DET 动态等当点 pH 滴定与 MEAS pH，参数名称、范围与默认值按 Metrohm DET 文档；弱酸电荷平衡、电极响应时间与 ERC 换算为仿真假设。", source = "https://www.metrohm.com/en_gb/product/210010320.html" }
+label = "Metrohm OMNIS Professional Titrator with Sample Robot"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["titrate", "measure"]
+parameters = {}
+specifications = { positions = 16, envelope_whd_mm = [142.0, 358.0, 399.6] }
+# 3D: closed GLB 142 x 358 x 399.6 mm (W x H x D) = ChemLab upstream workbook value 142 W x 358 H x 400 D (titrator with
+# magnetic stirrer); no Metrohm dimension sheet obtained. The OMNIS Sample Robot (16-beaker rack; Robot S 559 W x 758 H
+# x 604 D, Metrohm brochure 8.000.5450) is not in the GLB and the cell holds no beaker: static, preview at the cell slot.
+view = { model = "models/metrohm_omnis.glb", catalog_id = "CHEM-101", display_name = "Metrohm OMNIS Professional Titrator", up_axis = "Y", preview_labware_node = "metrohm_omnis__titration_cell_slot" }
+
+[instruments.metrohm_omnis.ports]
+tray = { accepts = ["titration_beaker"], capacity = 16 }
+
+[instruments.metrohm_omnis.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+titrate = { states = ["idle"], parameters = { positions = "positions" }, returns = "job_id" }
+measure = { states = ["idle"], parameters = { positions = "positions" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.metrohm_omnis.settings]
+titrant_concentration = { effect = "modelled", type = "number", unit = "mol/L", minimum = 0.001, maximum = 1.0, default = 0.1, required = true, description = "concentration of the NaOH titrant in the cylinder", evidence = "assumption", source = "titrant of this workcell (0.1 mol/L NaOH); range chosen by this project", affects = "等当点体积与含量计算" }
+cylinder_volume = { effect = "modelled", type = "integer", unit = "mL", enum = [5, 10, 20, 50], default = 10, required = true, description = "cylinder unit volume", evidence = "spec", source = "Metrohm OMNIS Titrator product manual 8.1001.8002EN v12 (cylinder units 2 to 50 mL); simulation cylinder volumes 5, 10, 20, 50 mL", affects = "最大加液速率、ERC 换算" }
+auxiliary_volume = { effect = "modelled", type = "number", unit = "mL", minimum = 0.0, maximum = 60.0, default = 50.0, required = true, description = "water the sample robot doses into the beaker before the titration starts", evidence = "assumption", source = "liquid handling of the OMNIS Sample Robot; volume range chosen by this project", affects = "滴定体积、溶解，pH 测定前的稀释" }
+pause = { effect = "modelled", type = "number", unit = "s", minimum = 0, maximum = 999999, default = 0, required = true, description = "waiting time after the start, for dissolving solid samples", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help), Pause", affects = "作业耗时" }
+measuring_point_density = { effect = "modelled", type = "integer", minimum = 0, maximum = 9, default = 4, required = true, description = "measuring point density (0: densest)", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help)", affects = "每次加液目标电位变化、曲线点数" }
+min_increment = { effect = "modelled", type = "number", unit = "µL", minimum = 0.05, maximum = 999.9, default = 10.0, required = true, description = "smallest volume increment", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help)", affects = "等当点附近的加液步长" }
+signal_drift = { effect = "modelled", type = "number", unit = "mV/min", minimum = 0.1, maximum = 999.0, default = 50.0, required = true, description = "maximum drift for measured value acceptance", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help)", affects = "每点等待时间；越大越快但读数滞后、终点偏后" }
+min_waiting_time = { effect = "modelled", type = "number", unit = "s", minimum = 0, maximum = 999999, default = 0, required = true, description = "minimum waiting time per measuring point", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help)", affects = "每点等待时间" }
+max_waiting_time = { effect = "modelled", type = "number", unit = "s", minimum = 0, maximum = 999999, default = 26, required = true, description = "maximum waiting time per measuring point", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help)", affects = "每点等待时间上限" }
+stop_volume = { effect = "modelled", type = "number", unit = "mL", minimum = 0.0, maximum = 9999.99, default = 100.0, required = true, description = "stop after this titrant volume", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help), Stop volume", affects = "滴定终止" }
+stop_ep = { effect = "modelled", type = "integer", minimum = 1, maximum = 9, default = 9, required = true, description = "stop after this number of recognised equivalence points", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help), Stop EP", affects = "滴定终止" }
+ep_criterion = { effect = "modelled", type = "number", minimum = 0, maximum = 200, default = 5, required = true, description = "equivalence points with a smaller ERC are ignored", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help), EP criterion", affects = "识别哪些终点" }
+ep_recognition = { effect = "modelled", type = "string", enum = ["all", "greatest", "last", "off"], default = "all", required = true, description = "filter of the recognised equivalence points", evidence = "spec", source = "Metrohm Eco Titrator manual 8.1008.8001EN, 6.12.1 DET parameters (Metrohm dynamic equivalence point titration; OMNIS uses the same DET command family, not checked against the OMNIS software help), EP recognition (Window = OFF)", affects = "报告哪些终点" }
+
+[instruments.metrohm_omnis.simulation]
+effects = ["DET pH: dose the sample robot's auxiliary volume, then titrate each beaker with NaOH; dynamic increments, drift-controlled acceptance; the beaker goes to waste", "MEAS pH: dose the auxiliary volume, stir and accept the pH once the drift falls below signal_drift; the sample stays in the beaker"]
+constraints = ["beakers loaded at every requested position", "the beaker volume plus titrant must stay below 75 mL (titration stops with status overflow otherwise)"]
+faults = ["instrument_fault"]
+
+[instruments.metrohm_899]
+fidelity = { note = "无人值守配置：899 库仑仪加 885 Compact Oven SC 炉式进样器（17 个样品位）。KFC 参数按 899 手册，炉温与载气按 885 手册；样品释水、分解产水、载气滞后与背景漂移为仿真假设。", source = "https://www.metrohm.com/content/dam/metrohm/shared/documents/manuals/88/88998001EN.pdf" }
+label = "Metrohm 899 Coulometer with 885 Compact Oven SC"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["determine"]
+parameters = {}
+specifications = { positions = 17, envelope_whd_mm = [443.5, 450.0, 440.0] }
+# 3D: derived GLB (tools/build_physchem_synthesis_models.py): upstream 899 unchanged (143.5 x 337.3 x 288.8 mm with
+# electrodes; manual body 143.5 W x 281.5 D x 112 H) plus a project-built 885 Compact Oven SC, 280 W x 450 H x 440 D,
+# 预览：外廓、最大行程 96 mm、默认工作行程 78 mm、18 架位按 885 手册。其余装配尺寸为近似，双机间距为 20 mm。
+# 先转盘对位，再沿升降局部 -Y 降头和送瓶。反向播放时先升头，再转回样品盘。
+view = { model = "models/metrohm_899_885.glb", catalog_id = "CHEM-102", display_name = "Metrohm 899 Coulometer + 885 Compact Oven SC", up_axis = "Z", source_url = "https://www.metrohm.com/content/dam/metrohm/shared/documents/manuals/88/88858002EN.pdf", preview_labware_node = "KF885_Vial01", workcell_access_node = "KF885_Lift", inspection = { open_label = "对准样品并降入炉腔", close_label = "升起样品并转回样品盘", parts = [{ node = "KF885_Turntable", axis = [0, 1, 0], radians = 0.3490658503988659, stage = 0 }, { node = "KF885_Lift", translation_m = [0, -0.078, 0], stage = 1 }, { node = "KF885_Vial01", translation_m = [0, -0.0776, 0], stage = 1 }] } }
+
+[instruments.metrohm_899.ports]
+tray = { accepts = ["kf_oven_vial"], capacity = 17 }
+
+[instruments.metrohm_899.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+determine = { states = ["idle"], parameters = { positions = "positions" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.metrohm_899.settings]
+oven_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 50, maximum = 250, default = 110, required = true, description = "oven temperature of the sample changer", evidence = "spec", source = "Metrohm 885 Compact Oven SC manual 8.885.8002EN: 17 sample positions plus a conditioning position, oven temperature 50 to 250 °C (default 110 °C), gas flow 10 to 150 mL/min (default 50 mL/min)", affects = "释水速度；过低释放不完全，过高样品分解产水" }
+gas_flow = { effect = "modelled", type = "number", unit = "mL/min", minimum = 10, maximum = 150, default = 50, required = true, description = "carrier gas flow through the vial", evidence = "spec", source = "Metrohm 885 Compact Oven SC manual 8.885.8002EN: 17 sample positions plus a conditioning position, oven temperature 50 to 250 °C (default 110 °C), gas flow 10 to 150 mL/min (default 50 mL/min)", affects = "水到达滴定池的速度与背景漂移" }
+start_drift = { effect = "modelled", type = "number", unit = "µg/min", minimum = 1, maximum = 999, default = 20, required = true, description = "drift below which conditioning is OK", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples", affects = "调节是否通过" }
+stabilizing_time = { effect = "modelled", type = "number", unit = "s", minimum = 0, maximum = 999999, default = 0, required = true, description = "time the drift must stay below start_drift", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples", affects = "作业耗时" }
+drift_correction = { effect = "modelled", type = "string", enum = ["auto", "manual", "off"], default = "auto", required = true, description = "drift correction of the result", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples", affects = "结果是否扣除背景漂移" }
+drift_value = { effect = "modelled", type = "number", unit = "µg/min", minimum = 0.0, maximum = 99.9, default = 0.0, required = true, description = "drift for manual drift correction", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples", affects = "手动漂移校正量" }
+titration_rate = { effect = "modelled", type = "string", enum = ["slow", "optimal", "fast"], default = "optimal", required = true, description = "predefined control parameter set", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples, Table 3", affects = "碘生成速率上下限" }
+stop_criterion = { effect = "modelled", type = "string", enum = ["drift", "time", "rel_drift"], default = "rel_drift", required = true, description = "stop criterion of the titration", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples (selection off not modelled)", affects = "何时结束滴定；过早结束则释水不完全" }
+stop_drift = { effect = "modelled", type = "number", unit = "µg/min", minimum = 1, maximum = 999, default = 5, required = true, description = "stop drift (stop_criterion drift)", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples", affects = "终止判据" }
+relative_stop_drift = { effect = "modelled", type = "number", unit = "µg/min", minimum = 1, maximum = 999, default = 5, required = true, description = "drift above the start drift at which the titration stops (rel_drift)", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples", affects = "终止判据" }
+delay_time = { effect = "modelled", type = "number", unit = "s", minimum = 0, maximum = 999, default = 10, required = true, description = "time the endpoint must hold (stop_criterion time)", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples", affects = "终止判据" }
+extraction_time = { effect = "modelled", type = "number", unit = "s", minimum = 0, maximum = 999999, default = 180, required = true, description = "minimum titration time", evidence = "spec", source = "Metrohm 899 Coulometer manual 8.899.8001EN (2020-02-25), 7.1 KFC parameters and 9.5 oven method examples (default 0 s; 180 s in the oven method example 9.5)", affects = "最短滴定时间" }
+
+[instruments.metrohm_899.simulation]
+effects = ["condition the cell, then for each vial: lower the needle, move the vial into the oven, transfer the released water with the carrier gas and titrate it coulometrically until the stop criterion"]
+constraints = ["vials at every requested position", "conditioning OK (drift below start_drift)"]
+faults = ["instrument_fault"]
+
+[instruments.mt_mp70]
+fidelity = { note = "四根毛细管同炉升温，透光法判定起始点（10 %）和清亮点（90 %）。熔化分数按 van 't Hoff 杂质降低，热滞后和展宽系数为仿真假设。", source = "https://www.mt.com/sg/en/home/products/Laboratory_Analytics_Browse/melting-point-apparatus/instruments/mp70-melting-point-system.html" }
+label = "METTLER TOLEDO MP70 automatic melting point system"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_analysis"]
+parameters = {}
+specifications = { positions = 4, envelope_whd_mm = [180.6, 190.0, 351.9] }
+# 3D: closed GLB 180.6 x 190 x 351.9 mm; upstream cites the MP70 operating manual 7.1, W 180 x D 350 x H 190 (not re-read
+# here). The four capillaries are separate nodes but the furnace and top cover have no insertion bores, so lifting them
+# would pass through solid housing: static, preview at capillary 1.
+view = { model = "models/mt_mp70.glb", catalog_id = "CHEM-006", display_name = "METTLER TOLEDO MP70", up_axis = "Z", preview_labware_node = "mt_mp70__capillary_0" }
+
+[instruments.mt_mp70.ports]
+tray = { accepts = ["mp_capillary"], capacity = 4 }
+
+[instruments.mt_mp70.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_analysis = { states = ["idle"], parameters = {}, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.mt_mp70.settings]
+start_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 20, maximum = 350, default = 50, required = true, description = "T(start): the furnace is held here while capillaries are inserted", evidence = "spec", source = "METTLER TOLEDO MP70/MP80/MP90 User Manual (Start analysis window: T(start), waiting time, heating rate, T(end)); simulation ranges", affects = "扫描起点" }
+end_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 20, maximum = 350, default = 100, required = true, description = "T(end) of the heating ramp", evidence = "spec", source = "METTLER TOLEDO MP70/MP80/MP90 User Manual (Start analysis window: T(start), waiting time, heating rate, T(end)); simulation ranges", affects = "扫描终点" }
+heating_rate = { effect = "modelled", type = "number", unit = "°C/min", minimum = 0.1, maximum = 20.0, default = 1.0, required = true, description = "heating rate of the ramp", evidence = "spec", source = "METTLER TOLEDO MP70/MP80/MP90 User Manual (Start analysis window: T(start), waiting time, heating rate, T(end)); simulation ranges", affects = "热滞后：越快报告熔点越高" }
+waiting_time = { effect = "modelled", type = "integer", unit = "s", minimum = 0, maximum = 3600, default = 30, required = true, description = "waiting time at T(start) before the ramp", evidence = "assumption", source = "METTLER TOLEDO MP70/MP80/MP90 User Manual (Start analysis window: T(start), waiting time, heating rate, T(end)); simulation ranges (range not in the User Manual)", affects = "作业耗时" }
+
+[instruments.mt_mp70.simulation]
+effects = ["heat to T(start), insert the loaded capillaries, wait, ramp to T(end) and evaluate each capillary by transmitted light"]
+constraints = ["at least one capillary loaded", "end_temperature above start_temperature"]
+faults = ["instrument_fault"]
+
+[instruments.ta_tga5500]
+fidelity = { note = "自动进样器 25 位，程序按 Equilibrate、Ramp、Isothermal 分段。失水、脱溶剂、分解与空气中残炭燃烧为一级 Arrhenius 合成动力学，浮力漂移为诊断用假设。", source = "https://www.tainstruments.com/tga-5500/" }
+label = "TA Instruments TGA 5500 with autosampler"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_sequence"]
+parameters = {}
+specifications = { positions = 25, envelope_whd_mm = [560.0, 610.0, 560.0] }
+# 3D: closed GLB 560 x 610 x 560 mm = TA site preparation guide TGA 55XX Rev L p6, 56 W x 56 D x 61 H cm (as cited by
+# upstream; the PDF refused download here). Furnace lowers 110 mm and the 25-position carousel indexes one position
+# (upstream joints, travel an assumption from photographs).
+view = { model = "models/ta_tga5500.glb", catalog_id = "CHEM-132", display_name = "TA Instruments TGA 5500", up_axis = "Z", preview_labware_node = "ta_tga5500__sample_pan", workcell_access_node = "ta_tga5500__furnace", inspection = { open_label = "降下炉体并转动进样盘一位", close_label = "转回进样盘并升起炉体", parts = [{ node = "ta_tga5500__furnace", translation_m = [0, 0, -0.11], stage = 0 }, { node = "ta_tga5500__carousel", axis = [0, 0, 1], radians = 0.251327, stage = 1 }] } }
+
+[instruments.ta_tga5500.ports]
+tray = { accepts = ["tga_pan"], capacity = 25 }
+
+[instruments.ta_tga5500.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_sequence = { states = ["idle"], parameters = { positions = "positions" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.ta_tga5500.settings]
+equilibrate_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 25.0, maximum = 1200.0, default = 30.0, required = true, description = "Equilibrate at this temperature before the first segment", evidence = "spec", source = "TA Instruments Discovery TGA 5500 specifications (25-position autosampler, ambient + 5 to 1200 °C, controlled heating 0.1 to 500 °C/min); segment names after TRIOS (Equilibrate, Ramp, Isothermal)", affects = "起始温度" }
+segments = { effect = "modelled", type = "records", default = [{ type = "ramp", rate = 10.0, target = 300.0, duration = 0.0 }], required = true, fields = { type = { type = "string", enum = ["ramp", "isothermal"], required = true, description = "segment type", evidence = "spec", source = "TA Instruments Discovery TGA 5500 specifications (25-position autosampler, ambient + 5 to 1200 °C, controlled heating 0.1 to 500 °C/min); segment names after TRIOS (Equilibrate, Ramp, Isothermal)", affects = "程序段类型" }, rate = { type = "number", unit = "°C/min", minimum = 0.1, maximum = 500.0, default = 10.0, required = false, description = "ramp heating rate", evidence = "spec", source = "TA Instruments Discovery TGA 5500 specifications (25-position autosampler, ambient + 5 to 1200 °C, controlled heating 0.1 to 500 °C/min); segment names after TRIOS (Equilibrate, Ramp, Isothermal)", affects = "升温越快台阶出现在越高温度" }, target = { type = "number", unit = "°C", minimum = 25.0, maximum = 1200.0, default = 300.0, required = false, description = "ramp target temperature", evidence = "spec", source = "TA Instruments Discovery TGA 5500 specifications (25-position autosampler, ambient + 5 to 1200 °C, controlled heating 0.1 to 500 °C/min); segment names after TRIOS (Equilibrate, Ramp, Isothermal)", affects = "程序终温" }, duration = { type = "number", unit = "min", minimum = 0.0, maximum = 1000.0, default = 0.0, required = false, description = "isothermal time", evidence = "assumption", source = "interface range of this project", affects = "恒温失重" } }, min_items = 1, max_items = 20, description = "method segments after equilibration", evidence = "assumption", source = "TA Instruments Discovery TGA 5500 specifications (25-position autosampler, ambient + 5 to 1200 °C, controlled heating 0.1 to 500 °C/min); segment names after TRIOS (Equilibrate, Ramp, Isothermal)", affects = "温度程序" }
+pan_type = { effect = "modelled", type = "string", enum = ["platinum", "ceramic", "aluminum"], default = "platinum", required = true, description = "pan material", evidence = "spec", source = "TA Instruments Discovery TGA 5500 specifications (25-position autosampler, ambient + 5 to 1200 °C, controlled heating 0.1 to 500 °C/min); segment names after TRIOS (Equilibrate, Ramp, Isothermal) (aluminium pans limited to 600 °C)", affects = "最高温度" }
+purge_gas = { effect = "modelled", type = "string", enum = ["nitrogen", "air"], default = "nitrogen", required = true, description = "sample purge gas", evidence = "spec", source = "TA Instruments Discovery TGA 5500 specifications (25-position autosampler, ambient + 5 to 1200 °C, controlled heating 0.1 to 500 °C/min); segment names after TRIOS (Equilibrate, Ramp, Isothermal) (two purge gases with switching)", affects = "空气中残炭燃烧" }
+sample_purge_flow = { effect = "modelled", type = "number", unit = "mL/min", minimum = 1.0, maximum = 500.0, default = 25.0, required = true, description = "sample purge flow", evidence = "assumption", source = "Simulation gas-flow range (0 to 500 mL/min); 25 mL/min default of this project", affects = "逸出气移除" }
+sampling_interval = { effect = "modelled", type = "number", unit = "s", minimum = 0.1, maximum = 60.0, default = 6.0, required = true, description = "data sampling interval", evidence = "spec", source = "Simulation sampling interval", affects = "曲线点数" }
+
+[instruments.ta_tga5500.simulation]
+effects = ["for each pan: load, tare, equilibrate, run the segments, record weight and temperature, unload the pan with its residue"]
+constraints = ["pans at every requested position", "aluminium pans only up to 600 °C", "ramp targets increase (the furnace does not cool under control)"]
+faults = ["instrument_fault"]
+
+[instruments.sms_dvs]
+fidelity = { note = "单样品盘按湿度台阶运行，dm/dt 判据结束每步。平衡量来自合成 GAB 等温线，吸附和解吸同一条线（未建模滞后），动力学为一级。", source = "https://surfacemeasurementsystems.com/wp-content/uploads/2022/10/DVS-Resolution-ebrochure.pdf" }
+label = "Surface Measurement Systems DVS Resolution"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_method"]
+parameters = {}
+specifications = { positions = 1, envelope_whd_mm = [520.0, 980.0, 610.0] }
+# 3D: closed GLB 520 x 980 x 610 mm = SMS DVS Resolution e-brochure specifications, 520 W x 980 H x 610 D, 80 kg.
+# Front door 1.75 rad and the sample and reference chambers lowered 135 mm (upstream joints, travel assumed).
+view = { model = "models/surface_dvsresolution.glb", catalog_id = "CHEM-123", display_name = "Surface Measurement Systems DVS Resolution", up_axis = "Z", preview_labware_node = "surface_dvsresolution__sample_pan", workcell_access_node = "surface_dvsresolution__door", inspection = { open_label = "打开前门并降下样品室", close_label = "升起样品室并关门", fit_view = true, parts = [{ node = "surface_dvsresolution__door", axis = [0, 0, 1], radians = 1.75, stage = 0 }, { node = "surface_dvsresolution__chamber", translation_m = [0, 0, -0.135], stage = 1 }, { node = "surface_dvsresolution__reference_chamber", translation_m = [0, 0, -0.135], stage = 1 }] } }
+
+[instruments.sms_dvs.ports]
+tray = { accepts = ["dvs_pan"], capacity = 1 }
+
+[instruments.sms_dvs.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_method = { states = ["idle"], parameters = {}, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.sms_dvs.settings]
+temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 5.0, maximum = 60.0, default = 25.0, required = true, description = "sample chamber temperature", evidence = "spec", source = "Surface Measurement Systems DVS Resolution e-brochure, technical specifications (RH 0 to 98 %); simulation ranges: temperature 5 to 60 °C, 1 to 100 steps, 1 to 100 cycles, dwell 0.1 s to 24 h, dm/dt window, sample interval 0.1 to 60 s", affects = "测量温度（等温线按 25 °C 近似）" }
+rh_steps = { effect = "modelled", type = "number_list", unit = "%RH", minimum = 0.0, maximum = 98.0, default = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 80.0, 70.0, 60.0, 50.0, 40.0, 30.0, 20.0, 10.0, 0.0], required = true, min_items = 1, max_items = 100, description = "target relative humidity of each stage, in order", evidence = "spec", source = "Surface Measurement Systems DVS Resolution e-brochure, technical specifications (RH 0 to 98 %); simulation ranges: temperature 5 to 60 °C, 1 to 100 steps, 1 to 100 cycles, dwell 0.1 s to 24 h, dm/dt window, sample interval 0.1 to 60 s", affects = "等温线湿度点" }
+cycles = { effect = "modelled", type = "integer", minimum = 1, maximum = 100, default = 1, required = true, description = "repeats of the stage sequence", evidence = "spec", source = "Surface Measurement Systems DVS Resolution e-brochure, technical specifications (RH 0 to 98 %); simulation ranges: temperature 5 to 60 °C, 1 to 100 steps, 1 to 100 cycles, dwell 0.1 s to 24 h, dm/dt window, sample interval 0.1 to 60 s", affects = "循环次数" }
+dm_dt = { effect = "modelled", type = "number", unit = "%/min", minimum = 0.0001, maximum = 1.0, default = 0.002, required = true, description = "equilibrium criterion: stage ends when |dm/dt| stays below this", evidence = "assumption", source = "dm/dt criterion of DVS methods; 0.002 %/min is a common choice; range of this project", affects = "判据越松越早结束，未平衡导致等温线偏低" }
+dm_dt_window = { effect = "modelled", type = "number", unit = "min", minimum = 0.1, maximum = 60.0, default = 5.0, required = true, description = "window over which dm/dt is calculated", evidence = "spec", source = "Surface Measurement Systems DVS Resolution e-brochure, technical specifications (RH 0 to 98 %); simulation ranges: temperature 5 to 60 °C, 1 to 100 steps, 1 to 100 cycles, dwell 0.1 s to 24 h, dm/dt window, sample interval 0.1 to 60 s", affects = "判据计算" }
+min_stage_time = { effect = "modelled", type = "number", unit = "min", minimum = 0.0, maximum = 1440.0, default = 10.0, required = true, description = "minimum time per stage", evidence = "spec", source = "Surface Measurement Systems DVS Resolution e-brochure, technical specifications (RH 0 to 98 %); simulation ranges: temperature 5 to 60 °C, 1 to 100 steps, 1 to 100 cycles, dwell 0.1 s to 24 h, dm/dt window, sample interval 0.1 to 60 s", affects = "每步最短时间" }
+max_stage_time = { effect = "modelled", type = "number", unit = "min", minimum = 1.0, maximum = 1440.0, default = 360.0, required = true, description = "maximum time per stage", evidence = "spec", source = "Surface Measurement Systems DVS Resolution e-brochure, technical specifications (RH 0 to 98 %); simulation ranges: temperature 5 to 60 °C, 1 to 100 steps, 1 to 100 cycles, dwell 0.1 s to 24 h, dm/dt window, sample interval 0.1 to 60 s", affects = "每步最长时间" }
+data_interval = { effect = "modelled", type = "number", unit = "s", minimum = 1.0, maximum = 60.0, default = 60.0, required = true, description = "data saving interval", evidence = "spec", source = "Surface Measurement Systems DVS Resolution e-brochure, technical specifications (RH 0 to 98 %); simulation ranges: temperature 5 to 60 °C, 1 to 100 steps, 1 to 100 cycles, dwell 0.1 s to 24 h, dm/dt window, sample interval 0.1 to 60 s", affects = "记录点数" }
+
+[instruments.sms_dvs.simulation]
+effects = ["run the humidity stages on the loaded sample pan, ending each stage on the dm/dt criterion or the maximum stage time"]
+constraints = ["a sample on the pan", "max_stage_time at least min_stage_time"]
+faults = ["instrument_fault"]
+
+[instruments.rigaku_xrd]
+fidelity = { note = "θ/2θ 连续扫描，带 8 位换样器。晶型峰表、无定形晕和背景为合成；计数统计、旋转对择优取向的影响为仿真假设。", source = "https://www.rigaku.com/products/xrd/miniflex" }
+label = "Rigaku MiniFlex600 with 8-position sample changer"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["measure"]
+parameters = {}
+specifications = { positions = 8, envelope_whd_mm = [620.5, 722.0, 456.0] }
+# 3D: closed GLB 620.5 x 722 x 456 mm; Rigaku MiniFlex specifications 620 W x 722 H x 460 D, 80 kg core unit. The
+# ASC-8 8-position changer is not in the GLB (one holder). Door 90 degrees about its right edge is the upstream joint.
+view = { model = "models/rigaku_miniflex600.glb", catalog_id = "CHEM-160", display_name = "Rigaku MiniFlex600", up_axis = "Z", preview_labware_node = "rigaku_miniflex600__sample_holder", workcell_access_node = "rigaku_miniflex600__door", inspection = { open_label = "打开防护门", close_label = "关闭防护门", fit_view = true, parts = [{ node = "rigaku_miniflex600__door", axis = [0, 0, 1], radians = 1.570796 }] } }
+
+[instruments.rigaku_xrd.ports]
+tray = { accepts = ["xrd_holder"], capacity = 8 }
+
+[instruments.rigaku_xrd.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+measure = { states = ["idle"], parameters = { positions = "positions" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.rigaku_xrd.settings]
+tube_voltage = { effect = "modelled", type = "number", unit = "kV", minimum = 20.0, maximum = 40.0, default = 40.0, required = true, description = "X-ray tube voltage", evidence = "spec", source = "Rigaku MiniFlex600 specifications (600 W Cu tube, 40 kV / 15 mA, 2θ -3 to 145°, scan speed 0.01 to 100 °/min); 8-position sample changer ASC-8", affects = "强度" }
+tube_current = { effect = "modelled", type = "number", unit = "mA", minimum = 2.0, maximum = 15.0, default = 15.0, required = true, description = "X-ray tube current", evidence = "spec", source = "Rigaku MiniFlex600 specifications (600 W Cu tube, 40 kV / 15 mA, 2θ -3 to 145°, scan speed 0.01 to 100 °/min); 8-position sample changer ASC-8", affects = "强度" }
+start_angle = { effect = "modelled", type = "number", unit = "°2θ", minimum = -3.0, maximum = 145.0, default = 3.0, required = true, description = "scan start", evidence = "spec", source = "Rigaku MiniFlex600 specifications (600 W Cu tube, 40 kV / 15 mA, 2θ -3 to 145°, scan speed 0.01 to 100 °/min); 8-position sample changer ASC-8", affects = "扫描范围" }
+stop_angle = { effect = "modelled", type = "number", unit = "°2θ", minimum = -3.0, maximum = 145.0, default = 40.0, required = true, description = "scan stop", evidence = "spec", source = "Rigaku MiniFlex600 specifications (600 W Cu tube, 40 kV / 15 mA, 2θ -3 to 145°, scan speed 0.01 to 100 °/min); 8-position sample changer ASC-8", affects = "扫描范围" }
+step_width = { effect = "modelled", type = "number", unit = "°", minimum = 0.001, maximum = 1.0, default = 0.02, required = true, description = "step width", evidence = "assumption", source = "Rigaku MiniFlex600 specifications (600 W Cu tube, 40 kV / 15 mA, 2θ -3 to 145°, scan speed 0.01 to 100 °/min); 8-position sample changer ASC-8 (step range of this project)", affects = "点数与分辨率" }
+scan_speed = { effect = "modelled", type = "number", unit = "°/min", minimum = 0.01, maximum = 100.0, default = 10.0, required = true, description = "scan speed", evidence = "spec", source = "Rigaku MiniFlex600 specifications (600 W Cu tube, 40 kV / 15 mA, 2θ -3 to 145°, scan speed 0.01 to 100 °/min); 8-position sample changer ASC-8", affects = "每步计数时间：越慢噪声越低" }
+sample_spin = { effect = "modelled", type = "boolean", enum = [true, false], default = true, required = true, description = "spin the sample during the scan", evidence = "assumption", source = "sample rotation of the sample changer; not checked against the ASC-8 manual", affects = "择优取向导致的相对强度偏差" }
+
+[instruments.rigaku_xrd.simulation]
+effects = ["move each holder into the goniometer and run the 2θ scan"]
+constraints = ["holders at every requested position", "stop_angle above start_angle"]
+faults = ["instrument_fault"]
+
+[instruments.buchi_lyo]
+fidelity = { note = "预冻在外部冷冻柜完成（手册 3.1.1），本机运行一次干燥和二次干燥方法步骤。产品温度按传热传质稳态求解，塌陷、残余水分与 Pirani 读数为仿真假设；4 层搁板共 40 个瓶位为示意。", source = "https://www.buchi.com/en/products/instruments/lyovapor-l-250" }
+label = "BUCHI Lyovapor L-250 Pro freeze dryer with heatable shelves"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_method"]
+parameters = {}
+specifications = { positions = 40, envelope_whd_mm = [503.0, 927.5, 645.0] }
+# 3D: closed GLB 503 x 927.5 x 645 mm: main unit 503 W x 645 D x 510 H (BUCHI data sheet 11594484) plus the drying
+# chamber with 4 heatable shelves (PMMA tube L 368 mm). Opening lifts the tube with its top cover 350 mm (assumed)
+# clear of the shelves; vials are not modelled.
+view = { model = "models/buchi_lyovapor_l250.glb", catalog_id = "CHEM-025", display_name = "BUCHI Lyovapor L-250 Pro", up_axis = "Z", preview_labware_node = "heated_shelf", workcell_access_node = "accessory_chamber", inspection = { open_label = "取下干燥室罩和顶盖", close_label = "装回干燥室罩和顶盖", fit_view = true, parts = [{ node = "lid_joint", translation_m = [0, 0, 0.35] }, { node = "accessory_chamber", translation_m = [0, 0, 0.35] }] } }
+
+[instruments.buchi_lyo.ports]
+tray = { accepts = ["lyo_vial"], capacity = 40 }
+
+[instruments.buchi_lyo.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_method = { states = ["idle"], parameters = {}, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.buchi_lyo.settings]
+steps = { effect = "modelled", type = "records", default = [{ phase = "primary", term = 1200.0, shelf_temperature = -10.0, pressure_zone = "regulated", pressure = 0.2 }, { phase = "secondary", term = 360.0, shelf_temperature = 30.0, pressure_zone = "regulated", pressure = 0.2 }], required = true, fields = { phase = { type = "string", enum = ["primary", "secondary"], required = true, description = "step phase", evidence = "spec", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test)", affects = "步骤属于一次或二次干燥" }, term = { type = "number", unit = "min", minimum = 1.0, maximum = 10080.0, required = true, description = "duration of the step", evidence = "assumption", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test) (range of this project)", affects = "步骤时长" }, shelf_temperature = { type = "number", unit = "°C", minimum = -60.0, maximum = 60.0, required = true, description = "shelf temperature setpoint", evidence = "spec", source = "BUCHI technical data sheet TDS 11594484 Lyovapor L-250 Pro: control range vacuum 0.1 to 1 mbar, lowest system vacuum 0.03 mbar, shelf heating max. 60 °C, condenser -85 °C, condenser capacity 5 kg, 4 kg/24 h; lower limit from the ChemLab-Assets buchi_lyovapor_l250 process.set_parameter (213.15 K)", affects = "一次干燥产品温度、二次干燥速率" }, pressure_zone = { type = "string", enum = ["regulated", "minimum"], default = "regulated", required = false, description = "regulated (pressure setpoint) or minimum (maximum vacuum)", evidence = "spec", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test)", affects = "腔体压力" }, pressure = { type = "number", unit = "mbar", minimum = 0.1, maximum = 1.0, default = 0.2, required = false, description = "regulated chamber pressure", evidence = "spec", source = "BUCHI technical data sheet TDS 11594484 Lyovapor L-250 Pro: control range vacuum 0.1 to 1 mbar, lowest system vacuum 0.03 mbar, shelf heating max. 60 °C, condenser -85 °C, condenser capacity 5 kg, 4 kg/24 h", affects = "腔体压力：升华推动力与传热" } }, min_items = 1, max_items = 30, description = "method steps in order (up to 30)", evidence = "spec", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test)", affects = "冻干方法" }
+collapse_temperature = { effect = "modelled", type = "number", unit = "°C", minimum = -80.0, maximum = 0.0, default = -30.0, required = true, description = "set collapse temperature of the product (sample protection)", evidence = "assumption", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test) (range of this project)", affects = "样品保护阈值" }
+temperature_action = { effect = "modelled", type = "string", enum = ["none", "sample_protection", "message"], default = "none", required = true, description = "primary drying: action when the product sensor exceeds the collapse temperature minus the safety temperature", evidence = "spec", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test)", affects = "sample_protection 暂停搁板加热" }
+safety_temperature = { effect = "modelled", type = "number", unit = "K", minimum = 0.0, maximum = 20.0, default = 2.0, required = true, description = "margin below the set collapse temperature", evidence = "assumption", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test) (range of this project)", affects = "样品保护触发点" }
+product_sensor = { effect = "modelled", type = "integer", minimum = 1, maximum = 40, default = 1, required = true, description = "shelf position of the vial with the product temperature sensor", evidence = "assumption", source = "optional product temperature sensor (manual 7.4.4); position numbering of this project", affects = "哪只瓶的产品温度被记录和用于样品保护" }
+pressure_difference_test = { effect = "modelled", type = "boolean", enum = [true, false], default = false, required = true, description = "end primary drying by the pressure difference test", evidence = "spec", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test)", affects = "一次干燥是否按压差提前结束" }
+pdt_limit = { effect = "modelled", type = "number", unit = "mbar", minimum = 0.001, maximum = 0.5, default = 0.01, required = true, description = "pressure difference limit (Pirani minus capacitive)", evidence = "assumption", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test) (range of this project)", affects = "终点判断" }
+pdt_term = { effect = "modelled", type = "number", unit = "min", minimum = 1.0, maximum = 600.0, default = 30.0, required = true, description = "time the difference must stay below the limit", evidence = "assumption", source = "BUCHI Lyovapor L-250 operation manual OM 11594477 version D (7.2.6 steps: step phase, term, shelf temperature, pressure zone regulated or minimum, pressure; maximum heating rate 3 °C/min; 7.2.7 phases: temperature action, safety temperature; 7.4 pressure difference test) (range of this project)", affects = "终点判断" }
+
+[instruments.buchi_lyo.simulation]
+effects = ["evacuate the chamber and run the method steps on all loaded pre-frozen vials"]
+constraints = ["all loaded vials frozen (no liquid)", "at least one primary step", "total ice below the 5 kg condenser capacity"]
+faults = ["instrument_fault"]
+
+[instruments.binder_kbf]
+fidelity = { note = "固定值模式和时间程序控制箱内温湿度，存放样品经积分时钟受温湿度作用（吸湿、降解）。开门恢复、气候图限制和控制动态未建模；2 层搁板 24 个位置为示意。", source = "https://binder-world.com/uk-en/product/kbf-115" }
+label = "BINDER KBF 115 constant climate chamber"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["run_program"]
+parameters = {}
+specifications = { positions = 24, envelope_whd_mm = [905.5, 1050.0, 797.1] }
+# 3D: closed GLB 905.5 x 1050 x 797.1 mm incl. hinges, grip and rear connections; BINDER KBF 115 net housing 880 W x
+# 1050 H x 650 D, interior 600 x 483 x 351 (binder-world.com). Outer door 1.75 rad, then the glass door 1.65 rad.
+view = { model = "models/binder_kbf115.glb", catalog_id = "CHEM-198", display_name = "BINDER KBF 115", up_axis = "Z", preview_labware_node = "binder_kbf115__shelves", workcell_access_node = "binder_kbf115__outer_door", inspection = { open_label = "打开外门和玻璃内门", close_label = "关闭玻璃内门和外门", fit_view = true, parts = [{ node = "binder_kbf115__outer_door", axis = [0, 0, 1], radians = 1.75, stage = 0 }, { node = "binder_kbf115__glass_door", axis = [0, 0, 1], radians = 1.65, stage = 1 }] } }
+
+[instruments.binder_kbf.ports]
+tray = { accepts = ["stability_dish", "stability_vial", "stock_vial", "xrd_holder", "dvs_pan", "lyo_vial"], capacity = 24 }
+
+[instruments.binder_kbf.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+run_program = { states = ["idle"], parameters = { sections = "records" }, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+cancel = { states = ["running"], parameters = {}, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.binder_kbf.settings]
+temperature = { effect = "modelled", type = "number", unit = "°C", minimum = 0.0, maximum = 70.0, default = 25.0, required = true, description = "fixed-value temperature setpoint", evidence = "spec", source = "BINDER KBF 115 data sheet 2022 (climate mode 10 to 70 °C and 10 to 80 %RH; without humidity 0 to 70 °C); E7 controller manual 7001-0569 (time programs with sections, data logger 60 to 3600 s)", affects = "存放温度：降解速率" }
+humidity = { effect = "modelled", type = "number", unit = "%RH", minimum = 10.0, maximum = 80.0, default = 60.0, required = true, description = "fixed-value humidity setpoint (with humidity control)", evidence = "spec", source = "BINDER KBF 115 data sheet 2022 (climate mode 10 to 70 °C and 10 to 80 %RH; without humidity 0 to 70 °C); E7 controller manual 7001-0569 (time programs with sections, data logger 60 to 3600 s)", affects = "存放湿度：吸水和降解" }
+humidity_control = { effect = "modelled", type = "boolean", enum = [true, false], default = true, required = true, description = "humidity control on (climate mode) or off (dry mode)", evidence = "spec", source = "BINDER KBF 115 data sheet 2022 (climate mode 10 to 70 °C and 10 to 80 %RH; without humidity 0 to 70 °C); E7 controller manual 7001-0569 (time programs with sections, data logger 60 to 3600 s)", affects = "关闭时湿度由室内空气决定" }
+logger_interval = { effect = "modelled", type = "number", unit = "s", minimum = 60.0, maximum = 3600.0, default = 600.0, required = true, description = "data logger interval", evidence = "spec", source = "BINDER KBF 115 data sheet 2022 (climate mode 10 to 70 °C and 10 to 80 %RH; without humidity 0 to 70 °C); E7 controller manual 7001-0569 (time programs with sections, data logger 60 to 3600 s)", affects = "程序记录点数" }
+
+[instruments.binder_kbf.simulation]
+effects = ["run a time program (step transitions); after the last section the chamber returns to the fixed-value setpoints"]
+constraints = ["humidity control needs a temperature of at least 10 °C"]
+faults = ["instrument_fault"]
+
+[instruments.ignite]
+fidelity = { note = "水相与脂质乙醇相在一次性微流控芯片中混合。体积、废液和稀释按配方守恒；粒径、PDI 和包封率随参数的方向来自文献，数值为合成。本机不测粒径。", source = "https://www.cytivalifesciences.com/en/us/shop/lipid-nanoparticle-formulation/nanoassemblr-ignite" }
+label = "Cytiva NanoAssemblr Ignite"
+implementation = "behavior_model"
+states = ["idle", "running", "faulted"]
+initial_state = "idle"
+capabilities = ["start_run"]
+parameters = {}
+specifications = { positions = 4, envelope_whd_mm = [381.0, 380.0, 352.7] }
+# 3D: closed GLB 381 x 380 x 352.7 mm; upstream gives 380 W x 340 D x 380 H from Cytiva material, not re-found here
+# (a resale listing gives about 38 x 34 x 38 cm). Lid opens 1.4 rad (upstream joint); the upstream loading-block tilt
+# is not bound: no vendor evidence for it, and tilted the cartridge cannot lift off past the body and lid.
+view = { model = "models/cytiva_nanoassemblrignite.glb", catalog_id = "CHEM-060", display_name = "Cytiva NanoAssemblr Ignite", up_axis = "Z", preview_labware_node = "cytiva_nanoassemblrignite__cartridge", workcell_access_node = "cytiva_nanoassemblrignite__lid", inspection = { open_label = "打开上盖", close_label = "关闭上盖", fit_view = true, parts = [{ node = "cytiva_nanoassemblrignite__lid", axis = [1, 0, 0], radians = -1.4 }] } }
+
+[instruments.ignite.ports]
+tray = { accepts = ["ignite_syringe", "ignite_tube"], capacity = 4 }
+
+[instruments.ignite.commands]
+set_parameters = { states = ["idle", "faulted"], parameters = { settings = "mapping" }, returns = "settings" }
+start_run = { states = ["idle"], parameters = {}, returns = "job_id" }
+get_status = { states = ["idle", "running", "faulted"], parameters = {}, returns = "device_state" }
+get_results = { states = ["idle", "running", "faulted"], parameters = { job_id = "string" }, returns = "job_record" }
+recover = { states = ["faulted"], parameters = {}, returns = "device_state" }
+
+[instruments.ignite.settings]
+total_flow_rate = { effect = "modelled", type = "number", unit = "mL/min", minimum = 0.1, exclusive_maximum = 20.0, default = 12.0, required = true, description = "combined flow of both phases through the cartridge", evidence = "spec", source = "NanoAssemblr Ignite user manual NIN1134 (recipe: total flow rate, flow rate ratio, total volume, start and end waste, dilution); simulation ranges: total flow below 20 mL/min, ratio 1 to 10, volume 1 to 20 mL, dilution 0 to 10", affects = "混合速度：越快粒径越小、PDI 越低" }
+flow_rate_ratio = { effect = "modelled", type = "number", unit = "1", minimum = 1.0, maximum = 10.0, default = 3.0, required = true, description = "aqueous to organic flow ratio", evidence = "spec", source = "NanoAssemblr Ignite user manual NIN1134 (recipe: total flow rate, flow rate ratio, total volume, start and end waste, dilution); simulation ranges: total flow below 20 mL/min, ratio 1 to 10, volume 1 to 20 mL, dilution 0 to 10", affects = "粒径、乙醇比例" }
+total_volume = { effect = "modelled", type = "number", unit = "mL", minimum = 1.0, maximum = 20.0, default = 2.0, required = true, description = "total formulation volume of both phases (before dilution)", evidence = "spec", source = "NanoAssemblr Ignite user manual NIN1134 (recipe: total flow rate, flow rate ratio, total volume, start and end waste, dilution); simulation ranges: total flow below 20 mL/min, ratio 1 to 10, volume 1 to 20 mL, dilution 0 to 10", affects = "消耗的两相体积" }
+start_waste_volume = { effect = "modelled", type = "number", unit = "mL", minimum = 0.0, maximum = 20.0, default = 0.35, required = true, description = "volume sent to waste at the start", evidence = "assumption", source = "NanoAssemblr Ignite user manual NIN1134 (recipe: total flow rate, flow rate ratio, total volume, start and end waste, dilution); simulation ranges: total flow below 20 mL/min, ratio 1 to 10, volume 1 to 20 mL, dilution 0 to 10 (default of this project)", affects = "收集体积" }
+end_waste_volume = { effect = "modelled", type = "number", unit = "mL", minimum = 0.0, maximum = 20.0, default = 0.05, required = true, description = "volume sent to waste at the end", evidence = "assumption", source = "NanoAssemblr Ignite user manual NIN1134 (recipe: total flow rate, flow rate ratio, total volume, start and end waste, dilution); simulation ranges: total flow below 20 mL/min, ratio 1 to 10, volume 1 to 20 mL, dilution 0 to 10 (default of this project)", affects = "收集体积" }
+dilution_ratio = { effect = "modelled", type = "number", unit = "1", minimum = 0.0, maximum = 10.0, default = 0.0, required = true, description = "in-line dilution with buffer from the dilution syringe, per volume of product", evidence = "spec", source = "NanoAssemblr Ignite user manual NIN1134 (recipe: total flow rate, flow rate ratio, total volume, start and end waste, dilution); simulation ranges: total flow below 20 mL/min, ratio 1 to 10, volume 1 to 20 mL, dilution 0 to 10", affects = "产品乙醇比例和体积" }
+
+[instruments.ignite.simulation]
+effects = ["prime the cartridge and pump both phases through it at the recipe flows; collect the product after the start waste"]
+constraints = ["aqueous and organic syringes holding the recipe volumes", "a collection tube with room for the product", "a dilution syringe if dilution_ratio is above 0", "start and end waste smaller than the total volume"]
+faults = ["instrument_fault"]

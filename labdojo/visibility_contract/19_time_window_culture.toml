@@ -1,0 +1,78 @@
+[workcell.slots]
+"_clock_swap_pending" = { visibility = "evaluator", attribute = "_clock_swap_pending", leak_names = [], description = "Construction-only guard shared by the TMB and culture workcell clocks" }
+
+[devices.culture_incubator]
+description = "Continuous culture chamber with explicit door access"
+bases = ["plate_device"]
+classes = ["CultureIncubator"]
+
+[devices.culture_incubator.capabilities]
+"hold_culture" = { visibility = "agent", actions = ["open_door", "close_door"], description = "A seated plate receives chamber conditions continuously" }
+
+[devices.culture_incubator.slots]
+"_setpoints" = { visibility = "evaluator", description = "Internal setpoint storage projected into the public display", leak_names = [] }
+"_door_opened_s" = { visibility = "evaluator", description = "Start time of the current open-door interval" }
+"_door_open_s" = { visibility = "evaluator", description = "Total duration of finished open-door intervals" }
+
+[devices.culture_incubator.outputs]
+"door_open" = { visibility = "agent", description = "Door state" }
+"temperature_setpoint_c" = { visibility = "agent", description = "Chamber temperature setpoint in °C" }
+"displayed_temperature_c" = { visibility = "agent", description = "Displayed chamber temperature in °C" }
+"co2_setpoint_percent" = { visibility = "agent", description = "Chamber CO2 setpoint in percent" }
+"displayed_co2_percent" = { visibility = "agent", description = "Displayed chamber CO2 in percent" }
+
+[devices.culture_imager]
+description = "Ambient confluence-only culture imager"
+bases = ["plate_device"]
+classes = ["CultureImager"]
+
+[devices.culture_imager.capabilities]
+"capture_cells" = { visibility = "agent", actions = ["capture"], description = "Sample confluence for selected wells" }
+
+[devices.culture_imager.outputs]
+"tray_open" = { visibility = "agent", description = "Tray state" }
+"result.measurements" = { visibility = "agent", description = "Per-well confluence estimates" }
+"result.measurements[].well" = { visibility = "agent", description = "Selected well" }
+"result.measurements[].confluence" = { visibility = "agent", description = "Noisy confluence as a fraction" }
+
+[devices.culture_imager.faults]
+# The same fault name is public in legacy imager manuals and error receipts.
+"capture_failed" = { visibility = "evaluator", homonyms = ["describe_instruments:**", "instrument_manual:**", "instrument_error:**", "cli_describe:**", "cli_error:**", "cli_result:**"], description = "Capture ends without measurements" }
+
+[fragments.cli_culture_chamber.fields]
+"temperature_setpoint_c" = { visibility = "agent", description = "Chamber temperature setpoint in °C" }
+"displayed_temperature_c" = { visibility = "agent", description = "Displayed chamber temperature in °C" }
+"co2_setpoint_percent" = { visibility = "agent", description = "Chamber CO2 setpoint in percent" }
+"displayed_co2_percent" = { visibility = "agent", description = "Displayed chamber CO2 in percent" }
+
+[[fragments.cli_device_view.mounts]]
+at = "public_state"
+fragment = "cli_culture_chamber"
+
+[[surfaces.cli_read.mounts]]
+at = "result"
+fragment = "cli_culture_chamber"
+
+[[surfaces.cli_read.mounts]]
+at = "result.public_state"
+fragment = "cli_culture_chamber"
+
+[surfaces.cli_set.fields."result.settings.temperature"]
+visibility = "agent"
+description = "Chamber temperature setpoint in °C"
+
+[surfaces.cli_set.fields."result.settings.co2"]
+visibility = "agent"
+description = "Chamber CO2 setpoint in percent"
+
+[surfaces.cli_set.fields."result.effects.temperature"]
+visibility = "agent"
+description = "Temperature is modelled"
+
+[surfaces.cli_set.fields."result.effects.co2"]
+visibility = "agent"
+description = "CO2 is recorded only"
+
+[surfaces.cli_stage3_batch2_audit.fields."hidden_state.stations.{device}.door_open_duration_s"]
+visibility = "evaluator"
+description = "Total time the chamber door has been open, including an ongoing opening"

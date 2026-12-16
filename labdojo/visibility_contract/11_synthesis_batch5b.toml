@@ -1,0 +1,285 @@
+# ---------------------------------------------------------------- batch 5b stations (simulator/synthesis_devices.py)
+# Automated synthesis and purification stations on their own SynthesisCell (catalogue synthesis_assets.toml).
+# No benchmark task offers them yet; validate_synthesis_devices.py checks their outputs against these surfaces.
+
+[wildcards.synthesis_device]
+pattern = '^[a-z][a-z0-9_-]*$'
+description = "device ID of a batch 5b station in a SynthesisCell"
+
+[wildcards.synthesis_verb]
+pattern = '^(?:cancel|get_results|get_status|recover|run_experiment|set_parameters|start_experiment|start_run|start_synthesis|wait)$'
+description = "command of a batch 5b station (physchem_devices.GENERIC and Station.COMMANDS)"
+
+[wildcards.synthesis_position]
+pattern = '^(?:[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-4]|activator|activator_base|amino_acid_X|cap_a|cap_b|column|deprotection|detritylation|loop_a|loop_b|main_wash|monomer_N|oxidation|reaction_vessel|reservoir_a|reservoir_b|sample|wash)$'
+description = "tray position of a batch 5b station"
+
+[wildcards.synthesis_container]
+pattern = '^[A-Za-z0-9_.-]+$'
+description = "container ID of a SynthesisCell"
+
+[fragments.synthesis_job]
+description = "Job record of a batch 5b station (dispatch result, get_results job)"
+[fragments.synthesis_job.fields]
+"job_id" = { visibility = "agent", description = "job ID" }
+"device" = { visibility = "agent", description = "station" }
+"command" = { visibility = "agent", description = "start command" }
+"status" = { visibility = "agent", description = "running, completed, failed or cancelled" }
+"parameters" = { visibility = "agent", open = true, description = "arguments and the full settings of the job" }
+"started_s" = { visibility = "agent", description = "start time (s)" }
+"expected_finish_s" = { visibility = "agent", description = "planned end (s)" }
+"finished_s" = { visibility = "agent", description = "end time (s)" }
+"error" = { visibility = "agent", description = "fault name once the job failed" }
+"result" = { visibility = "agent", description = "the station's result (null on failure)" }
+"result.vials" = { visibility = "agent", description = "antonpaar_monowave400: one entry per position, in run order" }
+"result.vials[].position" = { visibility = "agent", description = "antonpaar_monowave400: autosampler position" }
+"result.vials[].container_id" = { visibility = "agent", description = "antonpaar_monowave400: vial" }
+"result.vials[].status" = { visibility = "agent", description = "antonpaar_monowave400: completed, pressure_limited (the power was reduced at the pressure limit) or setpoint_not_reached (the target was not reached within 1800 s of heating)" }
+"result.vials[].max_temperature_c" = { visibility = "agent", description = "antonpaar_monowave400: highest reading of the control sensor (°C)" }
+"result.vials[].max_pressure_bar" = { visibility = "agent", description = "antonpaar_monowave400: highest vial pressure (bar)" }
+"result.vials[].heating_time_s" = { visibility = "agent", description = "antonpaar_monowave400: time from the start to the hold step (s)" }
+"result.vials[].hold_time_s" = { visibility = "agent", description = "antonpaar_monowave400: time held at the target (s)" }
+"result.vials[].cooling_time_s" = { visibility = "agent", description = "antonpaar_monowave400: compressed-air cooling time (s)" }
+"result.vials[].energy_kj" = { visibility = "agent", description = "antonpaar_monowave400: microwave energy delivered (kJ)" }
+"result.vials[].history" = { visibility = "agent", description = "antonpaar_monowave400: process values, at most 600 points" }
+"result.vials[].history[].time_s" = { visibility = "agent", description = "antonpaar_monowave400: time since the vial run started (s)" }
+"result.vials[].history[].temperature_ir_c" = { visibility = "agent", description = "antonpaar_monowave400: IR sensor reading (°C)" }
+"result.vials[].history[].temperature_ruby_c" = { visibility = "agent", description = "antonpaar_monowave400: ruby thermometer reading (°C; null when the IR sensor controls)" }
+"result.vials[].history[].pressure_bar" = { visibility = "agent", description = "antonpaar_monowave400: vial pressure (bar)" }
+"result.vials[].history[].power_w" = { visibility = "agent", description = "antonpaar_monowave400: microwave power (W)" }
+"result.duration_s" = { visibility = "agent", description = "antonpaar_monowave400: time of the whole run (s); syrris_asiadiscovery: run time (s); radleys_mya4: experiment time (s); biotage_selekt: run time (s); cem_libertyblue: run time (s); cytiva_oligosynt: run time (s)" }
+"result.residence_time_s" = { visibility = "agent", description = "syrris_asiadiscovery: reactor volume over the total flow (s)" }
+"result.total_flow_ul_min" = { visibility = "agent", description = "syrris_asiadiscovery: flow_a plus flow_b (µL/min)" }
+"result.steady_state_window" = { visibility = "agent", description = "syrris_asiadiscovery: plug-flow prediction of the reacted plateau at the outlet (null without loops)" }
+"result.steady_state_window.start_s" = { visibility = "agent", description = "syrris_asiadiscovery: start (s)" }
+"result.steady_state_window.end_s" = { visibility = "agent", description = "syrris_asiadiscovery: end (s)" }
+"result.collections" = { visibility = "agent", description = "syrris_asiadiscovery: collected outlet portions" }
+"result.collections[].position" = { visibility = "agent", description = "syrris_asiadiscovery: collector position" }
+"result.collections[].container_id" = { visibility = "agent", description = "syrris_asiadiscovery: collection tube" }
+"result.collections[].start_s" = { visibility = "agent", description = "syrris_asiadiscovery: window start (s)" }
+"result.collections[].end_s" = { visibility = "agent", description = "syrris_asiadiscovery: window end (s)" }
+"result.collections[].volume_ml" = { visibility = "agent", description = "syrris_asiadiscovery: volume collected (mL)" }
+"result.pressure_stable" = { visibility = "agent", description = "syrris_asiadiscovery: false when the solvent boils in the chip (back pressure below its vapour pressure)" }
+"result.log" = { visibility = "agent", description = "syrris_asiadiscovery: process values every second, at most 600 points" }
+"result.log[].time_s" = { visibility = "agent", description = "syrris_asiadiscovery: time since the run start (s)" }
+"result.log[].pressure_a_bar" = { visibility = "agent", description = "syrris_asiadiscovery: pump A pressure (bar)" }
+"result.log[].pressure_b_bar" = { visibility = "agent", description = "syrris_asiadiscovery: pump B pressure (bar)" }
+"result.log[].reactor_temperature_c" = { visibility = "agent", description = "syrris_asiadiscovery: chip temperature (°C)" }
+"result.carrier_volumes_ml" = { visibility = "agent", description = "syrris_asiadiscovery: volume drawn from each reservoir (mL)" }
+"result.carrier_volumes_ml.a" = { visibility = "agent", description = "syrris_asiadiscovery: reservoir_a (mL)" }
+"result.carrier_volumes_ml.b" = { visibility = "agent", description = "syrris_asiadiscovery: reservoir_b (mL)" }
+"result.zones" = { visibility = "agent", description = "radleys_mya4: one entry per programmed zone" }
+"result.zones[].zone" = { visibility = "agent", description = "radleys_mya4: zone number" }
+"result.zones[].container_id" = { visibility = "agent", description = "radleys_mya4: vessel" }
+"result.zones[].control" = { visibility = "agent", description = "radleys_mya4: block or reaction" }
+"result.zones[].log" = { visibility = "agent", description = "radleys_mya4: stored values every storage_interval" }
+"result.zones[].log[].time_s" = { visibility = "agent", description = "radleys_mya4: time since the experiment start (s)" }
+"result.zones[].log[].block_c" = { visibility = "agent", description = "radleys_mya4: block temperature Tb (°C)" }
+"result.zones[].log[].reaction_c" = { visibility = "agent", description = "radleys_mya4: reaction probe temperature Tr (°C)" }
+"result.zones[].log[].setpoint_c" = { visibility = "agent", description = "radleys_mya4: current setpoint (°C)" }
+"result.zones[].log[].stirring_rpm" = { visibility = "agent", description = "radleys_mya4: stirrer speed (rpm)" }
+"result.zones[].final_reaction_c" = { visibility = "agent", description = "radleys_mya4: reaction temperature at the end (°C)" }
+"result.chromatogram" = { visibility = "agent", description = "biotage_selekt: detector trace, at most 1500 points" }
+"result.chromatogram[].time_min" = { visibility = "agent", description = "biotage_selekt: time since the load (min)" }
+"result.chromatogram[].volume_ml" = { visibility = "agent", description = "biotage_selekt: eluted volume since the load (mL)" }
+"result.chromatogram[].percent_b" = { visibility = "agent", description = "biotage_selekt: solvent B at the detector (%)" }
+"result.chromatogram[].uv1_mau" = { visibility = "agent", description = "biotage_selekt: UV channel 1 after the auto-zero (mAU)" }
+"result.chromatogram[].uv2_mau" = { visibility = "agent", description = "biotage_selekt: UV channel 2 after the auto-zero (mAU)" }
+"result.fractions" = { visibility = "agent", description = "biotage_selekt: collected tubes" }
+"result.fractions[].fraction" = { visibility = "agent", description = "biotage_selekt: fraction number" }
+"result.fractions[].position" = { visibility = "agent", description = "biotage_selekt: rack position" }
+"result.fractions[].container_id" = { visibility = "agent", description = "biotage_selekt: fraction tube" }
+"result.fractions[].start_ml" = { visibility = "agent", description = "biotage_selekt: start of the fraction (eluted mL since the load)" }
+"result.fractions[].end_ml" = { visibility = "agent", description = "biotage_selekt: end of the fraction (mL)" }
+"result.fractions[].volume_ml" = { visibility = "agent", description = "biotage_selekt: volume (mL)" }
+"result.fractions[].max_uv_mau" = { visibility = "agent", description = "biotage_selekt: largest reading of either channel in the fraction (mAU)" }
+"result.max_pressure_bar" = { visibility = "agent", description = "biotage_selekt: highest system pressure (bar); cytiva_oligosynt: highest system pressure (bar)" }
+"result.column_volume_ml" = { visibility = "agent", description = "biotage_selekt: column volume of the cartridge (mL)" }
+"result.solvent_used_ml" = { visibility = "agent", description = "biotage_selekt: solvent consumed" }
+"result.solvent_used_ml.a" = { visibility = "agent", description = "biotage_selekt: solvent A (mL)" }
+"result.solvent_used_ml.b" = { visibility = "agent", description = "biotage_selekt: solvent B (mL)" }
+"result.cycles" = { visibility = "agent", description = "cem_libertyblue: one entry per residue coupling; cytiva_oligosynt: one entry per detritylation" }
+"result.cycles[].cycle" = { visibility = "agent", description = "cem_libertyblue: cycle number; cytiva_oligosynt: cycle number" }
+"result.cycles[].residue" = { visibility = "agent", description = "cem_libertyblue: position of the residue added (1 = first on the resin)" }
+"result.cycles[].couplings" = { visibility = "agent", description = "cem_libertyblue: 1 or 2 (double coupling)" }
+"result.cycles[].deprotection_temperature_c" = { visibility = "agent", description = "cem_libertyblue: highest temperature of the deprotection step (°C)" }
+"result.cycles[].coupling_temperature_c" = { visibility = "agent", description = "cem_libertyblue: highest temperature of the coupling step (°C)" }
+"result.cycles[].duration_s" = { visibility = "agent", description = "cem_libertyblue: cycle time (s); cytiva_oligosynt: cycle time (s)" }
+"result.reagents_used_ml" = { visibility = "agent", description = "cem_libertyblue: volume drawn per position; cytiva_oligosynt: volume drawn per inlet" }
+"result.reagents_used_ml.amino_acid_X" = { visibility = "agent", description = "cem_libertyblue: amino acid solution (mL)" }
+"result.reagents_used_ml.activator" = { visibility = "agent", description = "cem_libertyblue: activator solution (mL); cytiva_oligosynt: activator (mL)" }
+"result.reagents_used_ml.activator_base" = { visibility = "agent", description = "cem_libertyblue: activator base (mL)" }
+"result.reagents_used_ml.deprotection" = { visibility = "agent", description = "cem_libertyblue: deprotection solution (mL)" }
+"result.reagents_used_ml.main_wash" = { visibility = "agent", description = "cem_libertyblue: wash solvent (mL)" }
+"result.sequence_length" = { visibility = "agent", description = "cem_libertyblue: residues of the method" }
+"result.scale_mmol" = { visibility = "agent", description = "cem_libertyblue: scale of the method" }
+"result.completed_residues" = { visibility = "agent", description = "cem_libertyblue: residues coupled before the run ended" }
+"result.cycles[].chain_length" = { visibility = "agent", description = "cytiva_oligosynt: units on the support before the coupling of this cycle" }
+"result.cycles[].trityl" = { visibility = "agent", description = "cytiva_oligosynt: trityl peak per wavelength" }
+"result.cycles[].trityl[].wavelength_nm" = { visibility = "agent", description = "cytiva_oligosynt: wavelength (nm)" }
+"result.cycles[].trityl[].area_mau_ml" = { visibility = "agent", description = "cytiva_oligosynt: peak area (mAU mL)" }
+"result.cycles[].trityl[].height_mau" = { visibility = "agent", description = "cytiva_oligosynt: peak height (mAU)" }
+"result.cycles[].trityl[].saturated" = { visibility = "agent", description = "cytiva_oligosynt: the signal reached the detector limit" }
+"result.cycles[].stepwise_yield_percent" = { visibility = "agent", description = "cytiva_oligosynt: trityl area over the previous cycle's (first wavelength; null for cycle 1)" }
+"result.cycles[].trace" = { visibility = "agent", description = "cytiva_oligosynt: detritylation signal of the first wavelength" }
+"result.cycles[].trace[].volume_ml" = { visibility = "agent", description = "cytiva_oligosynt: volume since the step start (mL)" }
+"result.cycles[].trace[].absorbance_mau" = { visibility = "agent", description = "cytiva_oligosynt: absorbance (mAU)" }
+"result.average_stepwise_yield_percent" = { visibility = "agent", description = "cytiva_oligosynt: geometric mean of the stepwise yields" }
+"result.reagents_used_ml.monomer_N" = { visibility = "agent", description = "cytiva_oligosynt: monomer solution (mL)" }
+"result.reagents_used_ml.oxidation" = { visibility = "agent", description = "cytiva_oligosynt: oxidation solution (mL)" }
+"result.reagents_used_ml.cap_a" = { visibility = "agent", description = "cytiva_oligosynt: capping A (mL)" }
+"result.reagents_used_ml.cap_b" = { visibility = "agent", description = "cytiva_oligosynt: capping B (mL)" }
+"result.reagents_used_ml.detritylation" = { visibility = "agent", description = "cytiva_oligosynt: detritylation solution (mL)" }
+"result.reagents_used_ml.wash" = { visibility = "agent", description = "cytiva_oligosynt: wash solvent (mL)" }
+
+[surfaces.synthesis_dispatch]
+side = "agent"
+description = "SynthesisCell.dispatch: the job record of one protocol step"
+[[surfaces.synthesis_dispatch.mounts]]
+at = ""
+fragment = "synthesis_job"
+
+[surfaces.synthesis_command]
+side = "agent"
+description = "SynthesisLayer.call result: set_parameters, get_status, get_results, wait, cancel, recover and start commands"
+[surfaces.synthesis_command.fields]
+"device" = { visibility = "agent", description = "station" }
+"command" = { visibility = "agent", description = "command name" }
+"time_s" = { visibility = "agent", description = "cell clock after the command (s)" }
+"settings" = { visibility = "agent", open = true, description = "settings of the station (set_parameters: all set so far)" }
+"asset" = { visibility = "agent", description = "get_status: station type" }
+"public_state" = { visibility = "agent", description = "get_status: public station view" }
+"public_state.state" = { visibility = "agent", description = "idle, running or faulted" }
+"public_state.tray" = { visibility = "agent", description = "loaded containers by position" }
+"public_state.tray.{synthesis_position}" = { visibility = "agent", description = "one container" }
+"public_state.tray.{synthesis_position}.container_id" = { visibility = "agent", description = "container ID" }
+"public_state.tray.{synthesis_position}.format" = { visibility = "agent", description = "container format" }
+"public_state.tray.{synthesis_position}.label" = { visibility = "agent", description = "label given when it was made" }
+"public_state.tray.{synthesis_position}.volume_ml" = { visibility = "agent", description = "liquid volume (mL)" }
+"public_state.tray.{synthesis_position}.solvent" = { visibility = "agent", open = true, description = "solvent label: volume fractions of named solvents" }
+"public_state.tray.{synthesis_position}.sealed" = { visibility = "agent", description = "whether the container is closed" }
+"active_job" = { visibility = "agent", description = "get_status: running job or null" }
+"active_job.job_id" = { visibility = "agent", description = "job ID" }
+"active_job.command" = { visibility = "agent", description = "start command" }
+"active_job.started_s" = { visibility = "agent", description = "start (s)" }
+"active_job.expected_finish_s" = { visibility = "agent", description = "planned end (s)" }
+"active_job.elapsed_s" = { visibility = "agent", description = "time run so far (s)" }
+"jobs" = { visibility = "agent", description = "get_status: job IDs of the station" }
+"job_id" = { visibility = "agent", description = "job started, cancelled or reported" }
+"status" = { visibility = "agent", description = "job status" }
+"started_s" = { visibility = "agent", description = "start time (s)" }
+"expected_finish_s" = { visibility = "agent", description = "planned end (s)" }
+"waited_s" = { visibility = "agent", description = "wait: time that passed (s)" }
+"state" = { visibility = "agent", description = "recover: station state" }
+"job" = { visibility = "agent", description = "get_results: the job record" }
+[[surfaces.synthesis_command.mounts]]
+at = "job"
+fragment = "synthesis_job"
+
+[surfaces.synthesis_describe]
+side = "agent"
+description = "SynthesisLayer.describe and SynthesisLayer.manual: public schemas and manuals generated from the station tables"
+[surfaces.synthesis_describe.fields]
+"time_s" = { visibility = "agent", description = "cell clock" }
+"devices" = { visibility = "agent", description = "stations of the cell" }
+"devices.{synthesis_device}" = { visibility = "agent", open = true, description = "commands, arguments, settings, results and status fields of one station (public_spec strips evidence and sources)" }
+"errors" = { visibility = "agent", open = true, description = "SiLA 2 error classes and the station error identifiers" }
+"manual" = { visibility = "agent", open = true, description = "manual of one station: purpose, principle, operation, preconditions, commands, settings, returns, errors" }
+
+[surfaces.synthesis_truth]
+side = "evaluator"
+description = "SynthesisCell.truth: true contents of every container, ledgers and hidden station draws"
+[surfaces.synthesis_truth.fields]
+"time_s" = { visibility = "evaluator", leak_names = [], description = "cell clock" }
+"containers" = { visibility = "evaluator", open = true, leak_names = ["compound_A", "reagent_R", "product_AB", "side_product_S", "peptide_resin", "peptide_side", "oligo_support"], description = "true composition, temperature and solvent of each container (component names never appear in agent output)" }
+"ledger" = { visibility = "evaluator", "open" = true, leak_names = ["waste", "system", "cartridge", "exported", "supplied", "diluent_ul"], description = "waste, system hold-up, cartridge, export, supplied solvent and diluent ledgers", homonyms = [
+    "cli_describe_instance:result.status.public_state.cartridge",
+    "cli_describe_instance:result.commands.install_cartridge.schema.returns.cartridge",
+    "cli_describe:result.actions.install_cartridge.returns.cartridge",
+    "cli_read:result.cartridge",
+    "cli_call:result.cartridge",
+    "cli_batch:result.items[].receipt.result.actions.install_cartridge.returns.cartridge",
+    "cli_batch:result.items[].receipt.result.cartridge",
+    "cli_batch:result.items[].receipt.result.commands.install_cartridge.schema.returns.cartridge",
+    "cli_batch:result.items[].receipt.result.public_state.cartridge",
+    "cli_batch:result.items[].receipt.result.returns.cartridge",
+    "cli_batch:result.items[].receipt.result.status.public_state.cartridge",
+    "cli_batch_dry_run:result.state_after.devices.seqstudio.public_state.cartridge",
+    "cli_error:result.items[].receipt.result.actions.install_cartridge.returns.cartridge",
+    "cli_error:result.items[].receipt.result.cartridge",
+    "cli_error:result.items[].receipt.result.commands.install_cartridge.schema.returns.cartridge",
+    "cli_error:result.items[].receipt.result.public_state.cartridge",
+    "cli_error:result.items[].receipt.result.returns.cartridge",
+    "cli_error:result.items[].receipt.result.status.public_state.cartridge",
+    "cli_error:result.items[].receipt.state_after.device.public_state.cartridge",
+    "cli_error:result.items[].state_after.devices.seqstudio.public_state.cartridge",
+    "cli_error:result.state_after.devices.seqstudio.public_state.cartridge",
+    "cli_error:state_after.device.public_state.cartridge",
+    "cli_error:state_after.devices.seqstudio.public_state.cartridge",
+    "cli_log:result.entries[].result.actions.install_cartridge.returns.cartridge",
+    "cli_log:result.entries[].result.cartridge",
+    "cli_log:result.entries[].result.commands.install_cartridge.schema.returns.cartridge",
+    "cli_log:result.entries[].result.items[].receipt.result.actions.install_cartridge.returns.cartridge",
+    "cli_log:result.entries[].result.items[].receipt.result.cartridge",
+    "cli_log:result.entries[].result.items[].receipt.result.commands.install_cartridge.schema.returns.cartridge",
+    "cli_log:result.entries[].result.items[].receipt.result.public_state.cartridge",
+    "cli_log:result.entries[].result.items[].receipt.result.returns.cartridge",
+    "cli_log:result.entries[].result.items[].receipt.result.status.public_state.cartridge",
+    "cli_log:result.entries[].result.items[].receipt.state_after.device.public_state.cartridge",
+    "cli_log:result.entries[].result.items[].state_after.devices.seqstudio.public_state.cartridge",
+    "cli_log:result.entries[].result.public_state.cartridge",
+    "cli_log:result.entries[].result.returns.cartridge",
+    "cli_log:result.entries[].result.status.public_state.cartridge",
+    "cli_log:result.entries[].state_after.device.public_state.cartridge",
+    "cli_log:result.entries[].state_after.devices.seqstudio.public_state.cartridge",
+] }
+"stations" = { visibility = "evaluator", open = true, leak_names = ["fault_s", "ir_deviation", "reactor_cells", "packing_factor", "aggregation_onset", "aggregation_factor", "coupling_ceiling"], description = "injected faults, per-instrument hidden draws and per-job hidden values" }
+
+
+# Batch 5b station types (synthesis_assets.toml). They run on a SynthesisCell, not in a task workcell, so no protocol
+# action of a benchmark task offers their capabilities; their outputs are the synthesis_* surfaces above.
+[device_bases.synthesis_station]
+[device_bases.synthesis_station.faults]
+"instrument_fault" = { visibility = "evaluator", description = "armed injected fault at half the job; observable as a failed job (JobFailed) with error instrument_fault and the partial effect" }
+
+[devices.antonpaar_monowave400]
+description = "Anton Paar Monowave 400 with MAS 24 autosampler (CHEM-015; synthesis_devices.py; no benchmark task yet)"
+bases = ["synthesis_station"]
+classes = ["Monowave"]
+[devices.antonpaar_monowave400.capabilities]
+"run_experiment" = { visibility = "evaluator", actions = [], description = "batch 5b station only; no benchmark protocol action offers it" }
+
+[devices.syrris_asiadiscovery]
+description = "Syrris Asia Discovery flow chemistry system (two channels) (CHEM-019; synthesis_devices.py; no benchmark task yet)"
+bases = ["synthesis_station"]
+classes = ["AsiaDiscovery"]
+[devices.syrris_asiadiscovery.capabilities]
+"start_run" = { visibility = "evaluator", actions = [], description = "batch 5b station only; no benchmark protocol action offers it" }
+
+[devices.radleys_mya4]
+description = "Radleys Mya 4 reaction station (CHEM-021; synthesis_devices.py; no benchmark task yet)"
+bases = ["synthesis_station"]
+classes = ["Mya4"]
+[devices.radleys_mya4.capabilities]
+"start_experiment" = { visibility = "evaluator", actions = [], description = "batch 5b station only; no benchmark protocol action offers it" }
+
+[devices.biotage_selekt]
+description = "Biotage Selekt flash chromatography system (CHEM-034; synthesis_devices.py; no benchmark task yet)"
+bases = ["synthesis_station"]
+classes = ["Selekt"]
+[devices.biotage_selekt.capabilities]
+"start_run" = { visibility = "evaluator", actions = [], description = "batch 5b station only; no benchmark protocol action offers it" }
+
+[devices.cem_libertyblue]
+description = "CEM Liberty Blue 2.0 automated microwave peptide synthesizer (CHEM-022; synthesis_devices.py; no benchmark task yet)"
+bases = ["synthesis_station"]
+classes = ["LibertyBlue"]
+[devices.cem_libertyblue.capabilities]
+"start_synthesis" = { visibility = "evaluator", actions = [], description = "batch 5b station only; no benchmark protocol action offers it" }
+
+[devices.cytiva_oligosynt]
+description = "Cytiva ÄKTA oligosynt oligonucleotide synthesizer (CHEM-023; synthesis_devices.py; no benchmark task yet)"
+bases = ["synthesis_station"]
+classes = ["Oligosynt"]
+[devices.cytiva_oligosynt.capabilities]
+"start_synthesis" = { visibility = "evaluator", actions = [], description = "batch 5b station only; no benchmark protocol action offers it" }

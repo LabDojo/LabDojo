@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0.0",
+  "device": "beckman-biomek-i5-i7",
+  "display_name": "Beckman Biomek I5 I7",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "manual_front_door_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.35
+      ],
+      "home": 0.0
+    },
+    "manual_estop_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.012
+      ],
+      "home": 0.0
+    },
+    "pod1_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.3,
+        0.46
+      ],
+      "home": 0.0
+    },
+    "pod1_y_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        -0.18,
+        0.18
+      ],
+      "home": 0.0
+    },
+    "pod1_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.24
+      ],
+      "home": 0.0
+    },
+    "mc96_plunger_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.048
+      ],
+      "home": 0.0
+    },
+    "gripper_jaw_left_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.025
+      ],
+      "home": 0.0
+    },
+    "gripper_jaw_right_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.025
+      ],
+      "home": 0.0
+    },
+    "pod2_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.14,
+        0.26
+      ],
+      "home": 0.0
+    },
+    "pod2_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "range": [
+        0.0,
+        0.22
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "instrument_origin"
+  ]
+}

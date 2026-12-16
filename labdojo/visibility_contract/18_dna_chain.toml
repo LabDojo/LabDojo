@@ -1,0 +1,55 @@
+# DNA 链目录设备能力与预览状态声明（6 台已升级为 behavior_model 的设备通过独立 CLI/LabWorld 站点运行，不通过旧 benchmark MCP 协议动作暴露）。
+
+[devices.mermade_192e]
+description = "LGC Biosearch MerMade 192E 寡核苷酸合成仪"
+classes = []
+[devices.mermade_192e.capabilities]
+"oligo_synthesis" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+"cleave_deprotect_desalt" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+[devices.mermade_192e.faults]
+
+[devices.agilent_5400]
+description = "Agilent 5400 片段分析仪"
+classes = []
+[devices.agilent_5400.capabilities]
+"fragment_analysis" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+"electropherogram_qc" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+[devices.agilent_5400.faults]
+
+[devices.qubit_flex]
+description = "Thermo Fisher Qubit Flex 荧光定量仪"
+classes = []
+[devices.qubit_flex.capabilities]
+"fluorometric_quantification" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+"standard_calibration" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+[devices.qubit_flex.faults]
+
+[devices.seqstudio]
+description = "Applied Biosystems SeqStudio 遗传分析仪"
+classes = []
+[devices.seqstudio.capabilities]
+"sanger_sequencing" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+"capillary_electrophoresis" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+[devices.seqstudio.faults]
+
+[devices.gridion_mk1]
+description = "Oxford Nanopore GridION Mk1 目录条目"
+classes = []
+[devices.gridion_mk1.capabilities]
+[devices.gridion_mk1.faults]
+
+[devices.liconic_stx44_dc2sa]
+description = "LiCONiC StoreX STX44-DC2SA 冷藏柜"
+classes = []
+[devices.liconic_stx44_dc2sa.capabilities]
+"automated_plate_storage" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+"temperature_controlled_storage" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+[devices.liconic_stx44_dc2sa.faults]
+
+[devices.liconic_stx44_dfsa]
+description = "LiCONiC StoreX STX44-DFSA 冷冻柜"
+classes = []
+[devices.liconic_stx44_dfsa.capabilities]
+"automated_plate_storage" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+"cold_plate_storage" = { visibility = "evaluator", actions = [], description = "DNA chain station/LabWorld only; no legacy benchmark protocol action offers it" }
+[devices.liconic_stx44_dfsa.faults]

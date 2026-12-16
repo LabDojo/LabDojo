@@ -1,0 +1,232 @@
+# ---------------------------------------------------------------- compound management workstations (compound_management_devices.py, batch 2)
+# No benchmark task offers these instruments yet. The station's agent surfaces (instrument-layer results, protocol job
+# records, describe, manual, errors) are checked by tests/validate_compound_management_devices.py with the checker of
+# validate_visibility.py; device truth (hidden draws, delivered amounts, static and water masses, seal state, removed
+# solvent) is evaluator only. The catalogue lives in compound_management_assets.toml (read through station_catalog.py).
+
+[wildcards.compound_device]
+pattern = '^[A-Za-z][A-Za-z0-9_-]{0,31}$'
+description = "device ID of a compound management cell"
+
+[wildcards.compound_port]
+pattern = '^(?:[1-6]|source|destination|plate|bottle|autosampler|dosing_head|tube)$'
+description = "device position of a compound management instrument"
+
+[fragments.compound_result]
+description = "Result of a compound management job (compound_management_devices.COMMANDS results, union over the instruments)"
+[fragments.compound_result.fields]
+"labware_id" = { visibility = "agent", description = "acoustic_dispenser.load_labware: labware moved" }
+"port" = { visibility = "agent", description = "acoustic_dispenser.load_labware: device position" }
+"loaded" = { visibility = "agent", description = "load_labware and unload_labware: labware at each device position" }
+"loaded.{compound_port}" = { visibility = "agent", description = "labware ID at the position, or null" }
+"plate_id" = { visibility = "agent", description = "acoustic_dispenser.survey: surveyed source plate" }
+"source_plate_type" = { visibility = "agent", description = "acoustic_dispenser.survey: calibration used" }
+"wells" = { visibility = "agent", description = "rows of the result" }
+"wells[].well" = { visibility = "agent", description = "acoustic_dispenser.survey: well" }
+"wells[].volume_ul" = { visibility = "agent", description = "acoustic_dispenser.survey: measured fluid volume, µL" }
+"wells[].dmso_percent" = { visibility = "agent", description = "acoustic_dispenser.survey: measured DMSO percentage (DMSO calibrations); null below 70% DMSO or for aqueous calibrations" }
+"wells[].status" = { visibility = "agent", description = "acoustic_dispenser.survey: ok, empty, or out_of_range (composition below the calibration range)" }
+"source_plate_id" = { visibility = "agent", description = "acoustic_dispenser.transfer: source plate" }
+"destination_plate_id" = { visibility = "agent", description = "acoustic_dispenser.transfer: destination plate" }
+"rows" = { visibility = "agent", description = "rows of the result" }
+"rows[].source_well" = { visibility = "agent", description = "acoustic_dispenser.transfer: pick-list source well" }
+"rows[].destination_well" = { visibility = "agent", description = "acoustic_dispenser.transfer: pick-list destination well" }
+"rows[].transfer_volume_nl" = { visibility = "agent", description = "acoustic_dispenser.transfer: requested volume, nL" }
+"rows[].actual_volume_nl" = { visibility = "agent", description = "acoustic_dispenser.transfer: volume ejected as logged (requested or 0 for an exception), nL" }
+"rows[].current_fluid_volume_ul" = { visibility = "agent", description = "acoustic_dispenser.transfer: source well volume measured before the transfer, µL" }
+"rows[].fluid_composition_percent_dmso" = { visibility = "agent", description = "acoustic_dispenser.transfer: source well DMSO percentage measured before the transfer" }
+"rows[].status" = { visibility = "agent", description = "acoustic_dispenser.transfer: transferred or exception" }
+"rows[].exception" = { visibility = "agent", description = "acoustic_dispenser.transfer: insufficient_volume, volume_above_working_range, fluid_composition_out_of_range, or null" }
+"overflow_wells" = { visibility = "agent", description = "acoustic_dispenser.transfer and reagent_dispenser.dispense: wells where liquid ran over the rim during the job, in plate order; present only when a well overflowed (the plate as seen after the job, not an instrument measurement)" }
+"state" = { visibility = "agent", description = "acoustic_dispenser.recover: device state" }
+"bottle_id" = { visibility = "agent", description = "reagent_dispenser.prime: reagent bottle" }
+"cassette" = { visibility = "agent", description = "reagent_dispenser.prime: cassette primed" }
+"volume_ul" = { visibility = "agent", description = "reagent_dispenser.prime: priming volume, µL" }
+"plate_type" = { visibility = "agent", description = "reagent_dispenser.dispense: plate type" }
+"columns" = { visibility = "agent", description = "reagent_dispenser.dispense: dispensed columns" }
+"predispense_ul" = { visibility = "agent", description = "reagent_dispenser.dispense: pre-dispensed volume to waste, µL" }
+"reagent_used_ul" = { visibility = "agent", description = "reagent_dispenser.dispense: reagent leaving the tips into the plate and waste, from the programmed volumes, µL" }
+"dosing_head_id" = { visibility = "agent", description = "powder_dosing_station.dose: dosing head used" }
+"head_remaining_mg" = { visibility = "agent", description = "powder_dosing_station.dose: remaining quantity on the head chip, from dosed readings, mg" }
+"positions" = { visibility = "agent", description = "powder dosing: one row per vial; vacuum concentrator: plate at each loaded position" }
+"positions.{compound_port}" = { visibility = "agent", description = "vacuum concentrator: plate ID at the position" }
+"positions[].position" = { visibility = "agent", description = "powder_dosing_station.dose: autosampler position" }
+"positions[].target_quantity_mg" = { visibility = "agent", description = "powder_dosing_station.dose: target quantity, mg" }
+"positions[].dosed_quantity_mg" = { visibility = "agent", description = "powder_dosing_station.dose: balance reading of the dosed quantity, mg (readability 0.01 mg)" }
+"positions[].tolerance_mg" = { visibility = "agent", description = "powder_dosing_station.dose: lower and upper limit of the tolerance window, mg" }
+"positions[].within_tolerance" = { visibility = "agent", description = "powder_dosing_station.dose: reading inside the tolerance window" }
+"positions[].status" = { visibility = "agent", description = "powder_dosing_station.dose: within_tolerance, out_of_tolerance or head_empty" }
+"positions[].drift_mg_per_min" = { visibility = "agent", description = "powder_dosing_station.dose: change of the reading over the settling window after dosing, mg/min" }
+"positions[].dosing_time_s" = { visibility = "agent", description = "powder_dosing_station.dose: dosing time for this vial, s" }
+"tube_id" = { visibility = "agent", description = "tube_decapper.cycle: tube" }
+"direction" = { visibility = "agent", description = "tube_decapper.cycle: decap or recap" }
+"operation_mode" = { visibility = "agent", description = "tube_decapper.cycle: operation mode" }
+"cycle_time_setting" = { visibility = "agent", description = "tube_decapper.cycle: cycle time setting" }
+"cycle_s" = { visibility = "agent", description = "tube_decapper.cycle: cycle time, s" }
+"holding_cap" = { visibility = "agent", description = "tube_decapper.cycle: the gripper holds the removed cap" }
+"closure" = { visibility = "agent", description = "tube_decapper.cycle: tube closure after the cycle: capped, open or loose" }
+"lid_open" = { visibility = "agent", description = "vacuum_concentrator.open_lid: lid state" }
+"run_type" = { visibility = "agent", description = "vacuum_concentrator.start_run: run type" }
+"run_mode" = { visibility = "agent", description = "vacuum_concentrator.start_run: run mode" }
+"chamber_temperature_c" = { visibility = "agent", description = "vacuum_concentrator.start_run: chamber temperature setting, null when off" }
+"total_time_s" = { visibility = "agent", description = "vacuum_concentrator.start_run: TOTAL time setting, s" }
+"heat_time_s" = { visibility = "agent", description = "vacuum_concentrator.start_run: HEAT time setting, s" }
+"elapsed_s" = { visibility = "agent", description = "vacuum_concentrator.start_run: run time, s" }
+
+[fragments.compound_job]
+description = "Job record of a compound management device (get_results job, protocol-layer record, JobFailed job)"
+[fragments.compound_job.fields]
+"job_id" = { visibility = "agent", description = "job handle" }
+"device" = { visibility = "agent", description = "device" }
+"command" = { visibility = "agent", description = "start command" }
+"status" = { visibility = "agent", description = "running, completed, cancelled or failed" }
+"parameters" = { visibility = "agent", open = true, description = "method parameters of the job (command arguments and settings)" }
+"started_s" = { visibility = "agent", description = "start time, s" }
+"expected_finish_s" = { visibility = "agent", description = "planned end, s" }
+"finished_s" = { visibility = "agent", description = "end time, s" }
+"elapsed_s" = { visibility = "agent", description = "run time, s" }
+"result" = { visibility = "agent", description = "command results (see returns)" }
+"error" = { visibility = "agent", description = "device error of a failed job" }
+[[fragments.compound_job.mounts]]
+at = "result"
+fragment = "compound_result"
+
+[surfaces.compound_command]
+side = "agent"
+description = "StationLayer.call result (generic verbs and start commands)"
+[surfaces.compound_command.fields]
+"device" = { visibility = "agent", description = "device ID" }
+"command" = { visibility = "agent", description = "command name" }
+"time_s" = { visibility = "agent", description = "cell clock after the command" }
+"job_id" = { visibility = "agent", description = "job started, cancelled or reported" }
+"status" = { visibility = "agent", description = "job status" }
+"expected_finish_s" = { visibility = "agent", description = "planned end of a running job" }
+"result" = { visibility = "agent", description = "result of a synchronous command" }
+"jobs" = { visibility = "agent", description = "get_status: job IDs of the device" }
+"waited_s" = { visibility = "agent", description = "wait: time that passed" }
+"active_job" = { visibility = "agent", description = "wait: job still running, or null" }
+"public_state" = { visibility = "agent", description = "get_status: public device state" }
+"public_state.device_id" = { visibility = "agent", description = "device ID" }
+"public_state.asset" = { visibility = "agent", description = "asset type" }
+"public_state.state" = { visibility = "agent", description = "idle, running or faulted" }
+"public_state.time_s" = { visibility = "agent", description = "cell clock" }
+"public_state.loaded" = { visibility = "agent", description = "labware at each device position" }
+"public_state.loaded.{compound_port}" = { visibility = "agent", description = "labware ID, or null" }
+"public_state.active_job" = { visibility = "agent", description = "running job ID, or null" }
+"public_state.lid_open" = { visibility = "agent", description = "vacuum concentrator lid" }
+"public_state.draft_shield_open" = { visibility = "agent", description = "powder dosing draft shield" }
+"public_state.primed" = { visibility = "agent", description = "reagent dispenser: cassette primed with the loaded bottle" }
+"public_state.holding_cap" = { visibility = "agent", description = "decapper: the gripper holds a cap" }
+"public_state.head_remaining_mg" = { visibility = "agent", description = "powder dosing: remaining quantity on the mounted head's chip" }
+"public_state.dosing_head_info" = { visibility = "agent", description = "Opt-in fields on the mounted Quantos dosing head, or null" }
+"public_state.dosing_head_info.head_id" = { visibility = "agent", description = "Simulated chip identifier" }
+"public_state.dosing_head_info.head_type" = { visibility = "agent", description = "Simulated registered head type" }
+"public_state.dosing_head_info.substance" = { visibility = "agent", description = "Substance registered on the simulated head" }
+"public_state.dosing_head_info.lot_id" = { visibility = "agent", description = "Lot ID registered on the simulated head" }
+"public_state.dosing_head_info.dose_limit" = { visibility = "agent", description = "Registered lifetime limit in dosing cycles" }
+"public_state.dosing_head_info.remaining_doses" = { visibility = "agent", description = "Remaining simulated dosing cycles from the mounted head counter" }
+"job" = { visibility = "agent", description = "get_results: the job record" }
+"settings" = { visibility = "agent", open = true, description = "settings set on the device" }
+[[surfaces.compound_command.mounts]]
+at = "result"
+fragment = "compound_result"
+[[surfaces.compound_command.mounts]]
+at = "job"
+fragment = "compound_job"
+
+[surfaces.compound_protocol]
+side = "agent"
+description = "CompoundManagementCell.run_protocol record (protocol layer), the same job record as get_results"
+[[surfaces.compound_protocol.mounts]]
+at = ""
+fragment = "compound_job"
+
+[surfaces.compound_describe]
+side = "agent"
+description = "StationLayer.describe: the manual of every device and the error identifiers"
+[surfaces.compound_describe.fields]
+"time_s" = { visibility = "agent", description = "cell clock" }
+"devices" = { visibility = "agent", description = "devices of the cell" }
+"devices.{compound_device}" = { visibility = "agent", description = "one device" }
+"devices.{compound_device}.asset" = { visibility = "agent", description = "asset type" }
+"devices.{compound_device}.manual" = { visibility = "agent", open = true, description = "the device manual (as compound_manual)" }
+"errors" = { visibility = "agent", open = true, description = "SiLA 2 error classes and identifiers" }
+
+[surfaces.compound_manual]
+side = "agent"
+description = "compound_management_devices.manual: the agent-visible instrument manual"
+[surfaces.compound_manual.fields]
+"asset" = { visibility = "agent", description = "asset type" }
+"label" = { visibility = "agent", description = "instrument" }
+"purpose" = { visibility = "agent", description = "what the instrument is for" }
+"principle" = { visibility = "agent", description = "how it works" }
+"operation" = { visibility = "agent", description = "how to operate it" }
+"preconditions" = { visibility = "agent", description = "conditions a start command checks" }
+"positions" = { visibility = "agent", open = true, description = "device positions and accepted labware" }
+"settings" = { visibility = "agent", open = true, description = "settings with type, unit, range, default and description" }
+"commands" = { visibility = "agent", open = true, description = "every command with arguments and returned fields" }
+"job_record" = { visibility = "agent", open = true, description = "fields of a job record" }
+"errors" = { visibility = "agent", description = "defined error identifiers" }
+
+[surfaces.compound_error]
+side = "agent"
+description = "mcp_error of a compound management SiLA error"
+[surfaces.compound_error.fields]
+"error" = { visibility = "agent", description = "message (Invalid arguments for a ValidationError)" }
+"details" = { visibility = "agent", description = "ValidationError: the invalid argument" }
+"sila_error" = { visibility = "agent", description = "SiLA 2 error" }
+"sila_error.type" = { visibility = "agent", description = "error class" }
+"sila_error.parameter" = { visibility = "agent", description = "ValidationError: parameter" }
+"sila_error.error_id" = { visibility = "agent", description = "DefinedExecutionError: identifier" }
+"sila_error.error_type" = { visibility = "agent", description = "FrameworkError: type" }
+"sila_error.fix" = { visibility = "agent", description = "how to fix the command" }
+"sila_error.message" = { visibility = "agent", description = "message" }
+"job" = { visibility = "agent", description = "JobFailed: the job record" }
+[[surfaces.compound_error.mounts]]
+at = "job"
+fragment = "compound_job"
+
+[surfaces.compound_truth]
+side = "evaluator"
+description = "StationDevice.truth: hidden per-instance draws and per-job truth (delivered amounts, static and water masses, seal, removed solvent)"
+[surfaces.compound_truth.fields]
+"theta" = { visibility = "evaluator", open = true, leak_names = [], description = "hidden instance draws (calibration bias and CV, cassette error, clogged tip, static bias)" }
+"jobs" = { visibility = "evaluator", open = true, leak_names = [], description = "per-job truth ledger (generic name; the test checks its keys instead)" }
+
+# Device sections of the compound management assets (catalogue: compound_management_assets.toml).
+[devices.powder_dosing_station]
+description = "METTLER TOLEDO Quantos Q2 + XPE206DR automated powder dosing (compound_management_devices.py)"
+classes = ["PowderDosingStation"]
+[devices.powder_dosing_station.capabilities]
+"powder_dose" = { visibility = "evaluator", actions = [], description = "station layer only; no benchmark protocol action offers it" }
+[devices.powder_dosing_station.slots]
+"_head_info_fields" = { visibility = "evaluator", description = "Fixture allowlist for displayed head chip fields" }
+"_next_dose_cycle" = { visibility = "evaluator", description = "Next timed cycle boundary for the active Quantos job" }
+[devices.powder_dosing_station.faults]
+[devices.tube_decapper]
+description = "Azenta IntelliXcap S1 46-0001 tube decapper and recapper (compound_management_devices.py)"
+classes = ["TubeDecapper"]
+[devices.tube_decapper.capabilities]
+"decap_cycle" = { visibility = "evaluator", actions = [], description = "station layer only; no benchmark protocol action offers it" }
+[devices.tube_decapper.faults]
+"cross_thread" = { visibility = "evaluator", description = "armed recap whose cap does not seat; the tube leaks (public clue: later water uptake of the stock)" }
+[devices.vacuum_concentrator]
+description = "Genevac miVac 2 Duo centrifugal vacuum concentrator (compound_management_devices.py)"
+classes = ["VacuumConcentrator"]
+[devices.vacuum_concentrator.capabilities]
+"vacuum_evaporation" = { visibility = "evaluator", actions = [], description = "station layer only; no benchmark protocol action offers it" }
+[devices.vacuum_concentrator.faults]
+"Er07_rotor_imbalance" = { visibility = "agent", description = "public job error when the baskets are unbalanced" }
+[devices.acoustic_dispenser]
+description = "Beckman Coulter Echo 650 series acoustic liquid handler (compound_management_devices.py)"
+classes = ["AcousticDispenser"]
+[devices.acoustic_dispenser.capabilities]
+"acoustic_transfer" = { visibility = "evaluator", actions = [], description = "station layer only; no benchmark protocol action offers it" }
+[devices.acoustic_dispenser.faults]
+[devices.reagent_dispenser]
+description = "Thermo Scientific Multidrop Combi reagent dispenser (compound_management_devices.py)"
+classes = ["ReagentDispenser"]
+[devices.reagent_dispenser.capabilities]
+"reagent_dispense" = { visibility = "evaluator", actions = [], description = "station layer only; no benchmark protocol action offers it" }
+[devices.reagent_dispenser.faults]
+"tip_clogged" = { visibility = "evaluator", description = "hidden partly clogged tip (theta); public clue: the same rows low in every dispensed column" }

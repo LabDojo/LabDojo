@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "device": "tecan-fluent-evo",
+  "display_name": "Tecan Fluent EVO",
+  "units": "meters",
+  "up_axis": "Z",
+  "zero_welds": true,
+  "zero_gravcomp": true,
+  "joints": {
+    "manual_safety_hood_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        0.0,
+        0.42
+      ],
+      "home": 0.0
+    },
+    "manual_estop_button_joint": {
+      "type": "slide",
+      "role": "manual",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.014
+      ],
+      "home": 0.0
+    },
+    "fca_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.26,
+        0.24
+      ],
+      "home": 0.0
+    },
+    "fca_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.185,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "rga_x_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        -0.28,
+        0.3
+      ],
+      "home": 0.0
+    },
+    "rga_z_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range": [
+        -0.155,
+        0.0
+      ],
+      "home": 0.0
+    },
+    "rga_jaw_l_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.022
+      ],
+      "home": 0.0
+    },
+    "rga_jaw_r_joint": {
+      "type": "slide",
+      "role": "motorized",
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        0.022
+      ],
+      "home": 0.0
+    }
+  },
+  "sites": [
+    "site_nest_a",
+    "site_nest_b",
+    "site_fca_tip"
+  ]
+}

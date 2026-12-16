@@ -1,0 +1,646 @@
+{
+  "schema": "labdojo.l5_hall_parts.v1",
+  "datum": {
+    "track_base_h_m": 0.122,
+    "stator_h_m": 0.07,
+    "levitation_gap_m": 0.002,
+    "mover_h_m": 0.012,
+    "seat_h_m": 0.206,
+    "bench_top_y_m": 0.175
+  },
+  "track_base": {
+    "model": "models/workcells/l5_biofoundry_hall/l5_maglev_track_base_tile.glb",
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "yaw": 0.0,
+    "minY": 0.0,
+    "maxY": 0.122,
+    "size_m": [
+      0.24,
+      0.122,
+      0.24
+    ],
+    "materials": [
+      "Joint",
+      "PowderCoat",
+      "Rubber",
+      "SatinAluminum",
+      "Steel"
+    ],
+    "primitives": 5,
+    "sha256": "613b19b8c07aaced197a506c1c7e17bd543c2625b9d19b31f79c2e10410d1711"
+  },
+  "grid": {
+    "tile_m": 0.24,
+    "spine": {
+      "x0": -5.82,
+      "x1": 5.7,
+      "cols": 48,
+      "rows": 4
+    },
+    "spurs": [
+      {
+        "island": "A1",
+        "tiles": [
+          5,
+          2
+        ],
+        "x_range": [
+          -5.58,
+          -5.1
+        ],
+        "z_range": [
+          -1.68,
+          -0.48
+        ]
+      },
+      {
+        "island": "A2",
+        "tiles": [
+          5,
+          2
+        ],
+        "x_range": [
+          -1.98,
+          -1.5
+        ],
+        "z_range": [
+          -1.68,
+          -0.48
+        ]
+      },
+      {
+        "island": "B1",
+        "tiles": [
+          5,
+          2
+        ],
+        "x_range": [
+          1.62,
+          2.1
+        ],
+        "z_range": [
+          -1.68,
+          -0.48
+        ]
+      },
+      {
+        "island": "C1",
+        "tiles": [
+          5,
+          2
+        ],
+        "x_range": [
+          -5.58,
+          -5.1
+        ],
+        "z_range": [
+          0.48,
+          1.68
+        ]
+      },
+      {
+        "island": "C2",
+        "tiles": [
+          5,
+          2
+        ],
+        "x_range": [
+          -1.98,
+          -1.5
+        ],
+        "z_range": [
+          0.48,
+          1.68
+        ]
+      },
+      {
+        "island": "D1",
+        "tiles": [
+          5,
+          2
+        ],
+        "x_range": [
+          1.62,
+          2.1
+        ],
+        "z_range": [
+          0.48,
+          1.68
+        ]
+      }
+    ],
+    "spine_tiles": 192,
+    "spur_tiles": 60,
+    "total_tiles": 252
+  },
+  "benches": [
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_A1_L.glb",
+      "position": [
+        -5.6,
+        0,
+        -3.0555
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        2.5910001
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "b655c870532f698b76c2fe6fb6f0e68e3659eb68abd2da46b3c4300b3fe3d4a4",
+      "id": "A1_L",
+      "leg_pairs": 3
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_A1_R.glb",
+      "position": [
+        -4.0,
+        0,
+        -2.7617
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        3.3034
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "dab203527cbb6370537b3d72157b17423a6050f6108d7e29e18e93873092a663",
+      "id": "A1_R",
+      "leg_pairs": 4
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_A2_L.glb",
+      "position": [
+        -2.0,
+        0,
+        -3.1485
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        2.777
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "d6f9a8419783bdd79385f75247874dbdaf02370710cee4bb68a1a80ab929f60f",
+      "id": "A2_L",
+      "leg_pairs": 3
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_A2_R.glb",
+      "position": [
+        -0.4,
+        0,
+        -3.3239
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        3.2151999
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "3cef4d9d2bc66867b1e1eeb3fa604e778c89563f59c11c74c3efca25c32eff6f",
+      "id": "A2_R",
+      "leg_pairs": 4
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_B1_L_0.glb",
+      "position": [
+        1.6,
+        0,
+        -4.7439
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        2.1257999
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "b591575be3c1e40ff2c19e5d8fa8dbc396d0a7c57aabe92a28cc574d6fe6fd07",
+      "id": "B1_L_0",
+      "leg_pairs": 3
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_B1_L_1.glb",
+      "position": [
+        1.6,
+        0,
+        -2.3975
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        1.275
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "5dd9d0dfe5e97b81ab905fc0c448e15c1d622c71753317e25590c2b9d53eebff",
+      "id": "B1_L_1",
+      "leg_pairs": 2
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_B1_R.glb",
+      "position": [
+        3.2,
+        0,
+        -3.2426
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        4.2652001
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "a3ef524b0cc5828371a0fea29fa6776efa86e272468bcae3ec2c301fd5ab9f04",
+      "id": "B1_R",
+      "leg_pairs": 5
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_C1_L.glb",
+      "position": [
+        -5.6,
+        0,
+        4.1058
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        4.6915002
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "dd8bd281fef9b3b24bdfd45b323ce1345230e69fc8bbf4b5e203bdf742705f11",
+      "id": "C1_L",
+      "leg_pairs": 5
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_C1_R.glb",
+      "position": [
+        -4.0,
+        0,
+        3.7419
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        5.2635999
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "3dea8d5853261bc33c88cfc1fd10e6e642fd7febeadd848be2b5bd385a1ed42e",
+      "id": "C1_R",
+      "leg_pairs": 5
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_C2_L.glb",
+      "position": [
+        -2.0,
+        0,
+        4.0373
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        4.5545998
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "f1b3d0d5357417440e01debb207779a9d3dd48d0a00287a4bc7c7323a7bceed4",
+      "id": "C2_L",
+      "leg_pairs": 5
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_C2_R.glb",
+      "position": [
+        -0.4,
+        0,
+        3.6107
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        5.0012999
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "74cdaf45cf71e727d0c5510639616d059426d3b81eb17f574c4c4af594661c34",
+      "id": "C2_R",
+      "leg_pairs": 5
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_D1_L.glb",
+      "position": [
+        1.6,
+        0,
+        3.9566
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        4.3930998
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "e791a2fe5dc34bb950fa1b7e8212362af84a022fa3eae681208ef21f24dc6b9f",
+      "id": "D1_L",
+      "leg_pairs": 5
+    },
+    {
+      "model": "models/workcells/l5_biofoundry_hall/l5_island_bench_D1_R.glb",
+      "position": [
+        3.2,
+        0,
+        3.565
+      ],
+      "yaw": 0.0,
+      "minY": 0.0,
+      "maxY": 0.17500001,
+      "size_m": [
+        1.0,
+        0.175,
+        4.9099998
+      ],
+      "materials": [
+        "AnodizedGray",
+        "LabLaminate",
+        "PowderCoat",
+        "Rubber",
+        "Steel"
+      ],
+      "primitives": 5,
+      "sha256": "f63229c8ac89a8de8fbcfef34d00475b6b55c46fb473952cbabf46e5f9b08c27",
+      "id": "D1_R",
+      "leg_pairs": 5
+    }
+  ],
+  "manual_table": {
+    "model": "models/workcells/shared/maglev_manual_table.glb",
+    "position": [
+      6.3,
+      0,
+      0
+    ],
+    "yaw": 0.0,
+    "minY": 0.0,
+    "maxY": 0.74999999,
+    "size_m": [
+      0.5,
+      0.75,
+      0.6
+    ],
+    "materials": [
+      "AnodizedGray",
+      "OperatorLaminate",
+      "PolymerEdge",
+      "PowderCoat",
+      "Rubber",
+      "SatinAluminum",
+      "Steel"
+    ],
+    "primitives": 29,
+    "sha256": "bc90374697276c51bf4e6452ef62cb4a37ab4afc47039a47227a3cd89a37d627"
+  },
+  "carriage_hardware": {
+    "dual_arm_6seat_deck": {
+      "model": "models/workcells/shared/l5_dual_arm_6seat_deck.glb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0.0,
+      "minY": 0.15099999,
+      "maxY": 0.18099999,
+      "size_m": [
+        1.393,
+        0.03,
+        0.3017
+      ],
+      "materials": [
+        "AnodizedGray",
+        "DarkMark",
+        "MachinedAluminum",
+        "PowderCoat"
+      ],
+      "primitives": 4,
+      "sha256": "d34327f43b8740da9051d262b111332b26ac77caf892c3f82da776f7a716bc2e",
+      "bbox_m": {
+        "min": [
+          -0.233,
+          0.151,
+          -0.15085
+        ],
+        "max": [
+          1.16,
+          0.181,
+          0.15085
+        ]
+      },
+      "deck_mount_y_m": 0.151,
+      "arm_mount_y_m": 0.181,
+      "front_arm_x_m": 0.0,
+      "rear_arm_x_m": 0.98,
+      "seat_centers_xz_m": [
+        [
+          0.275,
+          -0.069
+        ],
+        [
+          0.275,
+          0.069
+        ],
+        [
+          0.45,
+          -0.069
+        ],
+        [
+          0.45,
+          0.069
+        ],
+        [
+          0.625,
+          -0.069
+        ],
+        [
+          0.625,
+          0.069
+        ]
+      ]
+    },
+    "xarm6_parallel_gripper": {
+      "model": "models/workcells/l5_biofoundry_hall/xarm6_parallel_gripper.glb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0.0,
+      "minY": -0.058,
+      "maxY": 0.058,
+      "size_m": [
+        0.061,
+        0.116,
+        0.09
+      ],
+      "materials": [
+        "AnodizedGray",
+        "MachinedAluminum",
+        "PowderCoat",
+        "Rubber",
+        "SatinAluminum",
+        "Steel"
+      ],
+      "primitives": 6,
+      "sha256": "6629f94929666cc1362b4dc05f820543cd2aa4a50b8ca0b98606678dadfc1ef4",
+      "bbox_m": {
+        "min": [
+          -0.0305,
+          -0.058,
+          0.0
+        ],
+        "max": [
+          0.0305,
+          0.058,
+          0.09
+        ]
+      },
+      "mount_node": "xarm6__j6",
+      "mount_offset_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tool_axis": "+Z",
+      "finger_span_axis": "Y",
+      "flange_diameter_mm": 61.0,
+      "inner_jaw_gap_mm": 88.0,
+      "outer_finger_span_mm": 112.0,
+      "sbs_short_side_mm": 85.48
+    }
+  },
+  "source_sha256": {
+    "models/workcells/shared/maglev_track_base.glb": "508cf0dde989eb1039cb1e1b1120326964987a0cdf543faa7e25f9dbb7f2e945",
+    "models/workcells/shared/maglev_stator.glb": "d76f84ce79dcfb1b0d4c6b22cad2f52f8b0380aa9b9bd52c8b98837d1d246b03",
+    "models/workcells/shared/maglev_mover.glb": "8242d8c33d9442d4ab0800d728ca4001556c3c57e7145510056b6e2b85072079",
+    "models/workcells/shared/maglev_manual_table.glb": "bc90374697276c51bf4e6452ef62cb4a37ab4afc47039a47227a3cd89a37d627",
+    "models/workcells/shared/maglev_bench_top.glb": "b4e7c8ea69c26feb1bc914b5d531cf99fb11367dda5868ca9f8f433739d68b19",
+    "models/workcells/shared/maglev_bench_bottom.glb": "ae1df0a584a2428867a83392ffcc0acb1d54a0ae8128adccd915488996b0c425"
+  }
+}

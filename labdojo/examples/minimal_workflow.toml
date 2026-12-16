@@ -1,0 +1,49 @@
+schema_version = 1
+id = "dye-absorbance"
+seed = 61
+start_port = "buffer.in"
+
+[plate]
+id = "dye-plate-01"
+format = "microplate_96"
+well_area_mm2 = 32.0
+well_capacity_ul = 200.0
+extinction_per_mM_cm = { "450" = 20.0 }
+
+[stocks.water]
+volume_ul = 1000.0
+dye_mM = 0.0
+
+[stocks.dye]
+volume_ul = 1000.0
+dye_mM = 0.08
+
+[[steps]]
+action = "move_plate"
+target = "flex.destination"
+
+[[steps]]
+action = "pipette"
+port = "flex.destination"
+duration_s = 4.0
+dispenses = [
+  { stock = "water", well = "A1", volume_ul = 160.0 },
+  { stock = "water", well = "A2", volume_ul = 120.0 },
+  { stock = "dye", well = "A2", volume_ul = 40.0 },
+  { stock = "water", well = "A3", volume_ul = 80.0 },
+  { stock = "dye", well = "A3", volume_ul = 80.0 },
+]
+
+[[steps]]
+action = "move_plate"
+target = "reader.tray"
+
+[[steps]]
+action = "read_absorbance"
+port = "reader.tray"
+wavelength_nm = 450
+wells = ["A1", "A2", "A3"]
+
+[[steps]]
+action = "move_plate"
+target = "buffer.out"
