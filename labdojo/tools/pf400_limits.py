@@ -3,8 +3,9 @@ generator and test runs.
 
 Documented (Brooks PF400 product specification 612736): J2 shoulder +-93 deg, J3 elbow +-168 deg, J4 wrist +-960 deg,
 Z stroke 400 mm (750 and 1160 mm options). The project is stricter on J2: simulator/arm_motion.py keeps the shoulder
-within +-80 deg (SHOULDER_CLEARANCE_RAD) so the upper arm clears the column. Each PyLabRobot module uses the full stroke
-of its column, measured from the bottom (Profile.lift_range_m).
+within +-80 deg (SHOULDER_CLEARANCE_RAD) so the upper arm clears the column. The vertical range is the model's
+(Profile.lift_range_m, lift from the file's zero): the old file keeps arm_motion.solve's range (shoulder axis 60 to
+450 mm above the base, inside the 400 mm stroke), the PyLabRobot modules their column's stroke from the bottom.
 
 The arm model is a replaceable module. Nothing here or in the generators and tests may depend on its meshes: a model
 is described by a Profile (node names of its base, joints, tool point, fingers and column, and its up axis), keyed by
@@ -18,6 +19,9 @@ how a generator splits a joint into staging nodes. At the file's zero every link
   J2   = direction of shoulder -> elbow, from +X, counterclockwise about the up axis
   J3   = direction of elbow -> wrist relative to the upper arm
   J4   = direction of wrist -> tool point relative to the forearm (one turn only: positions cannot count turns)
+
+For the legacy file (models/chemlab-assets/preciseflex_400.glb, Z up) the zero has the shoulder axis 200 mm above the
+base and the elbow, wrist and tool point 250, 500 and 579 mm along +X.
 """
 
 from dataclasses import dataclass
@@ -86,14 +90,28 @@ class Profile:
             raise ValueError(f"tray_entry {self.tray_entry!r} must be one of {', '.join(TRAY_ENTRIES)}")
 
 
-PROFILES = {}
+PROFILES = {
+    "models/chemlab-assets/preciseflex_400.glb": Profile(
+        root="pf400__root", lift="pf400__j1_z", shoulder="pf400__j2_shoulder", elbow="pf400__j3_elbow",
+        wrist="pf400__j4_wrist", tool="pf400__tcp", fingers=("pf400__finger_left_frame", "pf400__finger_right_frame"),
+        column=("pf400__column_frame",), coaxial=("pf400__shoulder_hub", "pf400__shoulder_ring"),
+        gripper="pf400__gripper", pads=("pf400__finger_left", "pf400__finger_right"),
+        lift_range_m=(-.140, .250),  # arm_motion.solve: shoulder axis 60 to 450 mm above the base, zero at 200 mm
+        finger_gap_m=.116, pad_drop_m=.040, pad_height_m=.080, pad_bear_length_m=.095,  # pads 80 mm tall centred on the tool point, 116 mm apart at zero
+        # Grip convention of the old file (simulator/arm_motion legacy): long side, 128 mm held, 140 mm open, tool
+        # point 50 mm above the plate bottom, into a tray along its travel (the defaults)
+        # The upper arm shell overlaps the column at every angle: at zero the shell reaches 52 mm behind the shoulder
+        # axis and the column spine starts 14 mm behind it (38 mm overlap along x), the shell spans 241 to 306 mm and
+        # the spine 40 to 668 mm in height. The model is being replaced (PyLabRobot PF400 modules).
+        column_clearance=False),
+}
 # PyLabRobot PF400 modules (tools/build_pf400.py, panel/models/LICENSE-pylabrobot-pf400; from the simulation
 # role). The root frame is Z up inside the file (pf400__root carries the Z-up to Y-up turn); at zero the shoulder axis
 # is 77.6 mm above the base, links along +X (225 + 210 mm standard, 302 + 289 mm extended, tool 144 mm). The upper arm
 # clears the column front by 10.4 to 10.5 mm over J2 +-80 deg (the simulation role's figure, to measure with
 # tests/arm_clearance.py once the files are in). The file's zero is the bottom of the column's stroke (Brooks PF400
-# manual Rev C p. 30, Rev D p. 32): the shoulder axis sits 77.57 mm above the base at pf400__j1_z = 0.
-# Strokes of 400, 750 and 1160 mm: Rev C appendix B, Rev D pp. 32 and 69.
+# manual Rev C p. 30, Rev D p. 32): the PyLabRobot driver's z = 0 puts the shoulder axis 77.57 mm above the base, the
+# same point as pf400__j1_z = 0 in the files. Strokes of 400, 750 and 1160 mm: Rev C appendix B, Rev D pp. 32 and 69.
 _PLR_PF400 = dict(
     root="pf400__root", lift="pf400__j1_z", shoulder="pf400__j2_shoulder", elbow="pf400__j3_elbow",
     wrist="pf400__j4_wrist", tool="pf400__tcp", fingers=("pf400__finger_left_frame", "pf400__finger_right_frame"),
@@ -121,16 +139,19 @@ _PLR_PF400 = dict(
     # The datasheet allows both orientations: "Standard servo gripper can grip Life Science plates in both portrait
     # and landscape orientations" (Brooks PreciseFlex 400 Sample Handler, 379272-en-US Rev A 01/22, p. 2, Gripper).
     grip_axis="short", grip_gap_m=.0856, open_gap_m=.11946, grip_height_m=.0213, tray_entry="vertical")
+_MODEL_ALIASES = {}
 for _name, _stroke in (("pf400_standard", .400), ("pf400_extended", .400), ("pf400_z750", .750),
                        ("pf400_z1160", 1.160), ("pf400_ext_z1160", 1.160)):
-    PROFILES[f"models/{_name}.glb"] = Profile(**_PLR_PF400, lift_range_m=(0.0, _stroke))
+    _model = f"models/{_name}.glb"
+    _MODEL_ALIASES[f"models/pylabrobot-pf400/{_name}.glb"] = _model
+    PROFILES[_model] = Profile(**_PLR_PF400, lift_range_m=(0.0, _stroke))
 _AXES = {"x": (1, 2, 0), "y": (2, 0, 1), "z": (0, 1, 2)}  # (horizontal 1 = link direction at zero, horizontal 2, up)
 
 
 def profile(model):
     """The Profile of a model path (as written in a manifest's part or a catalogue view)."""
     try:
-        return PROFILES[model]
+        return PROFILES[_MODEL_ALIASES.get(model, model)]
     except KeyError:
         raise KeyError(f"no arm profile for {model}; add one to tools/pf400_limits.PROFILES") from None
 
@@ -153,6 +174,7 @@ def kinematics(model):
     from labdojo.paths import ROOT
     from labdojo.tools.assembly import glb_document, mat4_mul, trs_to_mat4
 
+    model = _MODEL_ALIASES.get(model, model)
     arm = profile(model)
     doc = glb_document((ROOT / "panel" / model).resolve())
     nodes = doc["nodes"]

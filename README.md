@@ -23,13 +23,10 @@ https://github.com/user-attachments/assets/f7ccd4ff-28c4-4afc-94f2-8a5edf5fd50b
 
 The Foundry One sequence shows a scripted orchestration prototype. The microscopic scenes illustrate changes in sample state. For a recorded run, [open an interactive replay](https://labdojo.github.io/#replay-entries).
 
-> [!NOTE]
-> **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel.
-> [Quick start](#quick-start) · [Interactive demos](https://labdojo.github.io/#replay-entries) · [Documentation](https://labdojo.github.io/docs/)
-
 ## News
 
-- **December 15, 2026** · Released **LabDojo v0.1.0 Research Preview**.
+- **December 15, 2026** · **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel.<br>
+  [Quick start](https://github.com/LabDojo/LabDojo#quick-start) · [Interactive demos](https://labdojo.github.io/#replay-entries) · [Documentation](https://labdojo.github.io/docs/)
 - **December 14, 2026** · Released the [LabDojo public preview](https://labdojo.github.io/) with a 3D instrument catalog, automated workcells, and developer documentation in English and Chinese.
 
 ## Overview

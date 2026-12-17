@@ -80,7 +80,10 @@ export async function fetchAssembly(view) {
 export function inspectionPart(node, definition) {
   const position = node.position.clone();
   const quaternion = node.quaternion.clone();
-  const openPosition = position.clone().add(new Vector3(...(definition.translation_m || [0, 0, 0])));
+  // Use the stop fitted to this decoded part for both single and assembled
+  // views. Identically named nodes on other models keep their own travel.
+  const travel = node.userData?.panelTravel ?? definition.translation_m ?? [0, 0, 0];
+  const openPosition = position.clone().add(new Vector3(...travel));
   const openQuaternion = quaternion.clone();
   if (definition.axis) {
     const axis = new Vector3(...definition.axis).normalize();

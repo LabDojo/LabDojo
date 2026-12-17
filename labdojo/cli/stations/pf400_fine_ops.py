@@ -370,8 +370,11 @@ def _catalog(asset: str) -> dict[str, Any]:
             "max_payload_g": int(spec.max_payload_g),
             "repeatability_mm": spec.repeatability_mm,
         }
+        # Some variants share a display mesh. Keep stroke and joint limits on the variant.
+        from labdojo.simulator.pf400_visual_wgpu import PF400_GLB_BY_VARIANT
+
         view = dict(base_entry.get("view", {}))
-        view["model"] = f"models/{asset}.glb"
+        view["model"] = f"models/{PF400_GLB_BY_VARIANT[asset]}"
         view["display_name"] = f"PreciseFlex 400 ({int(spec.z_stroke_mm)} mm Z, {arm_kind})"
         base_entry["view"] = view
         base_manual["asset"] = asset

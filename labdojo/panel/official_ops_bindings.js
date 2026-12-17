@@ -945,14 +945,15 @@ function readerOwnedNodes(view) {
   return owned;
 }
 
-// Under an explicit official_ops view (view.workcell_state_bindings, only attached by panel_view(cli_mode=
-// "official_ops")), official parts own their nodes: release the matching tray/cover nodes from bindReader so
-// one GLB node is never driven by two controllers. Views without explicit bindings are returned unchanged.
+// Only one controller may drive each node. Some instruments define tray travel
+// exclusively as a staged inspection part, with no separate reader motion.
 export function readerViewWithoutOfficialClaims(view) {
   const declared = view?.workcell_state_bindings;
-  if (!Array.isArray(declared) || declared.length === 0) return view;
   const claimed = new Set();
-  for (const binding of declared) {
+  if (view?.tray_node && view.tray_open_m == null && view.inspection?.parts?.some(
+    part => part.node === view.tray_node && part.translation_m?.length === 3
+  )) claimed.add(view.tray_node);
+  for (const binding of Array.isArray(declared) ? declared : []) {
     for (const part of Array.isArray(binding?.parts) ? binding.parts : []) {
       if (typeof part?.node === "string" && part.node) claimed.add(part.node);
     }
@@ -1013,13 +1014,16 @@ export function resolveOfficialOpsBindings({ asset, view, hasNode } = {}) {
     )
     : null;
   if (!spec) return { bindings: [], explicit: false };
-  const readerOwned = readerOwnedNodes(view);
+  const readerOwned = readerOwnedNodes(readerViewWithoutOfficialClaims(view));
   const allPresent = (items) => items.every((item) => !readerOwned.has(item.node))
     && (hasNode ? items.every((item) => Boolean(hasNode(item.node))) : true);
   const specVisibility = Array.isArray(spec.visibility) ? spec.visibility : [];
   let parts = null;
   let visibility = [];
-  if (view?.model && spec.fallback_model && view.model === spec.fallback_model && spec.fallback_parts) {
+  const fallbackModel = typeof view?.model === "string"
+    ? view.model.replace(/^models\/chemlab-(?:assets|derived)\//, "models/")
+    : null;
+  if (fallbackModel && fallbackModel === spec.fallback_model && spec.fallback_parts) {
     if (allPresent(spec.fallback_parts)) parts = spec.fallback_parts;
   } else if (allPresent(spec.parts) && allPresent(specVisibility)) {
     parts = spec.parts;

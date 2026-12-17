@@ -25,6 +25,7 @@ from .receipt import (
     EXIT_VALIDATION_ERROR,
     canonical_json,
 )
+from . import session as session_config
 from .session import DEFAULT_SCENARIO, Session
 
 
@@ -368,24 +369,32 @@ class Service:
         self.shutdown()
 
 
+def add_service_options(parser):
+    """Only builds that supply the legacy service may opt in to it."""
+    parser.set_defaults(allow_mcp=False)
+    if getattr(session_config, "ENABLE_LEGACY_SERVICE", False):
+        parser.add_argument("--allow-mcp", action="store_true", help=argparse.SUPPRESS)
+
+
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="labdojo serve",
         description="Run a LabDojo CLI session on a local Unix socket.",
     )
     parser.add_argument("--socket", required=True, help="Unix domain socket path (created with 0600 permissions).")
+    add_service_options(parser)
     parser.add_argument("--token-file", required=True, help="Path to write the generated 0600 agent token file.")
     parser.add_argument(
         "--scenario",
         default=str(DEFAULT_SCENARIO),
-        help="Path to the scenario TOML file (default: preview.toml).",
+        help=f"Path to the scenario TOML file (default: {DEFAULT_SCENARIO.name}).",
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    service = Service(args.socket, args.token_file, args.scenario)
+    service = Service(args.socket, args.token_file, args.scenario, allow_mcp=args.allow_mcp)
 
     def _stop(_signum, _frame) -> None:
         threading.Thread(target=service.shutdown, daemon=True).start()

@@ -7,6 +7,45 @@ from functools import lru_cache
 import json
 from math import pi, radians, sqrt
 
+try:
+    from labdojo.model_paths import panel_path
+except ModuleNotFoundError as exc:
+    if exc.name != "labdojo.model_paths":
+        raise
+    # Standalone distributions omit the full source registry. Keep exact aliases
+    # for archived world-panel snapshots without accepting arbitrary directories.
+    _ARCHIVED_MODELS = {
+        f"models/{folder}/{name}.glb": f"models/{name}.glb"
+        for folder, names in (
+            ("chemlab-assets", ("agilent_hplc1260", "binder_kbf115", "radleys_mya4", "ta_dsc2500")),
+            ("chemlab-derived", ("binder_kbf115_inspection", "oxford_nanopore_gridion_mk1_ops",
+                                  "radleys_mya4_ops", "ta_dsc2500_inspection")),
+            ("labware", ("sbs96-standard", "stability-vial", "vial-2ml")),
+        )
+        for name in names
+    }
+
+    def panel_path(path):
+        return _ARCHIVED_MODELS.get(path, path)
+
+
+def normalize_panel_model_url(model_path: object) -> str | None:
+    """Canonicalize registered model aliases before validating archived panel snapshots."""
+    if type(model_path) is not str or not model_path.strip():
+        return None
+    trimmed = model_path.strip()
+    if trimmed.startswith("labdojo/panel/"):
+        return panel_path(trimmed[len("labdojo/panel/"):])
+    return panel_path(trimmed.lstrip("/"))
+
+
+def _canonical_view(view):
+    model = view.get("model")
+    if isinstance(model, str) and (canonical := panel_path(model)) != model:
+        return dict(view, model=canonical)
+    return view
+
+
 FLEX_CHANNELS = {"liquid_handler": 1, "liquid_handler_8ch": 8, "liquid_handler_96": 96}
 _FLEX_PIPETTES = {
     "liquid_handler": "Opentrons Flex Single-Channel Pipette",
@@ -1157,6 +1196,7 @@ def _d1_catalogue_display(asset_id):
 
 def catalogue_view(asset_id, view, parameters=None):
     """Resolve models for the instrument details and overview catalogue."""
+    view = _canonical_view(view)
     if asset_id == "centrifuge" and view.get("model") == _5910RI_SOURCE:
         return _5910ri_view(view)
     if asset_id == "plate_washer" and view.get("model") == _405TS_SOURCE:
@@ -1200,7 +1240,8 @@ def official_ops_door_bindings(asset_id, model=None):
     use_fallback = (
         model is not None
         and "fallback_parts" in spec
-        and model == spec.get("fallback_model")
+        and isinstance(model, str)
+        and panel_path(model) == spec.get("fallback_model")
     )
     parts = spec["fallback_parts"] if use_fallback else spec["parts"]
     primary = {
@@ -1321,6 +1362,7 @@ def official_ops_view(asset_id, view, parameters=None):
 
 def panel_view(asset_id, view, parameters=None, *, cli_mode=None):
     """Resolve browser model bindings without changing the recorded device catalogue."""
+    view = _canonical_view(view)
     if cli_mode == "official_ops":
         return official_ops_view(asset_id, view, parameters)
     if asset_id == "plate_incubator" and view.get("model") == _C170I_SOURCE:

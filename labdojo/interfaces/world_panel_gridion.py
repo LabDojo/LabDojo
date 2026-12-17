@@ -38,6 +38,7 @@ from labdojo.cli.unified_gridion_monitor import (
     slot_public_accepts,
 )
 from labdojo.interfaces.panel_views import PanelSlotMappingError
+from labdojo.interfaces.panel_views import normalize_panel_model_url as _normalize_model_url
 from labdojo.simulator.world_gridion_empty_adapter import (
     GRIDION_EMPTY_FIXTURE_FORMAT_NAME,
     GRIDION_SIMULATION_MODE,
@@ -47,8 +48,13 @@ from labdojo.simulator.world_gridion_empty_adapter import (
 
 GRIDION_MODEL_URL: str = "models/oxford_nanopore_gridion_mk1.glb"
 GRIDION_OPS_MODEL_URL: str = "models/oxford_nanopore_gridion_mk1_ops.glb"
-GRIDION_MODEL_SHA256: str = "9b035aed9e9ee57d7e431f06d3fd41d2fbad210f91a06504e1cda1dc465841cc"
-GRIDION_MODEL_BYTES: int = 1493868
+GRIDION_MODEL_SHA256: str = "77b4f1114054276005ee7df1c8d93973c6baafc7a9b70a9fe8cf5da6571a5943"
+GRIDION_MODEL_BYTES: int = 1493460
+# The finish update in 8e6fba9c preserved the chassis geometry and motion.
+_GRIDION_CHASSIS_REVISIONS = (
+    (GRIDION_MODEL_SHA256, GRIDION_MODEL_BYTES),
+    ("9b035aed9e9ee57d7e431f06d3fd41d2fbad210f91a06504e1cda1dc465841cc", 1493868),
+)
 GRIDION_NATIVE_UP_AXIS: str = "Y"
 GRIDION_MONITOR_STATE: str = "idle"
 
@@ -198,15 +204,6 @@ def _require_str(value: object, *, field: str, error_id: str = "InvalidPortSpec"
     if type(value) is not str or not value or value != value.strip():
         raise _fail(error_id, f"{field} must be a non-empty string without surrounding whitespace")
     return value
-
-
-def _normalize_model_url(model_path: object) -> str | None:
-    if type(model_path) is not str or not model_path.strip():
-        return None
-    trimmed = model_path.strip()
-    if trimmed.startswith("labdojo/panel/"):
-        return trimmed[len("labdojo/panel/"):]
-    return trimmed.lstrip("/")
 
 
 def is_gridion_model_url(model_path: object) -> bool:
@@ -529,12 +526,16 @@ def validate_gridion_layout_device(
                     "InvalidPortTransform",
                     f"layout.models[{mk!r}].{axis_key} must be {GRIDION_NATIVE_UP_AXIS!r}",
                 )
-        if "sha256" in model_info and model_info["sha256"] != GRIDION_MODEL_SHA256:
+        matching_sizes = [
+            size for digest, size in _GRIDION_CHASSIS_REVISIONS
+            if model_info.get("sha256", digest) == digest
+        ]
+        if not matching_sizes:
             raise _fail(
                 "InvalidPortSpec",
                 f"layout.models[{mk!r}].sha256 disagrees with pinned gridion_mk1 chassis digest",
             )
-        if "bytes" in model_info and (type(model_info["bytes"]) is not int or model_info["bytes"] != GRIDION_MODEL_BYTES):
+        if "bytes" in model_info and (type(model_info["bytes"]) is not int or model_info["bytes"] not in matching_sizes):
             raise _fail(
                 "InvalidPortSpec",
                 f"layout.models[{mk!r}].bytes disagrees with pinned gridion_mk1 chassis size",

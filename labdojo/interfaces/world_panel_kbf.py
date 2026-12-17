@@ -38,6 +38,7 @@ from math import isfinite
 from typing import Any
 
 from labdojo.interfaces.panel_views import PanelPortSpec, PanelSlotMappingError
+from labdojo.interfaces.panel_views import normalize_panel_model_url as _normalize_model_url
 from labdojo.interfaces.world_panel_stage import (
     WorldPanelStageBinding,
     project_world_inspect_to_panel_stage,
@@ -171,15 +172,6 @@ def _require_str(value: object, *, field: str, error_id: str = "InvalidPortSpec"
     if type(value) is not str or not value or value != value.strip():
         raise _fail(error_id, f"{field} must be a non-empty string without surrounding whitespace")
     return value
-
-
-def _normalize_model_url(model_path: object) -> str | None:
-    if type(model_path) is not str or not model_path.strip():
-        return None
-    trimmed = model_path.strip()
-    if trimmed.startswith("labdojo/panel/"):
-        return trimmed[len("labdojo/panel/"):]
-    return trimmed.lstrip("/")
 
 
 def is_kbf_model_url(model_path: object) -> bool:

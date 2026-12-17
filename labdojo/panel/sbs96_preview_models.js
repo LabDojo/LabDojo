@@ -1,3 +1,4 @@
+import { withModelClearances } from "./model_clearances.js";
 import { Box3, BufferGeometry, Float32BufferAttribute, Matrix4, Vector3 } from "three";
 import { loadSbs96Plate, makeSbs96Plate } from "./sbs96_plate.js";
 import {
@@ -25,6 +26,9 @@ const inventory = Object.entries({
 })));
 const models = new Map(Object.entries({
   "bmg_clariostarplus_robot_tray.glb": reader,
+  "chemlab-assets/bmg_clariostarplus.glb": reader,
+  "absorbance_reader.glb": [{ anchor: "SamplePlate", body: "PlateFrame", reversedRows: true }],
+  "chemlab-derived/biotage_extrahera_classic_roof.glb": extrahera,
   "azenta_a4s.glb": [{
     anchor: "ahs__external_plate__00", zUp: true, yaw: Math.PI / 2,
     siblings: /^ahs__external_plate__(?!00$)\d{2}$/,
@@ -49,6 +53,17 @@ const models = new Map(Object.entries({
   "bd_facsariaiii_plate_loader.glb": [standard("LoaderPlate")],
   "protein_bli.glb": [standard("SampleMicroplate")],
 }));
+
+// Archived URLs use the same anchor bindings as the current assets.
+models.set("chemlab-assets/azenta_a4s.glb", models.get("azenta_a4s.glb"));
+models.set("chemlab-assets/biotage_extrahera.glb", models.get("biotage_extrahera.glb"));
+models.set("chemlab-assets/genevac_mivac2.glb", models.get("genevac_mivac2.glb"));
+models.set("chemlab-derived/biotage_extrahera_classic_carousel.glb", models.get("biotage_extrahera_classic_carousel.glb"));
+models.set("transport/planar_mover_c.glb", models.get("workcells/planar_motor_platform/planar_mover_c.glb"));
+models.set("transport/planar_mover_d.glb", models.get("workcells/planar_motor_platform/planar_mover_d.glb"));
+models.set("transport/planar_plate_a.glb", models.get("workcells/planar_motor_platform/planar_plate_a.glb"));
+models.set("transport/planar_plate_b.glb", models.get("workcells/planar_motor_platform/planar_plate_b.glb"));
+models.set("transport/rail_plate.glb", models.get("workcells/shared/rail_plate.glb"));
 
 function boundsInFrame(node, frame) {
   const box = new Box3();
@@ -128,6 +143,47 @@ async function loadModelWithPreviews(loader, url, previews) {
   if (!template) return gltf;
   gltf.scene.updateWorldMatrix(true, true);
   for (const preview of previews) replacePreview(gltf.scene, template, preview);
+  // The miVac baskets have a 145.5 mm floor, 14.35 mm plates and 3.5 mm
+  // stacking frames. Seat each layer without scaling the plate or its wells.
+  if (previews[0]?.anchor === "genevac_mivac2__plate_0") {
+    for (let i = 0; i < 6; i++) {
+      const plate = gltf.scene.getObjectByName(`genevac_mivac2__plate_${i}`);
+      if (plate) plate.position.z += [-.000325, .000525, .001375][i % 3];
+    }
+    for (const side of ["left", "right"]) {
+      for (let i = 0; i < 2; i++) {
+        const frame = gltf.scene.getObjectByName(`genevac_mivac2__stacker_${side}_${i}`);
+        if (frame) frame.position.z += [.00135, .0022][i];
+      }
+    }
+  }
+  if (previews === reader) {
+    const label = gltf.scene.getObjectByName("bmg_clariostarplus__carrier_label");
+    if (label) {
+      label.position.x += .003;
+      label.position.y += .001;
+    }
+  }
+  return gltf;
+}
+
+// These GLBs export loose plates in world coordinates. Keep the authored pose
+// while making each plate follow the seat through every inspection frame.
+const plateSeats = new Map([
+  ["hamilton_microlab_star.glb", [["active_plate_carrier", "microplate_assay_96well"]]],
+  ["spt_labtech_dragonfly_discovery.glb", [["stage_y", "microplate_384"]]],
+  ["spt_labtech_mosquito_hv.glb", [["deck_y_stage", "microplate_384"]]],
+  ["carterra_lsa_lsaxt.glb", [["deck_stage_y", "sample_microplate_384"]]],
+  ["revvity_labchip_gxii_touch.glb", [["plate_stage_y", "microplate_96well"]]],
+  ["inheco_scila_odtc_thermoshake.glb", [["Link_scila_drawer_1", "Link_scila_plate_96"]]],
+]);
+
+function seatPreviewPlates(gltf, seats) {
+  for (const [seatName, plateName] of seats) {
+    const seat = gltf.scene.getObjectByName(seatName);
+    const plate = gltf.scene.getObjectByName(plateName);
+    if (seat && plate && plate.parent !== seat) seat.attach(plate);
+  }
   return gltf;
 }
 
@@ -135,8 +191,8 @@ export function loadPanelModel(loader, url) {
   const key = new URL(url, globalThis.location?.href ?? "http://localhost/").pathname.split("/models/")[1];
   const pf400 = pf400VariantForKey(key);
   if (pf400) return assemblePf400Variant(loader, url, pf400, loadGlb);
+  const seats = plateSeats.get(key);
   const previews = models.get(key);
-  // Return the loader promise directly so the overview can draw as soon as the model resolves.
-  if (!previews) return loadGlb(loader, url);
-  return loadModelWithPreviews(loader, url, previews);
+  const loading = previews && !seats ? loadModelWithPreviews(loader, url, previews) : loadGlb(loader, url);
+  return withModelClearances(key, seats ? loading.then(gltf => seatPreviewPlates(gltf, seats)) : loading);
 }

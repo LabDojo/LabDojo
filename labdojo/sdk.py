@@ -31,9 +31,10 @@ class LocalLab:
     """
 
     def __init__(self, scenario: str | Path | None = None):
-        from .cli.session import Session
+        from .cli import session
 
-        self._session = Session() if scenario is None else Session(Path(scenario))
+        default = getattr(session, "SDK_SCENARIO", session.DEFAULT_SCENARIO)
+        self._session = session.Session(default if scenario is None else Path(scenario))
         self._closed = False
 
     def __enter__(self) -> LocalLab:

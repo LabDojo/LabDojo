@@ -49,12 +49,18 @@ from labdojo.cli.unified_mya4_custody import (
     mya4_custody_enabled,
 )
 from labdojo.interfaces.panel_views import PanelSlotMappingError
+from labdojo.interfaces.panel_views import normalize_panel_model_url as _normalize_model_url
 from labdojo.simulator.world_mya4_adapter import MYA4_CHEM_ID
 
 
 MYA4_MODEL_URL: str = "models/radleys_mya4.glb"
-MYA4_MODEL_SHA256: str = "82e5d2b92c3966701d13ba3003cd58245bf6dc071a3b925bb02ddf99a43f8e48"
-MYA4_MODEL_BYTES: int = 3195080
+MYA4_MODEL_SHA256: str = "43d6aa4f8ae47a4ef72d6dc841f9c53bf85451b1fb1be35bd901b3c837cd1a70"
+MYA4_MODEL_BYTES: int = 3195016
+# The finish update in 8e6fba9c preserved the chassis geometry and motion.
+_MYA4_CHASSIS_REVISIONS = (
+    (MYA4_MODEL_SHA256, MYA4_MODEL_BYTES),
+    ("82e5d2b92c3966701d13ba3003cd58245bf6dc071a3b925bb02ddf99a43f8e48", 3195080),
+)
 MYA4_OPS_MODEL_URL: str = "models/radleys_mya4_ops.glb"
 MYA4_NATIVE_UP_AXIS: str = "Y"
 MYA4_PREVIEW_LABWARE_NODE: str = "radleys_mya4__zone_1_vessel"
@@ -319,15 +325,6 @@ def _require_str(value: object, *, field: str, error_id: str = "InvalidPortSpec"
     if type(value) is not str or not value or value != value.strip():
         raise _fail(error_id, f"{field} must be a non-empty string without surrounding whitespace")
     return value
-
-
-def _normalize_model_url(model_path: object) -> str | None:
-    if type(model_path) is not str or not model_path.strip():
-        return None
-    trimmed = model_path.strip()
-    if trimmed.startswith("labdojo/panel/"):
-        return trimmed[len("labdojo/panel/"):]
-    return trimmed.lstrip("/")
 
 
 def is_mya4_model_url(model_path: object) -> bool:
@@ -747,12 +744,16 @@ def validate_mya4_layout_device(
                     "InvalidPortTransform",
                     f"layout.models[{mk!r}].{axis_key} must be {MYA4_NATIVE_UP_AXIS!r}",
                 )
-        if "sha256" in model_info and model_info["sha256"] != MYA4_MODEL_SHA256:
+        matching_sizes = [
+            size for digest, size in _MYA4_CHASSIS_REVISIONS
+            if model_info.get("sha256", digest) == digest
+        ]
+        if not matching_sizes:
             raise _fail(
                 "InvalidPortSpec",
                 f"layout.models[{mk!r}].sha256 disagrees with pinned radleys_mya4 chassis digest",
             )
-        if "bytes" in model_info and (type(model_info["bytes"]) is not int or model_info["bytes"] != MYA4_MODEL_BYTES):
+        if "bytes" in model_info and (type(model_info["bytes"]) is not int or model_info["bytes"] not in matching_sizes):
             raise _fail(
                 "InvalidPortSpec",
                 f"layout.models[{mk!r}].bytes disagrees with pinned radleys_mya4 chassis size",

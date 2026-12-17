@@ -576,13 +576,24 @@ function scanForbiddenKeys(value, path) {
   }
 }
 
+// Archived references are lookup keys, never URLs to fetch from the local bundle.
+const archivedModelUrls = new Map([
+  ["chemlab-assets", "agilent_hplc1260.glb"],
+  ["chemlab-assets", "radleys_mya4.glb"],
+  ["chemlab-derived", "oxford_nanopore_gridion_mk1_ops.glb"],
+  ["chemlab-derived", "radleys_mya4_ops.glb"],
+  ["labware", "sbs96-standard.glb"],
+  ["labware", "stability-vial.glb"],
+  ["labware", "vial-2ml.glb"],
+].map(([folder, file]) => [`models/${folder}/${file}`, `models/${file}`]));
+
 function normalizePanelModelUrl(modelPath) {
   if (typeof modelPath !== "string" || !modelPath.trim()) return null;
   const trimmed = modelPath.trim();
-  if (trimmed.startsWith("labdojo/panel/")) {
-    return trimmed.slice("labdojo/panel/".length);
-  }
-  return trimmed.replace(/^\/+/, "");
+  const path = trimmed.startsWith("labdojo/panel/")
+    ? trimmed.slice("labdojo/panel/".length)
+    : trimmed.replace(/^\/+/, "");
+  return archivedModelUrls.get(path) ?? path;
 }
 
 export function isGridionModelUrl(modelPath) {

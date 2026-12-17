@@ -42,7 +42,7 @@ import sys
 import threading
 from typing import Any
 
-from labdojo.cli.server import DEFAULT_CALLER_ID, Service
+from labdojo.cli.server import DEFAULT_CALLER_ID, Service, add_service_options
 from labdojo.cli.session import DEFAULT_SCENARIO, Session
 from labdojo.cli.unified_world import (
     UNIFIED_WORLD_BACKEND,
@@ -879,11 +879,11 @@ def build_host_argument_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--socket", required=True, help="CLI Unix domain socket path (created with 0600 permissions).")
     parser.add_argument("--token-file", required=True, help="Path to write the generated 0600 CLI agent token file.")
-    parser.add_argument("--allow-mcp", action="store_true", help="Enable the development MCP interface on CLI socket.")
+    add_service_options(parser)
     parser.add_argument(
         "--scenario",
         default=str(DEFAULT_SCENARIO),
-        help="Path to the scenario TOML file (default: preview.toml).",
+        help=f"Path to the scenario TOML file (default: {DEFAULT_SCENARIO.name}).",
     )
     parser.add_argument(
         "--session-id",

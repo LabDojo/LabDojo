@@ -39,6 +39,7 @@ from labdojo.cli.unified_world import (
     resolve_world_backend,
 )
 from labdojo.interfaces.panel_views import PanelSlotMappingError, panel_view
+from labdojo.interfaces.panel_views import normalize_panel_model_url as _normalize_model_url
 from labdojo.interfaces.world_panel_gridion import (
     GRIDION_ASSET_ID,
     GRIDION_FAMILY,
@@ -216,15 +217,6 @@ def _require_num(value: object, *, field: str) -> float:
     if type(value) not in (int, float) or not isfinite(value):
         raise _fail("InvalidPortTransform", f"{field} must be a finite number")
     return float(value)
-
-
-def _normalize_model_url(model_path: object) -> str | None:
-    if type(model_path) is not str or not model_path.strip():
-        return None
-    trimmed = model_path.strip()
-    if trimmed.startswith("labdojo/panel/"):
-        return trimmed[len("labdojo/panel/"):]
-    return trimmed.lstrip("/")
 
 
 def _apply_device_world_pose_once(

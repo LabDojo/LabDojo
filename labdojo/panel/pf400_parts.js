@@ -97,7 +97,7 @@ export const PF400_VARIANTS = Object.freeze({
 });
 
 export function pf400VariantForKey(key) {
-  return PF400_VARIANTS[key] ?? null;
+  return PF400_VARIANTS[key?.replace(/^pylabrobot-pf400\//, "")] ?? null;
 }
 
 // Cache decoded part scenes per loader so all PF400 variants share identical GPU BufferGeometry
@@ -170,7 +170,9 @@ function attachPartClone(parent, templateScene) {
 
 export async function assemblePf400Variant(loader, variantUrl, variant, loadGlbFn) {
   const baseHref = new URL(variantUrl, globalThis.location?.href ?? "http://localhost/").href;
-  const partUrl = (file) => new URL(file, baseHref).href;
+  // Portable website bundles and archived variant URLs keep their parts subdirectory.
+  const nested = /\/(?:pf400|pylabrobot-pf400)\/[^/]+$/.test(new URL(baseHref).pathname);
+  const partUrl = (file) => new URL(nested ? `parts/${file}` : file, baseHref).href;
 
   const partFiles = [
     "brooks_pf400_base_plate.glb",

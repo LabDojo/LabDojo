@@ -93,9 +93,35 @@ function findNode(model, name, missing) {
   return node || null;
 }
 
+// Local inspection poses only. The VSpin mast meets the motor at 42 mm,
+// the Tecan carriages share a beam, and the chamber lid lifts out of its rim.
+// Interpolate the latch, door and internal movement in separate phases.
+const inspectionLimits = new Map([
+  ["pneumatic_front_door_pivot", { stage: 1 }],
+  ["loader_shuttle_fork_pivot", { translation_m: [0, 0, -.035], stage: 2 }],
+  ["Link_access_clamshell_door", { stage: 1 }],
+  ["Link_rotor_spindle", { stage: 2 }],
+  ["fca_x_carriage_pivot", { translation_m: [.065, 0, 0] }],
+  ["fca_z_head_pivot", { translation_m: [0, -.05, 0] }],
+  ["rga_x_carriage_pivot", { translation_m: [-.055, 0, 0] }],
+  ["deck_stage_x", { translation_m: [.016, 0, 0] }],
+  ["Link_odtc_sliding_lid", { translation_m: [0, 0, .085] }],
+  ["chamber_seal_lid", { translation_m: [0, .025, 0] }],
+  ["outer_service_door", { radians: 1.91986 }],
+]);
+
 function bindInspection(model, definition, missing) {
   const node = findNode(model, definition?.node, missing);
+  const limit = inspectionLimits.get(node?.name);
+  if (limit) definition = { ...definition, ...limit };
   return node ? inspectionPart(node, definition) : null;
+}
+
+function bindPeeler(model, missing) {
+  // Same pickup and peel poses as the XPeel station in the magnetic line.
+  const shuttle = bindInspection(model, { node: "PlateStage", translation_m: [0, 0, -.161] }, missing);
+  const seat = findNode(model, "InspectionPlate", missing);
+  return shuttle && seat ? { shuttle, seat } : null;
 }
 
 function settledInspection(part) {
@@ -121,6 +147,26 @@ function updateInspection(part, immediate) {
   else node.quaternion.slerp(quaternion, .22);
   // Entering the tolerance during slerp still needs a frame to copy and draw the target.
   return !node.position.equals(position) || !node.quaternion.equals(quaternion);
+}
+
+export function preparePanelMaterials({ scene }) {
+  // Brushed metal needs a tangent frame. Without tangents or UVs the shader
+  // can produce black patches or clipped highlights instead of reflections.
+  const fallback = new Map();
+  function compatible(material) {
+    if (!(material?.anisotropy > 0)) return material;
+    if (!fallback.has(material)) {
+      const satin = material.clone();
+      satin.anisotropy = 0;
+      fallback.set(material, satin);
+    }
+    return fallback.get(material);
+  }
+  scene.traverse(node => {
+    const attrs = node.geometry?.attributes;
+    if (!node.isMesh || !attrs || attrs.tangent || attrs.uv) return;
+    node.material = Array.isArray(node.material) ? node.material.map(compatible) : compatible(node.material);
+  });
 }
 
 function bindReader(model, view, missing) {
@@ -193,7 +239,8 @@ function poseArm(arm, joints, grip, trajectory) {
 function updateReader(binding, state, immediate, showNativePlate) {
   const { tray, plate, lamp, cover, fractions, closed, goal, travel, visibleParts, trayState } = binding;
   if (tray) {
-    goal.copy(closed).addScaledVector(travel, state?.[trayState] ? 1 : 0);
+    const allowTray = !cover || trayState !== "cassette_extended" || state?.tray_open;
+    goal.copy(closed).addScaledVector(travel, allowTray && state?.[trayState] ? 1 : 0);
     if (immediate) tray.position.copy(goal);
   }
   if (cover) {
@@ -212,6 +259,29 @@ function updateReader(binding, state, immediate, showNativePlate) {
       if (material.emissive) material.emissiveIntensity = 0.48;
     }
   });
+}
+
+// A cassette can receive a second state while the door is still moving.
+// Gate travel on the drawn pose, including reversals, not the latest request.
+function advanceReader({ tray, goal, closed, cover, trayState }, redraw) {
+  const staged = tray && cover && trayState === "cassette_extended";
+  const waitForDoor = staged && !goal.equals(closed) && cover.node.rotation[cover.axis] !== cover.goal;
+  let moved = false;
+  if (tray && !waitForDoor && !tray.position.equals(goal)) {
+    moved = true;
+    tray.position.lerp(goal, .22);
+    if (tray.position.distanceToSquared(goal) < 1e-7) tray.position.copy(goal);
+  }
+  const waitForTray = staged && cover.goal === cover.closed && !tray.position.equals(closed);
+  if (cover && !waitForTray) {
+    const rotation = cover.node.rotation;
+    const remaining = cover.goal - rotation[cover.axis];
+    moved ||= remaining !== 0;
+    rotation[cover.axis] = Math.abs(remaining) < .001 ? cover.goal : rotation[cover.axis] + .22 * remaining;
+  }
+  // The last door frame still needs to wake a waiting tray.
+  if ((tray && !tray.position.equals(goal)) || (cover && cover.node.rotation[cover.axis] !== cover.goal)) redraw();
+  return moved;
 }
 
 function makeWorkcellPlate(template, size = [.128, .013, .086], yaw = 0) {
@@ -517,6 +587,7 @@ export class Scene {
     this.lighting = new StageLighting(this.renderer, this.scene, lighting);
     this.camera = new PerspectiveCamera(41, 1, 0.005, 20);
     this.loader = new GLTFLoader();
+    this.loader.register?.(() => ({ name: "LabDojoPanelMaterials", afterRoot: preparePanelMaterials }));
     this.loader.setMeshoptDecoder?.(MeshoptDecoder);
     this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     this.onMotionChange = () => this.updatePlayback();
@@ -1052,10 +1123,8 @@ export class Scene {
       });
       if (controller) access.set(deviceId, controller);
       if (device.asset === "plate_peeler") {
-        // Same pickup and peel poses as the XPeel station in the magnetic line.
-        const shuttle = bindInspection(model, { node: "PlateStage", translation_m: [0, 0, -.161] }, missing);
-        const seat = findNode(model, "InspectionPlate", missing);
-        if (shuttle && seat) peelers.set(deviceId, { shuttle, seat });
+        const peeler = bindPeeler(model, missing);
+        if (peeler) peelers.set(deviceId, peeler);
       }
       if (view.tray_node || view.cover_node) {
         readers.set(deviceId, bindReader(model, readerViewWithoutOfficialClaims(view), missing));
@@ -2363,20 +2432,8 @@ export class Scene {
           }
         }
       }
-      for (const { tray, goal, cover } of this.readers.values()) {
-        if (tray && !tray.position.equals(goal)) {
-          moved = true;
-          tray.position.lerp(goal, 0.22);
-          if (tray.position.distanceToSquared(goal) < 0.0000001) tray.position.copy(goal);
-          else this.drawSoon();
-        }
-        if (cover) {
-          const rotation = cover.node.rotation;
-          const remaining = cover.goal - rotation[cover.axis];
-          moved ||= remaining !== 0;
-          rotation[cover.axis] = Math.abs(remaining) < .001 ? cover.goal : rotation[cover.axis] + .22 * remaining;
-          if (rotation[cover.axis] !== cover.goal) this.drawSoon();
-        }
+      for (const reader of this.readers.values()) {
+        if (advanceReader(reader, () => this.drawSoon())) moved = true;
       }
       if (this.cradle && this.cradle.rotation.x !== this.cradleAngle) {
         moved = true;

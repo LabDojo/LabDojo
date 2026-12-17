@@ -67,8 +67,12 @@ export async function resolvePanelModelUrl(url) {
   if (!base) return url;
   const request = loadReleaseModelManifest();
   const manifest = await request;
-  const entry = manifest.models[relKey];
   const fileName = relKey.slice(relKey.lastIndexOf("/") + 1);
+  // Legacy workcell manifests store the shared SBS plate under labware/.
+  // Prefer an explicit mapping, even if it is malformed, so validation fails closed.
+  const key = relKey === "models/sbs96-standard.glb" && !Object.hasOwn(manifest.models, relKey)
+    ? `models/labware/${fileName}` : relKey;
+  const entry = manifest.models[key];
   const expected = `models-meshopt/${fileName}`;
   if (!fileName || (entry?.compressed !== expected && entry?.compressed !== expected + ".gz")) {
     if (manifestCaches.get(fetch) === request) manifestCaches.delete(fetch);

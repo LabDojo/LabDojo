@@ -2217,6 +2217,6 @@ chemlab = ["CHEM-009, IKA KS 4000 i control", "CHEM-010, Eppendorf Centrifuge 59
 chemlab_license = "CC BY-NC 4.0 (non commercial)"
 chemlab_derived = [{ model = "models/bmg_clariostarplus_robot_tray.glb", entry = "CHEM-173, BMG LABTECH CLARIOstar Plus", license = "CC BY-NC 4.0" }]
 pylabrobot = ["models/pf400_extended.glb", "models/pf400_standard.glb"]
-pylabrobot_license = "MIT, PyLabRobot commit 1e77ab11630ecd51b1704ace5008fc487795cf70, panel/models/LICENSE-pylabrobot-pf400 and LICENSE-pylabrobot-pf400"
+pylabrobot_license = "MIT, PyLabRobot commit 1e77ab11630ecd51b1704ace5008fc487795cf70, panel/models/LICENSE-pylabrobot-pf400"
 project = ["lionheart", "multidrop", "xpeel", "track_base", "stator", "mover", "hotel_store", "manual_table", "plate_assay", "plate_imaging", "plate_reagent", "hotel", "bench_top", "bench_bottom", "ks4000_sbs_nest_v2"]
 note = "The line is composed at run time from the listed modules."

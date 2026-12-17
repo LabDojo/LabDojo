@@ -45,12 +45,18 @@ from labdojo.cli.unified_hplc1260_custody import (
     hplc1260_custody_enabled,
 )
 from labdojo.interfaces.panel_views import PanelSlotMappingError
+from labdojo.interfaces.panel_views import normalize_panel_model_url as _normalize_model_url
 from labdojo.simulator.world_hplc1260_adapter import HPLC1260_CHEM_ID
 
 
 HPLC1260_MODEL_URL: str = "models/agilent_hplc1260.glb"
-HPLC1260_MODEL_SHA256: str = "f7e46d383e82093a138753205ac8fef33dc32e0e8d626d8c894d3050f5107242"
-HPLC1260_MODEL_BYTES: int = 1975504
+HPLC1260_MODEL_SHA256: str = "93c2d8956eea4a8424ee9b1957cc601a135f32104ccc51be0bab1f9d71ecfe93"
+HPLC1260_MODEL_BYTES: int = 1975704
+# The finish update in 8e6fba9c preserved the chassis geometry and motion.
+_HPLC1260_CHASSIS_REVISIONS = (
+    (HPLC1260_MODEL_SHA256, HPLC1260_MODEL_BYTES),
+    ("f7e46d383e82093a138753205ac8fef33dc32e0e8d626d8c894d3050f5107242", 1975504),
+)
 HPLC1260_NATIVE_UP_AXIS: str = "Y"
 HPLC1260_PREVIEW_LABWARE_NODE: str = "hplc1260__sample_vial"
 HPLC1260_CUSTODY_STATE: str = "idle"
@@ -255,15 +261,6 @@ def _require_str(value: object, *, field: str, error_id: str = "InvalidPortSpec"
     if type(value) is not str or not value or value != value.strip():
         raise _fail(error_id, f"{field} must be a non-empty string without surrounding whitespace")
     return value
-
-
-def _normalize_model_url(model_path: object) -> str | None:
-    if type(model_path) is not str or not model_path.strip():
-        return None
-    trimmed = model_path.strip()
-    if trimmed.startswith("labdojo/panel/"):
-        return trimmed[len("labdojo/panel/"):]
-    return trimmed.lstrip("/")
 
 
 def is_hplc_model_url(model_path: object) -> bool:
@@ -610,12 +607,16 @@ def validate_hplc_layout_device(
                     "InvalidPortTransform",
                     f"layout.models[{mk!r}].{axis_key} must be {HPLC1260_NATIVE_UP_AXIS!r}",
                 )
-        if "sha256" in model_info and model_info["sha256"] != HPLC1260_MODEL_SHA256:
+        matching_sizes = [
+            size for digest, size in _HPLC1260_CHASSIS_REVISIONS
+            if model_info.get("sha256", digest) == digest
+        ]
+        if not matching_sizes:
             raise _fail(
                 "InvalidPortSpec",
                 f"layout.models[{mk!r}].sha256 disagrees with pinned agilent_hplc1260 chassis digest",
             )
-        if "bytes" in model_info and (type(model_info["bytes"]) is not int or model_info["bytes"] != HPLC1260_MODEL_BYTES):
+        if "bytes" in model_info and (type(model_info["bytes"]) is not int or model_info["bytes"] not in matching_sizes):
             raise _fail(
                 "InvalidPortSpec",
                 f"layout.models[{mk!r}].bytes disagrees with pinned agilent_hplc1260 chassis size",

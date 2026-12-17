@@ -107,7 +107,9 @@ async function fetchKinematicsSpec(explicitUrl = null) {
     if (typeof import.meta?.url === "string") {
       urls.push(new URL("./models/workcells/plate_analysis_cell/plate_analysis_kinematics.json", import.meta.url).href);
     }
-    urls.push("./models/workcells/plate_analysis_cell/plate_analysis_kinematics.json", "./assets/workcell-3d/panel/models/workcells/plate_analysis_cell/plate_analysis_kinematics.json");
+    urls.push("./models/workcells/plate_analysis_cell/plate_analysis_kinematics.json",
+      "./assets/workcell-3d/panel/models/workcells/plate_analysis_cell/plate_analysis_kinematics.json",
+      "./plate_analysis_kinematics.json", "./assets/workcell-3d/panel/plate_analysis_kinematics.json");
     kinematicsCachePromise = (async () => {
       let lastErr = null;
       for (const url of urls) {
