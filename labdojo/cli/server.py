@@ -27,6 +27,7 @@ from .receipt import (
 )
 from . import session as session_config
 from .session import DEFAULT_SCENARIO, Session
+from .unified_world import UnifiedWorldConfigError
 
 
 DEFAULT_CALLER_ID = "agent"
@@ -394,7 +395,15 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    service = Service(args.socket, args.token_file, args.scenario, allow_mcp=args.allow_mcp)
+    try:
+        service = Service(args.socket, args.token_file, args.scenario, allow_mcp=args.allow_mcp)
+    except UnifiedWorldConfigError as error:
+        message = {
+            "MissingConfig": "Scenario or layout file or required field is missing.",
+            "InvalidToml": "Scenario or layout TOML is malformed.",
+        }.get(error.error_id, "Invalid scenario or layout configuration.")
+        print(f"labdojo serve: {message} [{error.error_id}]", file=sys.stderr)
+        return EXIT_VALIDATION_ERROR
 
     def _stop(_signum, _frame) -> None:
         threading.Thread(target=service.shutdown, daemon=True).start()

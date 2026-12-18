@@ -18,6 +18,7 @@ from hashlib import sha256
 import json
 from math import isfinite
 from pathlib import Path
+from stat import S_ISREG
 import tomllib
 from types import MappingProxyType
 from typing import Any, Literal, NoReturn
@@ -259,9 +260,16 @@ def load_raw_toml(source: Path | str | bytes | Mapping[str, Any], *, label: str 
         copied = deepcopy(dict(source))
         return copied, _canonical_sha256(copied)
     if isinstance(source, Path):
-        if not source.is_file():
-            _fail("MissingConfig", f"{label} file not found: {source}")
-        raw_bytes = source.read_bytes()
+        if "\0" in str(source):
+            _fail("InvalidConfig", f"Invalid {label} path")
+        try:
+            if not S_ISREG(source.stat().st_mode):
+                _fail("InvalidConfig", f"{label} path is not a regular file")
+            raw_bytes = source.read_bytes()
+        except FileNotFoundError:
+            _fail("MissingConfig", f"{label} file not found")
+        except OSError:
+            _fail("InvalidConfig", f"Cannot read {label} file")
     elif isinstance(source, bytes):
         raw_bytes = source
     elif isinstance(source, str):
@@ -280,16 +288,37 @@ def load_raw_toml(source: Path | str | bytes | Mapping[str, Any], *, label: str 
     return parsed, sha256(raw_bytes).hexdigest()
 
 
-def _resolve_layout_candidate(
+def _layout_path_present(path: Path) -> bool:
+    try:
+        path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        _fail("InvalidConfig", "Cannot access layout path")
+    return True
+
+
+def resolve_layout_path(
     scenario: Path | str | bytes | Mapping[str, Any], layout_ref: str, *, base_dir: Path | None = None
 ) -> Path:
+    """Keep package-relative references first, then use a file scenario's directory."""
+    if not isinstance(layout_ref, str) or not layout_ref.strip() or "\0" in layout_ref:
+        _fail("InvalidConfig", "public.layout contains an invalid path")
     cand = Path(layout_ref)
     if cand.is_absolute():
         return cand
     if base_dir is not None:
         return base_dir / cand
     root_cand = ROOT / cand
-    return root_cand if (root_cand.is_file() or not isinstance(scenario, Path)) else scenario.parent / cand
+    if not isinstance(scenario, Path):
+        return root_cand
+    # A package file has priority, as in the existing strict replay resolver.
+    try:
+        if root_cand.is_file():
+            return root_cand
+    except OSError:
+        _fail("InvalidConfig", "Cannot access layout path")
+    return scenario.parent / cand
 
 
 def resolve_world_backend(
@@ -307,8 +336,8 @@ def resolve_world_backend(
         _fail("InvalidConfig", "Scenario [hidden] must be a table when present")
     layout_source = layout
     if layout_source is None and isinstance(public.get("layout"), str) and public["layout"].strip():
-        cand = _resolve_layout_candidate(scenario, public["layout"].strip(), base_dir=base_dir)
-        if cand.is_file():
+        cand = resolve_layout_path(scenario, public["layout"], base_dir=base_dir)
+        if _layout_path_present(cand):
             layout_source = cand
     layout_data = load_raw_toml(layout_source, label="layout")[0] if layout_source is not None else None
 
@@ -594,9 +623,9 @@ def validate_unified_world_inputs(
     public_raw = scenario_data.get("public")
     if resolved_layout is None and isinstance(public_raw, Mapping) and "layout" in public_raw:
         layout_ref = _req_str(public_raw["layout"], "public.layout")
-        resolved_layout = _resolve_layout_candidate(scenario, layout_ref, base_dir=base_dir)
+        resolved_layout = resolve_layout_path(scenario, layout_ref, base_dir=base_dir)
 
-    layout_for_backend = resolved_layout if (layout is not None or (isinstance(resolved_layout, Path) and resolved_layout.is_file())) else None
+    layout_for_backend = resolved_layout if (layout is not None or (isinstance(resolved_layout, Path) and _layout_path_present(resolved_layout))) else None
     backend_res = resolve_world_backend(scenario_data, layout=layout_for_backend, base_dir=base_dir)
     if backend_res.backend != UNIFIED_WORLD_BACKEND:
         _fail("WrongWorldBackend", f"Unified builder requires [public].world = 'unified', got {backend_res.backend!r} (source={backend_res.source})", "route legacy scenarios through Session/Workcell or set [public].world = 'unified'")
@@ -958,5 +987,5 @@ __all__ = [
     "DEFAULT_WORLD_BACKEND", "DeviceCapabilitySummary", "LEGACY_WORLD_BACKEND", "SUPPORTED_EMPTY_CARRIER_FORMATS",
     "SUPPORTED_UNIFIED_ASSETS", "UNIFIED_WORLD_BACKEND", "UNIFIED_WORLD_SCHEMA_VERSION", "UnifiedWorldConfigError",
     "UnifiedWorldInputs", "UnifiedWorldSession", "WORLD_BACKENDS", "WorldBackend", "WorldBackendResolution",
-    "build_unified_world_session", "load_raw_toml", "resolve_world_backend", "route_scenario_backend", "validate_unified_world_inputs",
+    "build_unified_world_session", "load_raw_toml", "resolve_layout_path", "resolve_world_backend", "route_scenario_backend", "validate_unified_world_inputs",
 ]

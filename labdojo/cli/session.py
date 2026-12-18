@@ -45,6 +45,7 @@ from .fingerprint import cli_evaluation_version, cli_fingerprint_files
 from .log import ActionLog
 from .move_checks import require_kernel_time
 from .session_build import (
+    LegacySessionConfigError,
     CLOSE_REASONS,
     COUNTERS,
     Job,
@@ -74,14 +75,17 @@ from .session_build import (
     init_unified_session,
     is_external,
     kernel_duration_target,
+    load_session_toml,
     log_budget,
     official_ops_device_options,
     source_revision,
     unified_evaluator_state,
     utc_timestamp,
+    validate_legacy_layout,
+    validate_legacy_scenario,
 )
 from .unified_routing import unified_public_snapshot
-from .unified_world import UNIFIED_WORLD_BACKEND, resolve_world_backend
+from .unified_world import UNIFIED_WORLD_BACKEND, resolve_layout_path, resolve_world_backend
 from .units import MAX_TIME_US, limit_microseconds, remaining_seconds, to_microseconds, to_seconds
 
 
@@ -98,27 +102,30 @@ class Session:
             init_unified_session(self, scenario_input, session_id=session_id, source_commit=source_commit)
             return
         self.world_backend = backend_res.backend
-        data = deepcopy(scenario) if isinstance(scenario, dict) else load_toml(Path(scenario))
+        data = (deepcopy(dict(scenario_input)) if isinstance(scenario_input, Mapping)
+                else load_session_toml(scenario_input, label="scenario"))
         public = data["public"]
         if "hidden" in data and "simulation_seed" in public:
-            raise ValueError("Specify a single source of simulation settings")
+            raise LegacySessionConfigError("Specify a single source of simulation settings")
         if "hidden" in data:
             hidden = data["hidden"]
         else:
             seed = public.get("simulation_seed")
             if type(seed) is not int or seed < 0:
-                raise ValueError("Set public.simulation_seed to a nonnegative integer")
+                raise LegacySessionConfigError("Set public.simulation_seed to a nonnegative integer")
             hidden = {"seed": seed}
+        validate_legacy_scenario(public, hidden)
         clock_options = _clock_workflow_options(public)
         if public["clock"] != "integrated":
-            raise ValueError("The pilot requires an integrated clock")
+            raise LegacySessionConfigError("The pilot requires an integrated clock")
         self.lock = RLock()
         self.session_id = session_id or uuid4().hex
         self.task = public["id"]
         self.task_version = public["version"]
         self.brief = public["brief"]
-        layout_path = ROOT / public["layout"]
-        layout = load_toml(layout_path)
+        layout_path = resolve_layout_path(scenario_input, public["layout"])
+        layout = load_session_toml(layout_path, label="layout")
+        validate_legacy_layout(layout)
         # explicit 时门盖由 agent 自己开关，搬板不再代劳。
         self.access, self.staged_transfer, fail_dispense = _parse_handling_config(public, hidden, clock_options)
         (

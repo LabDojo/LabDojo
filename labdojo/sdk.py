@@ -27,7 +27,9 @@ class LocalLab:
     """An independent session. Each command accepts CLI tokens and returns a public receipt.
 
     Use as a context manager. Command failures are reported in the receipt's
-    ok and error fields. The caller does not need a socket or a key.
+    ok and error fields. The caller does not need a socket or a key. Local file
+    reading for ``batch FILE`` happens only at this trusted local SDK call
+    boundary, matching the CLI client.
     """
 
     def __init__(self, scenario: str | Path | None = None):
@@ -46,14 +48,27 @@ class LocalLab:
         self.close()
 
     def command(self, *tokens: str) -> dict[str, Any]:
-        """Pass separate CLI arguments, for example command("describe", "reader", "--available")."""
+        """Pass separate CLI arguments, for example command("describe", "reader", "--available").
+
+        For ``batch FILE`` (without ``--text``), this trusted local SDK boundary
+        reads ``FILE`` as UTF-8 and rewrites the arguments to ``batch --text``
+        using the same rules as the CLI client. Neither the session core/server
+        nor nested batch commands read local files, so callers must pass only
+        trusted local paths.
+        """
+        from .cli.client import _extract_json_flag, batch_file_error, rewrite_batch_argv
         from .cli.core import Core
 
         if self._closed:
             raise RuntimeError("This lab is closed")
         if not tokens or not all(isinstance(token, str) for token in tokens):
             raise TypeError("Provide a command and its arguments as separate strings")
-        return Core.execute(self._session, list(tokens), interface="cli", caller="python").to_dict()
+        _, argv = _extract_json_flag(list(tokens))
+        try:
+            argv = rewrite_batch_argv(argv)
+        except (OSError, ValueError):
+            return batch_file_error().to_dict()
+        return Core.execute(self._session, argv, interface="cli", caller="python").to_dict()
 
     def close(self) -> None:
         if not self._closed:

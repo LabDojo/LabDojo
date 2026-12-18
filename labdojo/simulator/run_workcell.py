@@ -83,6 +83,14 @@ def position(values):
         number(value, "position coordinate", minimum=-float("inf"))
 
 
+def _validate_steps(steps):
+    if not isinstance(steps, list):
+        raise ValueError("Workflow steps must be a list")
+    for index, step in enumerate(steps, 1):
+        if not isinstance(step, dict):
+            raise ValueError(f"Workflow step {index} must be a table")
+
+
 def _liquid_amounts(volume_ul=0.0, dye_nmol=0.0, components=None):
     amounts = {"volume_ul": volume_ul, "dye_nmol": dye_nmol}
     if components:
@@ -115,8 +123,10 @@ class Workcell:
     seat_methods = MappingProxyType({})
 
     def __init__(self, catalog, layout, workflow, *, device_options=None):
-        if layout["schema_version"] != 1 or workflow["schema_version"] != 1:
+        if any(type(spec["schema_version"]) is not int or spec["schema_version"] != 1
+               for spec in (layout, workflow)):
             raise ValueError("Unsupported workcell or workflow schema version")
+        _validate_steps(workflow["steps"])
         self.layout_id = layout["id"]
         self.workflow_id = workflow["id"]
         self.steps = workflow["steps"]
@@ -187,7 +197,9 @@ class Workcell:
         # Time model (stage M4): workflows that set time_model = 2 (integrated clock only) get the M4 processes;
         # without it the integrated clock is M1's (time model 1) bit for bit.
         model = workflow.get("time_model", sample_clock.M4_PARAMETERS["clock.time_model_default"]["value"])
-        if model not in sample_clock.MODELS or (model != 1 and mode != "integrated"):
+        if type(model) is not int or model not in sample_clock.MODELS:
+            raise ValueError("time_model must be integer 1 or 2")
+        if model != 1 and mode != "integrated":
             raise ValueError("time_model 2 needs clock = 'integrated'")
         content_history = workflow.get("content_history", sample_clock.CLOCK_PARAMETERS["clock.content_history_default"]["value"])
         if mode == "discrete" and content_history not in sample_clock.CONTENT_HISTORIES:
@@ -816,7 +828,8 @@ class Workcell:
             try:
                 from labdojo.simulator.plr_devices import PLRDevices
             except ModuleNotFoundError as error:
-                raise ValueError("Install the optional requirements-plr.txt in this interpreter") from error
+                raise ValueError("Install the optional dependency in this interpreter: "
+                                 "python -m pip install pylabrobot==0.2.2") from error
             devices = PLRDevices(self)
             next(iter(self.readers.values())).od_devices = devices
         self.transfer_execution = TransferExecution(devices, fail_dispense)
@@ -1617,6 +1630,7 @@ class Workcell:
     def execute_steps(self, steps):
         if self.transfer_failed:
             raise ValueError("Workcell halted after a transfer failure")
+        _validate_steps(steps)
         for step in steps:
             executor = self.transfer_execution
             recovery = step["action"] in ("resume_dispense", "discard_loaded_tip")
@@ -1707,6 +1721,7 @@ class Workcell:
             raise ValueError("Unsupported protocol schema version")
         if protocol["plate_id"] != self.plate.id:
             raise ValueError(f"Protocol plate is not available: {protocol['plate_id']}")
+        _validate_steps(protocol["steps"])
         return (yield from self.execute_steps(protocol["steps"]))
 
     def events(self):
@@ -1743,11 +1758,16 @@ def main():
     parser.add_argument("--layout", type=Path, default=DEFAULT_LAYOUT)
     parser.add_argument("--workflow", type=Path, default=DEFAULT_WORKFLOW)
     parser.add_argument("--executor", choices=("native", "plr"), default="native")
+    parser.add_argument("--fail-on-halt", action="store_true",
+                        help="exit with status 1 when the workflow halts, after printing the JSON result")
     args = parser.parse_args()
     try:
         workcell = load_workcell(args.layout, args.workflow)
         workcell.configure_executor(args.executor)
-        print(json.dumps(collect_run(workcell), indent=2, allow_nan=False))
+        result = collect_run(workcell)
+        print(json.dumps(result, indent=2, allow_nan=False))
+        if args.fail_on_halt and result["timeline"][-1]["event"] == "workflow_halted":
+            parser.exit(1)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(2, f"Workcell error: {error}\n")
 

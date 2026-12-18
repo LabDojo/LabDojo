@@ -19,6 +19,7 @@ from pathlib import Path
 import subprocess as _subprocess
 from subprocess import DEVNULL, CalledProcessError, check_output
 import sys
+import tomllib
 from typing import Generator
 
 from labdojo.paths import ROOT
@@ -37,6 +38,7 @@ from .unified_world import (
     UnifiedWorldConfigError,
     build_unified_world_session,
     load_raw_toml,
+    resolve_layout_path,
 )
 from .units import MAX_TIME_US, to_microseconds, to_seconds
 
@@ -70,6 +72,43 @@ def _resolve_imported(name, source_mod):
         if from_src is not orig:
             return from_src
     return globals()[name]
+
+
+def load_session_toml(path, *, label):
+    """Classify failures only while reading a caller-supplied input file."""
+    try:
+        return _resolve_imported("load_toml", _run_workcell)(path)
+    except FileNotFoundError:
+        raise UnifiedWorldConfigError("MissingConfig", f"{label} file not found") from None
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+        raise UnifiedWorldConfigError("InvalidToml", f"Failed to parse {label} TOML") from None
+    except OSError:
+        raise UnifiedWorldConfigError("InvalidConfig", f"Cannot read {label} file") from None
+
+
+class LegacySessionConfigError(UnifiedWorldConfigError):
+    """Mark an existing legacy configuration rejection without changing its text."""
+
+    def __init__(self, message):
+        super().__init__("InvalidConfig", message)
+
+    def __str__(self):
+        return self.message
+
+
+def validate_legacy_scenario(public, hidden):
+    required = {"id", "version", "brief", "layout", "clock", "start_port", "plate", "stocks", "initial_wells"}
+    if not required <= public.keys() or not isinstance(hidden, Mapping) or "seed" not in hidden:
+        raise UnifiedWorldConfigError("MissingConfig", "Scenario is missing required fields")
+
+
+def validate_legacy_layout(layout):
+    if not {"schema_version", "id", "devices", "ports", "routes"} <= layout.keys():
+        raise UnifiedWorldConfigError("MissingConfig", "Layout is missing required fields")
+    if type(layout["schema_version"]) is not int or layout["schema_version"] != 1:
+        raise LegacySessionConfigError("Unsupported workcell or workflow schema version")
+    if not isinstance(layout["devices"], Mapping) or not isinstance(layout["ports"], Mapping):
+        raise UnifiedWorldConfigError("InvalidConfig", "Invalid layout schema")
 
 
 DEFAULT_SCENARIO = ROOT / "examples" / "preview.toml"
@@ -160,14 +199,14 @@ def hidden_station_configs(hidden, devices):
     """H2：核对场景 [hidden.stations] 并返回副本。设备必须在布局里，seed 是保留键。"""
     configs = hidden.get("stations", {})
     if not isinstance(configs, dict):
-        raise ValueError("hidden.stations must be a table of device tables")
+        raise LegacySessionConfigError("hidden.stations must be a table of device tables")
     for device, config in configs.items():
         if device not in devices:
-            raise ValueError(f"Unknown device in scenario hidden stations: {device}")
+            raise LegacySessionConfigError(f"Unknown device in scenario hidden stations: {device}")
         if not isinstance(config, dict):
-            raise ValueError(f"hidden.stations.{device} must be a table")
+            raise LegacySessionConfigError(f"hidden.stations.{device} must be a table")
         if "seed" in config:
-            raise ValueError(f"hidden.stations.{device}.seed is reserved; station_config adds the scenario seed")
+            raise LegacySessionConfigError(f"hidden.stations.{device}.seed is reserved; station_config adds the scenario seed")
     return deepcopy(configs)
 
 
@@ -185,16 +224,16 @@ def _clock_workflow_options(public):
     if "content_history" in public:
         value = public["content_history"]
         if type(value) is not str or value not in sample_clock.CONTENT_HISTORIES:
-            raise ValueError("content_history must be 'legacy' or 'event_settled'")
+            raise LegacySessionConfigError("content_history must be 'legacy' or 'event_settled'")
         if value == "event_settled" and clock != "integrated":
-            raise ValueError("content_history 'event_settled' requires clock 'integrated'")
+            raise LegacySessionConfigError("content_history 'event_settled' requires clock 'integrated'")
         options["content_history"] = value
     if "time_model" in public:
         value = public["time_model"]
         if type(value) is not int or value not in sample_clock.MODELS:
-            raise ValueError("time_model must be 1 or 2")
+            raise LegacySessionConfigError("time_model must be 1 or 2")
         if value == 2 and clock != "integrated":
-            raise ValueError("time_model 2 requires clock 'integrated'")
+            raise LegacySessionConfigError("time_model 2 requires clock 'integrated'")
         options["time_model"] = value
     for option in ("inert_bead_resuspension", "inert_bead_rcf"):
         if option in public:
@@ -204,7 +243,7 @@ def _clock_workflow_options(public):
 
 def _valid_access_duration(value, label):
     if type(value) not in (int, float) or not isfinite(value) or value < 0:
-        raise ValueError(f"Invalid {label}: must be a finite nonnegative number")
+        raise LegacySessionConfigError(f"Invalid {label}: must be a finite nonnegative number")
     return float(value)
 
 
@@ -267,29 +306,29 @@ def is_external(job):
 def _parse_handling_config(public, hidden, clock_options):
     handling = public.get("handling", {})
     if not isinstance(handling, dict):
-        raise ValueError("Invalid handling configuration")
+        raise LegacySessionConfigError("Invalid handling configuration")
     access = handling.get("access", "implicit")
     if access not in ("implicit", "explicit"):
-        raise ValueError("Invalid handling access mode")
+        raise LegacySessionConfigError("Invalid handling access mode")
     staged = handling.get("staged_transfer", False)
     if type(staged) is not bool:
-        raise ValueError("handling.staged_transfer must be a boolean")
+        raise LegacySessionConfigError("handling.staged_transfer must be a boolean")
     fail_dispense = hidden.get("fail_dispense")
     if fail_dispense is not None:
         if not staged:
-            raise ValueError("hidden.fail_dispense requires public.handling.staged_transfer = true")
+            raise LegacySessionConfigError("hidden.fail_dispense requires public.handling.staged_transfer = true")
         if type(fail_dispense) is not int or fail_dispense < 1:
-            raise ValueError("hidden.fail_dispense must be a positive integer")
+            raise LegacySessionConfigError("hidden.fail_dispense must be a positive integer")
     if staged:
         for option in ("inert_bead_resuspension", "inert_bead_rcf"):
             if clock_options.get(option):
-                raise ValueError(f"handling.staged_transfer does not support {option}")
+                raise LegacySessionConfigError(f"handling.staged_transfer does not support {option}")
         if "environment" not in public:
-            raise ValueError("handling.staged_transfer requires public.environment")
+            raise LegacySessionConfigError("handling.staged_transfer requires public.environment")
         if clock_options.get("content_history") != "event_settled":
-            raise ValueError("handling.staged_transfer requires content_history = 'event_settled'")
+            raise LegacySessionConfigError("handling.staged_transfer requires content_history = 'event_settled'")
         if clock_options.get("time_model", 1) != 1:
-            raise ValueError("handling.staged_transfer requires time_model = 1")
+            raise LegacySessionConfigError("handling.staged_transfer requires time_model = 1")
     return access, staged, fail_dispense
 
 
@@ -301,40 +340,42 @@ def _resolve_layout_stations(layout, access, staged_transfer):
     cli_modes = {}
     multi_plate_transfer_devices = set()
     for device, instance in layout["devices"].items():
+        if not isinstance(instance, Mapping) or not isinstance(instance.get("asset"), str):
+            raise LegacySessionConfigError("Invalid layout device definition")
         asset = instance["asset"]
         if "multi_plate_transfer" in instance:
             mpt = instance["multi_plate_transfer"]
             if type(mpt) is not bool:
-                raise ValueError(f"{device}.multi_plate_transfer must be a boolean")
+                raise LegacySessionConfigError(f"{device}.multi_plate_transfer must be a boolean")
             if mpt:
                 if asset != "liquid_handler":
-                    raise ValueError(f"{device}.multi_plate_transfer is only supported on liquid_handler")
+                    raise LegacySessionConfigError(f"{device}.multi_plate_transfer is only supported on liquid_handler")
                 if staged_transfer:
-                    raise ValueError("multi_plate_transfer does not support staged_transfer")
+                    raise LegacySessionConfigError("multi_plate_transfer does not support staged_transfer")
                 multi_plate_transfer_devices.add(device)
         enabled = instance.get("cli_enabled", False)
         if type(enabled) is not bool:
-            raise ValueError(f"{device}.cli_enabled must be a boolean")
+            raise LegacySessionConfigError(f"{device}.cli_enabled must be a boolean")
         mode = None
         if "cli_mode" in instance:
             mode = instance["cli_mode"]
             if not isinstance(mode, str) or not mode.strip():
-                raise ValueError(f"{device}.cli_mode must be a nonempty string")
+                raise LegacySessionConfigError(f"{device}.cli_mode must be a nonempty string")
             if not enabled:
-                raise ValueError(f"{device}.cli_mode requires cli_enabled = true")
+                raise LegacySessionConfigError(f"{device}.cli_mode requires cli_enabled = true")
             mode = cli_modes[device] = mode.strip()
             if stations_mod.registered_for(asset, opt_in=True, mode=mode) is None:
-                raise ValueError(f"Unknown cli_mode {mode!r} for {device} ({asset})")
+                raise LegacySessionConfigError(f"Unknown cli_mode {mode!r} for {device} ({asset})")
         prior = asset_modes.setdefault(asset, (enabled, mode))
         if prior != (enabled, mode) and (prior[1] is not None or mode is not None):
-            raise ValueError(f"Conflicting CLI modes for instances of {asset}")
+            raise LegacySessionConfigError(f"Conflicting CLI modes for instances of {asset}")
         if enabled:
             if stations_mod.station_for(asset, access, opt_in=True, mode=mode) is None:
-                raise ValueError(f"No opt-in CLI station for {device} in {access} mode")
+                raise LegacySessionConfigError(f"No opt-in CLI station for {device} in {access} mode")
             enabled_devices.add(device)
         station = stations_mod.registered_for(asset, opt_in=enabled, mode=mode)
         if asset not in pilot_assets and station is None:
-            raise ValueError(f"Unsupported pilot asset {asset}")
+            raise LegacySessionConfigError(f"Unsupported pilot asset {asset}")
         registered[device] = station
     access_durations = {}
     for device, instance in layout["devices"].items():
@@ -380,23 +421,26 @@ def _load_session_catalog(layout, registered, enabled_devices, asset_modes):
 
 def _parse_budget_and_pricing(public):
     counters = _resolve("COUNTERS")
+    for field in ("budget", "pricing"):
+        if field in public and not isinstance(public[field], Mapping):
+            raise LegacySessionConfigError(f"{field} must be a table")
     limits = dict(public.get("budget", {}))
     for key, limit in limits.items():
         if (key not in counters or key == "batches"
                 or type(limit) not in ((int, float) if key == "time_s" else (int,))
                 or not isfinite(limit) or limit < 0):
-            raise ValueError(f"Invalid budget counter {key}")
+            raise LegacySessionConfigError(f"Invalid budget counter {key}")
     if "max_batches" in public:
         limit = public["max_batches"]
         if type(limit) is not int or limit < 0:
-            raise ValueError("max_batches must be a nonnegative integer")
+            raise LegacySessionConfigError("max_batches must be a nonnegative integer")
         limits["batches"] = limit
     pricing = {"set_actions": False, "cancel_actions": False, "wait_actions": 0,
                "transfer_actions": "command"} | public.get("pricing", {})
     if (type(pricing["set_actions"]) is not bool or type(pricing["cancel_actions"]) is not bool
             or type(pricing["wait_actions"]) is not int or pricing["wait_actions"] < 0
             or pricing["transfer_actions"] not in ("command", "dispense")):
-        raise ValueError("Invalid pilot pricing")
+        raise LegacySessionConfigError("Invalid pilot pricing")
     return limits, pricing
 
 
@@ -706,12 +750,7 @@ def _unified_replay_source_inputs(scenario_input, raw_scenario, layout_ref):
             raw_scenario, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False,
         )
     if isinstance(layout_ref, str) and layout_ref:
-        cand = Path(layout_ref)
-        if cand.is_absolute():
-            resolved = cand
-        else:
-            root_cand = ROOT / cand
-            resolved = root_cand if (root_cand.is_file() or not isinstance(scenario_input, Path)) else scenario_input.parent / cand
+        resolved = resolve_layout_path(scenario_input, layout_ref)
         if resolved.is_file():
             extra["layout_toml"] = resolved.read_bytes().decode("utf-8")
     return extra

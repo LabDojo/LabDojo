@@ -72,9 +72,20 @@ The example saves simulated readings to `run.json`. Open the [3D panel](http://1
 `labdojo check` verifies the local installation and examples. It does not measure agreement with real instruments. The official benchmark and hidden evaluation tasks are outside this preview.
 
 <details>
+<summary>Running custom workflows</summary>
+
+- `labdojo workcell --workflow FILE --fail-on-halt` exits with status 1 if the simulation halts. The default exits with status 0 for a completed run or a simulated halt. Both modes print the full JSON result. Invalid input exits with status 2.
+- `labdojo panel --scenario FILE` expects a [reader demo](labdojo/examples/absorbance_reader.toml). Use `labdojo serve --scenario FILE` for a [session](labdojo/examples/preview.toml). Relative layout paths are checked in the package first, then beside the session file.
+- For the optional PyLabRobot executor, run `python -m pip install '.[plr]'` from the repository root.
+
+</details>
+
+<details>
 <summary>Python API and instrument contributions</summary>
 
-The [Python API](labdojo/sdk.py) accepts the same arguments as the CLI. To contribute an instrument, see the [station interface](labdojo/cli/stations/common.py) and [plate hotel adapter](labdojo/cli/stations/plate_hotel.py). Include a public specification, an expected response, and a test for an invalid state.
+Use the [Python API](labdojo/sdk.py) to send session commands in process. For example, `lab.command("batch", "commands.txt")` reads a trusted local UTF-8 file. Use `lab.command("batch", "--text", commands)` for command text.
+
+To contribute an instrument, see the [station interface](labdojo/cli/stations/common.py) and [plate hotel adapter](labdojo/cli/stations/plate_hotel.py). Include a public specification, an expected response, and a test for an invalid state.
 
 Run `python -m labdojo check cli_guard cli_core_split preview` from the source tree. Maintainers update the runtime fingerprint after review.
 

@@ -193,6 +193,10 @@ def previews(instruments):
     ]
 
 
+class PanelInputError(ValueError):
+    """Invalid user-supplied demo configuration, before the HTTP server starts."""
+
+
 class Demo:
     final_event = "plate_unloaded"
 
@@ -202,7 +206,20 @@ class Demo:
         self.reset()
 
     def reset(self):
-        catalog, scenario, reader = load_example(self.path)
+        try:
+            catalog, scenario, reader = load_example(self.path)
+            # The example iterator accesses the read plan lazily, after several steps.
+            plan = scenario.get("read_plan")
+            if not isinstance(plan, dict) or not all(
+                isinstance(plan.get(key), list) for key in ("wells", "wavelengths_nm")
+            ):
+                raise ValueError("Expected arrays in [read_plan]")
+        except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
+            raise PanelInputError(
+                f"--scenario requires a readable reader demo TOML ({self.path}). "
+                "See labdojo/examples/absorbance_reader.toml for [device], [plate] and [read_plan]. "
+                "Use labdojo serve --scenario for a session file with [public]."
+            ) from error
         self.steps = example_steps(reader, scenario)
         self.metadata = {
             "assets": previews(catalog["instruments"]), "reader_asset": scenario["device"]["asset"],
@@ -307,7 +324,10 @@ class WorkcellDemo(Demo):
         super().__init__(workflow_path)
 
     def reset(self):
-        self.workcell = workcell = load_workcell(self.layout_path, self.path)
+        try:
+            self.workcell = workcell = load_workcell(self.layout_path, self.path)
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            raise PanelInputError(f"Invalid --layout or --workflow: {error}") from error
         layout = panel_workcell_layout(workcell)
         self.flex = None
         self.pending_flex_operation = None
@@ -857,7 +877,10 @@ def build_formal_world_panel_registry(
 def build_panel_argument_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--scenario", type=Path, default=ROOT / "examples" / "absorbance_reader.toml")
+    parser.add_argument(
+        "--scenario", type=Path, default=ROOT / "examples" / "absorbance_reader.toml",
+        help="Reader demo TOML (absorbance_reader.toml). For session files use labdojo serve --scenario.",
+    )
     parser.add_argument("--layout", type=Path, default=DEFAULT_LAYOUT)
     parser.add_argument("--workflow", type=Path, default=DEFAULT_WORKFLOW)
     parser.add_argument(
@@ -913,7 +936,10 @@ def main(argv=None):
         )
     except PanelSlotMappingError as exc:
         parser.exit(2, f"World panel opt-in rejected [{exc.error_id}]: {exc}\n")
-    demos = {"/api": Demo(args.scenario), "/api/pipeline": WorkcellDemo(args.layout, args.workflow)}
+    try:
+        demos = {"/api": Demo(args.scenario), "/api/pipeline": WorkcellDemo(args.layout, args.workflow)}
+    except PanelInputError as error:
+        parser.error(str(error))
     demos.update({f"/api/flex/{asset}": FlexDemo(asset) for asset in FLEX_DEMOS})
     with (ROOT / "instrument_assets.toml").open("rb") as catalog:
         instruments = tomllib.load(catalog)["instruments"]

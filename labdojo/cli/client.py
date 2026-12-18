@@ -166,18 +166,29 @@ def read_token(token_file: str | Path) -> str:
     return Path(token_file).read_text(encoding="utf-8").strip()
 
 
-def _local_failure(json_mode, exit_code, stderr, *, error_id, message, fix, parameter=None):
+def _local_receipt(exit_code, *, error_id, message, fix, parameter=None):
+    error = {
+        "class": "ValidationError" if parameter is not None else "FrameworkError",
+        "error_id": error_id,
+        "parameter": parameter,
+        "message": message,
+        "fix": fix,
+    }
+    return Receipt({"request_id": None, "time_s": None, "error": error,
+                    "side_effects": None, "state_after": None}, exit_code)
+
+
+def batch_file_error() -> Receipt:
+    """Same local receipt for the CLI and SDK, without exposing a file path."""
+    return _local_receipt(
+        EXIT_VALIDATION_ERROR, error_id="BatchFileUnreadable", parameter="file",
+        message="Cannot read the batch file as UTF-8.", fix="provide a readable UTF-8 batch file",
+    )
+
+
+def _local_failure(json_mode, exit_code, stderr, **fields):
     if json_mode:
-        error = {
-            "class": "ValidationError" if parameter is not None else "FrameworkError",
-            "error_id": error_id,
-            "parameter": parameter,
-            "message": message,
-            "fix": fix,
-        }
-        receipt = Receipt({"request_id": None, "time_s": None, "error": error,
-                           "side_effects": None, "state_after": None}, exit_code)
-        print(receipt.to_json())
+        print(_local_receipt(exit_code, **fields).to_json())
     else:
         print(stderr, file=sys.stderr)
     return exit_code
@@ -189,10 +200,12 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         forwarded = rewrite_batch_argv(forwarded)
-    except (OSError, UnicodeDecodeError) as exc:
-        return _local_failure(json_mode, EXIT_VALIDATION_ERROR, f"Cannot read batch file: {exc}",
-                              error_id="BatchFileUnreadable", parameter="file",
-                              message="Cannot read the batch file as UTF-8.", fix="provide a readable UTF-8 batch file")
+    except (OSError, ValueError) as exc:
+        if json_mode:
+            print(batch_file_error().to_json())
+        else:
+            print(f"Cannot read batch file: {exc}", file=sys.stderr)
+        return EXIT_VALIDATION_ERROR
 
     socket_path = os.environ.get("LAB_SOCKET", "").strip()
     token_file = os.environ.get("LAB_TOKEN_FILE", "").strip()

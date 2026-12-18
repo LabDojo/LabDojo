@@ -1,17 +1,125 @@
 """Offline smoke tests for the public Python, CLI, and 3D entry points."""
 
+import contextlib
+import io
 import json
+from pathlib import Path
 import re
+import shutil
 import struct
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from labdojo.interfaces.serve_panel import (
-    DEFAULT_LAYOUT, DEFAULT_WORKFLOW, FLEX_DEMOS, FlexDemo, WorkcellDemo, assembly_response, catalogue,
-    instrument_manual, preview_trace,
+    ASSET_URL, DEFAULT_LAYOUT, DEFAULT_WORKFLOW, FLEX_DEMOS, FlexDemo, StaticFiles, WorkcellDemo,
+    assembly_response, catalogue, instrument_manual, preview_trace,
 )
 from labdojo.paths import ROOT, WORKCELLS
 from labdojo.sdk import LocalLab, run_workflow
 from labdojo.simulator.station_catalog import all_instruments
+from labdojo.tests import __main__ as check_runner
+
+MODULE_SPEC_RE = re.compile(
+    r"""(?:(?:^|[;\n}])\s*(?:import|export)\s*(?:[\w*$]+(?:\s*,\s*(?:\{[^;{}]*\}|\*\s+as\s+[\w$]+))?|\{[^;{}]*\}|\*(?:\s+as\s+[\w$]+)?)\s*from\s*["']([^"']+)["'])"""
+    r"""|(?:(?:^|[;\n}])\s*import\s*["']([^"']+)["'])"""
+    r"""|(?:\bimport\s*\(\s*["']([^"']+)["']\s*\))"""
+)
+SCRIPT_TAG_RE = re.compile(r"<script\b([^>]*)>([\s\S]*?)</script>", re.IGNORECASE)
+LOCAL_HTML_ATTR_RE = re.compile(r"""\b(?:href|src)\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
+JS_COMMENT_OR_STRING_RE = re.compile(
+    r'"(?:\\.|[^"\\\n])*"'
+    r"|'(?:\\.|[^'\\\n])*'"
+    r"|`(?:\\.|[^`\\])*`"
+    r"|//[^\n]*"
+    r"|/\*[\s\S]*?\*/"
+)
+
+# Each shipped page has its own module graph. Only local files should be needed.
+PAGES = {
+    "index.html": ("panel.js", "scene.js", "instrument_overview.js", "world_stage.js"),
+    "archive.html": ("archive.js", "replay-stage.js", "l5_hall_replay.js"),
+    "l5_preview.html": ("l5_hall_scene.js", "l5_modular_rail.js", "l5_maglev.js"),
+}
+
+
+def _strip_js_comments(source):
+    """Strip // and /* */ comments while preserving string literals."""
+    return JS_COMMENT_OR_STRING_RE.sub(
+        lambda match: match.group(0) if match.group(0)[0] in ('"', "'", "`") else " ",
+        source,
+    )
+
+
+def extract_module_specifiers(source):
+    """Extract unique ES module static, re-export, side-effect, and dynamic import specifiers."""
+    cleaned = _strip_js_comments(source)
+    specifiers = []
+    for match in MODULE_SPEC_RE.finditer(cleaned):
+        spec = match.group(1) or match.group(2) or match.group(3)
+        if spec not in specifiers:
+            specifiers.append(spec)
+    return specifiers
+
+
+def validate_panel_frontend(panel_dir):
+    """Follow the local import maps and module roots served by the panel."""
+    root = panel_dir.resolve()
+    static = StaticFiles(root)
+    dependencies = {}
+
+    def asset(path):
+        absolute = path.resolve()
+        if not absolute.is_relative_to(root) or not absolute.is_file() or not absolute.stat().st_size:
+            raise ValueError(f"Missing or empty panel asset: {path}")
+        return absolute
+
+    for page, expected in PAGES.items():
+        source = asset(root / page).read_text(encoding="utf-8")
+        for ref in LOCAL_HTML_ATTR_RE.findall(source):
+            if not ref.startswith(("http://", "https://", "/", "#", "data:")):
+                asset(root / ref.split("?")[0])
+        html = static.html(root / page).decode("utf-8")
+        if missing := ASSET_URL.search(html):
+            raise ValueError(f"{page}: asset was not versioned: {missing[3]}")
+        modules = []
+        imports = {}
+        for attrs, body in SCRIPT_TAG_RE.findall(html):
+            if 'type="importmap"' in attrs:
+                imports = json.loads(body)["imports"]
+            elif 'type="module"' in attrs:
+                if src := LOCAL_HTML_ATTR_RE.search(attrs):
+                    modules.append(src[1].split("?")[0])
+                else:
+                    modules.extend(extract_module_specifiers(body))
+        if "three" not in imports:
+            raise ValueError(f"{page}: missing import map entry 'three'")
+        targets = {key: asset(root / value.split("?")[0]) for key, value in imports.items()}
+        queue = [asset(root / name) for name in modules]
+        if root / expected[0] not in queue:
+            raise ValueError(f"{page}: missing module entry point {expected[0]}")
+        visited = set()
+        while queue:
+            current = queue.pop()
+            if current in visited:
+                continue
+            visited.add(current)
+            if current not in dependencies:
+                dependencies[current] = extract_module_specifiers(current.read_text(encoding="utf-8"))
+            for name in dependencies[current]:
+                if name.startswith(("./", "../")):
+                    target = (current.parent / name.split("?")[0]).resolve()
+                    key = "./" + target.relative_to(root).as_posix()
+                    queue.append(targets[key] if key in targets else asset(target))
+                elif name in targets:
+                    queue.append(targets[name])
+                else:
+                    raise ValueError(f"{current.name}: unresolved module {name}")
+        for name in expected:
+            if root / name not in visited:
+                raise ValueError(f"{page}: expected dependency {name} is unreachable")
 
 
 class PreviewTests(unittest.TestCase):
@@ -38,12 +146,42 @@ class PreviewTests(unittest.TestCase):
         from labdojo.cli.stations.official_ops import MODE
 
         self.assertEqual(MODE, "official_ops")
-        for filename in ("cli/lab", "panel/index.html", "panel/labdojo-lockup.png",
-                         "panel/vendor/three/LICENSE",
+        for filename in ("cli/lab", "panel/index.html", "panel/panel.js", "panel/shell.css",
+                         "panel/panel.css", "panel/favicon.png", "panel/labdojo-lockup.png",
+                         "panel/l5_preview.html", "panel/vendor/three/LICENSE",
                          "panel/vendor/three/build/three.module.min.js",
                          "panel/vendor/three/build/three.core.min.js",
+                         "panel/vendor/three/examples/jsm/loaders/GLTFLoader.js",
+                         "panel/vendor/three/examples/jsm/controls/OrbitControls.js",
+                         "panel/vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
                          "panel/vendor/meshoptimizer/meshopt_decoder.module.js"):
             self.assertGreater((ROOT / filename).stat().st_size, 0, filename)
+
+    def test_panel_entrypoints_and_dependencies(self):
+        panel = ROOT / "panel"
+        validate_panel_frontend(panel)
+        self.assertTrue(json.loads((panel / "overview_layout.json").read_text(encoding="utf-8")))
+        self.assertIn("./archive.html", (panel / "panel.js").read_text(encoding="utf-8"))
+
+    def test_missing_panel_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            panel = Path(temp) / "panel"
+            shutil.copytree(ROOT / "panel", panel, ignore=shutil.ignore_patterns("data", "models"))
+            for name in ("panel.js", "world_stage.js", "archive.js", "l5_hall_scene.js",
+                         "vendor/three/build/three.core.min.js",
+                         "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"):
+                file = panel / name
+                held = file.rename(file.with_suffix(".missing"))
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, re.escape(file.name)):
+                    validate_panel_frontend(panel)
+                held.rename(file)
+            page = panel / "index.html"
+            source = page.read_text(encoding="utf-8")
+            for old, new, expected in (('type="module"', 'type="other"', "panel.js"),
+                                       ('"three":', '"noThree":', "three")):
+                page.write_text(source.replace(old, new), encoding="utf-8")
+                with self.subTest(key=old), self.assertRaisesRegex(ValueError, expected):
+                    validate_panel_frontend(panel)
 
     def test_catalogue(self):
         entries = catalogue(all_instruments())
@@ -185,6 +323,93 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(live.response(), before)
         with self.assertRaises(KeyError):
             preview_trace("unknown")
+
+
+class InstalledCommands(unittest.TestCase):
+    def cli(self, *args):
+        return subprocess.run([sys.executable, "-B", "-m", "labdojo", *args],
+                              cwd=ROOT.parent, capture_output=True, text=True, timeout=30)
+
+    def test_workflow_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.toml"
+            text = DEFAULT_WORKFLOW.read_text(encoding="utf-8")
+            for bad in ("steps = {}\n" + text.split("[[steps]]")[0],
+                        text.replace("schema_version = 1", "schema_version = true")):
+                path.write_text(bad, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    run_workflow(path)
+            path.write_text(text + "\n[reader_optics.reader]\nfault_on_read = 1\n", encoding="utf-8")
+            ordinary = self.cli("workcell", "--workflow", path)
+            strict = self.cli("workcell", "--workflow", path, "--fail-on-halt")
+            self.assertEqual((ordinary.returncode, strict.returncode), (0, 1))
+            self.assertEqual(strict.stdout, ordinary.stdout)
+            self.assertEqual(json.loads(strict.stdout)["timeline"][-1]["event"], "workflow_halted")
+
+    def test_session_file_is_not_a_reader_demo(self):
+        result = self.cli("panel", "--scenario", ROOT / "examples" / "preview.toml", "--port", "0")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("labdojo serve --scenario", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_invalid_session_config(self):
+        template = (ROOT / "examples" / "preview.toml").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            path, sock, token = folder / "invalid.toml", folder / "sock", folder / "token"
+            for field in ("time_model = 3", "time_model = true", 'content_history = "BAD_PRIVATE_VALUE"',
+                          "handling = false", "max_batches = -1"):
+                with self.subTest(field=field):
+                    path.write_text(template.replace("[public]", "[public]\n" + field), encoding="utf-8")
+                    result = self.cli("serve", "--socket", sock, "--token-file", token, "--scenario", path)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn("[InvalidConfig]", result.stderr)
+                    for private in ("Traceback", "BAD_PRIVATE_VALUE", tmp):
+                        self.assertNotIn(private, result.stderr)
+                    self.assertFalse(sock.exists() or token.exists())
+
+    def test_relative_layout_and_local_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            path = folder / "scenario.toml"
+            text = (ROOT / "examples" / "preview.toml").read_text(encoding="utf-8")
+            path.write_text(text.replace("examples/imaging_workcell.toml", "./local-layout.toml"), encoding="utf-8")
+            layout = (ROOT / "examples" / "imaging_workcell.toml").read_text(encoding="utf-8")
+            (folder / "local-layout.toml").write_text(
+                layout.replace('id = "dye-imaging-qc"', 'id = "local-check"'), encoding="utf-8"
+            )
+            batch = folder / "local.txt"
+            with LocalLab(scenario=path) as lab:
+                self.assertEqual(lab._session.workcell.layout_id, "local-check")
+                self.assertEqual(lab.command("batch", str(batch))["error"]["error_id"], "BatchFileUnreadable")
+                batch.write_text("task\ntime\n", encoding="utf-8")
+                result = lab.command("batch", str(batch), "--dry-run")
+                self.assertTrue(result["ok"])
+                self.assertEqual(result, lab.command("batch", "--text", "task\ntime\n", "--dry-run"))
+
+
+class CheckRunnerTests(unittest.TestCase):
+    def test_required_modules(self):
+        expected = {"cli_core_split", "cli_fingerprint", "cli_guard", "preview"}
+        self.assertEqual(set(check_runner.REQUIRED_CHECKS), expected)
+        with patch.object(check_runner, "run") as run, contextlib.redirect_stderr(io.StringIO()):
+            for names in [[], *(sorted(expected - {name}) for name in expected)]:
+                with self.subTest(found=names), patch.object(check_runner, "discover_checks", return_value=names):
+                    self.assertNotEqual(check_runner.main([]), 0)
+            run.assert_not_called()
+
+    def test_selected_check_must_run(self):
+        for output, accepted in (("Ran 1 test in 0.1s\n\nOK\n", True),
+                                 ("Ran 2 tests in 0.1s\n\nOK (skipped=1)\n", True),
+                                 ("Ran 1 test in 0.1s\n\nOK (skipped=1)\n", False),
+                                 ("Ran 0 tests in 0.1s\n\nOK (skipped=1)\n", False),
+                                 ("Ran 0 tests in 0.1s\n\nNO TESTS RAN\n", False), ("", False)):
+            result = subprocess.CompletedProcess([], 0, output)
+            with (self.subTest(output=output), contextlib.redirect_stdout(io.StringIO()),
+                  contextlib.redirect_stderr(io.StringIO()),
+                  patch.object(check_runner, "discover_checks", return_value=["preview"]),
+                  patch.object(check_runner, "run", return_value=(result, 0))):
+                self.assertEqual(check_runner.main(["preview"]) == 0, accepted)
 
 
 if __name__ == "__main__":
