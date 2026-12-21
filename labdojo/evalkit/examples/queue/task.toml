@@ -1,0 +1,18 @@
+[task]
+id = "queue"
+version = "1.0.0"
+submission = "state"
+
+[budget]
+actions = 10
+reads = 4
+time_s = 120
+wall_s = 600
+
+[parameters]
+inspect_time_s = 4
+calibrate_time_s = 12
+base_s1_s = 15
+base_s2_s = 20
+drift_penalty_s = 25
+deadline_margin_s = 5

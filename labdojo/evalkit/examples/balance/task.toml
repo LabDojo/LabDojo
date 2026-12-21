@@ -1,0 +1,13 @@
+[task]
+id = "balance"
+version = "1.0.0"
+submission = "diagnosis"
+
+[budget]
+actions = 2
+reads = 2
+time_s = 4
+wall_s = 600
+
+[parameters]
+weight_mg = 100

@@ -14,7 +14,7 @@
   <a href="https://labdojo.github.io/replays.html"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="Interactive Replays"></a>
   <a href="https://labdojo.github.io/docs/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="Documentation"></a>
   <img src="https://img.shields.io/badge/Technical_Report-Coming_Soon-b45309?style=flat-square" alt="Technical Report Coming Soon">
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Code-v0.1.0_Research_Preview-2658b8?style=flat-square" alt="Code v0.1.0 Research Preview"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Code-v0.2.0rc1_Research_Preview-2658b8?style=flat-square" alt="Code v0.2.0rc1 Research Preview"></a>
 </p>
 
 [![LabDojo instrument wall with individual instruments, robotic workcells and automated lines](assets/screenshots/instrument-wall.png)](https://labdojo.github.io/)
@@ -70,6 +70,20 @@ The example saves simulated readings to `run.json`. Open the [3D panel](http://1
 在仓库根目录运行以上命令，结果保存在 `run.json`。打开 [3D 面板](http://127.0.0.1:8765/) 可切换中英文，查看演示、仪器和回放。
 
 `labdojo check` verifies the local installation and examples. It does not measure agreement with real instruments. The official benchmark and hidden evaluation tasks are outside this preview.
+
+### Evaluate an agent
+
+Create an editable task, run a reference policy and verify its record from the initial state. The standalone runner works without Docker or a model account.
+
+```sh
+labdojo eval init scale --example balance
+labdojo eval run scale --out scale-run --seed 11
+labdojo eval verify scale-run
+```
+
+Try `colorimeter` for a simulated optical reading or `queue` for a scheduling decision. The [author guide](labdojo/evalkit/README.md) and [中文指南](labdojo/evalkit/README.zh.md) cover custom graders, shared budgets, agent commands, Harbor export and reporting. These examples use Evaluation Protocol v0.1.
+
+使用 `labdojo eval init` 复制教学题。可以修改题面、动作、预算和评分函数，独立运行或导出到 Harbor。详见[自建评测指南](labdojo/evalkit/README.zh.md)。
 
 ### Calibrate a reader timer
 

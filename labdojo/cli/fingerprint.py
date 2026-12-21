@@ -52,6 +52,8 @@ def cli_fingerprint_files():
     for folder in ("cli", "simulator", "tools", "interfaces", "examples", "visibility_contract", "specs",
                    "calibration"):
         paths.extend(p for p in (ROOT / folder).rglob("*") if p.suffix in {".py", ".toml", ".json"})
+    # Freeze the runner with the CLI. Individual tasks carry their own content digest.
+    paths.extend((ROOT / "evalkit").glob("*.py"))
     paths.extend(WORKCELLS.glob("*/*.toml"))
     paths.extend(WORKCELLS.glob("*/l5_hall_mother_layout.json"))
     return sorted(path.relative_to(ROOT).as_posix() for path in paths if path.is_file())

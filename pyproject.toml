@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "labdojo"
-version = "0.1.0"
+version = "0.2.0rc1"
 description = "LabDojo Research Preview. Local wet lab simulation for AI agents."
 requires-python = ">=3.11"
 dependencies = []
@@ -32,12 +32,44 @@ include = [
     "labdojo.simulator.analytical", "labdojo.simulator.analytical_extra",
     "labdojo.simulator.biophysics", "labdojo.simulator.compound_management",
     "labdojo.simulator.physchem", "labdojo.simulator.synthesis",
-    "labdojo.interfaces", "labdojo.tests", "labdojo.tools",
+    "labdojo.interfaces", "labdojo.tools",
 ]
 namespaces = false
 
 [tool.setuptools.package-data]
 labdojo = [
+    # Use exact paths for authoring code and checks so an extra local task or test cannot ship.
+    "evalkit/__init__.py",
+    "evalkit/cli.py",
+    "evalkit/client.py",
+    "evalkit/driver.py",
+    "evalkit/engine.py",
+    "evalkit/harbor.py",
+    "evalkit/server.py",
+    "evalkit/storage.py",
+    "evalkit/task.py",
+    "tests/__init__.py",
+    "tests/__main__.py",
+    "tests/validate_calibrate.py",
+    "tests/validate_cli_core_split.py",
+    "tests/validate_cli_fingerprint.py",
+    "tests/validate_cli_guard.py",
+    "tests/validate_evalkit.py",
+    "tests/validate_preview.py",
+    "tests/validate_reader_timing.py",
+    "evalkit/README.md", "evalkit/README.zh.md",
+    "evalkit/examples/balance/instruction.md",
+    "evalkit/examples/balance/instruction.zh.md",
+    "evalkit/examples/balance/task.toml",
+    "evalkit/examples/balance/task.py",
+    "evalkit/examples/colorimeter/instruction.md",
+    "evalkit/examples/colorimeter/instruction.zh.md",
+    "evalkit/examples/colorimeter/task.toml",
+    "evalkit/examples/colorimeter/task.py",
+    "evalkit/examples/queue/instruction.md",
+    "evalkit/examples/queue/instruction.zh.md",
+    "evalkit/examples/queue/task.toml",
+    "evalkit/examples/queue/task.py",
     "analytical_assets.toml",
     "analytical_extra_assets.toml",
     "biophysics_assets.toml",

@@ -1,0 +1,130 @@
+# 用 LabDojo 自建评测
+
+[English](README.md) · Evaluation Protocol v0.1
+
+在本地写题、接入自己的 Agent，用原始记录重新评分。三道教学题随安装包提供。它们只演示评测流程，不能作为官方榜单或真机验证结果。
+
+## 1. 任务与预算
+
+使用 Python 3.11 或更高版本。在包含 `pyproject.toml` 的 Research Preview 源码目录运行 `python -m pip install .`，或安装提供的 wheel。独立运行只需要 Python。以下命令在空目录中执行，每次指定新的输出目录。
+
+```sh
+labdojo eval list
+labdojo eval init scale --example balance
+labdojo eval check scale --lang zh
+labdojo eval run scale --out run-11 --lang zh --seed 11
+labdojo eval verify run-11
+```
+
+参考策略称量一次，读到 100 mg，报告偏差为 0 mg。复验结果应为 `strict_pass=true`、`score=1`，消耗一次动作、一次读数和两秒仿真时间。用 `--example` 更换模板。
+
+| 模板 | 任务 | 通过条件 |
+| --- | --- | --- |
+| `balance` | 用合成天平诊断固定偏差 | 至少称量一次，偏差正确 |
+| `colorimeter` | 用 LabDojo 仿真读板仪预测惰性色液浓度 | 三个孔均有有效读数，绝对误差不超过 0.008 mM |
+| `queue` | 在合成串行产线上调度两个空载具 | 先检查，按需校准，按时完工，报告与实际记录一致 |
+
+每题只有四个输入文件。`task.toml` 定义 `[task]`、`[budget]` 和可选的公开 `[parameters]`。`instruction.md` 是英文题面，可选的 `instruction.zh.md` 提供中文题面。`task.py` 在宿主机上实现任务和评分规则。其他文件不进入任务快照。提交物类型可选 `state`、`claim`、`diagnosis`、`prediction` 或 `method`。题目作者负责定义答案格式、证据要求和判分办法，包括方法题的独立验收。
+
+所有阶段共用一个状态和一份预算。`actions` 是已受理的动作数，`time_s` 是仿真秒数，`wall_s` 是从启动起经过的实际秒数，包含暂停时间。这三项必填且为正整数。在 `[budget]` 中添加 `reads`、`tips` 等非负整数即可计量其他资源。启动时可多次指定 `--limit 名称=整数`。每次操作的所有费用一起结算。预算不够时不改状态、不扣部分费用、不返回这次观测，仍可执行更便宜的操作。达到实际时限后只能按超时封存。
+
+### 改成自己的题
+
+先运行 `labdojo eval init my-scale` 复制一份模板。比如想要求两次测量一致，可以在复制出的 `task.py` 中把天平的 `grade` 换成下面的函数，并把 `reference` 里的 `if not view["events"]:` 换成 `if len(view["events"]) < 2:`。同时修改中英文题面、任务编号和版本号，写明证据要求。
+
+```python
+def grade(state, events, answer):
+    readings = [e["observation"]["reading_mg"] for e in events]
+    evidence = len(readings) == 2 and readings[0] == readings[1]
+    offset = answer.get("offset_mg")
+    passed = (evidence and set(answer) == {"offset_mg"}
+              and type(offset) is int and offset == state["offset"])
+    return {"passed": passed, "score": int(passed), "details": {"evidence": evidence}}
+```
+
+```sh
+labdojo eval check my-scale --trust-task my-scale
+labdojo eval run my-scale --trust-task my-scale --out custom-11 --seed 11
+labdojo eval verify custom-11 --trust-task my-scale
+```
+
+执行前先检查作者代码。`--trust-task DIR` 会在当前用户权限下执行指定目录中的 Python。只对亲自审过的本地原件使用，切勿指向陌生人提供的归档。复验自定义题时需要同一份文件。请保存修改前后的版本。`check` 检查配置和初态，评分正确性需用正反例验证。
+
+| 作者函数 | 约定 |
+| --- | --- |
+| `start(seed, parameters)` | 返回初态。随机性从给定种子产生。私有量放在状态中。 |
+| `step(state, action)` | 返回新状态、公开观测对象、费用对象。状态是副本。无效动作抛 `ValueError`。每次受理自动扣一次动作，费用只填写额外消耗的整数。 |
+| `grade(state, events, answer)` | 仅在交卷后运行。返回布尔 `passed`、0 到 1 的 `score`、对象 `details`。检查已受理事件中的证据。 |
+| `reference(view)` | 可选。读取公开视图，返回下一条决策，供默认运行和 Harbor 参考解使用。 |
+
+所有输入输出均使用有限的 JSON 值，对象键必须是字符串。请保持函数可重复执行，不读系统时间、不依赖全局随机数、不做外部写入。复验会重新调用这些函数。归档只保存题目文件，不打包作者环境。Harbor 镜像提供 Python 3.13 标准库和公开版 LabDojo 运行时。
+
+## 2. 操作与提交
+
+```sh
+labdojo eval open scale --out manual --seed 11 --lang zh --limit reads=1
+labdojo eval task --run manual
+labdojo eval act '{"command":"weigh"}' --run manual --id first
+labdojo eval stage report --run manual --id next
+labdojo eval resume --run manual
+labdojo eval budget --run manual
+labdojo eval submit '{"offset_mg":0}' --run manual --id final
+labdojo eval verify manual
+```
+
+相同 `--id` 和相同内容返回原回执，换内容要换编号。`stage` 只标记阶段。`resume` 恢复公开视图。交卷后禁止改答。`act` 和 `submit` 支持 JSON、`@文件` 或从标准输入读取的 `-`。
+
+固定脚本每行写一条决策。运行 `labdojo eval run scale --actions plan.jsonl --seed 11 --out scripted`。
+
+```jsonl
+{"action":{"command":"weigh"}}
+{"submit":{"offset_mg":0}}
+```
+
+要根据读数决定下一步，可以把下面的内容保存为 `agent.py`。
+
+```python
+import json, sys
+view = json.load(sys.stdin)
+if not view["events"]:
+    decision = {"action": {"command": "weigh"}}
+else:
+    reading = view["events"][0]["observation"]["reading_mg"]
+    decision = {"submit": {"offset_mg": reading - view["parameters"]["weight_mg"]}}
+print(json.dumps(decision))
+```
+
+```sh
+labdojo eval run scale --out agent-run --seed 18 --agent-command "python agent.py" --model demo/v1 --limit model_calls=2
+```
+
+每轮启动一次受信任的命令，标准输入包含题面、公开参数、已受理事件、预算、阶段和上一条回执 `previous`。标准输出只能是一条 `action`、`stage` 或 `submit` 决策。调用前先计费。`model_calls` 只统计宿主启动适配器的次数，适配器每次应只请求模型一次。模型标签由运行者提供。以上例子使用脚本，不调用付费模型。本地命令有本机文件权限，请勿把不受信任的 Agent 放在宿主机上运行。
+
+## 3. 验收与 Harbor
+
+`verify` 从冻结的任务和种子重放，核对回执、耗时记录、末态摘要、预算与得分。可用 `--expected` 传入事先在受信位置保存的运行摘要。记录内的摘要本身不能证明来源。请保留原版安装包。宿主目录中的 `record.json` 包含题目代码和种子，只供评测方使用。
+
+要隔离 Agent，请安装 Harbor 和 Docker。以下命令在 Harbor 0.26.0 上验证。首次构建需要能获取基础镜像。
+
+```sh
+labdojo eval export-harbor scale --out scale-harbor --seed 11 --lang zh
+harbor run -p ./scale-harbor -a oracle -e docker --jobs-dir ./jobs --job-name scale-test
+labdojo eval verify ./jobs/scale-test/*/verifier
+```
+
+导出目录由宿主管理，不要发给 Agent 或提交到公开仓库。`main` 容器中的普通用户通过 `labdojo eval task`、`act`、`budget`、`stage`、`resume` 和 `submit` 访问独立服务，不需要 `--run`。验证脚本请求复验后保存 `record.json` 和 `reward.json`。有 `reference` 才生成 `oracle`，它回放本次种子的参考操作。换用真实 Agent 时，导出时传入 `--model` 记录实际模型版本。Harbor 自行发起的模型调用无法由本地命令计量，导出时不接受 `model_calls`。
+
+用下面的可选测试自动对比本地和 Docker 的记录。测试核对 Agent 是否完成、观测、答案、末态、消耗和评分，实际耗时可不同。
+
+```sh
+python -m labdojo.tests.validate_evalkit --harbor harbor --out paired --example queue
+```
+
+## 4. 结果汇总
+
+```sh
+labdojo eval run scale --out run-18 --lang zh --seed 18
+labdojo eval metrics run-11 run-18
+```
+
+只有任务快照、运行版本、语言、预算设置、运行方式和模型标签一致的记录才可合并。每个种子计一次。`pass_rate` 为严格通过率，`mean_score` 为平均分。答错、超时或未交计入分母。未封存、版本不符、复验失败或适配器异常时先排查原因。宿主确认 Agent 已结束且未提交时，可用 `verify --finish` 封存。命令退出码零表示执行成功，通过与否看 `strict_pass`。

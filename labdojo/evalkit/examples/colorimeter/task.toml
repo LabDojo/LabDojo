@@ -1,0 +1,10 @@
+[task]
+id = "colorimeter"
+version = "1.0.0"
+submission = "prediction"
+
+[budget]
+actions = 6
+reads = 6
+time_s = 48
+wall_s = 600

@@ -28,3 +28,8 @@ config.config
 /output/
 *.jsonl
 *.token
+
+# Host-owned local evaluation records and generated Harbor credentials
+record.json
+host.json
+**/environment/engine/runtime.tar

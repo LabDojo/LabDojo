@@ -1,0 +1,361 @@
+"""End-to-end tests for the authoring API, CLI and the Harbor handoff."""
+
+from contextlib import redirect_stdout
+from hashlib import sha256
+from io import StringIO
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+import tomllib
+import unittest
+from unittest.mock import patch
+
+from labdojo import REQUIRED_CHECKS
+from labdojo.evalkit import cli, driver, server, storage
+from labdojo.evalkit.engine import Trial
+from labdojo.evalkit.task import ROOT, Task, canonical, digest, init, parse, read_files
+
+MEASURE = {"op": "act", "id": "m", "action": {"command": "weigh"}}
+
+
+def example(name="balance"):
+    return Task.load(read_files(ROOT / "examples" / name))
+
+
+class Evaluation(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.task = self.root / "author"
+        self.run_dir = self.root / "trial"
+        init(self.task, "balance")
+
+    def invoke(self, *args, rc=0):
+        with redirect_stdout(StringIO()) as out:
+            actual = cli.main(list(map(str, args)))
+        self.assertEqual(actual, rc, out.getvalue()[:300])
+        return parse(out.getvalue())
+
+    def test_installed_entry_and_exact_package(self):
+        files = {"__init__", "task", "engine", "driver", "client", "server", "storage", "harbor", "cli"}
+        expected = {f"{m}.py" for m in files} | {"README.md", "README.zh.md"}
+        entries = {"balance", "colorimeter", "queue"}
+        expected |= {f"examples/{name}/{file}" for name in entries for file in
+                     ("task.py", "task.toml", "instruction.md", "instruction.zh.md")}
+        actual = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts}
+        self.assertEqual(actual, expected)
+        for relative in expected:
+            self.assertGreater((ROOT / relative).stat().st_size, 0)
+        cmd = [sys.executable, "-B", "-m", "labdojo", "eval"]
+        if "evalkit" not in REQUIRED_CHECKS:
+            cmd.append("custom")
+        output = subprocess.check_output(cmd + ["list"], cwd=ROOT.parent.parent)
+        self.assertEqual({t["id"] for t in parse(output)["examples"]}, entries)
+
+    def test_examples_and_replay(self):
+        statuses = set()
+        for name in ("balance", "colorimeter", "queue"):
+            task = example(name)
+            self.assertNotEqual(task.brief("en"), task.brief("zh"))
+            for seed in (0, 1, 11, 18):
+                with self.subTest(name=name, seed=seed):
+                    run = driver.play(Trial(task, seed=seed, lang="zh"))
+                    self.assertTrue(run.grade()["strict_pass"])
+                    self.assertEqual(Trial.replay(run.record()).record(), run.record())
+                    if name == "queue":
+                        statuses.add(run.events[0]["observation"]["s2_status"])
+                        self.assertEqual(run.used["time_s"], max(run.answer["finish_times_s"].values()))
+                    if name == "colorimeter":
+                        self.assertEqual(run.used, {"actions": 2, "time_s": 16, "reads": 6})
+                        self.assertEqual([e["observation"]["finished_s"] for e in run.events], [8, 16])
+        self.assertEqual(statuses, {"ready", "drifted"})
+
+    def test_no_credit_for_guessing(self):
+        for name in ("balance", "colorimeter", "queue"):
+            run = Trial(example(name), seed=11)
+            correct = driver.play(Trial(run.task, seed=11)).answer
+            run.request({"op": "submit", "id": "blind", "answer": correct})
+            self.assertFalse(run.grade()["strict_pass"])
+            self.assertEqual(run.grade()["score"], 0)
+
+    def test_stage_retry_resume_and_seal(self):
+        trial = self.run_dir
+        initial = self.invoke("open", self.task, "--seed", 11, "--out", trial, "--lang", "zh")
+        self.assertTrue({"seed", "grade", "state", "files", "answer"}.isdisjoint(initial))
+        args = ("--run", trial)
+        self.assertFalse(self.invoke("act", "{}", "--id", "bad", *args, rc=2)["ok"])
+        first = self.invoke("act", '{"command":"weigh"}', "--id", "w", *args)
+        self.invoke("stage", "report", "--id", "s", *args)
+        self.assertEqual(first, self.invoke("act", '{"command":"weigh"}', "--id", "w", *args))
+        self.assertIn("already used", self.invoke("act", "{}", "--id", "w", *args, rc=2)["error"])
+        view = self.invoke("resume", *args)
+        self.assertEqual((view["stage"], len(view["events"])), ("report", 1))
+        self.assertEqual(self.invoke("budget", *args)["remaining"]["reads"], 1)
+        self.invoke("verify", trial, rc=2)
+        send = ("submit", '{"offset_mg":0}', "--id", "final", *args)
+        receipt = self.invoke(*send)
+        self.assertEqual(set(receipt), {"ok", "id", "status"})
+        before = (trial / "record.json").read_bytes()
+        self.assertEqual(receipt, self.invoke(*send))
+        self.invoke("stage", "retry", *args, rc=2)
+        self.invoke("submit", "{}", *args, rc=2)
+        result = self.invoke("verify", trial)
+        self.assertTrue(result["strict_pass"])
+        self.assertEqual(result, self.invoke("verify", trial, "--expected", result["sha256"]))
+        self.invoke("verify", trial, "--expected", "0" * 64, rc=2)
+        self.assertEqual((trial / "record.json").read_bytes(), before)
+        if os.name == "posix":
+            self.assertFalse((trial / "record.json").stat().st_mode & 0o077)
+
+    def test_rejected_step_rolls_back_even_after_mutation(self):
+        run = Trial(example("queue"), overrides={"reads": 0})
+        before = digest(run.state)
+        result = run.request({**MEASURE, "action": {"type": "inspect"}})
+        self.assertEqual(result["resource"], "reads")
+        self.assertTrue({"event", "_next"}.isdisjoint(result))
+        self.assertEqual(digest(run.state), before)
+        self.assertEqual(sum(run.used.values()), 0)
+        action = {"type": "run", "carrier": "C1", "station": "S1"}
+        self.assertTrue(run.request({"id": "r", "op": "act", "action": action})["ok"])
+        self.assertEqual(run.used["actions"], 1)
+        self.assertEqual(run.state["clock"], run.used["time_s"])
+        self.assertEqual(run.record(), Trial.replay(run.record()).record())
+        for resource, limit in (("time_s", 1), ("actions", 1)):
+            trial = Trial(example(), overrides={resource: limit})
+            if resource == "actions":
+                trial.request(MEASURE)
+            self.assertEqual(trial.request({**MEASURE, "id": "two"})["resource"], resource)
+
+    def test_time_spent_between_stages_counts(self):
+        with patch("labdojo.evalkit.engine.now_ms", return_value=100):
+            run = Trial(example(), overrides={"wall_s": 1})
+            run.request({"op": "stage", "id": "s", "name": "continue"})
+        with patch("labdojo.evalkit.engine.now_ms", return_value=1100):
+            self.assertEqual(run.request(MEASURE)["resource"], "wall_s")
+        self.assertEqual((run.status, run.used["reads"], run.grade()["score"]), ("timeout", 0, 0))
+        self.assertEqual(Trial.replay(run.record()).record(), run.record())
+
+    def test_grade_and_charges_are_host_validated(self):
+        task = example()
+        for cost in ({"unknown": 0}, {"time_s": -1}, {"reads": True}, {"actions": 0}, {"wall_s": 1}):
+            task.code.step = lambda s, a: (s, {}, cost)
+            with self.assertRaisesRegex(ValueError, "resource charge"):
+                Trial(task).request(MEASURE)
+        for score in (True, 2, -0.1, float("nan")):
+            task.code.grade = lambda s, e, a: {"passed": True, "score": score, "details": {}}
+            run = Trial(task)
+            run.request({"op": "submit", "id": "s", "answer": {}})
+            with self.assertRaises(ValueError):
+                run.record()
+
+    def test_forged_receipt_grade_and_runtime(self):
+        trial = driver.play(Trial(example()))
+        for field in ("receipt", "score", "clock", "runtime", "state"):
+            doc = trial.record()
+            doc = parse(canonical(doc))
+            if field == "receipt":
+                doc["journal"][0]["receipt"]["event"]["observation"]["reading_mg"] += 1
+            elif field == "score":
+                doc["report"]["score"] = 0.1
+            elif field == "clock":
+                doc["journal"][-1]["at_ms"] = -1
+            elif field == "runtime":
+                doc["identity"]["runtime"] = "1" * 64
+            else:
+                doc["state_sha256"] = "2" * 64
+            del doc["sha256"]
+            doc["sha256"] = digest(doc)
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                Trial.replay(doc)
+
+    def test_reviewed_custom_grader_and_private_counter(self):
+        code, cfg = (self.task / name for name in ("task.py", "task.toml"))
+        code.write_text(code.read_text().replace("int(passed)", "0.75 if passed else 0")
+                        .replace('"reads": 1', '"reads": 1, "tickets": 1'))
+        cfg.write_text(cfg.read_text().replace("[budget]", "[budget]\ntickets = 1")
+                       .replace('"balance"', '"my_balance"'))
+        trust = ("--trust-task", self.task)
+        self.assertIn("--trust-task", self.invoke("check", self.task, rc=2)["error"])
+        self.assertEqual(self.invoke("check", self.task, *trust)["task"]["id"], "my_balance")
+        report = self.invoke("run", self.task, "--out", self.run_dir, *trust)
+        self.assertEqual(report["resources"]["remaining"]["tickets"], 0)
+        self.assertEqual(report["score"], 0.75)
+        self.assertEqual(self.invoke("verify", self.run_dir, *trust), report)
+        self.invoke("verify", self.run_dir, rc=2)
+        code.write_text("raise SystemExit('a different module must never execute')\n")
+        self.assertIn("differs", self.invoke("verify", self.run_dir, *trust, rc=2)["error"])
+
+    def test_invalid_inputs_and_sealed_no_submission(self):
+        for payload in ('{"x":1,"x":2}', '[NaN]', '1e999'):
+            with self.assertRaises(ValueError):
+                parse(payload)
+        for item in ("time_s=0", "wall_s=-1", "new_field=2", "model_calls=1"):
+            self.invoke("open", self.task, "--limit", item, "--out", self.run_dir, rc=2)
+        self.assertFalse(self.run_dir.exists())
+        self.invoke("open", self.task, "--out", self.run_dir)
+        self.invoke("open", self.task, "--out", self.run_dir, rc=2)
+        report = self.invoke("verify", self.run_dir, "--finish")
+        self.assertEqual((report["status"], report["strict_pass"]), ("no_submission", False))
+        self.assertEqual(report, self.invoke("verify", self.run_dir, "--finish"))
+
+    def test_scripts_verify_metrics_and_reject_mixed_runs(self):
+        script = self.root / "decisions.jsonl"
+        script.write_text('{"action":{"command":"weigh"}}\n{"submit":{"offset_mg":0}}\n')
+        a, b = self.run_dir, self.root / "second"
+        for seed, folder in ((11, a), (18, b)):
+            result = self.invoke("run", self.task, "--seed", seed, "--out", folder, "--actions", script)
+            self.assertEqual(result["strict_pass"], seed == 11)
+        summary = self.invoke("metrics", a, b)
+        self.assertEqual((summary["n"], summary["passed"], summary["pass_rate"]), (2, 1, 0.5))
+        self.invoke("metrics", a, a, rc=2)
+        self.assertIn("cannot pool", self.invoke("metrics", a, self._reference(), rc=2)["error"])
+        script.write_text('{"submit":{}}\n{"action":{}}\n')
+        self.invoke("run", self.task, "--out", self.root / "trailing", "--actions", script, rc=2)
+
+    def _reference(self):
+        folder = self.root / "reference"
+        self.invoke("run", self.task, "--out", folder)
+        return folder
+
+    def test_command_meter_and_adapter_error(self):
+        agent = self.root / "one turn.py"
+        agent.write_text('''import json, sys
+v = json.load(sys.stdin)
+assert "seed" not in v and "state" not in v
+if not v["events"]:
+    print('{"action":{"command":"weigh"}}')
+else:
+    print(json.dumps({"submit": {"offset_mg": v["events"][0]["observation"]["reading_mg"]
+                                    - v["parameters"]["weight_mg"]}}))
+''')
+        command = shlex.join([sys.executable, "-I", "-B", str(agent)])
+        args = ("run", self.task, "--agent-command", command)
+        self.invoke(*args, "--out", self.run_dir, rc=2)
+        for limit in (0, 1, 2):
+            folder = self.root / str(limit)
+            report = self.invoke(*args, "--model", "example/v1", "--out", folder,
+                                 "--limit", f"model_calls={limit}")
+            self.assertEqual(report["strict_pass"], limit == 2)
+            self.assertEqual(report["adapter_calls"], limit)
+            self.assertEqual(report["status"], "call_limit" if limit < 2 else "submitted")
+            self.assertNotIn(command, (folder / "record.json").read_text())
+        agent.write_text("raise SystemExit(5)\n")
+        self.invoke(*args, "--out", self.run_dir, "--model", "example/v2", rc=2)
+        self.assertIsNone(storage.load(self.run_dir).record()["report"])
+        self.invoke("verify", self.run_dir, rc=2)
+
+    def test_no_reference_and_optional_translation(self):
+        path = self.task / "task.py"
+        path.write_text(path.read_text().split("def reference(")[0])
+        (self.task / "instruction.zh.md").unlink()
+        trust = ("--trust-task", self.task)
+        result = self.invoke("check", self.task, "--lang", "zh", *trust)
+        self.assertFalse(result["reference"])
+        self.assertEqual(result["instructions"], (self.task / "instruction.md").read_text())
+        self.invoke("run", self.task, "--out", self.run_dir, *trust, rc=2)
+        self.assertFalse(self.run_dir.exists())
+        self.invoke("open", self.task, "--out", self.run_dir, "--seed", 11, *trust)
+        self.invoke("act", '{"command":"weigh"}', "--run", self.run_dir, *trust)
+        self.invoke("submit", '{"offset_mg":0}', "--run", self.run_dir, *trust)
+        self.assertTrue(self.invoke("verify", self.run_dir, *trust)["strict_pass"])
+        if "evalkit" in REQUIRED_CHECKS:
+            out = self.root / "no-oracle"
+            self.assertFalse(self.invoke("export-harbor", self.task, "--out", out, *trust)["oracle"])
+            self.assertFalse((out / "solution").exists())
+            self.assertEqual(tomllib.loads((out / "task.toml").read_text())["metadata"]["labdojo_model"],
+                             "external")
+
+    def test_server_rejects_host_operations_and_verifies_record(self):
+        trial = Trial(example(), mode="harbor")
+        for op in ("verify", "call", "finish", "unknown"):
+            with self.assertRaises(ValueError):
+                server.dispatch(trial, {"op": op, "id": "bad", "token": "wrong"}, "secret")
+        self.assertFalse(trial.journal)
+        msg = {"op": "verify", "token": "secret"}
+        record = server.dispatch(trial, msg, "secret")
+        self.assertEqual(record["report"]["status"], "no_submission")
+        self.assertEqual(server.dispatch(trial, msg, "secret"), record)
+
+    def test_harbor_export_boundaries(self):
+        folder = self.root / "task-out"
+        args = ("export-harbor", self.task, "--out", folder, "--lang", "zh")
+        if "evalkit" not in REQUIRED_CHECKS:
+            self.assertIn("Research Preview", self.invoke(*args, rc=2)["error"])
+            self.assertFalse(folder.exists())
+            return
+        (self.task / "unrelated.txt").write_text("do not export")
+        out = self.invoke(*args)
+        self.assertTrue(out["oracle"])
+        config = tomllib.loads((folder / "task.toml").read_text())
+        self.assertEqual(config["agent"]["user"], "agent")
+        self.assertEqual(config["metadata"]["labdojo_protocol"], "0.1")
+        self.assertIn("砝码", (folder / "instruction.md").read_text(encoding="utf-8"))
+        env = folder / "environment"
+        host = env / "engine"
+        self.assertEqual({p.name for p in (host / "task").iterdir()}, set(read_files(self.task)))
+        self.assertEqual((env / ".dockerignore").read_text().splitlines(), ["*", "!Dockerfile", "!labdojo"])
+        self.assertNotIn(parse((host / "host.json").read_bytes())["token"], (env / "labdojo").read_text())
+        with tarfile.open(host / "runtime.tar") as tar:
+            manifest = {f.name: sha256(tar.extractfile(f).read()).hexdigest() for f in tar}
+        self.assertEqual(manifest, parse((host / "runtime.json").read_bytes()))
+        self.assertIn("labdojo/evalkit/server.py", manifest)
+        self.assertFalse(any(p.startswith(("labdojo/evaluation/", "labdojo/pilots/", "labdojo/tests/"))
+                             for p in manifest))
+        self.invoke(*args, rc=2)
+
+
+def compare_harbor():
+    """Optional real Docker test. The default installation check never starts a container."""
+    import argparse
+    from labdojo.evalkit.harbor import export
+    parser = argparse.ArgumentParser(description=compare_harbor.__doc__)
+    parser.add_argument("--harbor", required=True, help="Harbor executable")
+    parser.add_argument("--example", choices=["balance", "colorimeter", "queue"], default="queue")
+    parser.add_argument("--out", type=Path, required=True, help="new host-only directory")
+    parser.add_argument("--seed", type=int, default=11)
+    args = parser.parse_args()
+    out = args.out.resolve()
+    out.mkdir(parents=True, mode=0o700)
+    task = example(args.example)
+    run = driver.play(Trial(task, seed=args.seed))
+    storage.create(out / "local", run)
+    export(Trial(task, seed=args.seed, mode="harbor"), out / "example")
+    solve = out / "example/solution/solve.sh"
+    with solve.open("a", encoding="utf-8") as script:
+        script.write('\ntest "$(id -u)" != 0\ntest ! -r /work/host.json\ntest ! -r /work/task/task.py\n'
+                     'echo verified-oracle-completed\n')
+    with (out / "harbor.log").open("wb") as log:
+        subprocess.run([args.harbor, "run", "-p", str(out / "example"), "-a", "oracle", "-e", "docker",
+                        "--jobs-dir", str(out / "jobs"), "--job-name", "paired", "-n", "1", "--max-retries", "0"],
+                       check=True, stdout=log, stderr=subprocess.STDOUT)
+    verifier, = (out / "jobs/paired").glob("*/verifier")
+    job = verifier.parent
+    status = parse((job / "result.json").read_bytes())
+    observed = storage.load(verifier)
+    reward = parse((verifier / "reward.json").read_bytes())
+    if (status.get("exception_info") or (job / "exception.txt").exists()
+            or "verified-oracle-completed" not in (job / "agent/oracle.txt").read_text()
+            or status["verifier_result"]["rewards"] != reward):
+        raise ValueError("Harbor agent or verifier did not finish cleanly")
+    def comparable(trial):
+        report = trial.grade()
+        return canonical([trial.events, trial.state, trial.answer, trial.used, trial.limits,
+                          [row["receipt"] for row in trial.journal],
+                          {k: report[k] for k in ("status", "strict_pass", "score", "details")}])
+    if (not run.grade()["strict_pass"] or comparable(observed) != comparable(run)
+            or reward != {"strict_pass": 1, "score": run.grade()["score"]}):
+        raise ValueError("standalone and Harbor records differ")
+    print(canonical({"example": args.example, "seed": args.seed, "matched": True, "reward": reward}))
+
+
+if __name__ == "__main__":
+    if "--harbor" in sys.argv[1:]:
+        compare_harbor()
+    else:
+        unittest.main()
