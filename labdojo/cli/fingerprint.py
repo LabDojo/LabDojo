@@ -49,7 +49,8 @@ def fingerprint_files(files, *, public_only=False):
 def cli_fingerprint_files():
     """Include all runtime Python and simulation settings, including new adapters."""
     paths = [*ROOT.glob("*.py"), *ROOT.glob("*.toml")]
-    for folder in ("cli", "simulator", "tools", "interfaces", "examples", "visibility_contract", "specs"):
+    for folder in ("cli", "simulator", "tools", "interfaces", "examples", "visibility_contract", "specs",
+                   "calibration"):
         paths.extend(p for p in (ROOT / folder).rglob("*") if p.suffix in {".py", ".toml", ".json"})
     paths.extend(WORKCELLS.glob("*/*.toml"))
     paths.extend(WORKCELLS.glob("*/l5_hall_mother_layout.json"))

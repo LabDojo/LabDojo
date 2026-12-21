@@ -16,8 +16,8 @@ from labdojo.cli.session import Session
 from labdojo.paths import ROOT
 
 # Frozen for v0.1.0 Research Preview only. Never reuse an official evaluation identity.
-PREVIEW_FILES = 369
-PREVIEW_SHA256 = "07c5faf960f1e1a9aa71095062761c15b06cb54c69c38fd57b360aea01080b88"
+PREVIEW_FILES = 373
+PREVIEW_SHA256 = "10cd4d2e0f2953365d4e72e4e117f9ad58bbaf209ae7f42b750363e77fdf5a4c"
 
 
 def validate_release(files, read):
@@ -58,6 +58,16 @@ class SourceChecks(unittest.TestCase):
             self.assertNotEqual(content, other)
             self.assertEqual(public, other_public)
             self.assertNotEqual(public, fingerprints("b", 2)[1])
+
+    def test_reader_example_only(self):
+        expected = {"__init__.py", "reader.py", "reader_profile.py", "reader_timing.py"}
+        package = ROOT / "calibration"
+        actual = {p.relative_to(package).as_posix() for p in package.rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts}
+        self.assertEqual(actual, expected)
+        self.assertTrue({"calibration/" + name for name in expected} <= set(cli_fingerprint_files()))
+        for relative in ("simulator/parameters", "simulator/calibrated"):
+            self.assertFalse((ROOT / relative).exists(), relative)
 
     def test_preview_inputs(self):
         for relative in ("cli/scenarios", "cli/layouts", "specs/task_briefs.json", "evaluation", "pilots", "task_plugins"):

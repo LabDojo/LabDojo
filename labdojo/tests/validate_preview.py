@@ -390,7 +390,7 @@ class InstalledCommands(unittest.TestCase):
 
 class CheckRunnerTests(unittest.TestCase):
     def test_required_modules(self):
-        expected = {"cli_core_split", "cli_fingerprint", "cli_guard", "preview"}
+        expected = {"cli_core_split", "cli_fingerprint", "cli_guard", "preview", "calibrate", "reader_timing"}
         self.assertEqual(set(check_runner.REQUIRED_CHECKS), expected)
         with patch.object(check_runner, "run") as run, contextlib.redirect_stderr(io.StringIO()):
             for names in [[], *(sorted(expected - {name}) for name in expected)]:

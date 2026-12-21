@@ -28,8 +28,11 @@ include-package-data = false
 [tool.setuptools.packages.find]
 include = [
     "labdojo", "labdojo.cli", "labdojo.cli.stations", "labdojo.cli.stations.official_ops",
-    "labdojo.simulator",
-    "labdojo.simulator.*", "labdojo.interfaces", "labdojo.tests", "labdojo.tools",
+    "labdojo.calibration", "labdojo.simulator",
+    "labdojo.simulator.analytical", "labdojo.simulator.analytical_extra",
+    "labdojo.simulator.biophysics", "labdojo.simulator.compound_management",
+    "labdojo.simulator.physchem", "labdojo.simulator.synthesis",
+    "labdojo.interfaces", "labdojo.tests", "labdojo.tools",
 ]
 namespaces = false
 

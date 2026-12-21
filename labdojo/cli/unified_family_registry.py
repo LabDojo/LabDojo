@@ -569,6 +569,7 @@ def is_full_family_adapter(adapter: Any) -> bool:
         "labdojo.cli.stations.sbs_cross_format_handoff",
         "labdojo.simulator.world_simready_r1_adapters",
         "labdojo.simulator.world_simready_r2_adapters",
+        "labdojo.simulator.world_simready_r3_adapters",
     )
 
 

@@ -71,6 +71,33 @@ The example saves simulated readings to `run.json`. Open the [3D panel](http://1
 
 `labdojo check` verifies the local installation and examples. It does not measure agreement with real instruments. The official benchmark and hidden evaluation tasks are outside this preview.
 
+### Calibrate a reader timer
+
+How long does a read take? Fit one fixed duration from three synthetic batches, then measure the error on three later batches. The demo also runs the bundled workcell before and after loading the profile.
+
+```sh
+labdojo calibrate demo --out reader-demo
+```
+
+The reader job takes **5.0 s** in the original layout and **5.5 s** with the fitted profile. Mean absolute error on the held-out **batch totals** drops from 1.010 s to about 0.023 s. These are synthetic timings. Agreement with physical instruments still requires independent measurements.
+
+<details>
+<summary>Use your own timing logs and load a profile in Sim</summary>
+
+The demo writes four JSON files to a new directory. Keep your own logs and fitted profiles local. Each command below runs offline.
+
+```sh
+labdojo calibrate fit reader-demo/train.json --out my-reader.json
+labdojo calibrate verify my-reader.json reader-demo/train.json reader-demo/holdout.json
+labdojo calibrate run my-reader.json > calibrated-run.json
+```
+
+- **Logs** use `labdojo.reader-times.v1`. Start with the generated `train.json` and `holdout.json`. Set `source` to `local` in both for your data. Each `records` row has a distinct `group_id`, a date in `YYYY-MM-DD`, an integer `count` from 1 to 96 and a positive `elapsed_s`. Count completed fixed-duration read jobs. Exclude queueing, setup and transfers. The holdout must use later dates and separate groups. The example rejects duplicate count and time pairs within or across logs, including identical rounded values.
+- **Profiles** use `labdojo.reader-profile.v1`. The [parser](labdojo/calibration/reader_profile.py) requires the same scope as the logs. It checks the layout, reader ID, asset, fixed mode, seconds and original duration before applying `seconds_per_read` to a new workcell. The supported range is 0.000001 to 86400 seconds. Supply `--layout FILE --workflow FILE` to `run` for a matching local workcell. Option-based or timed reads are outside this example. Regular `labdojo workcell` runs keep their defaults.
+- **Comparison** uses [least squares through the origin](labdojo/calibration/reader_timing.py). `verify` reproduces the training fit and reports RMSE, MAE, signed bias (predicted minus observed) and maximum absolute error in seconds. Each held-out batch has equal weight. A successful command means the comparison ran. Check the errors before deciding whether to use the profile.
+
+</details>
+
 <details>
 <summary>Running custom workflows</summary>
 

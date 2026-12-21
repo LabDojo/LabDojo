@@ -8,6 +8,7 @@ import sys
 COMMANDS = {
     "transfer": "simulator.transfer_station",
     "workcell": "simulator.run_workcell",
+    "calibrate": "calibration.reader",
     "panel": "interfaces.serve_panel",
     "check": "tests.__main__",
 }

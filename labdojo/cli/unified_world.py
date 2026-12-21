@@ -853,15 +853,20 @@ def _verify_built_session(session: UnifiedWorldSession, inputs: UnifiedWorldInpu
     world.check_invariants()
     slot_index.check_invariants()
     assert world.time_us == 0, f"Initial unified session clock must start at 0 us, got {world.time_us}"
-    expected_cids = sorted(c.carrier_id for c in inputs.carriers)
-    assert sorted(world.carrier_ids()) == expected_cids == sorted(slot_index.carrier_ids())
-    seen_slots: set[SlotKey] = set()
-    for cspec in inputs.carriers:
-        assert world.carrier_location(cspec.carrier_id) == cspec.slot_key == slot_index.carrier_location(cspec.carrier_id)
-        assert world.occupant(cspec.slot_key) == cspec.carrier_id and cspec.slot_key not in seen_slots
-        seen_slots.add(cspec.slot_key)
+    expected = {c.carrier_id: c.slot_key for c in inputs.carriers}
+    for device, adapter in session.adapters.items():
+        for slot in getattr(adapter, "INTERNAL_CONSUMABLE_SLOTS", ()):
+            cid = f"{device}__{slot}"
+            if cid in expected or adapter.internal_carrier_ids.get(slot) != cid:
+                _fail("InvalidConfig", "Invalid managed carrier identity")
+            expected[cid] = (device, slot)
+    expected_cids = sorted(expected)
     occupied = {sk: occ for sk, occ in world.slots.items() if occ is not None}
-    assert len(occupied) == len(expected_cids) and sorted(occupied.values()) == expected_cids
+    if len(occupied) != len(expected) or sorted(world.carrier_ids()) != expected_cids or sorted(slot_index.carrier_ids()) != expected_cids:
+        _fail("InvalidConfig", "Unexpected initial carriers")
+    for cid, slot in expected.items():
+        if occupied.get(slot) != cid or world.carrier_location(cid) != slot or slot_index.carrier_location(cid) != slot:
+            _fail("InvalidConfig", "Unexpected initial carrier location")
 
     for dev in inputs.devices:
         adapter, cap_summary = session.adapters[dev.device_id], session.device_capabilities[dev.device_id]
@@ -892,8 +897,8 @@ def _verify_built_session(session: UnifiedWorldSession, inputs: UnifiedWorldInpu
 
     pub = session.public_snapshot()
     assert sorted(pub["locations"].keys()) == expected_cids
-    for cspec in inputs.carriers:
-        assert pub["locations"][cspec.carrier_id]["slot"] == [cspec.slot_key[0], cspec.slot_key[1]]
+    for cid, slot in expected.items():
+        assert pub["locations"][cid]["slot"] == list(slot)
     _assert_no_hidden_leak(pub, path="public_snapshot")
     _assert_no_hidden_leak(session.public_manifest, path="public_manifest")
     _assert_no_hidden_leak(world.inspect(), path="world.inspect")
