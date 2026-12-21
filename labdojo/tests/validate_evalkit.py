@@ -1,11 +1,13 @@
 """End-to-end tests for the authoring API, CLI and the Harbor handoff."""
 
+import asyncio
 from contextlib import redirect_stdout
 from hashlib import sha256
 from io import StringIO
 import os
 from pathlib import Path
 import shlex
+import socket
 import subprocess
 import sys
 import tarfile
@@ -281,6 +283,35 @@ else:
         record = server.dispatch(trial, msg, "secret")
         self.assertEqual(record["report"]["status"], "no_submission")
         self.assertEqual(server.dispatch(trial, msg, "secret"), record)
+
+    def test_partial_message_cannot_delay_verification(self):
+        async def check():
+            trial = Trial(example(), mode="harbor")
+
+            async def connect():
+                host, peer = socket.socketpair()
+                reader, writer = await asyncio.open_connection(sock=host)
+                work = asyncio.create_task(server.handle(reader, writer, trial=trial, token="secret"))
+                client_reader, client_writer = await asyncio.open_connection(sock=peer)
+                return client_reader, client_writer, work
+
+            slow, sender, first = await connect()
+            verification, verifier, second = await connect()
+            try:
+                sender.write(b'{"op":"act",')
+                await sender.drain()
+                verifier.write(b'{"op":"verify","token":"secret"}\n')
+                reply = parse(await asyncio.wait_for(verification.readline(), 2))
+                self.assertEqual(reply["report"]["status"], "no_submission")
+                self.assertFalse(first.done())
+                sender.write(b'"id":"late","action":{"command":"weigh"}}\n')
+                self.assertFalse(parse(await asyncio.wait_for(slow.readline(), 2))["ok"])
+                self.assertEqual(trial.record(), reply)
+            finally:
+                sender.close()
+                verifier.close()
+                await asyncio.gather(first, second, sender.wait_closed(), verifier.wait_closed())
+        asyncio.run(check())
 
     def test_harbor_export_boundaries(self):
         folder = self.root / "task-out"

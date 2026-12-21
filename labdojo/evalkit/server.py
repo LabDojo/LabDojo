@@ -1,9 +1,10 @@
 """Run the trusted host in the isolated Harbor service, away from the agent."""
 
+import asyncio
+from functools import partial
 import hmac
 import os
 from pathlib import Path
-import socketserver
 
 from .client import READS, SOCKET, WRITES
 from .engine import Trial
@@ -30,34 +31,38 @@ def dispatch(trial, message, token, *, trust=None):
     return trial.request(message)
 
 
-def main():
+async def handle(reader, writer, *, trial, token, trust=None, timeout=5):
+    """Allow other clients to proceed while a connection is reading or draining."""
+    try:
+        try:
+            line = await asyncio.wait_for(reader.readline(), timeout)
+            if len(line) > MAX_BYTES or not line.endswith(b"\n"):
+                raise ValueError("invalid input size")
+            # No await between dispatch and serialization. A transition is indivisible.
+            result = dispatch(trial, parse(line), token, trust=trust)
+            data = canonical(result).encode()
+        except Exception:
+            # Never send Python exceptions or private state to the agent.
+            data = b'{"ok":false,"error":"request rejected"}'
+        writer.write(data + b"\n")
+        await asyncio.wait_for(writer.drain(), timeout)
+    except (TimeoutError, ConnectionError):
+        writer.transport.abort()
+    finally:
+        writer.close()
+
+
+async def serve():
     config = parse(Path("host.json").read_bytes())
     task = Task.load(read_files("task"), trust="task")
     trial = Trial(task, **config["options"], mode="harbor")
     if trial.identity["runtime"] != config["runtime"] or trial.identity["task_sha256"] != config["task"]:
         raise ValueError("unexpected sidecar runtime or task")
-
-    class Agent(socketserver.StreamRequestHandler):
-        def handle(self):
-            self.connection.settimeout(5)
-            try:
-                line = self.rfile.readline(MAX_BYTES + 1)
-                if len(line) > MAX_BYTES or not line.endswith(b"\n"):
-                    raise ValueError("invalid input size")
-                result = dispatch(trial, parse(line), config["token"], trust="task")
-                data = canonical(result).encode()
-            except Exception:
-                # Never send Python exceptions or private state to the agent.
-                data = b'{"ok":false,"error":"request rejected"}'
-            self.wfile.write(data + b"\n")
-
-    path = Path(SOCKET)
-    if path.is_socket():
-        path.unlink()
-    with socketserver.UnixStreamServer(SOCKET, Agent) as server:
-        os.chmod(SOCKET, 0o666)  # this socket alone is shared with the unprivileged client
-        server.serve_forever()
+    callback = partial(handle, trial=trial, token=config["token"], trust="task")
+    async with await asyncio.start_unix_server(callback, SOCKET, limit=MAX_BYTES) as server:
+        os.chmod(SOCKET, 0o666)  # Only the socket is shared with the unprivileged client.
+        await server.serve_forever()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(serve())
