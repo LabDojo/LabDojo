@@ -25,6 +25,7 @@ The Foundry One sequence shows a scripted orchestration prototype. The microscop
 
 ## News
 
+- **December 22, 2026** · Released the first preview of **LabDojo Calibrate**. Fit plate reader timing to your own logs or [try the offline demo](#calibrate-a-reader-timer) with synthetic data.
 - **December 15, 2026** · **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel.<br>
   [Quick start](https://github.com/LabDojo/LabDojo#quick-start) · [Interactive demos](https://labdojo.github.io/#replay-entries) · [Documentation](https://labdojo.github.io/docs/)
 - **December 14, 2026** · Released the [LabDojo public preview](https://labdojo.github.io/) with a 3D instrument catalog, automated workcells, and developer documentation in English and Chinese.
