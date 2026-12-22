@@ -98,7 +98,7 @@ print(json.dumps(decision))
 labdojo eval run scale --out agent-run --seed 18 --agent-command "python agent.py" --model demo/v1 --limit model_calls=2
 ```
 
-Each turn starts the trusted command once. Standard input contains instructions, public parameters, accepted events, budget, stage and the previous receipt in `previous`. Write a single `action`, `stage` or `submit` decision to stdout. The host charges `model_calls` before invoking the adapter. This counts adapter starts. Make one model request per invocation. The operator supplies the model label. This example uses a script and makes no paid requests. Local commands can access your files. Use an isolated environment for untrusted agents.
+Each turn starts the trusted command once. Standard input contains instructions, public parameters, accepted events, budget, stage and the previous receipt in `previous`. Write a single `action`, `stage` or `submit` decision to stdout. The host checks the budget before launch. It increments `model_calls` after the process starts and before sending input. A failed launch costs nothing. A process that starts and then fails or times out still counts. Make one model request per invocation. The operator supplies the model label. This example uses a script and makes no paid requests. Local commands can access your files. Use an isolated environment for untrusted agents.
 
 ## 3. Verification and Harbor
 
@@ -112,7 +112,7 @@ harbor run -p ./scale-harbor -a oracle -e docker --jobs-dir ./jobs --job-name sc
 labdojo eval verify ./jobs/scale-test/*/verifier
 ```
 
-Keep the exported directory on the host. Never give it to an agent or commit it to a public repository. The unprivileged user in `main` runs `labdojo eval task`, `act`, `budget`, `stage`, `resume` and `submit` without `--run`. The separate service handles task state and grading. The verifier requests a replay and saves `record.json` and `reward.json`. A task with `reference` also gets an `oracle` that repeats the reference actions for the exported seed. When switching to a real agent, pass the actual model version via `--model` at export. The host cannot count model calls made by Harbor, so export rejects `model_calls`.
+The export contains a verifier credential, grader code and an optional reference solution. Its `.gitignore` excludes all contents by default. Keep the directory on the host. Never force-add it to Git or share it with an agent. The unprivileged user in `main` runs `labdojo eval task`, `act`, `budget`, `stage`, `resume` and `submit` without `--run`. The separate service handles task state and grading. The verifier requests a replay and saves `record.json` and `reward.json`. A task with `reference` also gets an `oracle` that repeats the reference actions for the exported seed. When switching to a real agent, pass the actual model version via `--model` at export. The host cannot count model calls made by Harbor, so export rejects `model_calls`.
 
 To automatically compare the local and Docker records for an example, run this optional test. It checks the agent, observations, answer, final state, costs and scores. Wall time can differ.
 

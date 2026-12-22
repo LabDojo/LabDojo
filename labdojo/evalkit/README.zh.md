@@ -98,7 +98,7 @@ print(json.dumps(decision))
 labdojo eval run scale --out agent-run --seed 18 --agent-command "python agent.py" --model demo/v1 --limit model_calls=2
 ```
 
-每轮启动一次受信任的命令，标准输入包含题面、公开参数、已受理事件、预算、阶段和上一条回执 `previous`。标准输出只能是一条 `action`、`stage` 或 `submit` 决策。调用前先计费。`model_calls` 只统计宿主启动适配器的次数，适配器每次应只请求模型一次。模型标签由运行者提供。以上例子使用脚本，不调用付费模型。本地命令有本机文件权限，请勿把不受信任的 Agent 放在宿主机上运行。
+每轮启动一次受信任的命令，标准输入包含题面、公开参数、已受理事件、预算、阶段和上一条回执 `previous`。标准输出只能是一条 `action`、`stage` 或 `submit` 决策。宿主先检查额度。适配器进程成功启动后，宿主会在发送输入前扣一次 `model_calls`。程序无法启动时不扣额度，启动后报错或超时仍计一次。每次启动应只请求模型一次。模型标签由运行者提供。以上例子使用脚本，不调用付费模型。本地命令有本机文件权限，请勿把不受信任的 Agent 放在宿主机上运行。
 
 ## 3. 验收与 Harbor
 
@@ -112,7 +112,7 @@ harbor run -p ./scale-harbor -a oracle -e docker --jobs-dir ./jobs --job-name sc
 labdojo eval verify ./jobs/scale-test/*/verifier
 ```
 
-导出目录由宿主管理，不要发给 Agent 或提交到公开仓库。`main` 容器中的普通用户通过 `labdojo eval task`、`act`、`budget`、`stage`、`resume` 和 `submit` 访问独立服务，不需要 `--run`。验证脚本请求复验后保存 `record.json` 和 `reward.json`。有 `reference` 才生成 `oracle`，它回放本次种子的参考操作。换用真实 Agent 时，导出时传入 `--model` 记录实际模型版本。Harbor 自行发起的模型调用无法由本地命令计量，导出时不接受 `model_calls`。
+导出目录含验收凭证、评分代码和可选的参考答案。目录内的 `.gitignore` 会让 Git 默认忽略全部内容。请将目录留在宿主机上，不要强制提交或发给 Agent。`main` 容器中的普通用户通过 `labdojo eval task`、`act`、`budget`、`stage`、`resume` 和 `submit` 访问独立服务，不需要 `--run`。验证脚本请求复验后保存 `record.json` 和 `reward.json`。有 `reference` 才生成 `oracle`，它回放本次种子的参考操作。换用真实 Agent 时，导出时传入 `--model` 记录实际模型版本。Harbor 自行发起的模型调用无法由本地命令计量，导出时不接受 `model_calls`。
 
 用下面的可选测试自动对比本地和 Docker 的记录。测试核对 Agent 是否完成、观测、答案、末态、消耗和评分，实际耗时可不同。
 

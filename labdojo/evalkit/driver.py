@@ -23,10 +23,35 @@ def reference(trial):
     return trial.task.code.reference(trial.view())
 
 
+def _adapter_turn(trial, command, index, issue, previous):
+    """Launch only after admission. Reap the child even if saving the charge fails."""
+    process = None
+
+    def start():
+        nonlocal process
+        process = subprocess.Popen(shlex.split(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+
+    try:
+        if not issue({"op": "call", "id": f"call.{index}"}, start_adapter=start)["ok"]:
+            return None
+        prompt = canonical({**trial.view(), "previous": previous}) + "\n"
+        remaining = trial.limits["wall_s"] - trial.elapsed() / 1000
+        output, _ = process.communicate(prompt, timeout=max(0.001, remaining))
+    finally:
+        if process is not None:
+            with process:
+                if process.poll() is None:
+                    process.kill()
+    if process.returncode:
+        raise ValueError(f"adapter exited {process.returncode}, trial remains ungraded")
+    return parse(output)
+
+
 def play(trial, directory=None, *, actions=None, command=None):
-    """Persist charges before invoking an adapter. Failure to run it is not a graded answer."""
-    def issue(req):
-        reply = trial.request(req)
+    """Persist each successful adapter start before sending the public view."""
+    def issue(req, *, start_adapter=None):
+        reply = trial.request(req, start_adapter=start_adapter)
         if directory is not None:
             storage.save(directory, trial)
         return reply
@@ -38,22 +63,15 @@ def play(trial, directory=None, *, actions=None, command=None):
             issue({"op": "finish", "id": key})
             break
         if command is not None:
-            if not issue({"op": "call", "id": f"call.{index}"})["ok"]:
-                break
-            prompt = canonical({**trial.view(), "previous": previous}) + "\n"
-            remaining = trial.limits["wall_s"] - trial.elapsed() / 1000
             try:
-                result = subprocess.run(shlex.split(command), input=prompt, text=True, encoding="utf-8",
-                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-                                        timeout=max(0.001, remaining))
+                decision = _adapter_turn(trial, command, index, issue, previous)
             except subprocess.TimeoutExpired:
                 if trial.elapsed() < trial.limits["wall_s"] * 1000:
                     raise
                 issue({"op": "finish", "id": key})
                 break
-            if result.returncode:
-                raise ValueError(f"adapter exited {result.returncode}, trial remains ungraded")
-            decision = parse(result.stdout)
+            if trial.status != "open":
+                break
         elif actions is not None:
             try:
                 decision = next(actions)

@@ -152,6 +152,8 @@ language = "{info['lang']}"
     with TemporaryDirectory(dir=destination.parent) as tmp:
         folder = Path(tmp) / "export"
         folder.mkdir(mode=0o700)
+        # The verifier also embeds the credential. Protect every file, at any export path.
+        (folder / ".gitignore").write_text("*\n", encoding="utf-8")
         env = folder / "environment"
         engine = env / "engine"
         (engine / "task").mkdir(parents=True, mode=0o700)

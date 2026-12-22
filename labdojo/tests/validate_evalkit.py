@@ -7,6 +7,7 @@ from io import StringIO
 import os
 from pathlib import Path
 import shlex
+import shutil
 import socket
 import subprocess
 import sys
@@ -252,6 +253,57 @@ else:
         self.assertIsNone(storage.load(self.run_dir).record()["report"])
         self.invoke("verify", self.run_dir, rc=2)
 
+    def test_adapter_launch_failure_does_not_spend_a_call(self):
+        missing = self.root / "absent adapter"
+        args = ("run", self.task, "--agent-command", shlex.join([str(missing)]),
+                "--model", "demo/v1", "--out", self.run_dir, "--limit", "model_calls=2")
+        self.invoke(*args, rc=2)
+        trial = storage.load(self.run_dir)
+        self.assertEqual(trial.status, "open")
+        self.assertEqual(trial.journal, [])
+        self.assertEqual(trial.budget()["remaining"]["model_calls"], 2)
+        report = self.invoke("verify", self.run_dir, "--finish")
+        self.assertEqual(report["status"], "no_submission")
+        self.assertEqual(report["adapter_calls"], 0)
+        self.assertEqual(report["resources"]["used"]["model_calls"], 0)
+        self.assertEqual(report, self.invoke("verify", self.run_dir))
+
+    def test_adapter_budget_denied_before_launch_and_charged_before_input(self):
+        agent = self.root / "adapter.py"
+        marker = self.root / "started"
+        agent.write_text("""import json, pathlib, sys
+marker, record = map(pathlib.Path, sys.argv[1:])
+with marker.open("a") as f:
+    f.write("x")
+view = json.load(sys.stdin)
+assert view["budget"]["used"]["model_calls"] == 1
+assert json.loads(record.read_bytes())["journal"][-1]["request"]["op"] == "call"
+raise SystemExit(5)
+""")
+        command = shlex.join([sys.executable, "-I", "-B", str(agent), str(marker),
+                              str(self.run_dir / "record.json")])
+        args = ("run", self.task, "--agent-command", command, "--model", "demo/v1")
+        denied = self.invoke(*args, "--limit", "model_calls=0", "--out", self.root / "denied")
+        self.assertEqual((denied["status"], denied["adapter_calls"]), ("call_limit", 0))
+        self.assertFalse(marker.exists())
+        failure = self.invoke(*args, "--limit", "model_calls=1", "--out", self.run_dir, rc=2)
+        self.assertIn("adapter exited 5", failure["error"])
+        self.assertEqual(marker.read_text(), "x")
+        self.assertIsNone(storage.load(self.run_dir).record()["report"])
+        report = self.invoke("verify", self.run_dir, "--finish")
+        self.assertEqual(report["adapter_calls"], 1)
+        self.assertEqual(report["resources"]["remaining"]["model_calls"], 0)
+        self.assertEqual(report, self.invoke("verify", self.run_dir))
+
+    def test_started_adapter_timeout_is_charged_once(self):
+        cmd = shlex.join([sys.executable, "-I", "-B", "-c", "__import__('time').sleep(15)"])
+        result = self.invoke("run", self.task, "--agent-command", cmd, "--model", "demo/v1",
+                             "--out", self.run_dir, "--limit", "model_calls=2", "--limit", "wall_s=1")
+        self.assertEqual((result["status"], result["adapter_calls"]), ("timeout", 1))
+        self.assertEqual(result["resources"]["remaining"]["model_calls"], 1)
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("adapter ran during replay")):
+            self.assertEqual(result, self.invoke("verify", self.run_dir))
+
     def test_no_reference_and_optional_translation(self):
         path = self.task / "task.py"
         path.write_text(path.read_text().split("def reference(")[0])
@@ -270,6 +322,7 @@ else:
             out = self.root / "no-oracle"
             self.assertFalse(self.invoke("export-harbor", self.task, "--out", out, *trust)["oracle"])
             self.assertFalse((out / "solution").exists())
+            self.assertEqual((out / ".gitignore").read_text().splitlines(), ["*"])
             self.assertEqual(tomllib.loads((out / "task.toml").read_text())["metadata"]["labdojo_model"],
                              "external")
 
@@ -323,6 +376,19 @@ else:
         (self.task / "unrelated.txt").write_text("do not export")
         out = self.invoke(*args)
         self.assertTrue(out["oracle"])
+        self.assertEqual((folder / ".gitignore").read_text().splitlines(), ["*"])
+        # Git is optional for an installed preview. Exercise an ordinary new repository when available.
+        if shutil.which("git"):
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=self.root, env=env, text=True)
+
+            git("init", "--quiet")
+            (self.root / "notes.txt").write_text("visible alongside the export")
+            self.assertEqual(git("status", "--porcelain", "--untracked-files=all",
+                                 "--", folder.name, "notes.txt"), "?? notes.txt\n")
         config = tomllib.loads((folder / "task.toml").read_text())
         self.assertEqual(config["agent"]["user"], "agent")
         self.assertEqual(config["metadata"]["labdojo_protocol"], "0.1")

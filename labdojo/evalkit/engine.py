@@ -104,7 +104,7 @@ class Trial:
         event = clone({"action": action, "observation": observation, "cost": cost})
         return {"ok": True, "event": event, "_next": clone(state)}
 
-    def request(self, req, *, replay_ms=None):
+    def request(self, req, *, replay_ms=None, start_adapter=None):
         req = clone(req)
         if not isinstance(req, dict) or not isinstance(req.get("id"), str) or not re.fullmatch(
                 r"[a-zA-Z0-9_.-]{1,128}", req["id"]):
@@ -145,11 +145,16 @@ class Trial:
             self.status = "timeout"
             result = {"ok": False, "error": "budget", "resource": "wall_s"}
         elif op == "call":
-            if "model_calls" in self.limits:
-                if self.used["model_calls"] == self.limits["model_calls"]:
-                    self.status = "call_limit"
-                    result = {"ok": False, "error": "budget", "resource": "model_calls"}
-                else:
+            if "model_calls" in self.limits and self.used["model_calls"] >= self.limits["model_calls"]:
+                self.status = "call_limit"
+                result = {"ok": False, "error": "budget", "resource": "model_calls"}
+            else:
+                # Only a successful launch commits a live call. Replay never starts a process.
+                if replay_ms is None:
+                    if start_adapter is None:
+                        raise ValueError("missing adapter launcher")
+                    start_adapter()
+                if "model_calls" in self.limits:
                     self.used["model_calls"] += 1
         elif op == "act" and result["ok"]:
             self.state = result.pop("_next")
