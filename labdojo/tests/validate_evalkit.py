@@ -296,11 +296,38 @@ raise SystemExit(5)
         self.assertEqual(report, self.invoke("verify", self.run_dir))
 
     def test_started_adapter_timeout_is_charged_once(self):
-        cmd = shlex.join([sys.executable, "-I", "-B", "-c", "__import__('time').sleep(15)"])
+        agent, lock = self.root / "wrapper.py", self.root / "worker.lock"
+        agent.write_text("""import os, subprocess, sys, time
+if os.name == "posix" and len(sys.argv) == 2:
+    subprocess.run([sys.executable, "-I", "-B", __file__, sys.argv[1], "worker"], check=True)
+else:
+    with open(sys.argv[1], "w") as output:
+        if os.name == "posix":
+            import fcntl
+            fcntl.flock(output, fcntl.LOCK_EX)
+        print("started", file=output, flush=True)
+        time.sleep(5)
+""")
+        cmd = shlex.join([sys.executable, "-I", "-B", str(agent), str(lock)])
         result = self.invoke("run", self.task, "--agent-command", cmd, "--model", "demo/v1",
                              "--out", self.run_dir, "--limit", "model_calls=2", "--limit", "wall_s=1")
         self.assertEqual((result["status"], result["adapter_calls"]), ("timeout", 1))
         self.assertEqual(result["resources"]["remaining"]["model_calls"], 1)
+        self.assertEqual(lock.read_text().strip(), "started")
+        if os.name == "posix":
+            # A worker that outlives its wrapper retains the lock after the timeout.
+            import fcntl
+            import time
+            with lock.open("r+") as handle:
+                deadline = time.monotonic() + 1
+                while True:
+                    try:
+                        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        break
+                    except BlockingIOError:
+                        if time.monotonic() >= deadline:
+                            self.fail("adapter worker survived the timeout")
+                        time.sleep(0.01)
         with patch.object(subprocess, "Popen", side_effect=AssertionError("adapter ran during replay")):
             self.assertEqual(result, self.invoke("verify", self.run_dir))
 

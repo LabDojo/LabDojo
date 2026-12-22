@@ -17,7 +17,7 @@ from labdojo.paths import ROOT
 
 # Frozen for v0.2.0rc1 Research Preview only. Never reuse an official evaluation identity.
 PREVIEW_FILES = 382
-PREVIEW_SHA256 = "f46926825229a6557822d8440bca8c3e88d34faa1cd05d88eda8f8e770d0260d"
+PREVIEW_SHA256 = "8466fc5f00c5e3c657ba45fcd173ea97b5cff51cbb08f813ec77755f7c670255"
 
 
 def validate_release(files, read):

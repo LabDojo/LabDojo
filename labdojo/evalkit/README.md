@@ -98,7 +98,7 @@ print(json.dumps(decision))
 labdojo eval run scale --out agent-run --seed 18 --agent-command "python agent.py" --model demo/v1 --limit model_calls=2
 ```
 
-Each turn starts the trusted command once. Standard input contains instructions, public parameters, accepted events, budget, stage and the previous receipt in `previous`. Write a single `action`, `stage` or `submit` decision to stdout. The host checks the budget before launch. It increments `model_calls` after the process starts and before sending input. A failed launch costs nothing. A process that starts and then fails or times out still counts. Make one model request per invocation. The operator supplies the model label. This example uses a script and makes no paid requests. Local commands can access your files. Use an isolated environment for untrusted agents.
+Each turn starts the trusted command once. Standard input contains instructions, public parameters, accepted events, budget, stage and the previous receipt in `previous`. Write a single `action`, `stage` or `submit` decision to stdout. The host checks the budget before launch. It increments `model_calls` after the process starts and before sending input. A failed launch costs nothing. A process that starts and then fails or times out still counts. On macOS and Linux, a timeout stops the adapter's process group. Keep workers in that group and make one model request per invocation. The operator supplies the model label. This example uses a script and makes no paid requests. Local commands can access your files. Use an isolated environment for untrusted agents.
 
 ## 3. Verification and Harbor
 

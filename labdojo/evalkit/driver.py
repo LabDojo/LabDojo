@@ -1,6 +1,9 @@
 """Trusted one-turn runners, reference policies and JSONL playback."""
 
+from contextlib import suppress
+import os
 import shlex
+import signal
 import subprocess
 
 from . import storage
@@ -29,8 +32,10 @@ def _adapter_turn(trial, command, index, issue, previous):
 
     def start():
         nonlocal process
-        process = subprocess.Popen(shlex.split(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                   stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+        process = subprocess.Popen(
+            shlex.split(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, text=True, encoding="utf-8", start_new_session=os.name == "posix",
+        )
 
     try:
         if not issue({"op": "call", "id": f"call.{index}"}, start_adapter=start)["ok"]:
@@ -38,14 +43,19 @@ def _adapter_turn(trial, command, index, issue, previous):
         prompt = canonical({**trial.view(), "previous": previous}) + "\n"
         remaining = trial.limits["wall_s"] - trial.elapsed() / 1000
         output, _ = process.communicate(prompt, timeout=max(0.001, remaining))
-    finally:
+        if process.returncode:
+            raise ValueError(f"adapter exited {process.returncode}, trial remains ungraded")
+        return parse(output)
+    except BaseException:
         if process is not None:
             with process:
-                if process.poll() is None:
+                if os.name == "posix":
+                    # A wrapper can exit while its worker is still holding the output pipe.
+                    with suppress(ProcessLookupError):
+                        os.killpg(process.pid, signal.SIGKILL)
+                else:
                     process.kill()
-    if process.returncode:
-        raise ValueError(f"adapter exited {process.returncode}, trial remains ungraded")
-    return parse(output)
+        raise
 
 
 def play(trial, directory=None, *, actions=None, command=None):
