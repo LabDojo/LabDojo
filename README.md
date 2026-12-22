@@ -14,7 +14,7 @@
   <a href="https://labdojo.github.io/replays.html"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="Interactive Replays"></a>
   <a href="https://labdojo.github.io/docs/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="Documentation"></a>
   <img src="https://img.shields.io/badge/Technical_Report-Coming_Soon-b45309?style=flat-square" alt="Technical Report Coming Soon">
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Code-v0.2.0rc1_Research_Preview-2658b8?style=flat-square" alt="Code v0.2.0rc1 Research Preview"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Code-v0.2.0_Research_Preview-2658b8?style=flat-square" alt="Code v0.2.0 Research Preview"></a>
 </p>
 
 [![LabDojo instrument wall with individual instruments, robotic workcells and automated lines](assets/screenshots/instrument-wall.png)](https://labdojo.github.io/)
@@ -25,7 +25,7 @@ The Foundry One sequence shows a scripted orchestration prototype. The microscop
 
 ## News
 
-- **[Dec. 22, 2026]** · **LabDojo v0.2.0rc1** introduces Evaluation Protocol v0.1. Use `labdojo eval` to [evaluate an agent](#evaluate-an-agent) on three example tasks or your own. Set shared budgets and run locally or export to Harbor.
+- **[Dec. 22, 2026]** · Released **LabDojo Eval** in v0.2.0. [Build and run custom wet lab evaluations](#evaluate-an-agent) for AI agents with shared resource budgets, reproducible scoring, and Harbor integration.
 - **[Dec. 22, 2026]** · Released the first preview of **LabDojo Calibrate**. Fit plate reader timing to your own logs or [try the offline demo](#calibrate-a-reader-timer) with synthetic data.
 - **[Dec. 15, 2026]** · **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel.<br>
   [Quick start](https://github.com/LabDojo/LabDojo#quick-start) · [Interactive demos](https://labdojo.github.io/#replay-entries) · [Documentation](https://labdojo.github.io/docs/)
@@ -75,7 +75,7 @@ The example saves simulated readings to `run.json`. Open the [3D panel](http://1
 
 ### Evaluate an agent
 
-Create an editable task, run a reference policy and verify its record from the initial state. The standalone runner works without Docker or a model account.
+Use **LabDojo Eval** to create an editable task, run a reference policy and verify the result by replaying the run from its initial state. The standalone runner works without Docker or a model account.
 
 ```sh
 labdojo eval init scale --example balance
@@ -85,7 +85,7 @@ labdojo eval verify scale-run
 
 Try `colorimeter` for a simulated optical reading or `queue` for a scheduling decision. The [author guide](labdojo/evalkit/README.md) and [中文指南](labdojo/evalkit/README.zh.md) cover custom graders, shared budgets, agent commands, Harbor export and reporting. These examples use Evaluation Protocol v0.1.
 
-使用 `labdojo eval init` 复制教学题。可以修改题面、动作、预算和评分函数，独立运行或导出到 Harbor。详见[自建评测指南](labdojo/evalkit/README.zh.md)。
+在 **LabDojo Eval** 中，用 `labdojo eval init` 复制示例任务。你可以修改题面、动作、预算和评分函数，在本地运行或导出到 Harbor。详见[自建评测指南](labdojo/evalkit/README.zh.md)。
 
 ### Calibrate a reader timer
 
