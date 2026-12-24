@@ -1,3 +1,5 @@
+<p align="right"><a href="README.zh.md"><img src="assets/lang-zh.svg" alt="简体中文" width="108" height="30"></a></p>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/labdojo-lockup-light.png">
@@ -7,7 +9,6 @@
 </p>
 
 <h3 align="center">Foundry-scale wet lab simulation for AI agent training and evaluation</h3>
-<p align="center">面向 AI 智能体训练与评测的工厂级湿实验仿真平台</p>
 
 <p align="center">
   <a href="https://labdojo.github.io/"><img src="https://img.shields.io/badge/Website-labdojo.github.io-2658b8?style=flat-square" alt="Website"></a>
@@ -48,9 +49,9 @@ LabDojo tracks samples across instruments in a shared `LabWorld`. Samples contin
 
 ## Key Capabilities
 
-- **Unified `LabWorld` Kernel & Shared Simulation Clock:** Instruments, liquid handlers, rail-mounted arms, and planar-maglev movers act on the same physical containers along a synchronized clock.
-- **End-to-End Sample Tracking & Provenance Lineage:** Tracks liquid volumes, component concentrations, physical state changes, and well-level ancestry across pipetting, shaking, centrifugation, sealing/peeling, thermal control, imaging, and optical reads.
-- **Physics-Grounded Modeling, Faults & 3D Workcells:** Supports calibration and interlock procedures (`official_ops`), fault injection and recovery workflows, and articulated 3D workcell visualization.
+- **A shared simulation clock** keeps instruments, liquid handlers, rail-mounted arms and planar-maglev movers in sync as they work with the same containers in `LabWorld`.
+- **Sample tracking** follows volumes, concentrations, physical changes and well-level lineage through pipetting, shaking, centrifugation, sealing, peeling, temperature control, imaging and optical measurements.
+- **Instrument models and 3D workcells** let agents run calibration and interlock procedures (`official_ops`), respond to injected faults and recover from failures. The 3D panel shows how moving parts interact.
 - **CLI Control & Replay** let agents inspect structured responses and users follow each step in the 3D panel.
 
 ## Quick Start
@@ -67,9 +68,7 @@ labdojo workcell > run.json
 labdojo panel
 ```
 
-The example saves simulated readings to `run.json`. Open the [3D panel](http://127.0.0.1:8765/) to explore the demos, instruments, and nine replays. Two examples run locally and seven recordings from the website are included for offline playback. Press `Ctrl+C` to stop the panel.
-
-在仓库根目录运行以上命令，结果保存在 `run.json`。打开 [3D 面板](http://127.0.0.1:8765/) 可切换中英文，查看演示、仪器和回放。
+The example saves simulated readings to `run.json`. Open the [3D panel](http://127.0.0.1:8765/) in English or Chinese to explore the instruments and nine replays. Two examples run locally and seven recordings from the website are included for offline playback. Press `Ctrl+C` to stop the panel.
 
 `labdojo check` verifies the local installation and examples. It does not measure agreement with real instruments. The official benchmark and hidden evaluation tasks are outside this preview.
 
@@ -83,9 +82,7 @@ labdojo eval run scale --out scale-run --seed 11
 labdojo eval verify scale-run
 ```
 
-Try `colorimeter` for a simulated optical reading or `queue` for a scheduling decision. The [author guide](labdojo/evalkit/README.md) and [中文指南](labdojo/evalkit/README.zh.md) cover custom graders, shared budgets, agent commands, Harbor export and reporting. These examples use Evaluation Protocol v0.1.
-
-在 **LabDojo Eval** 中，用 `labdojo eval init` 复制示例任务。你可以修改题面、动作、预算和评分函数，在本地运行或导出到 Harbor。详见[自建评测指南](labdojo/evalkit/README.zh.md)。
+Try `colorimeter` for an optical reading, `queue` for a scheduling decision or `reader` for the timing comparison below. You can edit the instructions, actions, budget and grading function in each task. The [author guide](labdojo/evalkit/README.md) ([Chinese edition](labdojo/evalkit/README.zh.md)) covers agent commands, shared budgets, Harbor export and reporting. These examples use Evaluation Protocol v0.1.
 
 ### Calibrate a reader timer
 
@@ -106,7 +103,7 @@ labdojo eval run reader-task --seed 11 --profile reader-demo/profile.json --out 
 labdojo eval verify calibrated
 ```
 
-用同一工作站和种子对照两次读板，默认共耗时 10 秒，加载合成校准配置后共耗时 11 秒。Eval 随记录保存配置和摘要，复验时无需原始文件。详见[使用校准配置](labdojo/evalkit/README.zh.md#使用校准配置)。
+See [Use a calibration profile](labdojo/evalkit/README.md#use-a-calibration-profile) to compare both runs under the same time budget and inspect the profile saved with the calibrated run.
 
 <details>
 <summary>Use your own timing logs and load a profile in Sim</summary>
@@ -161,14 +158,14 @@ Run `python -m labdojo check cli_guard cli_core_split preview` from the source t
 
 ### Project links
 
-- **Project Website:** [https://labdojo.github.io/](https://labdojo.github.io/)
-- **Interactive 3D Replays:** [https://labdojo.github.io/replays.html](https://labdojo.github.io/replays.html)
+- [Project website](https://labdojo.github.io/)
+- [Interactive 3D replays](https://labdojo.github.io/replays.html)
   - Closed-loop serial dilution
   - Two-plate multi-device scheduling
   - Multi-device fault detection and recovery
   - Wide-range absorbance and fluorescence quantification
   - Foundry One colour QC on work islands B1 and D1
-- **Documentation:** [English Developer Wiki](https://labdojo.github.io/docs/) | [中文开发者文档](https://labdojo.github.io/docs/zh/)
+- Developer documentation in [English](https://labdojo.github.io/docs/) and [Chinese](https://labdojo.github.io/docs/zh/)
 
 ## Release Roadmap
 
@@ -189,7 +186,7 @@ Commercial use beyond these permissions requires a separate written license from
 <details>
 <summary>Third-party notices for the panel and film</summary>
 
-[中文横版封面](assets/film/cover-zh.png) · [中文竖版封面](assets/film/poster-zh.png) · [English cover](assets/film/cover-en.png)
+[Chinese landscape cover](assets/film/cover-zh.png) · [Chinese portrait cover](assets/film/poster-zh.png) · [English cover](assets/film/cover-en.png)
 
 **Inside One Command** · LabDojo Project. Original music by LabDojo, *The Returning Signal*. LabDojo created the workcell layouts, custom geometry, animation, lighting, sound design and visualizations. The covers use generated artwork based on the film and the Foundry One layout.
 

@@ -1,5 +1,8 @@
 # Source archives keep the README media. Wheels only include runtime files.
+include README.zh.md
 include bin/labdojo
+include assets/lang-en.svg
+include assets/lang-zh.svg
 include assets/film/cover-en.png
 include assets/film/cover-zh.png
 include assets/film/inside-one-command.mp4
