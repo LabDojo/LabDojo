@@ -61,6 +61,8 @@ with socket.socket(socket.AF_UNIX) as sock:
     sock.connect("/run/labdojo/kit.sock")
     sock.sendall(b'{"op":"verify","token":"__TOKEN__"}\\n')
     record = json.loads(sock.makefile("rb").readline())
+if record["identity"].get("profile_sha256") != __PROFILE_SHA256__:
+    raise ValueError("unexpected calibration profile in verified trial")
 report = record["report"]
 reward = {"strict_pass": int(report["strict_pass"]), "score": report["score"]}
 (root / "record.json").write_text(json.dumps(record, allow_nan=False))
@@ -131,6 +133,9 @@ def export(trial, destination):
     token = secrets.token_hex(32)
     options = {k: info[k] for k in ("seed", "lang", "overrides", "model")}
     host = {"options": options, "runtime": info["runtime"], "task": info["task_sha256"], "token": token}
+    if "profile" in info:
+        options["profile"] = info["profile"]
+        host["profile_sha256"] = info["profile_sha256"]
     budget = "\n".join(f"{k} = {v}" for k, v in trial.limits.items())
     config = f"""schema_version = "1.4"
 [task]
@@ -175,7 +180,8 @@ language = "{info['lang']}"
         (folder / "instruction.md").write_text(task.brief(info["lang"]) + guide, encoding="utf-8")
         (folder / "tests").mkdir()
         verify = folder / "tests" / "test.sh"
-        verify.write_text(VERIFIER.replace("__TOKEN__", token), encoding="utf-8")
+        verifier = VERIFIER.replace("__TOKEN__", token).replace("__PROFILE_SHA256__", repr(info.get("profile_sha256")))
+        verify.write_text(verifier, encoding="utf-8")
         verify.chmod(0o700)
         has_reference = callable(getattr(task.code, "reference", None))
         if has_reference:
@@ -185,4 +191,5 @@ language = "{info['lang']}"
             solve.write_text(oracle(Trial(task, mode="harbor", **options)), encoding="utf-8")
             solve.chmod(0o755)
         folder.rename(destination)
-    return {"folder": str(destination), "oracle": has_reference, "task_sha256": info["task_sha256"]}
+    return {"folder": str(destination), "oracle": has_reference, "task_sha256": info["task_sha256"],
+            **trial.profile_info()}

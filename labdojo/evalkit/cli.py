@@ -8,7 +8,7 @@ import sys
 
 from . import client, driver, storage
 from .engine import Trial
-from .task import EXAMPLES, ROOT, Task, canonical, digest, init, parse, read_files
+from .task import EXAMPLES, MAX_BYTES, ROOT, Task, canonical, digest, init, parse, read_files
 
 
 def parser():
@@ -41,6 +41,8 @@ def parser():
             continue
         p.add_argument("--seed", type=int, default=0)
         p.add_argument("--lang", choices=("en", "zh"), default="en")
+        p.add_argument("--profile", type=Path, metavar="FILE",
+                       help="apply a Calibrate reader profile to a compatible task and freeze it for replay")
         if op != "check":
             p.add_argument("--out", type=Path, required=True)
             p.add_argument("--limit", action="append", default=[], metavar="RESOURCE=INTEGER")
@@ -61,6 +63,17 @@ def overrides(items):
             raise ValueError("expected a unique --limit RESOURCE=INTEGER")
         result[name] = int(val)
     return result
+
+
+def read_profile(path):
+    if path is None:
+        return None
+    if not path.is_file() or path.stat().st_size > MAX_BYTES:
+        raise ValueError("expected a reader profile file (at most 1 MiB)")
+    data = parse(path.read_text(encoding="utf-8"))
+    if type(data) is not dict:
+        raise ValueError("expected a reader profile object")
+    return data
 
 
 def execute(args):
@@ -87,11 +100,13 @@ def execute(args):
                 if trial.status == "open":
                     trial.request({"op": "finish", "id": "finish." + token_hex(16)})
         return driver.summary(storage.load(args.folder, trust, args.expected))
+    profile = read_profile(args.profile)
     task = Task.load(read_files(args.folder), trust)
     if op == "check":
-        trial = Trial(task, lang=args.lang, seed=args.seed,
+        trial = Trial(task, lang=args.lang, seed=args.seed, profile=profile,
                       mode="agent" if "model_calls" in task.budget else "interactive")
-        return {**trial.view(), "reference": callable(getattr(task.code, "reference", None))}
+        return {**trial.view(), **trial.profile_info(),
+                "reference": callable(getattr(task.code, "reference", None))}
     mode = {"open": "interactive", "export-harbor": "harbor"}.get(op, "reference")
     model = getattr(args, "model", None)
     actions = None
@@ -114,7 +129,7 @@ def execute(args):
         elif not hasattr(task.code, "reference"):
             raise ValueError("provide --actions or --agent-command for tasks without reference(view)")
     trial = Trial(task, seed=args.seed, lang=args.lang, mode=mode, overrides=overrides(args.limit),
-                  model=model)
+                  model=model, profile=profile)
     if op == "export-harbor":
         from .harbor import export
         return export(trial, args.out)

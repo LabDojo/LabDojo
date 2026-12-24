@@ -1,6 +1,8 @@
 """Deterministic transitions. The host supplies time, the author supplies task rules."""
 
+from fractions import Fraction
 from functools import cache
+from math import isfinite
 import re
 from secrets import token_hex
 import time
@@ -13,6 +15,9 @@ from .task import ROOT, RESERVED, Task, canonical, clone, digest, limits
 def runtime_id():
     from labdojo.cli.fingerprint import cli_evaluation_version
     modules = {p.name: p.read_text(encoding="utf-8") for p in ROOT.glob("*.py")}
+    # The development CLI fingerprints the simulator separately from Calibrate.
+    profile = ROOT.parent / "calibration" / "reader_profile.py"
+    modules["calibration/reader_profile.py"] = profile.read_text(encoding="utf-8")
     return digest([PROTOCOL, cli_evaluation_version(), modules])
 
 
@@ -24,11 +29,15 @@ def natural(value):
     return type(value) is int and value >= 0
 
 
+def valid_charge(key, value):
+    return natural(value) or (key == "time_s" and type(value) is float and isfinite(value) and value >= 0)
+
+
 class Trial:
     """Append one complete, idempotent transition at a time. Never restore Python objects."""
 
     def __init__(self, task, *, seed=0, lang="en", mode="interactive", overrides=None,
-                 started_ms=None, trial_id=None, model=None):
+                 started_ms=None, trial_id=None, model=None, profile=None):
         if not natural(seed) or lang not in ("en", "zh") or mode not in (
                 "reference", "interactive", "script", "agent", "harbor"):
             raise ValueError("invalid seed, language or runner")
@@ -54,8 +63,22 @@ class Trial:
         if (not natural(self.identity["started_ms"]) or not isinstance(self.identity["trial_id"], str)
                 or not re.fullmatch("[0-9a-f]{32}", self.identity["trial_id"])):
             raise ValueError("invalid trial identity")
-        self.state = clone(task.code.start(seed, clone(task.parameters)))
+        if profile is None:
+            initial = task.code.start(seed, clone(task.parameters))
+        else:
+            from labdojo.calibration.reader_profile import ReaderProfile
+
+            reader = ReaderProfile.parse(profile)
+            start = getattr(task.code, "start_with_profile", None)
+            if not callable(start):
+                raise ValueError("task does not support a reader profile, try --example reader")
+            frozen = reader.as_dict()
+            self.identity.update(profile=frozen, profile_sha256=digest(frozen))
+            initial = start(seed, clone(task.parameters), reader)
+        self.state = clone(initial)
         self.used = {k: 0 for k in self.limits if k != "wall_s"}
+        # Preserve fractional seconds across request boundaries without float accumulation.
+        self._seconds = Fraction(0)
         self.journal = []
         self.events = []
         self.seen = {}
@@ -63,6 +86,14 @@ class Trial:
         self.status = "open"
         self.answer = None
         self.at = 0
+
+    def profile_info(self):
+        """Host-only provenance. Agents see the effects through normal observations and costs."""
+        if "profile" not in self.identity:
+            return {}
+        profile = self.identity["profile"]
+        return {"profile_sha256": self.identity["profile_sha256"],
+                "profile_schema": profile["schema"], "profile_source": profile["source"]}
 
     def elapsed(self):
         if self.status != "open":
@@ -75,8 +106,10 @@ class Trial:
     def budget(self):
         wall = min(self.elapsed() / 1000, self.limits["wall_s"])
         used = {**self.used, "wall_s": wall}
-        return {"limits": self.limits, "used": used,
-                "remaining": {k: round(v - used[k], 3) for k, v in self.limits.items()}}
+        remaining = {k: round(v - used[k], 3) for k, v in self.limits.items()}
+        if type(used["time_s"]) is float:
+            remaining["time_s"] = float(self.limits["time_s"] - self._seconds)
+        return {"limits": self.limits, "used": used, "remaining": remaining}
 
     def view(self):
         brief = self.task.description(self.identity["lang"])
@@ -95,11 +128,13 @@ class Trial:
             return {"ok": False, "error": "invalid_action"}
         if (not isinstance(observation, dict) or not isinstance(cost, dict)
                 or not cost.keys() <= self.used.keys() - RESERVED
-                or not all(natural(x) for x in cost.values())):
+                or not all(valid_charge(k, v) for k, v in cost.items())):
             raise ValueError("invalid observation or resource charge from step")
         cost = clone({"actions": 1, **cost})
         for key in sorted(cost):
-            if self.used[key] + cost[key] > self.limits[key]:
+            total = (self._seconds + Fraction(str(cost[key])) if key == "time_s"
+                     else self.used[key] + cost[key])
+            if total > self.limits[key]:
                 return {"ok": False, "error": "budget", "resource": key}
         event = clone({"action": action, "observation": observation, "cost": cost})
         return {"ok": True, "event": event, "_next": clone(state)}
@@ -160,7 +195,12 @@ class Trial:
             self.state = result.pop("_next")
             self.events.append(result["event"])
             for k, n in result["event"]["cost"].items():
-                self.used[k] += n
+                if k == "time_s":
+                    self._seconds += Fraction(str(n))
+                    self.used[k] = (int(self._seconds) if self._seconds.denominator == 1
+                                    else float(self._seconds))
+                else:
+                    self.used[k] += n
         elif op == "stage":
             self.stage = req["name"]
         elif op == "submit":
@@ -185,7 +225,7 @@ class Trial:
                 or type(result["passed"]) is not bool or type(result["score"]) not in (int, float)
                 or not 0 <= result["score"] <= 1 or not isinstance(result["details"], dict)):
             raise ValueError("invalid grade from task.py")
-        return {"task": self.task.info, "trial_id": self.identity["trial_id"],
+        return {"task": self.task.info, "trial_id": self.identity["trial_id"], **self.profile_info(),
                 "mode": self.identity["mode"], "model": self.identity["model"],
                 "status": self.status, "strict_pass": result["passed"], "score": result["score"],
                 "details": result["details"], "resources": self.budget(), "elapsed_ms": self.at,
@@ -214,7 +254,10 @@ class Trial:
         keys = ("seed", "lang", "mode", "model", "overrides", "started_ms", "trial_id")
         if not all(k in identity for k in keys) or not isinstance(record["journal"], list):
             raise ValueError("invalid trial identity or journal")
-        run = cls(task, **{k: identity[k] for k in keys})
+        if "profile" in identity and (not isinstance(identity["profile"], dict)
+                                      or digest(identity["profile"]) != identity.get("profile_sha256")):
+            raise ValueError("reader profile digest mismatch")
+        run = cls(task, profile=identity.get("profile"), **{k: identity[k] for k in keys})
         if canonical(run.identity) != canonical(identity):
             raise ValueError("task or protocol version mismatch")
         for row in record["journal"]:

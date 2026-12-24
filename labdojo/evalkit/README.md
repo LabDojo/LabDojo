@@ -2,7 +2,7 @@
 
 [中文](README.zh.md) · Evaluation Protocol v0.1
 
-Write a task, run your own agent, then replay its trial to check the result. The three teaching examples demonstrate the evaluation process. They carry no official benchmark scores or evidence of agreement with physical instruments.
+Write a task, run your own agent, then replay its trial to check the result. The four teaching examples demonstrate the evaluation process. They carry no official benchmark scores or evidence of agreement with physical instruments.
 
 ## 1. Task and budget
 
@@ -22,11 +22,32 @@ The reference policy reads 100 mg and reports an offset of 0 mg. Expect `strict_
 | --- | --- | --- |
 | `balance` | Diagnose the offset on a synthetic balance | Weigh at least once and report the correct offset |
 | `colorimeter` | Estimate inert dye concentration using the LabDojo simulated plate reader | Obtain valid readings for all three wells and stay within 0.008 mM |
+| `reader` | Repeat two reads on the Calibrate dye workcell | Complete both jobs and report mean blank-corrected absorbance within 0.0001 OD |
 | `queue` | Route two empty carriers on a synthetic serial line | Inspect first, calibrate when needed, meet both deadlines and report actual completion times |
 
 The runner reads four files. `task.toml` defines `[task]`, `[budget]` and optional public `[parameters]`. Write the prompt in `instruction.md` and optionally provide `instruction.zh.md`. The host runs the logic and grader in `task.py`. Adjacent files stay out of the snapshot. Pick one submission type from `state`, `claim`, `diagnosis`, `prediction` and `method`. Authors define the answer format, evidence requirements and grading rules, including any held-out checks needed for a method.
 
 All stages share one state and one budget. Set three positive integers in `[budget]`. Use `actions` for accepted operations, `time_s` for simulated seconds and `wall_s` for real seconds since launch, including pauses. Add nonnegative integer counters such as `reads` and `tips`. Override limits at launch with repeated `--limit NAME=INTEGER` flags. The host checks all costs together. A rejected action leaves the state and counters unchanged and reveals no new observation. You can still try a cheaper action. The wall clock continues to run.
+
+### Use a calibration profile
+
+Compare two timing settings on the same simulated dye plate. Calibrate fits a duration to synthetic logs and compares errors on held-out batches. Eval passes the profile to Sim, which checks the layout, device, read mode and baseline before applying it to this run.
+
+```sh
+labdojo calibrate demo --out reader-demo
+labdojo calibrate verify reader-demo/profile.json reader-demo/train.json reader-demo/holdout.json
+labdojo eval init reader-task --example reader
+labdojo eval check reader-task --profile reader-demo/profile.json
+labdojo eval run reader-task --seed 11 --out baseline
+labdojo eval run reader-task --seed 11 --profile reader-demo/profile.json --out calibrated
+labdojo eval verify calibrated
+```
+
+The two jobs take 10 seconds by default and 11 seconds with the profile. Repeat both runs in fresh directories with `--limit time_s=10`. The default run finishes exactly on budget. The second calibrated job is rejected and usage stays at 5.5 seconds. Plate preparation and loading precede the timed task. The original `colorimeter` uses a separate reader at 8 seconds per job.
+
+Use `--profile FILE` with `check`, `open`, `run` or `export-harbor`. Currently a task must opt into fixed-duration absorbance reads with `labdojo.reader-profile.v1`. File and device checks cannot establish accuracy on physical instruments. Review the held-out errors from `calibrate verify` before using a local fit.
+
+The host freezes the configuration under `identity.profile` in `record.json`. Reports include `profile_schema`, `profile_source` and the SHA-256 of canonical JSON in `profile_sha256`. Resume and replay use that snapshot even if the file is gone. Keep the original runtime and a separate copy of the trial digest. Agents observe ordinary receipts and costs. Harbor keeps the profile in the simulation service.
 
 ### Write a custom task
 
@@ -53,7 +74,8 @@ Review the task first. `--trust-task DIR` runs Python from that directory with y
 | Author function | Contract |
 | --- | --- |
 | `start(seed, parameters)` | Return initial state. Derive randomness from the seed. Keep private values in state. |
-| `step(state, action)` | Return new state, a public observation object and a cost object. The input state is a copy. Raise `ValueError` for invalid actions. The host charges one action on acceptance. List only additional integer costs. |
+| `start_with_profile(seed, parameters, profile)` | Optional. The host supplies a parsed `ReaderProfile`. Construct and check the workcell with `load_workcell(workcell_factory=profile.build)`. Keep `profile.as_dict()` in private state for reconstruction. See the [reader example](examples/reader/task.py). |
+| `step(state, action)` | Return new state, a public observation object and a cost object. The input state is a copy. Raise `ValueError` for invalid actions. The host charges one action on acceptance. `time_s` accepts finite nonnegative fractional seconds. The host sums the decimal values before comparing them with the limit. Other charges are nonnegative integers. |
 | `grade(state, events, answer)` | Runs after submission. Return a Boolean `passed`, numeric `score` from 0 to 1 and a `details` object. Check evidence against the accepted events. |
 | `reference(view)` | Optional policy. Return the next decision from the public view for the default runner and Harbor oracle. |
 
@@ -127,4 +149,4 @@ labdojo eval run scale --out run-18 --lang en --seed 18
 labdojo eval metrics run-11 run-18
 ```
 
-Pool trials with matching task snapshot, runtime, language, budget settings, runner and model label. Each seed counts once. `pass_rate` measures strict passes and `mean_score` averages the scores. Wrong answers, timeouts and missing submissions count in the denominator. Investigate open records, version mismatches, failed replay and adapter errors before reporting. Once an agent has stopped without submitting, the host can seal the trial with `verify --finish`. Exit code zero means the command succeeded. Inspect `strict_pass` to see whether the agent passed.
+Pool trials with matching profile digest (or all defaults), task snapshot, runtime, language, budget settings, runner and model label. Each seed counts once. `pass_rate` measures strict passes and `mean_score` averages the scores. Wrong answers, timeouts and missing submissions count in the denominator. Investigate open records, version mismatches, failed replay and adapter errors before reporting. Once an agent has stopped without submitting, the host can seal the trial with `verify --finish`. Exit code zero means the command succeeded. Inspect `strict_pass` to see whether the agent passed.

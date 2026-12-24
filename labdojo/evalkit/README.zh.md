@@ -2,7 +2,7 @@
 
 [English](README.md) · Evaluation Protocol v0.1
 
-在本地写题、接入自己的 Agent，用原始记录重新评分。三道教学题随安装包提供。它们只演示评测流程，不能作为官方榜单或真机验证结果。
+在本地写题、接入自己的 Agent，用原始记录重新评分。四道教学题随安装包提供。它们只演示评测流程，不能作为官方榜单或真机验证结果。
 
 ## 1. 任务与预算
 
@@ -22,11 +22,32 @@ labdojo eval verify run-11
 | --- | --- | --- |
 | `balance` | 用合成天平诊断固定偏差 | 至少称量一次，偏差正确 |
 | `colorimeter` | 用 LabDojo 仿真读板仪预测惰性色液浓度 | 三个孔均有有效读数，绝对误差不超过 0.008 mM |
+| `reader` | 在 Calibrate 示例工作站上重复读板 | 完成两次读板，报告扣除空白后的平均吸光度，绝对误差不超过 0.0001 OD |
 | `queue` | 在合成串行产线上调度两个空载具 | 先检查，按需校准，按时完工，报告与实际记录一致 |
 
 每题只有四个输入文件。`task.toml` 定义 `[task]`、`[budget]` 和可选的公开 `[parameters]`。`instruction.md` 是英文题面，可选的 `instruction.zh.md` 提供中文题面。`task.py` 在宿主机上实现任务和评分规则。其他文件不进入任务快照。提交物类型可选 `state`、`claim`、`diagnosis`、`prediction` 或 `method`。题目作者负责定义答案格式、证据要求和判分办法，包括方法题的独立验收。
 
 所有阶段共用一个状态和一份预算。`actions` 是已受理的动作数，`time_s` 是仿真秒数，`wall_s` 是从启动起经过的实际秒数，包含暂停时间。这三项必填且为正整数。在 `[budget]` 中添加 `reads`、`tips` 等非负整数即可计量其他资源。启动时可多次指定 `--limit 名称=整数`。每次操作的所有费用一起结算。预算不够时不改状态、不扣部分费用、不返回这次观测，仍可执行更便宜的操作。达到实际时限后只能按超时封存。
+
+### 使用校准配置
+
+用同一道题和同一块模拟染料板比较两种计时设置。Calibrate 用合成数据拟合单次读板耗时，并用留出数据比较误差。Eval 在启动时把配置交给 Sim，由 Sim 核对工作站、设备、读板模式和原始耗时，只对本次运行生效。
+
+```sh
+labdojo calibrate demo --out reader-demo
+labdojo calibrate verify reader-demo/profile.json reader-demo/train.json reader-demo/holdout.json
+labdojo eval init reader-task --example reader
+labdojo eval check reader-task --profile reader-demo/profile.json
+labdojo eval run reader-task --seed 11 --out baseline
+labdojo eval run reader-task --seed 11 --profile reader-demo/profile.json --out calibrated
+labdojo eval verify calibrated
+```
+
+两次读板分别合计 10 秒和 11 秒。两次运行都加上 `--limit time_s=10`，改用新的输出目录。默认配置刚好完成，校准组的第二次读板超出预算，已用时间仍为 5.5 秒。制板和上板已经在计时前完成。原来的 `colorimeter` 使用另一台读板仪，仍为每次 8 秒。
+
+`check`、`open`、`run` 和 `export-harbor` 接受 `--profile FILE`。当前支持 `labdojo.reader-profile.v1` 固定耗时吸光度读板配置。任务必须显式支持该配置。文件格式和设备适配检查无法证明真机精度。使用自己的数据时，请先审阅 `calibrate verify` 输出的留出误差。
+
+宿主在 `record.json` 的 `identity.profile` 保存完整配置。报告包含 `profile_schema`、`profile_source` 和规范化 JSON 的 `profile_sha256`。恢复和复验使用封存副本，无需原文件。请保留原运行版本和独立保存的记录摘要。Agent 只能看到正常回执和预算消耗。Harbor 将配置保留在独立的仿真服务中。
 
 ### 改成自己的题
 
@@ -53,7 +74,8 @@ labdojo eval verify custom-11 --trust-task my-scale
 | 作者函数 | 约定 |
 | --- | --- |
 | `start(seed, parameters)` | 返回初态。随机性从给定种子产生。私有量放在状态中。 |
-| `step(state, action)` | 返回新状态、公开观测对象、费用对象。状态是副本。无效动作抛 `ValueError`。每次受理自动扣一次动作，费用只填写额外消耗的整数。 |
+| `start_with_profile(seed, parameters, profile)` | 可选。宿主传入已解析的 `ReaderProfile`。用 `load_workcell(workcell_factory=profile.build)` 校验并构造工作站。需要重建时，将 `profile.as_dict()` 放入私有状态。参见[读板示例](examples/reader/task.py)。 |
+| `step(state, action)` | 返回新状态、公开观测对象、费用对象。状态是副本。无效动作抛 `ValueError`。每次受理自动扣一次动作。`time_s` 可用有限非负小数秒，按十进制值精确累计后核对预算。其他额外费用为非负整数。 |
 | `grade(state, events, answer)` | 仅在交卷后运行。返回布尔 `passed`、0 到 1 的 `score`、对象 `details`。检查已受理事件中的证据。 |
 | `reference(view)` | 可选。读取公开视图，返回下一条决策，供默认运行和 Harbor 参考解使用。 |
 
@@ -127,4 +149,4 @@ labdojo eval run scale --out run-18 --lang zh --seed 18
 labdojo eval metrics run-11 run-18
 ```
 
-只有任务快照、运行版本、语言、预算设置、运行方式和模型标签一致的记录才可合并。每个种子计一次。`pass_rate` 为严格通过率，`mean_score` 为平均分。答错、超时或未交计入分母。未封存、版本不符、复验失败或适配器异常时先排查原因。宿主确认 Agent 已结束且未提交时，可用 `verify --finish` 封存。命令退出码零表示执行成功，通过与否看 `strict_pass`。
+只有校准配置摘要（或都用默认配置）、任务快照、运行版本、语言、预算设置、运行方式和模型标签一致的记录才可合并。每个种子计一次。`pass_rate` 为严格通过率，`mean_score` 为平均分。答错、超时或未交计入分母。未封存、版本不符、复验失败或适配器异常时先排查原因。宿主确认 Agent 已结束且未提交时，可用 `verify --finish` 封存。命令退出码零表示执行成功，通过与否看 `strict_pass`。

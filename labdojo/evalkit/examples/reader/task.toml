@@ -1,0 +1,10 @@
+[task]
+id = "reader"
+version = "1.0.0"
+submission = "claim"
+
+[budget]
+actions = 2
+reads = 6
+time_s = 12
+wall_s = 600

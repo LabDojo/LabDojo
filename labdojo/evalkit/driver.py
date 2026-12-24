@@ -115,6 +115,8 @@ def metrics(trials):
     seen, rows = set(), []
     keys = ("task_sha256", "lang", "mode", "model", "overrides", "runtime", "protocol")
     for trial in trials:
+        if trial.identity.get("profile_sha256") != first.get("profile_sha256"):
+            raise ValueError("cannot pool trials with different calibration profiles")
         if any(canonical(trial.identity[k]) != canonical(first[k]) for k in keys):
             raise ValueError("cannot pool different tasks, budgets, languages, versions, models or runners")
         seed = trial.identity["seed"]
@@ -124,6 +126,7 @@ def metrics(trials):
         rows.append(summary(trial))
     passed = sum(r["strict_pass"] for r in rows)
     return {"task": trials[0].task.info, "mode": first["mode"], "model": first["model"],
+            **trials[0].profile_info(),
             "n": len(rows), "passed": passed, "pass_rate": passed / len(rows),
             "submitted": sum(r["status"] == "submitted" for r in rows),
             "mean_score": sum(r["score"] for r in rows) / len(rows)}

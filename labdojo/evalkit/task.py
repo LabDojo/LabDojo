@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from . import PROTOCOL
 
 ROOT = Path(__file__).resolve().parent
-EXAMPLES = ("colorimeter", "queue", "balance")
+EXAMPLES = ("colorimeter", "queue", "balance", "reader")
 KINDS = ("state", "claim", "diagnosis", "prediction", "method")
 FILES = ("task.toml", "instruction.md", "instruction.zh.md", "task.py")
 REQUIRED = {"actions", "wall_s", "time_s"}
@@ -132,8 +132,9 @@ class Task:
         exec(compile(source, "task.py", "exec", dont_inherit=True), namespace)
         if not all(callable(namespace.get(k)) for k in ("start", "step", "grade")):
             raise ValueError("task.py must implement start, step and grade")
-        if "reference" in namespace and not callable(namespace["reference"]):
-            raise ValueError("reference must be callable when provided")
+        for name in ("reference", "start_with_profile"):
+            if name in namespace and not callable(namespace[name]):
+                raise ValueError(f"{name} must be callable when provided")
         return cls(files, meta, budget, parameters, SimpleNamespace(**namespace))
 
     def brief(self, language):

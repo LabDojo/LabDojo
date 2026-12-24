@@ -18,6 +18,7 @@ import unittest
 from unittest.mock import patch
 
 from labdojo import REQUIRED_CHECKS
+from labdojo.calibration.reader import demo
 from labdojo.evalkit import cli, driver, server, storage
 from labdojo.evalkit.engine import Trial
 from labdojo.evalkit.task import ROOT, Task, canonical, digest, init, parse, read_files
@@ -47,7 +48,7 @@ class Evaluation(unittest.TestCase):
     def test_installed_entry_and_exact_package(self):
         files = {"__init__", "task", "engine", "driver", "client", "server", "storage", "harbor", "cli"}
         expected = {f"{m}.py" for m in files} | {"README.md", "README.zh.md"}
-        entries = {"balance", "colorimeter", "queue"}
+        entries = {"balance", "colorimeter", "queue", "reader"}
         expected |= {f"examples/{name}/{file}" for name in entries for file in
                      ("task.py", "task.toml", "instruction.md", "instruction.zh.md")}
         actual = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*")
@@ -56,14 +57,12 @@ class Evaluation(unittest.TestCase):
         for relative in expected:
             self.assertGreater((ROOT / relative).stat().st_size, 0)
         cmd = [sys.executable, "-B", "-m", "labdojo", "eval"]
-        if "evalkit" not in REQUIRED_CHECKS:
-            cmd.append("custom")
         output = subprocess.check_output(cmd + ["list"], cwd=ROOT.parent.parent)
         self.assertEqual({t["id"] for t in parse(output)["examples"]}, entries)
 
     def test_examples_and_replay(self):
         statuses = set()
-        for name in ("balance", "colorimeter", "queue"):
+        for name in ("balance", "colorimeter", "queue", "reader"):
             task = example(name)
             self.assertNotEqual(task.brief("en"), task.brief("zh"))
             for seed in (0, 1, 11, 18):
@@ -80,7 +79,7 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(statuses, {"ready", "drifted"})
 
     def test_no_credit_for_guessing(self):
-        for name in ("balance", "colorimeter", "queue"):
+        for name in ("balance", "colorimeter", "queue", "reader"):
             run = Trial(example(name), seed=11)
             correct = driver.play(Trial(run.task, seed=11)).answer
             run.request({"op": "submit", "id": "blind", "answer": correct})
@@ -146,7 +145,9 @@ class Evaluation(unittest.TestCase):
 
     def test_grade_and_charges_are_host_validated(self):
         task = example()
-        for cost in ({"unknown": 0}, {"time_s": -1}, {"reads": True}, {"actions": 0}, {"wall_s": 1}):
+        for cost in ({"unknown": 0}, {"time_s": -1}, {"reads": True}, {"actions": 0}, {"wall_s": 1},
+                     {"time_s": True}, {"time_s": float("nan")}, {"time_s": float("inf")},
+                     {"time_s": "1"}, {"time_s": -0.5}, {"reads": 0.5}):
             task.code.step = lambda s, a: (s, {}, cost)
             with self.assertRaisesRegex(ValueError, "resource charge"):
                 Trial(task).request(MEASURE)
@@ -156,6 +157,17 @@ class Evaluation(unittest.TestCase):
             run.request({"op": "submit", "id": "s", "answer": {}})
             with self.assertRaises(ValueError):
                 run.record()
+
+    def test_fractional_time_accumulates_exactly(self):
+        task = example()
+        task.code.step = lambda s, a: (s, {}, {"time_s": 0.1})
+        trial = Trial(task, overrides={"actions": 12, "time_s": 1})
+        for i in range(10):
+            self.assertTrue(trial.request({**MEASURE, "id": str(i)})["ok"])
+        self.assertEqual(trial.budget()["remaining"]["time_s"], 0)
+        task.code.step = lambda s, a: (s, {}, {"time_s": 0.000001})
+        self.assertEqual(trial.request(MEASURE)["resource"], "time_s")
+        self.assertEqual(trial.used["actions"], 10)
 
     def test_forged_receipt_grade_and_runtime(self):
         trial = driver.play(Trial(example()))
@@ -434,22 +446,175 @@ else:
         self.invoke(*args, rc=2)
 
 
+class ReaderProfileTests(unittest.TestCase):
+    invoke = Evaluation.invoke
+
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.profile = self.root / "demo/profile.json"
+        self.data = demo(self.profile.parent)["profile"]
+        self.task = self.root / "reader"
+        self.out = self.root / "out"
+        init(self.task, "reader")
+
+    def test_direct_cli_run_and_verify_without_profile_file(self):
+        def command(*args):
+            cmd = [sys.executable, "-B", "-m", "labdojo", "eval", *map(str, args)]
+            return parse(subprocess.check_output(cmd, cwd=ROOT.parent.parent))
+
+        task = self.root / "new"
+        command("init", task, "--example", "reader")
+        check = command("check", task, "--profile", self.profile)
+        report = command("run", "--profile", self.profile, task, "--out", self.out,
+                         "--seed", 11, "--limit", "time_s=11")
+        self.assertTrue(report["strict_pass"])
+        self.assertEqual(report["profile_sha256"], digest(self.data))
+        self.assertEqual(report["profile_schema"], "labdojo.reader-profile.v1")
+        self.assertEqual(report["profile_source"], "synthetic")
+        self.assertEqual(check["profile_sha256"], report["profile_sha256"])
+        record = parse((self.out / "record.json").read_bytes())
+        self.assertEqual(record["identity"]["profile"], self.data)
+        self.assertNotIn(str(self.profile), canonical(record))
+        self.profile.unlink()
+        self.assertEqual(command("verify", self.out, "--expected", report["sha256"]), report)
+        self.assertEqual(command("metrics", self.out)["profile_sha256"], digest(self.data))
+
+    def test_same_plate_different_timing_and_budget_boundary(self):
+        task = example("reader")
+        runs = [driver.play(Trial(task, seed=11, profile=p, overrides={"time_s": limit}))
+                for p, limit in ((None, 10), (self.data, 11), (self.data, 10), (None, 10))]
+        for run, duration, n in zip(runs, [5, 5.5, 5.5, 5], [2, 2, 1, 2]):
+            self.assertEqual(run.grade()["strict_pass"], n == 2)
+            self.assertEqual(run.used, {"actions": n, "reads": 3 * n, "time_s": n * duration})
+            for event in run.events:
+                job = event["observation"]
+                self.assertEqual(job["finished_s"] - job["started_s"], duration)
+                self.assertEqual(event["cost"]["time_s"], duration)
+                self.assertEqual(job["measurements"], runs[0].events[0]["observation"]["measurements"])
+            self.assertEqual(Trial.replay(run.record()).record(), run.record())
+        self.assertEqual(runs[0].events, runs[-1].events)
+        self.assertNotIn("profile", runs[0].identity)
+        self.assertEqual(runs[2].journal[1]["receipt"]["resource"], "time_s")
+        self.assertNotIn("event", runs[2].journal[1]["receipt"])
+        self.assertEqual(runs[2].state["completed"], 1)
+
+    def test_sub_microsecond_overrun_cannot_round_down_to_a_pass(self):
+        for seconds, allowed in ((5.4999999, True), (5.5, True), (5.5000001, False)):
+            trial = driver.play(Trial(example("reader"), overrides={"time_s": 11},
+                                      profile={**self.data, "seconds_per_read": seconds}))
+            self.assertEqual(trial.grade()["strict_pass"], allowed)
+            self.assertEqual(trial.used["time_s"], seconds * (2 if allowed else 1))
+            self.assertEqual(Trial.replay(trial.record()).used, trial.used)
+
+    def test_interactive_resume_uses_snapshot_and_keeps_host_data_private(self):
+        view = self.invoke("open", self.task, "--profile", self.profile, "--out", self.out)
+        self.profile.write_text("null")
+        self.assertNotIn("profile", canonical(view))
+        action = ("act", '{"command":"read_absorbance"}', "--run", self.out, "--id", "first")
+        receipt = self.invoke(*action)
+        self.assertEqual(self.invoke(*action), receipt)
+        self.assertEqual(receipt["event"]["cost"]["time_s"], 5.5)
+        self.invoke("stage", "repeat", "--run", self.out)
+        resumed = self.invoke("resume", "--run", self.out)
+        self.assertEqual(resumed["budget"]["remaining"]["time_s"], 6.5)
+        for private in ("profile", "synthetic", "seconds_per_read", digest(self.data)):
+            self.assertNotIn(private, canonical(resumed))
+        self.invoke(*action[:-1], "second")
+        self.assertEqual(self.invoke("budget", "--run", self.out)["used"]["time_s"], 11)
+        self.assertFalse(self.invoke("verify", self.out, "--finish")["strict_pass"])
+
+    def test_invalid_profile_and_unsupported_task_fail_before_creating_trial(self):
+        scope = self.data["scope"]
+        for field, wrong in (("layout_id", "other"), ("device_id", "other"), ("asset", "other"),
+                             ("mode", "timed"), ("unit", "ms"), ("baseline_seconds_per_read", 8)):
+            with self.subTest(field=field):
+                self.profile.write_text(canonical({**self.data, "scope": {**scope, field: wrong}}))
+                self.invoke("run", self.task, "--profile", self.profile, "--out", self.out, rc=2)
+                self.assertFalse(self.out.exists())
+        for text in ("null", "[]", '{"x":1,"x":2}', '{"x":NaN}',
+                     canonical({**self.data, "schema": "unknown"}),
+                     canonical({**self.data, "seconds_per_read": True})):
+            self.profile.write_text(text)
+            self.invoke("check", self.task, "--profile", self.profile, rc=2)
+        self.profile.write_text(canonical(self.data))
+        for name in ("colorimeter", "balance", "queue"):
+            error = self.invoke("open", ROOT / "examples" / name, "--profile", self.profile,
+                                "--out", self.out, rc=2)
+            self.assertIn("does not support", error["error"])
+            self.assertFalse(self.out.exists())
+
+    def test_tampering_and_pooling(self):
+        task = example("reader")
+        run = driver.play(Trial(task, profile=self.data))
+        for update_digest in (False, True):
+            record = parse(canonical(run.record()))
+            identity = record["identity"]
+            identity["profile"]["seconds_per_read"] = 5.75
+            if update_digest:
+                identity["profile_sha256"] = digest(identity["profile"])
+                record["report"]["profile_sha256"] = identity["profile_sha256"]
+            del record["sha256"]
+            record["sha256"] = digest(record)
+            with self.assertRaisesRegex(ValueError, "replayed trial|profile digest"):
+                Trial.replay(record)
+        for other in (None, {**self.data, "source": "local"}, {**self.data, "seconds_per_read": 5}):
+            with self.assertRaisesRegex(ValueError, "different calibration"):
+                driver.metrics([run, driver.play(Trial(task, seed=1, profile=other))])
+        result = driver.metrics([run, driver.play(Trial(task, seed=1, profile=self.data))])
+        self.assertEqual((result["n"], result["profile_sha256"]), (2, digest(self.data)))
+
+    def test_profile_is_private_and_pinned_for_harbor(self):
+        args = ("export-harbor", self.task, "--profile", self.profile, "--out", self.out)
+        if "evalkit" not in REQUIRED_CHECKS:
+            self.assertIn("Research Preview", self.invoke(*args, rc=2)["error"])
+            self.assertFalse(self.out.exists())
+            return
+        meta = self.invoke(*args)
+        expected = digest(self.data)
+        self.assertEqual(meta["profile_sha256"], expected)
+        self.assertIn(expected, (self.out / "tests/test.sh").read_text())
+        for name in ("environment/labdojo", "task.toml", "instruction.md", "solution/solve.sh"):
+            public = (self.out / name).read_text()
+            self.assertNotIn(expected, public)
+            self.assertNotIn("seconds_per_read", public)
+            self.assertNotIn(str(self.profile), public)
+        self.profile.unlink()
+        private = self.out / "environment/engine"
+        host = parse((private / "host.json").read_bytes())
+        task = Task.load(read_files(private / "task"))
+        trial = driver.play(server.host_trial(host, task))
+        self.assertEqual(trial.used["time_s"], 11)
+        self.assertEqual(trial.identity["profile"], self.data)
+        host["options"]["profile"]["seconds_per_read"] = 6
+        with self.assertRaisesRegex(ValueError, "sidecar reader profile"):
+            server.host_trial(host, task)
+        del host["options"]["profile"]
+        with self.assertRaisesRegex(ValueError, "sidecar reader profile"):
+            server.host_trial(host, task)
+
+
 def compare_harbor():
     """Optional real Docker test. The default installation check never starts a container."""
     import argparse
     from labdojo.evalkit.harbor import export
     parser = argparse.ArgumentParser(description=compare_harbor.__doc__)
     parser.add_argument("--harbor", required=True, help="Harbor executable")
-    parser.add_argument("--example", choices=["balance", "colorimeter", "queue"], default="queue")
+    parser.add_argument("--example", choices=["balance", "colorimeter", "queue", "reader"], default="queue")
+    parser.add_argument("--profile", type=Path)
+    parser.add_argument("--limit", action="append", default=[], metavar="RESOURCE=INTEGER")
+    parser.add_argument("--expect-budget-rejection", action="store_true")
     parser.add_argument("--out", type=Path, required=True, help="new host-only directory")
     parser.add_argument("--seed", type=int, default=11)
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, mode=0o700)
     task = example(args.example)
-    run = driver.play(Trial(task, seed=args.seed))
+    options = dict(seed=args.seed, profile=cli.read_profile(args.profile), overrides=cli.overrides(args.limit))
+    run = driver.play(Trial(task, **options))
     storage.create(out / "local", run)
-    export(Trial(task, seed=args.seed, mode="harbor"), out / "example")
+    export(Trial(task, mode="harbor", **options), out / "example")
     solve = out / "example/solution/solve.sh"
     with solve.open("a", encoding="utf-8") as script:
         script.write('\ntest "$(id -u)" != 0\ntest ! -r /work/host.json\ntest ! -r /work/task/task.py\n'
@@ -469,11 +634,18 @@ def compare_harbor():
         raise ValueError("Harbor agent or verifier did not finish cleanly")
     def comparable(trial):
         report = trial.grade()
-        return canonical([trial.events, trial.state, trial.answer, trial.used, trial.limits,
-                          [row["receipt"] for row in trial.journal],
+        # Host-finish IDs contain a unique trial ID in Harbor. Agent IDs must match exactly.
+        receipts = [row["receipt"] if row["request"]["op"] != "finish"
+                    else {**row["receipt"], "id": "finish"} for row in trial.journal]
+        return canonical([trial.events, trial.state, trial.answer, trial.used, trial.limits, trial.profile_info(),
+                          receipts,
                           {k: report[k] for k in ("status", "strict_pass", "score", "details")}])
-    if (not run.grade()["strict_pass"] or comparable(observed) != comparable(run)
-            or reward != {"strict_pass": 1, "score": run.grade()["score"]}):
+    expected = not args.expect_budget_rejection
+    if args.expect_budget_rejection and not any(
+            row["receipt"].get("error") == "budget" for row in run.journal):
+        raise ValueError("missing budget rejection")
+    if (run.grade()["strict_pass"] != expected or comparable(observed) != comparable(run)
+            or reward != {"strict_pass": int(expected), "score": run.grade()["score"]}):
         raise ValueError("standalone and Harbor records differ")
     print(canonical({"example": args.example, "seed": args.seed, "matched": True, "reward": reward}))
 

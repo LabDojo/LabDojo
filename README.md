@@ -97,6 +97,17 @@ labdojo calibrate demo --out reader-demo
 
 The reader job takes **5.0 s** in the original layout and **5.5 s** with the fitted profile. Mean absolute error on the held-out **batch totals** drops from 1.010 s to about 0.023 s. These are synthetic timings. Agreement with physical instruments still requires independent measurements.
 
+Use the same workcell in **LabDojo Eval**. Two reads take 10 s with the default settings and 11 s with the profile. Eval freezes the configuration in the run record so verification works without the original file.
+
+```sh
+labdojo eval init reader-task --example reader
+labdojo eval run reader-task --seed 11 --out baseline
+labdojo eval run reader-task --seed 11 --profile reader-demo/profile.json --out calibrated
+labdojo eval verify calibrated
+```
+
+用同一工作站和种子对照两次读板，默认共耗时 10 秒，加载合成校准配置后共耗时 11 秒。Eval 随记录保存配置和摘要，复验时无需原始文件。详见[使用校准配置](labdojo/evalkit/README.zh.md#使用校准配置)。
+
 <details>
 <summary>Use your own timing logs and load a profile in Sim</summary>
 

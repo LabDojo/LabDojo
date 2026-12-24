@@ -15,9 +15,9 @@ from labdojo.cli.replay import ReplayError, replay_jsonl
 from labdojo.cli.session import Session
 from labdojo.paths import ROOT
 
-# Frozen for v0.2.0 Research Preview only. Never reuse an official evaluation identity.
+# Local preview candidate with Eval reader profiles. Never reuse an official evaluation identity.
 PREVIEW_FILES = 382
-PREVIEW_SHA256 = "0dea57d1b8d3cb9f0d5f52063f890a9c32a72a5651790f076fe74e29c834c2c3"
+PREVIEW_SHA256 = "6e96bafa279e5152455d7ed28b3035d464be28e28eb1b5abfbb4ecb978af7f7e"
 
 
 def validate_release(files, read):
