@@ -2,6 +2,7 @@
 
 from fractions import Fraction
 from functools import cache
+from hashlib import sha256
 from math import isfinite
 import re
 from secrets import token_hex
@@ -12,13 +13,21 @@ from .task import ROOT, RESERVED, Task, canonical, clone, digest, limits
 
 
 @cache
-def runtime_id():
+def _runner_id():
     from labdojo.cli.fingerprint import cli_evaluation_version
     modules = {p.name: p.read_text(encoding="utf-8") for p in ROOT.glob("*.py")}
     # The development CLI fingerprints the simulator separately from Calibrate.
     profile = ROOT.parent / "calibration" / "reader_profile.py"
     modules["calibration/reader_profile.py"] = profile.read_text(encoding="utf-8")
     return digest([PROTOCOL, cli_evaluation_version(), modules])
+
+
+def runtime_id():
+    """Include the files Sim actually opens, even when another layout has identical bytes."""
+    from labdojo.simulator.run_workcell import DEFAULT_LAYOUT, DEFAULT_WORKFLOW
+
+    inputs = (DEFAULT_LAYOUT, DEFAULT_WORKFLOW, ROOT.parent / "instrument_assets.toml")
+    return digest([_runner_id(), *(sha256(path.read_bytes()).hexdigest() for path in inputs)])
 
 
 def now_ms():
@@ -118,6 +127,8 @@ class Trial:
 
     def _action(self, action):
         """Compute on a copy. Even a mutating step cannot spend or reveal a rejected action."""
+        if self.identity["runtime"] != runtime_id():
+            raise ValueError("runtime changed during trial")
         if not isinstance(action, dict):
             raise ValueError("action must be an object")
         if self.used["actions"] >= self.limits["actions"]:

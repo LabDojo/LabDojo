@@ -500,6 +500,34 @@ class ReaderProfileTests(unittest.TestCase):
         self.assertNotIn("event", runs[2].journal[1]["receipt"])
         self.assertEqual(runs[2].state["completed"], 1)
 
+    def test_workcell_identity_tracks_the_layout_used_by_sim(self):
+        from labdojo.simulator.run_workcell import DEFAULT_LAYOUT
+
+        task = example("reader")
+        original = driver.play(Trial(task, seed=11, profile=self.data))
+        pending = Trial(task, seed=11, profile=self.data)
+        alternate = self.root / "alternate.toml"
+        alternate.write_text(DEFAULT_LAYOUT.read_text().replace("noise_sd_od = 0.0", "noise_sd_od = 0.01"))
+        open_path = Path.open
+
+        def replace_layout(path, *args, **kwargs):
+            return open_path(alternate if path == DEFAULT_LAYOUT else path, *args, **kwargs)
+
+        with patch.object(Path, "open", replace_layout):
+            changed = driver.play(Trial(task, seed=11, profile=self.data))
+            self.assertNotEqual(original.answer, changed.answer)
+            self.assertNotEqual(original.identity["runtime"], changed.identity["runtime"])
+            self.assertEqual(original.profile_info(), changed.profile_info())
+            with self.assertRaisesRegex(ValueError, "runtime mismatch"):
+                Trial.replay(original.record())
+            with self.assertRaisesRegex(ValueError, "runtime changed"):
+                pending.request({"op": "act", "id": "first", "action": {"command": "read_absorbance"}})
+            self.assertEqual(pending.used["actions"], 0)
+            self.assertFalse(pending.journal)
+            with self.assertRaisesRegex(ValueError, "cannot pool"):
+                driver.metrics([original, changed])
+        self.assertEqual(Trial.replay(original.record()).answer, original.answer)
+
     def test_sub_microsecond_overrun_cannot_round_down_to_a_pass(self):
         for seconds, allowed in ((5.4999999, True), (5.5, True), (5.5000001, False)):
             trial = driver.play(Trial(example("reader"), overrides={"time_s": 11},

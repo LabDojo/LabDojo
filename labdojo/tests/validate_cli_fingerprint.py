@@ -17,7 +17,7 @@ from labdojo.paths import ROOT
 
 # Local preview candidate with Eval reader profiles. Never reuse an official evaluation identity.
 PREVIEW_FILES = 382
-PREVIEW_SHA256 = "6e96bafa279e5152455d7ed28b3035d464be28e28eb1b5abfbb4ecb978af7f7e"
+PREVIEW_SHA256 = "89a8bd23be936b93a001b135935c78180268de6927532de6965ae1b559c91d58"
 
 
 def validate_release(files, read):
