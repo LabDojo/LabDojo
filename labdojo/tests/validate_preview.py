@@ -330,6 +330,27 @@ class InstalledCommands(unittest.TestCase):
         return subprocess.run([sys.executable, "-B", "-m", "labdojo", *args],
                               cwd=ROOT.parent, capture_output=True, text=True, timeout=30)
 
+    def test_training_resources_and_data_cli(self):
+        for name in (
+            "trl/grpo.py", "trl/sft.py", "trl/tiny_model.py",
+            "verl/grpo.sh", "verl/sft.sh", "verl/config/labdojo_grpo.yaml", "verl/config/labdojo_sft.yaml",
+        ):
+            path = ROOT.parent / "examples" / name
+            self.assertTrue(path.is_file() and path.stat().st_size > 0, name)
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "demos"
+            result = self.cli("data", "generate", "--train-size", "2", "--validation-size", "1",
+                              "--out", archive)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            summary = json.loads(result.stdout)
+            self.assertEqual(summary["selected"], 2)
+            verify = self.cli("data", "verify", archive, "--expected", summary["manifest_sha256"])
+            self.assertEqual(verify.returncode, 0, verify.stderr)
+            self.assertEqual(json.loads(verify.stdout), summary)
+            mismatch = self.cli("data", "verify", archive, "--expected", "0" * 64)
+            self.assertEqual(mismatch.returncode, 2)
+            self.assertIn("manifest", mismatch.stderr)
+
     def test_workflow_status(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "input.toml"
@@ -390,7 +411,11 @@ class InstalledCommands(unittest.TestCase):
 
 class CheckRunnerTests(unittest.TestCase):
     def test_required_modules(self):
-        expected = {"cli_core_split", "cli_fingerprint", "cli_guard", "preview", "calibrate", "reader_timing", "evalkit"}
+        expected = {
+            "cli_core_split", "cli_fingerprint", "cli_guard", "preview", "calibrate", "reader_timing", "evalkit",
+            "train_dispatch", "train_env", "train_pipeline", "train_pool", "train_sampler",
+            "train_data", "train_scenarios", "train_selection", "train_teacher",
+        }
         self.assertEqual(set(check_runner.REQUIRED_CHECKS), expected)
         with patch.object(check_runner, "run") as run, contextlib.redirect_stderr(io.StringIO()):
             for names in [[], *(sorted(expected - {name}) for name in expected)]:

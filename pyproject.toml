@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "labdojo"
-version = "0.2.0"
+version = "0.3.0"
 description = "LabDojo Research Preview. Local wet lab simulation for AI agents."
 requires-python = ">=3.11"
 dependencies = []
@@ -14,6 +14,13 @@ Homepage = "https://labdojo.ziran.science/"
 Repository = "https://github.com/LabDojo/LabDojo"
 
 [project.optional-dependencies]
+train-trl = ["trl==1.20.0", "transformers==5.18.0", "torch>=2.8", "safetensors>=0.5", "pyarrow>=15"]
+train = [
+    "verl==0.10.0", "torch>=2.8", "tensordict>=0.10", "safetensors>=0.5", "pyarrow>=15",
+    "cachetools>=5", "fastapi>=0.115", "uvicorn>=0.30", "TransferQueue>=0.1.12",
+    # Python 3.12.0 lacks the RLock method used by newer resource trackers at shutdown.
+    "multiprocess==0.70.16; python_full_version == '3.12.0'",
+]
 plr = ["pylabrobot==0.2.2"]
 visual-wgpu = ["pygfx>=0.18", "wgpu>=0.30", "gltflib>=1.0", "imageio>=2.35", "pillow>=11.0", "numpy>=2.0"]
 visual-mujoco = ["mujoco>=3.2", "numpy>=2.0"]
@@ -27,16 +34,26 @@ include-package-data = false
 
 [tool.setuptools.packages.find]
 include = [
-    "labdojo", "labdojo.cli", "labdojo.cli.stations", "labdojo.cli.stations.official_ops",
+    "examples", "labdojo", "labdojo.cli", "labdojo.cli.stations", "labdojo.cli.stations.official_ops",
     "labdojo.calibration", "labdojo.simulator",
     "labdojo.simulator.analytical", "labdojo.simulator.analytical_extra",
     "labdojo.simulator.biophysics", "labdojo.simulator.compound_management",
     "labdojo.simulator.physchem", "labdojo.simulator.synthesis",
     "labdojo.interfaces", "labdojo.tools",
 ]
-namespaces = false
+namespaces = true
 
 [tool.setuptools.package-data]
+# Only the native training entry points and their configs.
+examples = [
+    "trl/grpo.py",
+    "trl/sft.py",
+    "trl/tiny_model.py",
+    "verl/config/labdojo_grpo.yaml",
+    "verl/config/labdojo_sft.yaml",
+    "verl/grpo.sh",
+    "verl/sft.sh",
+]
 labdojo = [
     # Use exact paths for authoring code and checks so an extra local task or test cannot ship.
     "evalkit/__init__.py",
@@ -48,6 +65,53 @@ labdojo = [
     "evalkit/server.py",
     "evalkit/storage.py",
     "evalkit/task.py",
+    # Train ships the synthetic dispatch task only.
+    "tests/optional_train_data.py",
+    "tests/optional_train_native_verl.py",
+    "tests/optional_train_sft.py",
+    "tests/optional_train_trl.py",
+    "tests/optional_train_trl_sft.py",
+    "tests/optional_train_verl.py",
+    "tests/validate_train_data.py",
+    "tests/validate_train_dispatch.py",
+    "tests/validate_train_env.py",
+    "tests/validate_train_pipeline.py",
+    "tests/validate_train_pool.py",
+    "tests/validate_train_sampler.py",
+    "tests/validate_train_scenarios.py",
+    "tests/validate_train_selection.py",
+    "tests/validate_train_teacher.py",
+    "train/__init__.py",
+    "train/__main__.py",
+    "train/adapters/__init__.py",
+    "train/adapters/dialogue.py",
+    "train/adapters/local_chat.py",
+    "train/adapters/recipe.py",
+    "train/adapters/sft.py",
+    "train/adapters/trl_env.py",
+    "train/adapters/trl_sft.py",
+    "train/adapters/verl.py",
+    "train/adapters/verl_grpo.py",
+    "train/batch.py",
+    "train/cli.py",
+    "train/data_cli.py",
+    "train/demo.py",
+    "train/demonstrations.py",
+    "train/dispatch.py",
+    "train/env.py",
+    "train/pool.py",
+    "train/rewards.py",
+    "train/rollout.py",
+    "train/sampler.py",
+    "train/scenarios.py",
+    "train/selection.py",
+    "train/sft_data.py",
+    "train/tasks/dispatch/instruction.md",
+    "train/tasks/dispatch/instruction.zh.md",
+    "train/tasks/dispatch/task.py",
+    "train/tasks/dispatch/task.toml",
+    "train/teacher.py",
+    "train/traces.py",
     "tests/__init__.py",
     "tests/__main__.py",
     "tests/validate_calibrate.py",

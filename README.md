@@ -15,7 +15,7 @@
   <a href="https://labdojo.ziran.science/replays.html"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="Interactive Replays"></a>
   <a href="https://labdojo.ziran.science/docs/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="Documentation"></a>
   <img src="https://img.shields.io/badge/Technical_Report-Coming_Soon-b45309?style=flat-square" alt="Technical Report Coming Soon">
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Code-v0.2.0_Research_Preview-2658b8?style=flat-square" alt="Code v0.2.0 Research Preview"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Code-v0.3.0_Research_Preview-2658b8?style=flat-square" alt="Code v0.3.0 Research Preview"></a>
 </p>
 
 [![LabDojo instrument wall with individual instruments, robotic workcells and automated lines](assets/screenshots/instrument-wall.png)](https://labdojo.ziran.science/)
@@ -26,6 +26,7 @@ The Foundry One sequence shows a scripted orchestration prototype. The microscop
 
 ## News
 
+- **[Dec. 25, 2026]** · **LabDojo v0.3.0 Research Preview** introduces [LabDojo Train](#train-a-route-policy). Generate verified demonstrations and train an agent with [TRL or verl](https://labdojo.ziran.science/docs/guides/train/) on a synthetic routing task.
 - **[Dec. 22, 2026]** · Released **LabDojo Eval** in v0.2.0. [Build and run custom wet lab evaluations](#evaluate-an-agent) for AI agents with shared resource budgets, reproducible scoring, and Harbor integration.
 - **[Dec. 22, 2026]** · Released the first preview of **LabDojo Calibrate**. Fit plate reader timing to your own logs or [try the offline demo](#calibrate-a-reader-timer) with synthetic data.
 - **[Dec. 15, 2026]** · **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel.<br>
@@ -83,6 +84,47 @@ labdojo eval verify scale-run
 ```
 
 Try `colorimeter` for an optical reading, `queue` for a scheduling decision or `reader` for the timing comparison below. You can edit the instructions, actions, budget and grading function in each task. The [author guide](labdojo/evalkit/README.md) ([Chinese edition](labdojo/evalkit/README.zh.md)) covers agent commands, shared budgets, Harbor export and reporting. These examples use Evaluation Protocol v0.1.
+
+### Train a route policy
+
+**LabDojo Train** includes a synthetic route selection task called `dispatch`. The agent checks wait, service and delay times on two routes, then sends an empty carrier along the faster one. Collecting and verifying trajectories on macOS or Linux requires only the Python standard library.
+
+```sh
+labdojo train collect --task dispatch --seeds 0 1 2 3 --policy random --group-size 4 --workers 2 --out train-run
+labdojo train verify train-run
+```
+
+This runs a random policy four times in each of four scenarios. `verified` counts trajectories that replay consistently. `passed` counts correct route choices. Change `random` to `reference` and choose a new output directory to collect demonstrations.
+
+To build a supervised fine-tuning dataset, generate fresh demonstrations from four scripted policies. LabDojo replays each trajectory and filters out failed, redundant and duplicate examples. The default split reserves eight high-delay scenarios for evaluation.
+
+```sh
+labdojo data generate --out runs/demos
+labdojo data verify runs/demos
+```
+
+Use a fresh Python 3.12 environment for each trainer. Install `.[train-trl]` for [TRL SFT](examples/trl/sft.py) and [GRPO](examples/trl/grpo.py), or `.[train]` for [verl SFT](examples/verl/sft.sh) and [GRPO](examples/verl/grpo.sh). Run `labdojo data prepare-sft runs/demos --out runs/sft-data` to export Parquet. Keep the original archive for the trainers' `--source` check.
+
+In the verl environment, replace `/models/chat` with a trusted local chat model that supports JSON responses. These commands prepare the training and validation splits and load the GRPO configuration. The `--cfg job --resolve` flags print the resolved configuration without starting training.
+
+```sh
+labdojo data prepare-rl runs/demos --out runs/rl --gpus 2
+python -m verl.trainer.main_ppo \
+  --config-dir "$PWD/runs/rl/config" --config-name labdojo_grpo \
+  actor_rollout_ref.model.path=/models/chat \
+  algorithm.adv_estimator=grpo actor_rollout_ref.rollout.n=4 --cfg job --resolve
+```
+
+You can also try four CPU updates on a small numerical policy. Start in a new terminal at the repository root.
+
+```sh
+python3.12 -m venv .venv-train
+source .venv-train/bin/activate
+python -m pip install '.[train]'
+labdojo train fit --device cpu --steps 4 --out train-fit
+```
+
+`fit` collects fresh trajectories at each step. Use `labdojo train --help` for policy commands and `labdojo data --help` for dataset commands.
 
 ### Calibrate a reader timer
 
@@ -172,6 +214,8 @@ Run `python -m labdojo check cli_guard cli_core_split preview` from the source t
 - [x] Public website, 98-asset instrument catalog, interactive 3D replays, and bilingual developer wiki
 - [ ] **Technical Report** (Coming Soon)
 - [x] [LabDojo v0.1.0 Research Preview](#quick-start) with simulator source, CLI, Python API, and 3D panel
+- [x] [LabDojo v0.2.0](#evaluate-an-agent) with Eval and reader timing calibration
+- [x] [LabDojo v0.3.0](#train-a-route-policy) with verified demonstrations and native TRL and verl examples
 
 ## License
 

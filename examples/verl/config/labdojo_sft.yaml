@@ -1,0 +1,57 @@
+defaults:
+  - sft_trainer_engine
+  - _self_
+
+data:
+  train_files: ${oc.env:LABDOJO_SFT_DATA}/train.parquet
+  val_files: null
+  train_max_samples: -1
+  train_batch_size: ${oc.decode:${oc.env:BATCH_SIZE,4}}
+  micro_batch_size_per_gpu: 1
+  use_dynamic_bsz: false
+  num_workers: 0
+  messages_key: messages
+  pad_mode: no_padding
+  max_length: ${oc.decode:${oc.env:MAX_LENGTH,2048}}
+  truncation: error
+  ignore_input_ids_mismatch: false
+
+model:
+  path: ${oc.env:LABDOJO_SFT_MODEL}
+  trust_remote_code: false
+  use_remove_padding: false
+  use_fused_kernels: false
+  override_config:
+    attn_implementation: sdpa
+
+engine:
+  strategy: fsdp
+  ulysses_sequence_parallel_size: 1
+  use_torch_compile: false
+
+optim:
+  lr: 1e-5
+
+trainer:
+  device: cuda
+  nnodes: 1
+  n_gpus_per_node: ${oc.decode:${oc.env:GPUS,1}}
+  total_epochs: 1
+  project_name: labdojo
+  experiment_name: dispatch-sft
+  logger: [console]
+  resume_mode: disable
+  test_freq: -1
+  save_freq: -1
+  default_local_dir: ${oc.env:LABDOJO_SFT_OUT}/checkpoints
+
+checkpoint:
+  save_contents: [hf_model]
+
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
+  job:
+    chdir: false
+  run:
+    dir: ${oc.env:LABDOJO_SFT_OUT}/run

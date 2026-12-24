@@ -11,6 +11,8 @@ COMMANDS = {
     "calibrate": "calibration.reader",
     "panel": "interfaces.serve_panel",
     "eval": "evalkit.cli",
+    "train": "train.cli",
+    "data": "train.data_cli",
     "check": "tests.__main__",
 }
 
@@ -18,7 +20,7 @@ COMMANDS = {
 def _run_project(argv, prog, commands):
     parser = argparse.ArgumentParser(
         prog=prog,
-        description="Run local experiments, custom evaluations, the 3D panel and installation checks.",
+        description="Run local experiments, custom evaluations, training, the 3D panel and installation checks.",
     )
     parser.add_argument("command", choices=commands, help="run a command with --help for its options")
     options = parser.parse_args(argv[:1])
@@ -41,9 +43,11 @@ def main(argv=None):
         parser = argparse.ArgumentParser(
             prog="labdojo",
             usage="labdojo COMMAND [OPTIONS]",
-            description="LabDojo Research Preview. Run a workflow, evaluate an agent or connect to a workcell.",
+            description="LabDojo Research Preview. Run a workflow, train a policy or evaluate an agent.",
             epilog=("Use --version for the release. Commands: " + ", ".join(commands) + ". "
                     "Use labdojo eval --help to author and verify tasks. "
+                    "Use labdojo data --help to prepare verified demonstrations and training splits. "
+                    "Use labdojo train --help to collect trajectories, verify them or fit a policy. "
                     "For a connected workcell, use 'labdojo task' for the task. "
                     "Use 'labdojo describe DEVICE --available' for enabled device commands "
                     "and 'labdojo help describe --available' for help on this query."),

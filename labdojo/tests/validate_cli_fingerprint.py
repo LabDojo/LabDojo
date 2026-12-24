@@ -15,9 +15,10 @@ from labdojo.cli.replay import ReplayError, replay_jsonl
 from labdojo.cli.session import Session
 from labdojo.paths import ROOT
 
-# Local preview candidate with Eval reader profiles. Never reuse an official evaluation identity.
-PREVIEW_FILES = 382
-PREVIEW_SHA256 = "89a8bd23be936b93a001b135935c78180268de6927532de6965ae1b559c91d58"
+# Freeze the research preview separately from official evaluations.
+PREVIEW_FILES = 409
+PREVIEW_SHA256 = "dcafd57cb22289c2ddc0ad5d907a1636afb32b447b6d6401715dc28d9f6ac671"
+DISPATCH_SHA256 = "27c8ad55938efa86b8054c65d0d2620846ad71535a10ded4bf5a705fa5f220db"
 
 
 def validate_release(files, read):
@@ -44,6 +45,35 @@ class SourceChecks(unittest.TestCase):
             validate_release(files[1:], lambda name: (ROOT / name).read_bytes())
         with self.assertRaisesRegex(ValueError, "content"):
             validate_release(files, lambda name: b"changed" if name == "cli/core.py" else (ROOT / name).read_bytes())
+
+    def test_train_runtime_and_teaching_task(self):
+        modules = {
+            "train/__init__.py", "train/__main__.py", "train/batch.py", "train/cli.py",
+            "train/demo.py", "train/dispatch.py", "train/env.py", "train/pool.py",
+            "train/rewards.py", "train/rollout.py", "train/sampler.py", "train/traces.py",
+            "train/adapters/__init__.py", "train/adapters/dialogue.py", "train/adapters/recipe.py",
+            "train/adapters/verl.py", "train/adapters/verl_grpo.py",
+            "train/data_cli.py", "train/demonstrations.py", "train/scenarios.py",
+            "train/selection.py", "train/sft_data.py", "train/teacher.py",
+            "train/adapters/local_chat.py", "train/adapters/sft.py",
+            "train/adapters/trl_env.py", "train/adapters/trl_sft.py",
+        }
+        files = cli_fingerprint_files()
+        self.assertEqual({name for name in files if name.startswith("train/")}, modules)
+        with self.assertRaisesRegex(ValueError, "content"):
+            validate_release(files, lambda name: b"changed" if name == "train/env.py" else (ROOT / name).read_bytes())
+
+        # Teaching files are verified separately and stay out of the Harbor runtime.
+        task = "train/tasks/dispatch/"
+        names = ("instruction.md", "instruction.zh.md", "task.py", "task.toml")
+        found = {p.relative_to(ROOT).as_posix() for p in (ROOT / "train").rglob("*")
+                 if p.is_file() and "__pycache__" not in p.parts}
+        self.assertEqual(found, modules | {task + name for name in names})
+        digest = hashlib.sha256()
+        for name in names:
+            content = (ROOT / task / name).read_bytes()
+            digest.update(name.encode() + bytes([0]) + hashlib.sha256(content).digest())
+        self.assertEqual(digest.hexdigest(), DISPATCH_SHA256)
 
     def test_private_config_does_not_change_public_digest(self):
         with TemporaryDirectory() as folder:

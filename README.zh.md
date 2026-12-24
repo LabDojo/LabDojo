@@ -15,7 +15,7 @@
   <a href="https://labdojo.ziran.science/replays.html?lang=zh"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="交互式回放"></a>
   <a href="https://labdojo.ziran.science/docs/zh/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="文档"></a>
   <img src="https://img.shields.io/badge/Technical_Report-Coming_Soon-b45309?style=flat-square" alt="技术报告即将发布">
-  <a href="#快速开始"><img src="https://img.shields.io/badge/Code-v0.2.0_Research_Preview-2658b8?style=flat-square" alt="代码 v0.2.0 研究预览版"></a>
+  <a href="#快速开始"><img src="https://img.shields.io/badge/Code-v0.3.0_Research_Preview-2658b8?style=flat-square" alt="代码 v0.3.0 研究预览版"></a>
 </p>
 
 [![LabDojo 仪器墙，展示单台仪器、机器人工作站和自动化产线](assets/screenshots/instrument-wall.png)](https://labdojo.ziran.science/?lang=zh)
@@ -26,6 +26,7 @@ https://github.com/user-attachments/assets/f7ccd4ff-28c4-4afc-94f2-8a5edf5fd50b
 
 ## 项目动态
 
+- **[Dec. 25, 2026]** · **LabDojo v0.3.0 Research Preview** 发布，新增 [LabDojo Train](#训练路线策略)。你可以生成经过复验的示范数据，用 [TRL 或 verl](https://labdojo.ziran.science/docs/zh/guides/train/) 训练智能体为空载小车选择路线。
 - **[Dec. 22, 2026]** · 随 v0.2.0 发布 **LabDojo Eval**。你可以为 AI 智能体[设计并运行湿实验评测](#评测智能体)，让各阶段共用一份资源预算，重放记录以复验得分，或将任务导出到 Harbor。
 - **[Dec. 22, 2026]** · 发布 **LabDojo Calibrate** 首个预览版。你可以用自己的日志估算单次读板耗时，也可以[用合成数据离线试跑](#校准读板耗时)。
 - **[Dec. 15, 2026]** · **LabDojo v0.1.0 Research Preview** 包含仿真器源码、CLI、Python API 和双语 3D 面板。<br>
@@ -83,6 +84,47 @@ labdojo eval verify scale-run
 ```
 
 还可以用 `colorimeter` 读取光学信号，用 `queue` 测试调度决策，或用 `reader` 比较下文的两种读板耗时。通过 `labdojo eval init` 复制示例后，可以修改题面、动作、预算和评分函数。如何接入智能体、共享预算、导出到 Harbor 和汇总结果，详见[自建评测指南](labdojo/evalkit/README.zh.md)（[英文版](labdojo/evalkit/README.md)）。这些示例使用 Evaluation Protocol v0.1。
+
+### 训练路线策略
+
+**LabDojo Train** 提供了一个合成空载调度任务 `dispatch`。智能体先查看两条路线的等待、处理和延迟时间，再为空载具选择总耗时较短的路线。在 macOS 或 Linux 上，采样和复验只需 Python 标准库。
+
+```sh
+labdojo train collect --task dispatch --seeds 0 1 2 3 --policy random --group-size 4 --workers 2 --out train-run
+labdojo train verify train-run
+```
+
+这组命令让随机策略在 4 个场景中各尝试 4 次。`verified` 表示能复现的轨迹数，`passed` 表示选对路线的次数。把 `random` 换成 `reference` 并指定新的输出目录，就能采集参考策略的示范。
+
+要为监督微调（SFT）准备数据，可以让四种脚本策略分别生成示范。LabDojo 逐条重放，剔除失败、有多余操作或重复的轨迹。默认另留 8 个高延迟场景做验证。
+
+```sh
+labdojo data generate --out runs/demos
+labdojo data verify runs/demos
+```
+
+为每个训练框架单独建立 Python 3.12 环境。安装 `.[train-trl]` 可运行 [TRL SFT](examples/trl/sft.py) 和 [GRPO](examples/trl/grpo.py)，安装 `.[train]` 可运行 [verl SFT](examples/verl/sft.sh) 和 [GRPO](examples/verl/grpo.sh)。用 `labdojo data prepare-sft runs/demos --out runs/sft-data` 导出 Parquet，保留原始档案供训练时通过 `--source` 复验。
+
+在 verl 环境里，将 `/models/chat` 换成可信的本地 JSON 对话模型目录。以下命令生成训练和验证数据，再让 verl 解析 GRPO 配置。保留 `--cfg job --resolve` 时只打印配置，不启动训练。
+
+```sh
+labdojo data prepare-rl runs/demos --out runs/rl --gpus 2
+python -m verl.trainer.main_ppo \
+  --config-dir "$PWD/runs/rl/config" --config-name labdojo_grpo \
+  actor_rollout_ref.model.path=/models/chat \
+  algorithm.adv_estimator=grpo actor_rollout_ref.rollout.n=4 --cfg job --resolve
+```
+
+如果想先用 CPU 体验训练，可以在新终端进入仓库根目录，运行下面的命令，对一个小型数值策略做 4 次更新。
+
+```sh
+python3.12 -m venv .venv-train
+source .venv-train/bin/activate
+python -m pip install '.[train]'
+labdojo train fit --device cpu --steps 4 --out train-fit
+```
+
+`fit` 每轮重新采样。用 `labdojo train --help` 查看策略命令，用 `labdojo data --help` 查看数据命令。
 
 ### 校准读板耗时
 
@@ -170,6 +212,8 @@ labdojo calibrate run my-reader.json > calibrated-run.json
 - [x] 上线项目官网、包含 98 项资产的仪器目录、交互式 3D 回放和双语开发者 Wiki
 - [ ] **技术报告**（即将发布）
 - [x] [LabDojo v0.1.0 Research Preview](#快速开始)，包含仿真器源码、CLI、Python API 和 3D 面板
+- [x] [LabDojo v0.2.0](#评测智能体)，支持自建评测和读板计时校准
+- [x] [LabDojo v0.3.0](#训练路线策略)，支持示范数据复验和 TRL、verl 原生训练示例
 
 ## 许可证
 

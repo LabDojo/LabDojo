@@ -1,0 +1,13 @@
+[task]
+id = "dispatch"
+version = "1.0.0"
+submission = "claim"
+
+[budget]
+actions = 2
+reads = 2
+time_s = 4
+wall_s = 600
+
+[parameters]
+inspect_time_s = 2

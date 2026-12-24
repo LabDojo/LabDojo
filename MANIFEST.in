@@ -1,4 +1,11 @@
-# Source archives keep the README media. Wheels only include runtime files.
+# README media stay in source archives. Ship only the listed training examples.
+include examples/trl/grpo.py
+include examples/trl/sft.py
+include examples/trl/tiny_model.py
+include examples/verl/config/labdojo_grpo.yaml
+include examples/verl/config/labdojo_sft.yaml
+include examples/verl/grpo.sh
+include examples/verl/sft.sh
 include README.zh.md
 include bin/labdojo
 include assets/lang-en.svg

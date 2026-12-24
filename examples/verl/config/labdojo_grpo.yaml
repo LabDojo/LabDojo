@@ -1,0 +1,68 @@
+# Native verl 0.10 GRPO configuration for the synthetic LabDojo dispatch task.
+# Set LABDOJO_RL_DIR to a verified recipe directory (train.parquet,
+# validation.parquet, loop.yaml, recipe.json) and pass a local model directory
+# via actor_rollout_ref.model.path=<MODEL_PATH>.
+defaults:
+  - ppo_trainer
+  - _self_
+
+algorithm:
+  adv_estimator: grpo
+  use_kl_in_reward: false
+
+data:
+  train_files:
+    - ${oc.env:LABDOJO_RL_DIR}/train.parquet
+  val_files:
+    - ${oc.env:LABDOJO_RL_DIR}/validation.parquet
+  seed: 17
+  train_batch_size: 8
+  max_prompt_length: 1536
+  max_response_length: 1024
+  truncation: error
+  dataloader_num_workers: 0
+  trust_remote_code: false
+
+actor_rollout_ref:
+  model:
+    # Required: pass a local model directory via actor_rollout_ref.model.path=<MODEL_PATH>.
+    path: ${oc.env:LABDOJO_RL_MODEL}
+    trust_remote_code: false
+  actor:
+    strategy: fsdp
+    optim:
+      lr: 1e-6
+    use_kl_loss: false
+    ppo_mini_batch_size: 8
+    use_dynamic_bsz: false
+    ppo_micro_batch_size_per_gpu: 1
+  rollout:
+    log_prob_micro_batch_size_per_gpu: 1
+    name: vllm
+    tensor_model_parallel_size: 1
+    n: 4
+    calculate_log_probs: true
+    multi_turn:
+      enable: true
+    agent:
+      default_agent_loop: labdojo
+      agent_loop_config_path: ${oc.env:LABDOJO_RL_DIR}/loop.yaml
+      num_workers: 4
+
+trainer:
+  logger:
+    - console
+  project_name: labdojo
+  experiment_name: dispatch
+  n_gpus_per_node: 2
+  nnodes: 1
+  total_epochs: 1
+  save_freq: 1
+  max_actor_ckpt_to_keep: 2
+  test_freq: 1
+  resume_mode: disable
+  default_local_dir: ${oc.env:LABDOJO_RL_DIR}/checkpoints
+
+hydra:
+  run:
+    dir: ${oc.env:LABDOJO_RL_DIR}/run
