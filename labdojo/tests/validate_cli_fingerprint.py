@@ -17,7 +17,7 @@ from labdojo.paths import ROOT
 
 # Freeze the research preview separately from official evaluations.
 PREVIEW_FILES = 409
-PREVIEW_SHA256 = "dcafd57cb22289c2ddc0ad5d907a1636afb32b447b6d6401715dc28d9f6ac671"
+PREVIEW_SHA256 = "8a18ddef3417d189ef328fa8ca8bc72eeeb606d05e68dd15150fda59abed3b31"
 DISPATCH_SHA256 = "27c8ad55938efa86b8054c65d0d2620846ad71535a10ded4bf5a705fa5f220db"
 
 
