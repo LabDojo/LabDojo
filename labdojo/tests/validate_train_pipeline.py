@@ -78,6 +78,31 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identity mismatch"):
             verify_batch(self.root)
 
+    def test_invalid_pool_options_do_not_create_output(self):
+        for index, (options, message) in enumerate((
+            ({"workers": 0}, "workers must"),
+            ({"retries": -1}, "retries must"),
+            ({"timeout_s": 0}, "timeout_s must"),
+            ({"timeout_s": float("nan")}, "timeout_s must"),
+            ({"timeout_s": float("inf")}, "timeout_s must"),
+        )):
+            with self.subTest(options=options):
+                out = self.root.with_name(f"invalid-{index}")
+                with self.assertRaisesRegex(ValueError, message):
+                    collect(self.spec, out, **options)
+                self.assertFalse(out.exists())
+        command = [sys.executable, "-B", "-m", "labdojo", "train", "collect",
+                   "--task", "dispatch", "--seeds", "0", "--group-size", "2",
+                   "--out", str(self.root)]
+        failed = subprocess.run([*command, "--workers", "0"], capture_output=True, text=True)
+        self.assertEqual(failed.returncode, 2)
+        self.assertIn("workers must be a positive integer", failed.stderr)
+        self.assertFalse(self.root.exists())
+        retried = subprocess.run([*command, "--workers", "1"], capture_output=True, text=True)
+        self.assertEqual(retried.returncode, 0, retried.stderr)
+        self.assertEqual(parse(retried.stdout)["verified"], 2)
+        self.assertEqual(verify_batch(self.root)["passed"], 2)
+
     def test_failure_excludes_whole_group_but_replays_sibling(self):
         def interrupted(worker, jobs, **kwargs):
             results = _local(worker, jobs)
