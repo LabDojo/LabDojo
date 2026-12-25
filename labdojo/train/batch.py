@@ -8,7 +8,7 @@ from labdojo.evalkit.engine import runtime_id
 from labdojo.evalkit.task import canonical, digest, read_files
 
 from .env import EpisodeSpec, _episode_inputs
-from .pool import run_isolated
+from .pool import run_isolated, validate_pool_options
 from .rollout import check_solvable, example_policy, rollout
 from .sampler import sample_groups
 from .traces import new_output, training_sample, verify_batch, write_json
@@ -51,6 +51,7 @@ def _run(item):
 
 def collect(config: BatchSpec, out, *, workers=1, timeout_s=30.0, retries=0):
     """Collect complete groups. A worker failure excludes its siblings from training."""
+    validate_pool_options(workers=workers, timeout_s=timeout_s, retries=retries)
     group = members(config)
     # Check policies and reference feasibility once per environment, before spawning.
     example_policy(spec_for(config, group[0].seed), config.policy, 0)

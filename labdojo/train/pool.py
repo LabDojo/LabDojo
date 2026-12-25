@@ -132,6 +132,22 @@ def _read_outcome(path: Path) -> tuple[str | None, object]:
         return "serialization_error", None
 
 
+def validate_pool_options(*, workers: int, timeout_s: float, retries: int) -> None:
+    """Reject invalid worker configuration before creating any rollout artifacts."""
+    if type(workers) is not int or workers < 1:
+        raise ValueError("workers must be a positive integer")
+    if type(retries) is not int or retries < 0:
+        raise ValueError("retries must be a nonnegative integer")
+    if type(timeout_s) not in (int, float) or timeout_s <= 0:
+        raise ValueError("timeout_s must be finite and positive")
+    try:
+        finite_timeout = isfinite(timeout_s)
+    except OverflowError:
+        finite_timeout = False
+    if not finite_timeout:
+        raise ValueError("timeout_s must be finite and positive")
+
+
 def run_isolated(
     worker: Callable[[Item], Value],
     items: Iterable[Item],
@@ -148,18 +164,7 @@ def run_isolated(
     """
     if not callable(worker):
         raise TypeError("worker must be callable")
-    if type(workers) is not int or workers < 1:
-        raise ValueError("workers must be a positive integer")
-    if type(retries) is not int or retries < 0:
-        raise ValueError("retries must be a nonnegative integer")
-    if type(timeout_s) not in (int, float) or timeout_s <= 0:
-        raise ValueError("timeout_s must be finite and positive")
-    try:
-        finite_timeout = isfinite(timeout_s)
-    except OverflowError:
-        finite_timeout = False
-    if not finite_timeout:
-        raise ValueError("timeout_s must be finite and positive")
+    validate_pool_options(workers=workers, timeout_s=timeout_s, retries=retries)
 
     pending = deque(_Task(index, item) for index, item in enumerate(items))
     results: list[IsolatedResult[Value] | None] = [None] * len(pending)
