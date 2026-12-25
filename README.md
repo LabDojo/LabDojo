@@ -26,11 +26,10 @@ The Foundry One sequence shows a scripted orchestration prototype. The microscop
 
 ## News
 
-- **[Dec. 25, 2026]** · **LabDojo v0.3.0 Research Preview** introduces [LabDojo Train](#train-a-route-policy). Generate verified demonstrations and train an agent with [TRL or verl](https://labdojo.ziran.science/docs/guides/train/) on a synthetic routing task.
+- **[Dec. 25, 2026]** · **LabDojo v0.3.0 Research Preview** introduces [LabDojo Data](https://labdojo.ziran.science/docs/guides/train/#demonstrations-and-splits-with-labdojo-data) and [LabDojo Train](#train-a-route-policy). Generate and verify demonstrations, then use [TRL or verl](https://labdojo.ziran.science/docs/guides/train/) to train an agent on a synthetic routing task.
 - **[Dec. 22, 2026]** · Released **LabDojo Eval** in v0.2.0. [Build and run custom wet lab evaluations](#evaluate-an-agent) for AI agents with shared resource budgets, reproducible scoring, and Harbor integration.
 - **[Dec. 22, 2026]** · Released the first preview of **LabDojo Calibrate**. Fit plate reader timing to your own logs or [try the offline demo](#calibrate-a-reader-timer) with synthetic data.
-- **[Dec. 15, 2026]** · **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel.<br>
-  [Quick start](https://github.com/LabDojo/LabDojo#quick-start) · [Interactive demos](https://labdojo.ziran.science/#replay-entries) · [Documentation](https://labdojo.ziran.science/docs/)
+- **[Dec. 15, 2026]** · **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel. [Quick start](https://github.com/LabDojo/LabDojo#quick-start) · [Interactive demos](https://labdojo.ziran.science/#replay-entries) · [Documentation](https://labdojo.ziran.science/docs/)
 - **[Dec. 14, 2026]** · Released the [LabDojo public preview](https://labdojo.ziran.science/) with a 3D instrument catalog, automated workcells, and developer documentation in English and Chinese.
 
 ## Overview
