@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/f7ccd4ff-28c4-4afc-94f2-8a5edf5fd50b
 
 ## 项目动态
 
-- **[Dec. 25, 2026]** · **LabDojo v0.3.0 Research Preview** 新增 [LabDojo Data](https://labdojo.ziran.science/docs/zh/guides/train/#_2) 和 [LabDojo Train](#训练路线策略)。你可以生成并复验示范数据，再用 [TRL 或 verl](https://labdojo.ziran.science/docs/zh/guides/train/) 在合成调度任务中训练智能体，为空载小车选择更快的路线。
+- **[Dec. 25, 2026]** · **LabDojo v0.3.0 Research Preview** 新增 [LabDojo Data](https://labdojo.ziran.science/docs/zh/guides/train/#_2) 和 [LabDojo Train](#训练路线策略)。你可以生成并复验智能体的示范轨迹，再用 [TRL 或 verl](https://labdojo.ziran.science/docs/zh/guides/train/) 对智能体进行监督微调（SFT）和强化学习（RL）。
 - **[Dec. 22, 2026]** · 随 v0.2.0 发布 **LabDojo Eval**。你可以为 AI 智能体[设计并运行湿实验评测](#评测智能体)，让各阶段共用一份资源预算，重放记录以复验得分，或将任务导出到 Harbor。
 - **[Dec. 22, 2026]** · 发布 **LabDojo Calibrate** 首个预览版。你可以用自己的日志估算单次读板耗时，也可以[用合成数据离线试跑](#校准读板耗时)。
 - **[Dec. 15, 2026]** · **LabDojo v0.1.0 Research Preview** 包含仿真器源码、CLI、Python API 和双语 3D 面板。 [快速开始](#快速开始) · [交互式演示](https://labdojo.ziran.science/?lang=zh#replay-entries) · [文档](https://labdojo.ziran.science/docs/zh/)
