@@ -11,26 +11,26 @@
 <h3 align="center">面向 AI 智能体训练与评测的工厂级湿实验仿真平台</h3>
 
 <p align="center">
-  <a href="https://labdojo.github.io/?lang=zh"><img src="https://img.shields.io/badge/Website-labdojo.github.io-2658b8?style=flat-square" alt="官网"></a>
-  <a href="https://labdojo.github.io/replays.html?lang=zh"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="交互式回放"></a>
-  <a href="https://labdojo.github.io/docs/zh/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="文档"></a>
+  <a href="https://labdojo.ziran.science/?lang=zh"><img src="https://img.shields.io/badge/Website-labdojo.ziran.science-2658b8?style=flat-square" alt="官网"></a>
+  <a href="https://labdojo.ziran.science/replays.html?lang=zh"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="交互式回放"></a>
+  <a href="https://labdojo.ziran.science/docs/zh/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="文档"></a>
   <img src="https://img.shields.io/badge/Technical_Report-Coming_Soon-b45309?style=flat-square" alt="技术报告即将发布">
   <a href="#快速开始"><img src="https://img.shields.io/badge/Code-v0.2.0_Research_Preview-2658b8?style=flat-square" alt="代码 v0.2.0 研究预览版"></a>
 </p>
 
-[![LabDojo 仪器墙，展示单台仪器、机器人工作站和自动化产线](assets/screenshots/instrument-wall.png)](https://labdojo.github.io/?lang=zh)
+[![LabDojo 仪器墙，展示单台仪器、机器人工作站和自动化产线](assets/screenshots/instrument-wall.png)](https://labdojo.ziran.science/?lang=zh)
 
 https://github.com/user-attachments/assets/f7ccd4ff-28c4-4afc-94f2-8a5edf5fd50b
 
-影片中的 Foundry One 采用固定脚本演示工作站编排，微观画面展示样品状态的变化。[打开交互式回放](https://labdojo.github.io/?lang=zh#replay-entries)，逐步查看仿真运行记录。
+影片中的 Foundry One 采用固定脚本演示工作站编排，微观画面展示样品状态的变化。[打开交互式回放](https://labdojo.ziran.science/?lang=zh#replay-entries)，逐步查看仿真运行记录。
 
 ## 项目动态
 
 - **[Dec. 22, 2026]** · 随 v0.2.0 发布 **LabDojo Eval**。你可以为 AI 智能体[设计并运行湿实验评测](#评测智能体)，让各阶段共用一份资源预算，重放记录以复验得分，或将任务导出到 Harbor。
 - **[Dec. 22, 2026]** · 发布 **LabDojo Calibrate** 首个预览版。你可以用自己的日志估算单次读板耗时，也可以[用合成数据离线试跑](#校准读板耗时)。
 - **[Dec. 15, 2026]** · **LabDojo v0.1.0 Research Preview** 包含仿真器源码、CLI、Python API 和双语 3D 面板。<br>
-  [快速开始](#快速开始) · [交互式演示](https://labdojo.github.io/?lang=zh#replay-entries) · [文档](https://labdojo.github.io/docs/zh/)
-- **[Dec. 14, 2026]** · 发布 [LabDojo 公开预览版](https://labdojo.github.io/?lang=zh)，包含 3D 仪器目录、自动化工作站及中英文开发者文档。
+  [快速开始](#快速开始) · [交互式演示](https://labdojo.ziran.science/?lang=zh#replay-entries) · [文档](https://labdojo.ziran.science/docs/zh/)
+- **[Dec. 14, 2026]** · 发布 [LabDojo 公开预览版](https://labdojo.ziran.science/?lang=zh)，包含 3D 仪器目录、自动化工作站及中英文开发者文档。
 
 ## 概览
 
@@ -142,28 +142,28 @@ labdojo calibrate run my-reader.json > calibrated-run.json
 
 ## 探索 LabDojo
 
-[![样品浏览器展示 DNA 完整性和八类样品组分](assets/screenshots/samples.png)](https://labdojo.github.io/?lang=zh#samples)
+[![样品浏览器展示 DNA 完整性和八类样品组分](assets/screenshots/samples.png)](https://labdojo.ziran.science/?lang=zh#samples)
 
-[探索样品动态](https://labdojo.github.io/?lang=zh#samples)，看看为什么两份样品中的 DNA 质量相同，完整性却可能不同。
+[探索样品动态](https://labdojo.ziran.science/?lang=zh#samples)，看看为什么两份样品中的 DNA 质量相同，完整性却可能不同。
 
-| [自动化产线和工作站](https://labdojo.github.io/?lang=zh#architecture) | [双板调度](https://labdojo.github.io/replays.html?lang=zh#replay=tab=schedule_two_plates&view=occupancy&step=16) |
+| [自动化产线和工作站](https://labdojo.ziran.science/?lang=zh#architecture) | [双板调度](https://labdojo.ziran.science/replays.html?lang=zh#replay=tab=schedule_two_plates&view=occupancy&step=16) |
 | --- | --- |
-| [![3D 工作站和自动化产线图集](assets/screenshots/workcells.png)](https://labdojo.github.io/?lang=zh#architecture) | [![双板回放第 16 步及仪器占用时间线](assets/screenshots/scheduling.png)](https://labdojo.github.io/replays.html?lang=zh#replay=tab=schedule_two_plates&view=occupancy&step=16) |
+| [![3D 工作站和自动化产线图集](assets/screenshots/workcells.png)](https://labdojo.ziran.science/?lang=zh#architecture) | [![双板回放第 16 步及仪器占用时间线](assets/screenshots/scheduling.png)](https://labdojo.ziran.science/replays.html?lang=zh#replay=tab=schedule_two_plates&view=occupancy&step=16) |
 
-[![Foundry One 回放第 136 步，展示四区域大厅、板读数和录制的命令轨迹](assets/screenshots/foundry-one.png)](https://labdojo.github.io/replays.html?lang=zh#replay=tab=foundry_optics&step=136)
+[![Foundry One 回放第 136 步，展示四区域大厅、板读数和录制的命令轨迹](assets/screenshots/foundry-one.png)](https://labdojo.ziran.science/replays.html?lang=zh#replay=tab=foundry_optics&step=136)
 
-**Foundry One** 的六个工作岛分属四个功能区。色板质检回放涉及 B1 和 D1 两个工作岛。[跳到第 136 步（共 179 步）](https://labdojo.github.io/replays.html?lang=zh#replay=tab=foundry_optics&step=136)，可以同时查看 P6 板的读数和智能体的决策。选择「大厅全景」可查看整个工作站。
+**Foundry One** 的六个工作岛分属四个功能区。色板质检回放涉及 B1 和 D1 两个工作岛。[跳到第 136 步（共 179 步）](https://labdojo.ziran.science/replays.html?lang=zh#replay=tab=foundry_optics&step=136)，可以同时查看 P6 板的读数和智能体的决策。选择「大厅全景」可查看整个工作站。
 
 ### 项目链接
 
-- [项目官网](https://labdojo.github.io/?lang=zh)
-- [交互式 3D 回放](https://labdojo.github.io/replays.html?lang=zh)
+- [项目官网](https://labdojo.ziran.science/?lang=zh)
+- [交互式 3D 回放](https://labdojo.ziran.science/replays.html?lang=zh)
   - 闭环梯度稀释纠偏
   - 双板多机并发调度
   - 多机故障检测与恢复
   - 宽量程吸光度与荧光定量
   - Foundry One B1 和 D1 工作岛色板质检
-- 开发者文档有[中文版](https://labdojo.github.io/docs/zh/)和[英文版](https://labdojo.github.io/docs/)
+- 开发者文档有[中文版](https://labdojo.ziran.science/docs/zh/)和[英文版](https://labdojo.ziran.science/docs/)
 
 ## 发布路线图
 

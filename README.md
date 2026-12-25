@@ -11,26 +11,26 @@
 <h3 align="center">Foundry-scale wet lab simulation for AI agent training and evaluation</h3>
 
 <p align="center">
-  <a href="https://labdojo.github.io/"><img src="https://img.shields.io/badge/Website-labdojo.github.io-2658b8?style=flat-square" alt="Website"></a>
-  <a href="https://labdojo.github.io/replays.html"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="Interactive Replays"></a>
-  <a href="https://labdojo.github.io/docs/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="Documentation"></a>
+  <a href="https://labdojo.ziran.science/"><img src="https://img.shields.io/badge/Website-labdojo.ziran.science-2658b8?style=flat-square" alt="Website"></a>
+  <a href="https://labdojo.ziran.science/replays.html"><img src="https://img.shields.io/badge/3D_Replays-Interactive_Demo-0d7a6d?style=flat-square" alt="Interactive Replays"></a>
+  <a href="https://labdojo.ziran.science/docs/"><img src="https://img.shields.io/badge/Docs-EN_%2F_%E4%B8%AD%E6%96%87-334155?style=flat-square" alt="Documentation"></a>
   <img src="https://img.shields.io/badge/Technical_Report-Coming_Soon-b45309?style=flat-square" alt="Technical Report Coming Soon">
   <a href="#quick-start"><img src="https://img.shields.io/badge/Code-v0.2.0_Research_Preview-2658b8?style=flat-square" alt="Code v0.2.0 Research Preview"></a>
 </p>
 
-[![LabDojo instrument wall with individual instruments, robotic workcells and automated lines](assets/screenshots/instrument-wall.png)](https://labdojo.github.io/)
+[![LabDojo instrument wall with individual instruments, robotic workcells and automated lines](assets/screenshots/instrument-wall.png)](https://labdojo.ziran.science/)
 
 https://github.com/user-attachments/assets/f7ccd4ff-28c4-4afc-94f2-8a5edf5fd50b
 
-The Foundry One sequence shows a scripted orchestration prototype. The microscopic scenes illustrate changes in sample state. For a recorded run, [open an interactive replay](https://labdojo.github.io/#replay-entries).
+The Foundry One sequence shows a scripted orchestration prototype. The microscopic scenes illustrate changes in sample state. For a recorded run, [open an interactive replay](https://labdojo.ziran.science/#replay-entries).
 
 ## News
 
 - **[Dec. 22, 2026]** · Released **LabDojo Eval** in v0.2.0. [Build and run custom wet lab evaluations](#evaluate-an-agent) for AI agents with shared resource budgets, reproducible scoring, and Harbor integration.
 - **[Dec. 22, 2026]** · Released the first preview of **LabDojo Calibrate**. Fit plate reader timing to your own logs or [try the offline demo](#calibrate-a-reader-timer) with synthetic data.
 - **[Dec. 15, 2026]** · **LabDojo v0.1.0 Research Preview** includes the simulator source, CLI, Python API, and bilingual 3D panel.<br>
-  [Quick start](https://github.com/LabDojo/LabDojo#quick-start) · [Interactive demos](https://labdojo.github.io/#replay-entries) · [Documentation](https://labdojo.github.io/docs/)
-- **[Dec. 14, 2026]** · Released the [LabDojo public preview](https://labdojo.github.io/) with a 3D instrument catalog, automated workcells, and developer documentation in English and Chinese.
+  [Quick start](https://github.com/LabDojo/LabDojo#quick-start) · [Interactive demos](https://labdojo.ziran.science/#replay-entries) · [Documentation](https://labdojo.ziran.science/docs/)
+- **[Dec. 14, 2026]** · Released the [LabDojo public preview](https://labdojo.ziran.science/) with a 3D instrument catalog, automated workcells, and developer documentation in English and Chinese.
 
 ## Overview
 
@@ -144,28 +144,28 @@ Run `python -m labdojo check cli_guard cli_core_split preview` from the source t
 
 ## Explore LabDojo
 
-[![Sample explorer showing DNA integrity and eight categories of sample components](assets/screenshots/samples.png)](https://labdojo.github.io/?lang=en#samples)
+[![Sample explorer showing DNA integrity and eight categories of sample components](assets/screenshots/samples.png)](https://labdojo.ziran.science/?lang=en#samples)
 
-[Explore sample dynamics](https://labdojo.github.io/?lang=en#samples) to see how two samples can contain the same amount of DNA yet differ in integrity.
+[Explore sample dynamics](https://labdojo.ziran.science/?lang=en#samples) to see how two samples can contain the same amount of DNA yet differ in integrity.
 
-| [Automation lines and workcells](https://labdojo.github.io/?lang=en#architecture) | [Two-plate scheduling](https://labdojo.github.io/replays.html?lang=en#replay=tab=schedule_two_plates&view=occupancy&step=16) |
+| [Automation lines and workcells](https://labdojo.ziran.science/?lang=en#architecture) | [Two-plate scheduling](https://labdojo.ziran.science/replays.html?lang=en#replay=tab=schedule_two_plates&view=occupancy&step=16) |
 | --- | --- |
-| [![Gallery of 3D workcells and automation lines](assets/screenshots/workcells.png)](https://labdojo.github.io/?lang=en#architecture) | [![Step 16 of the two-plate replay with the instrument occupancy timeline](assets/screenshots/scheduling.png)](https://labdojo.github.io/replays.html?lang=en#replay=tab=schedule_two_plates&view=occupancy&step=16) |
+| [![Gallery of 3D workcells and automation lines](assets/screenshots/workcells.png)](https://labdojo.ziran.science/?lang=en#architecture) | [![Step 16 of the two-plate replay with the instrument occupancy timeline](assets/screenshots/scheduling.png)](https://labdojo.ziran.science/replays.html?lang=en#replay=tab=schedule_two_plates&view=occupancy&step=16) |
 
-[![Foundry One replay at step 136 with the four-zone hall, plate readings and the recorded command trace](assets/screenshots/foundry-one.png)](https://labdojo.github.io/replays.html?lang=en#replay=tab=foundry_optics&step=136)
+[![Foundry One replay at step 136 with the four-zone hall, plate readings and the recorded command trace](assets/screenshots/foundry-one.png)](https://labdojo.ziran.science/replays.html?lang=en#replay=tab=foundry_optics&step=136)
 
-**Foundry One** groups six work islands into four functional zones. The color inspection replay uses islands B1 and D1. [Open step 136 of 179](https://labdojo.github.io/replays.html?lang=en#replay=tab=foundry_optics&step=136) to see the readings for plate P6 alongside the agent’s decision. Select **Hall Panorama** to see the entire workcell.
+**Foundry One** groups six work islands into four functional zones. The color inspection replay uses islands B1 and D1. [Open step 136 of 179](https://labdojo.ziran.science/replays.html?lang=en#replay=tab=foundry_optics&step=136) to see the readings for plate P6 alongside the agent’s decision. Select **Hall Panorama** to see the entire workcell.
 
 ### Project links
 
-- [Project website](https://labdojo.github.io/)
-- [Interactive 3D replays](https://labdojo.github.io/replays.html)
+- [Project website](https://labdojo.ziran.science/)
+- [Interactive 3D replays](https://labdojo.ziran.science/replays.html)
   - Closed-loop serial dilution
   - Two-plate multi-device scheduling
   - Multi-device fault detection and recovery
   - Wide-range absorbance and fluorescence quantification
   - Foundry One colour QC on work islands B1 and D1
-- Developer documentation in [English](https://labdojo.github.io/docs/) and [Chinese](https://labdojo.github.io/docs/zh/)
+- Developer documentation in [English](https://labdojo.ziran.science/docs/) and [Chinese](https://labdojo.ziran.science/docs/zh/)
 
 ## Release Roadmap
 

@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.urls]
-Homepage = "https://labdojo.github.io/"
+Homepage = "https://labdojo.ziran.science/"
 Repository = "https://github.com/LabDojo/LabDojo"
 
 [project.optional-dependencies]
