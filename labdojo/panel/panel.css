@@ -284,7 +284,8 @@ body[data-archive] { background: #e8edf5; }
 /* The Lab keeps the active instrument or workcell selected while its run is open. */
 #lab-list { display: grid; gap: 12px; min-width: 0; }
 #lab-list > * { min-width: 0; }
-#lab-overview { border-radius: 12px; min-height: 38px; color: var(--ink-blue); }
+#lab-list > .row-link { border-radius: 12px; min-height: 38px; color: var(--ink-blue); }
+#lab-list > .row-link > svg { flex: none; }
 #lab-list summary {
   cursor: pointer; align-items: center; margin: 0; padding: 4px;
   font-size: 12px; letter-spacing: .02em; text-transform: none;

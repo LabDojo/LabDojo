@@ -47,6 +47,127 @@ def _canonical_view(view):
 
 
 FLEX_CHANNELS = {"liquid_handler": 1, "liquid_handler_8ch": 8, "liquid_handler_96": 96}
+
+# Display installation for the nine connected stations. The CLI defines logical
+# ports, not coordinates. Bind each port by name to a GLTFLoader node in this
+# particular model. Offsets are Y-up panel mm from its top centre (or bottom
+# centre for an example plate). Never derive a location from occupancy order.
+_FLEX_DECK = {
+    "source": {"node": "flex__slot_d2__insert", "label": "D2", "side": "top"},
+    "destination": {"node": "flex__slot_d3__insert", "label": "D3", "side": "top"},
+}
+PIPETTING_DECKS = {
+    **{asset: {"seats": _FLEX_DECK} for asset in FLEX_CHANNELS},
+    "hamilton_microlab_star": {
+        "seats": {
+            "deck_1": {"example": "SourcePlate_-004", "side": "top"},
+            "deck_2": {"example": "SourcePlate_-014", "side": "left"},
+            "deck_3": {"example": "SourcePlate_-025", "side": "bottom"},
+            "deck_4": {"example": "AssayPlate_96Well", "side": "right"},
+        },
+    },
+    "beckman_biomek_i5_i7": {
+        # The supports share one mesh. Site 30 is on the front grid.
+        "seats": {
+            "deck_1": {"example": "sbs_microplate_96", "side": "left"},
+            "deck_2": {"node": "vis_base_chassis__brushed_alu", "offset_mm": [0.31, -14.95, 0], "side": "top"},
+            "deck_3": {"node": "vis_base_chassis__brushed_alu", "offset_mm": [260.31, 0, 0], "side": "right"},
+            "deck_4": {"node": "vis_base_chassis__deck_etched_plate", "offset_mm": [174, 0, 190],
+                       "label": "30", "side": "bottom"},
+        },
+    },
+    "tecan_fluent_evo": {
+        "hide": ["sample_microplate_96_pivot"],
+        "seats": {
+            "deck_1": {"node": "nest_a_source_floor", "label": "A", "side": "top"},
+            "deck_2": {"node": "nest_b_dest_floor", "label": "B", "side": "top"},
+            # Two more holders on the free front deck, using the same authored parts.
+            "deck_3": {"node": "nest_a_source_floor", "offset_mm": [0, 2, 145],
+                       "adapter": ["deck_1", "nest_a_source_"], "side": "bottom"},
+            "deck_4": {"node": "nest_b_dest_floor", "offset_mm": [0, 2, 145],
+                       "adapter": ["deck_2", "nest_b_dest_"], "side": "bottom"},
+        },
+    },
+    "integra_viaflo_96": {
+        "hide": ["microplate_96well"],
+        "seats": {
+            "stage_a": {"node": "StageA_Floor", "side": "top"},
+            "stage_b": {"node": "StageB_Floor", "side": "top"},
+        },
+    },
+    "spt_dragonfly_discovery": {
+        # Only the first target is on the authored moving carriage. The other
+        # two are simulated holders on the 24 mm bed, in the feed bay and right bay.
+        "hide": ["microplate_384", "AutoFeedReservoir"],
+        "seats": {
+            "source_deck": {"node": "AutoFeedReservoir", "bottom": True, "offset_mm": [0, 4.08, -4],
+                            "adapter": ["target_deck_1", "StageY_PlateNest"], "side": "bottom"},
+            "target_deck_1": {"node": "StageY_PlateNest", "offset_mm": [0, -9.92, 0], "side": "top"},
+            "target_deck_2": {"node": "AutoFeedReservoir", "bottom": True, "offset_mm": [98, 4.08, -116],
+                              "adapter": ["target_deck_1", "StageY_PlateNest"], "side": "top"},
+        },
+    },
+    "spt_mosquito_hv": {
+        "hide": ["SBS_Plate_4"],  # The fifth nest is not a fifth LabWorld port.
+        "seats": {
+            "deck_1": {"example": "SBS_Plate_0", "side": "top"},
+            "deck_2": {"example": "SBS_Plate_1", "side": "bottom"},
+            "deck_3": {"example": "Microplate_384_Pos3", "side": "top"},
+            "deck_4": {"example": "SBS_Plate_3", "side": "bottom"},
+        },
+    },
+}
+
+# Other usable sites measured on this installation. The legacy profiles above
+# are also the initial bindings. Keep the model transforms out of Agent receipts.
+_EXTRA_SITES = {
+    "hamilton_microlab_star": {
+        "L1": {"node": "PlateCar1_Body", "offset_mm": [0, 0, -170], "side": "top"},
+    },
+    "beckman_biomek_i5_i7": {
+        # The etched grid is offset from the chassis centre. Sites 20 and 30
+        # are two printed columns apart, not mirror images about x = 0.
+        "20": {"node": "vis_base_chassis__deck_etched_plate", "offset_mm": [-127, 0, 190], "side": "bottom"},
+    },
+    "tecan_fluent_evo": {
+        "F2": {"node": "nest_a_source_floor", "offset_mm": [180, 2, 155],
+               "adapter": ["deck_1", "nest_a_source_"], "side": "bottom"},
+    },
+}
+
+
+def pipetting_deck_view(asset, slots):
+    """Map this frame's port assignments to anchors. Never keep unbound sample props."""
+    from labdojo.labworld.deck_layout import DECKS
+
+    base = PIPETTING_DECKS[asset]
+    if not any("site" in slot for slot in slots.values()):
+        return base
+    sites = {key: slot["site"] for key, slot in slots.items()}
+    if asset in FLEX_CHANNELS:
+        # Route both labels outwards, even when two adjacent sites are selected.
+        cols = [int(site[1]) for site in sites.values()]
+        seats = {}
+        for key, site in sites.items():
+            prefix = f"flex__slot_{site.lower()}__"
+            left = int(site[1]) < max(cols) or max(cols) == 1
+            seats[key] = {"node": prefix + "insert", "cover": prefix + "id",
+                          "label": site, "side": "left" if left else "right"}
+        return {"seats": seats}
+    anchors = {site: base["seats"][key] for key, site in DECKS[asset].defaults.items()}
+    anchors.update(_EXTRA_SITES.get(asset, {}))
+    hidden = list(base.get("hide", []))
+    hidden.extend(anchor["example"] for anchor in anchors.values() if "example" in anchor)
+    seats = {key: {**anchors[site], "label": site} for key, site in sites.items()}
+    for spec in seats.values():
+        if asset == "hamilton_microlab_star" and spec["label"] == "L2" and "L1" in sites.values():
+            spec["side"] = "right"
+        if asset == "tecan_fluent_evo" and spec["label"] == "F2":
+            # Point into the unused bay so adjacent labels stay legible on the small plan.
+            spec["side"] = "right" if "F1" in sites.values() else "left"
+    return {"seats": seats, "hide": hidden}
+
+
 _FLEX_PIPETTES = {
     "liquid_handler": "Opentrons Flex Single-Channel Pipette",
     "liquid_handler_8ch": "Opentrons Flex 8-Channel Pipette (5-1000 µL)",

@@ -13,15 +13,12 @@ function node(tag, cls, text) {
   return n;
 }
 
-export function commandBox(lines, label, zh) {
-  const box = node('div', 'rs-cmd-box');
-  const head = node('div', 'rs-cmd-head');
+export function copyTextButton(text, zh) {
   const copy = node('button', 'rs-cmd-copy', zh ? '复制' : 'Copy');
   copy.type = 'button';
   copy.dataset.rsCopyCmd = '';
   copy.addEventListener('click', async () => {
     try {
-      const text = lines.join('\n');
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
       else {
         const area = document.createElement('textarea');
@@ -43,6 +40,13 @@ export function commandBox(lines, label, zh) {
     }
     setTimeout(() => { copy.textContent = zh ? '复制' : 'Copy'; }, 1500);
   });
+  return copy;
+}
+
+export function commandBox(lines, label, zh) {
+  const box = node('div', 'rs-cmd-box');
+  const head = node('div', 'rs-cmd-head');
+  const copy = copyTextButton(lines.join('\n'), zh);
   head.append(node('span', 'rs-cmd-label', label), copy);
   const pre = node('pre', 'rs-cmd-pre');
   pre.append(node('code', '', lines.map(line => '$ ' + line).join('\n')));

@@ -4,6 +4,7 @@ from labdojo.labworld import CONNECTED_LAYOUT_ID
 from labdojo.labworld.policy import reader_route
 
 from ..task import canonical, parse
+from . import recovery
 
 
 def evidence(task, journal, job):
@@ -122,7 +123,10 @@ def _full_setup(task, device):
     if task.can_transfer:
         if ready:
             yield ["wait", str(ready) + "s"]
-        yield ["transfer", p["plate"], "--to", _reader_target(task, reader_id)]
+        if task.faults is not None:
+            yield from recovery.delivery(p["plate"], steps[-1]["to"])
+        else:
+            yield ["transfer", p["plate"], "--to", _reader_target(task, reader_id)]
     else:
         for index, step in enumerate(steps):
             if ready and index == len(steps) - 1:
@@ -135,6 +139,9 @@ def _full_setup(task, device):
 
 def decisions(task, *, device=None):
     """Eval、训练示范和对照复核共享一份只接收公开 result 的策略。"""
+    if task.world["goal"] == "recovery":
+        yield from recovery.decisions(task.parameters)
+        return
     if task.world["goal"] == "swatches":
         from . import swatches
         yield from swatches.decisions(device if device is not None else task.parameters["device"])
@@ -158,12 +165,21 @@ def decisions(task, *, device=None):
     yield ["submit", "--answer", canonical(answer)]
 
 
+def feedback(receipt):
+    if receipt["ok"]:
+        return receipt["result"]
+    if receipt.get("error", {}).get("class") == "TransferAlert":
+        return None
+    raise ValueError("LabWorld reference command rejected under this budget")
+
+
 def matches_control(trial):
     """复核每次实际调用。提交 JSON 的空白不影响策略身份，正确性另由裁判判定。"""
     policy = decisions(trial.task)
     expected = next(policy)
     for index, row in enumerate(trial.journal):
-        if row["code"] or not row["receipt"]["ok"]:
+        if (row["code"] or not row["receipt"]["ok"]) and (
+                row["receipt"].get("error", {}).get("class") != "TransferAlert"):
             return False
         if expected[0] == "submit":
             if (index != len(trial.journal) - 1 or len(row["argv"]) != 3
@@ -175,7 +191,7 @@ def matches_control(trial):
                 return False
         if row["argv"] != expected:
             return False
-        expected = policy.send(row["receipt"]["result"])
+        expected = policy.send(feedback(row["receipt"]))
     return False
 
 
@@ -185,12 +201,13 @@ def play(trial, *, device=None):
     argv = next(policy)
     while True:
         row = trial.command(argv, key=f"reference.{len(trial.journal) + 1}")
-        if not row["receipt"]["ok"]:
+        if not row["receipt"]["ok"] and row["receipt"].get("error", {}).get("class") != "TransferAlert":
             raise ValueError(f"reference rejected at {argv[0]}")
         try:
-            argv = policy.send(row["receipt"]["result"])
+            argv = policy.send(feedback(row["receipt"]))
         except StopIteration:
             break
-    if not trial.grade()["strict_pass"]:
-        raise ValueError("reference did not pass")
+    grade = trial.grade()
+    if not grade["strict_pass"]:
+        raise ValueError("reference did not pass: " + grade["reason"])
     return trial

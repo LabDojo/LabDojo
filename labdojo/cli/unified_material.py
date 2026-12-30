@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from copy import deepcopy
 from math import isfinite
 
-from labdojo.labworld import FULL_LAYOUT_IDS
+from labdojo.labworld import FULL_LAYOUT_IDS, deck_layout
 from labdojo.simulator.device_commands import ValidationError
 
 from . import unified_specialized as specialized
@@ -88,10 +88,19 @@ def schemas(asset, *, transport=None):
         actions.pop("sample_well_to_plate", None)
         return _with_costs(asset, actions)
     actions = full_family_device_action_schemas(asset)
+    if transport and "placements" in transport and deck_layout.DECKS[asset].movable_sites:
+        actions[deck_layout.ACTION] = deck_layout.schema(asset)
     if transport and "entries" in transport and "load_plate" in metered.action_routes(transport):
         actions["transfer_batch"] = metered.batch_schema(asset)
     for action in metered.action_routes(transport):
         actions[action] = metered.schema(transport, action)
+        if action == "load_plate" and "placements" in transport:
+            # Advertise all candidate addresses. An earlier step in this same
+            # batch can change which one resolves to a particular loader route.
+            targets = actions[action]["arguments"]["to"]["enum"]
+            sites = (f"{owner}.{site}" for owner, slot in (p.split(".", 1) for p in targets)
+                     for site in deck_layout.DECKS[asset].choices(slot))
+            targets.extend(dict.fromkeys(sites))
     if not generic_station(asset):
         return actions
     from labdojo.simulator.world_workcell_station_adapters import WORKCELL_STATION_SPECS
@@ -118,7 +127,7 @@ def _with_costs(asset, actions):
 
 def parse_family_values(snapshot, schema, supplied):
     from .unified_family_dispatch import normalize_family_call_arguments
-    from .request_parse import _json
+    from .request_parse import _json, _json_object
 
     if snapshot.get("material_version") == 2:
         # Parse nested CLI JSON with the same duplicate-key / finite-value
@@ -126,7 +135,10 @@ def parse_family_values(snapshot, schema, supplied):
         supplied = dict(supplied)
         for key, spec in schema.get("arguments", {}).items():
             if spec["type"] in ("object", "array") and isinstance(supplied.get(key), str):
-                supplied[key] = _json(supplied[key], key)
+                # A v10 layout must already be an object after strict decoding.
+                # A string would be parsed a second time by the legacy dispatcher.
+                parse = _json_object if key == "placements" else _json
+                supplied[key] = parse(supplied[key], key)
     return normalize_family_call_arguments(schema, supplied)
 
 
@@ -167,6 +179,8 @@ def validate_values(snapshot, target, action, values):
     _check_json(values)
     if target == "world":
         verify_world_action(snapshot, action)
+    elif action == deck_layout.ACTION:
+        deck_layout.validate(target, snapshot["devices"][target]["asset"], values)
     elif action == "start_operation":
         dev = snapshot["devices"][target]
         if generic_station(dev["asset"]):
@@ -209,6 +223,8 @@ def device_options(session, device):
         return {}
     plan = session.transport[device]
     deck_info = {"entries": list(plan["entries"])} if "entries" in plan else {}
+    if "placements" in plan:
+        deck_info["placements"] = dict(session.deck_placements[device])
     if "routes_by_action" in plan:
         routes = {name: [list(pair) for pair in pairs] for name, pairs in plan["routes_by_action"].items()}
         return {**({"station_arm": plan["station_arm"]} if "station_arm" in plan else {}),

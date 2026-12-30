@@ -89,6 +89,8 @@ The default layout uses 97 of the 98 catalog models across 182 instances, includ
 
 For parallel work, use `labdojo start --session demo`, `labdojo --session demo list` and `labdojo stop --session demo`. Only stop sessions you created. See the [agent skill](skills/labdojo/SKILL.md) and [reader walkthrough](skills/labdojo/references/reader.md).
 
+For a local, non-blind session, run `labdojo start --session viewer --panel-port 8767` and open the printed link. Use `labdojo --session viewer` for the agent's commands. **Live pipetting** follows nine workstations and shows each well's simulated volume, component amounts, and mean concentrations. The viewer exposes sample contents to local processes. Stop it with `labdojo stop --session viewer`.
+
 ### Evaluate an agent
 
 To create a LabWorld task, edit `task.toml` and the two prompts. Reuse the same directory for local replay, Harbor export, training rollouts and demonstration data. See the [task guide](labdojo/evalkit/README.md#world-task) for supported goals and commands.
@@ -97,6 +99,8 @@ To create a LabWorld task, edit `task.toml` and the two prompts. Reuse the same 
 labdojo eval init screen-task --goal screen --lang en
 labdojo eval check screen-task --seed 11 --lang en
 ```
+
+What if a transfer times out after the plate has already arrived? [Create a recovery task](labdojo/evalkit/README.md#handoff-recovery) with `labdojo eval init delivery --goal recovery --fault mixed`. The agent must locate the plate before deciding whether to retry. Reuse the same task in EvalKit, Train or Harbor.
 
 Use **LabDojo Eval** to create an editable task, run a reference policy and verify the result by replaying the run from its initial state. The standalone runner works without Docker or a model account.
 

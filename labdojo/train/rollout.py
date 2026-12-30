@@ -65,6 +65,13 @@ def example_policy(spec, name, policy_seed):
             return reference_policy(_episode_inputs(spec)[0])
         reference = _reference(spec)
         return lambda view, previous: reference(view)
+    if name == "fixed" and type(spec.task) is not str:
+        from labdojo.evalkit.world.recovery import decisions
+
+        task = _episode_inputs(spec)[0]
+        if task.world["goal"] == "recovery":
+            commands = decisions(task.parameters, fixed=True)
+            return lambda view, previous: {"argv": next(commands)}
     if name not in ("random", "fixed") or spec.task != "dispatch":
         raise ValueError("random and fixed baselines require dispatch")
     rng = Random(policy_seed)

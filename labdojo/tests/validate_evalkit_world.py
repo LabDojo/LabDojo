@@ -78,7 +78,7 @@ class WorldTest(unittest.TestCase):
         info = invoke("init", folder, "--lang", "zh", "--goal", "screen")
         self.assertEqual(set(f.name for f in folder.iterdir()), {"task.toml", "instruction.md", "instruction.zh.md"})
         self.assertEqual(info["world"]["layout"], "full-v2")
-        self.assertEqual(info["task"]["version"], "9.0.0")
+        self.assertEqual(info["task"]["version"], "10.0.0")
         self.assertEqual(info["world"]["transport_mode"], "auto")
         with self.assertRaisesRegex(ValueError, "registered layout"):
             altered(Task.read(folder), 'layout = "full-v2"', "")
@@ -160,7 +160,7 @@ class WorldTest(unittest.TestCase):
         self.assertEqual(ref.journal[10]["time_us"], 10_000_000)
         self.assertEqual(ref.world.time_us, 15_000_000)
         self.assertEqual(checks["negative"], "missing_measurement")
-        self.assertEqual(ref.session.task_version, 9)
+        self.assertEqual(ref.session.task_version, 10)
         self.assertEqual(ref.journal[9]["argv"], ["wait", "0.5s"])
         job = "clariostar_1/read-1"
         self.assertEqual(ref.journal[-3]["argv"], ["wait", job])
@@ -390,8 +390,10 @@ class WorldTest(unittest.TestCase):
         with tarfile.open(engine / "runtime.tar") as bundle:
             self.assertEqual({m.name: sha256(bundle.extractfile(m).read()).hexdigest() for m in bundle}, manifest)
             self.assertFalse(any(p.startswith(("labdojo/tests/", "labdojo/evalkit/examples/")) for p in manifest))
-            self.assertFalse(any(p.startswith(("labdojo/evaluation/", "labdojo/validate/"))
-                                 for p in manifest))
+            self.assertFalse(any(p.startswith("labdojo/evaluation/") for p in manifest))
+            self.assertEqual({p for p in manifest if p.startswith("labdojo/validate/")},
+                             {"labdojo/validate/__init__.py", "labdojo/validate/contract.py",
+                              "labdojo/validate/faults.py"})
             for p in ("evalkit/world/server.py", "evalkit/world/catalog-98-v1.toml", "cli/session.py",
                       "labworld/layout.py", "labworld/catalog.py",
                       "labworld/carrier_mount.py", "labworld/rack_host.py",

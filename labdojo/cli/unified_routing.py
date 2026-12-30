@@ -453,6 +453,8 @@ def _execute_live_call(session: Any, args: Mapping[str, Any], out: dict[str, Any
     snap = unified_public_snapshot(session)
     if snap.get("material_version") == 2:
         _describe_target_schema(snap, target, action)
+        if action == _um.deck_layout.ACTION:
+            return _um.deck_layout.configure(session, snap, target, values, project=False)
         if action in _um.metered.ACTIONS:
             return _um.metered.execute(session, snap, target, action, values)
     if target == _WORLD_TARGET:
@@ -787,6 +789,8 @@ class _UnifiedDryProjection:
         target, action, values = args["device"], args["action"], args["values"]
         if self.state.get("material_version") == 2:
             _describe_target_schema(self.state, target, action)
+            if action == _um.deck_layout.ACTION:
+                return _um.deck_layout.configure(self, self.state, target, values, project=True)
             if action in _um.metered.ACTIONS:
                 return _um.metered.project(self, target, action, values)
             if action == "start_operation" and _um.generic_station(asset := self.state["devices"][target]["asset"]):
@@ -887,29 +891,18 @@ class _UnifiedDryProjection:
 
 def simulate_unified_projection(
     snapshot: Mapping[str, Any], commands: list[tuple[int, UnifiedRequest, str | None]],
-    *, time_limit: float | None, charge_batch: bool = False, in_batch: bool = False,
+    *, time_limit: float | None, charge_batch: bool = False, in_batch: bool = False, cached=None, outer_id=None,
 ) -> tuple[dict[str, Any], Exception | None]:
     """Pure public-state simulation for unified dry-run batches or single commands."""
     proj = _UnifiedDryProjection(snapshot, time_limit=time_limit)
-    start_us, items, first_err = proj.time_us, [], None
+    start_us = proj.time_us
     if charge_batch and "batches" in proj.budget:
         try:
             proj.charge({"batches": 1})
         except DefinedExecutionError as exc:
             return {"dry_run": True, "world_backend": UNIFIED_WORLD_BACKEND, "unified_world_schema_version": UNIFIED_WORLD_SCHEMA_VERSION, "items": [], "state_after": deepcopy(_um.state_after(proj.state)), "budget_delta": {}, "budget_remaining": deepcopy(proj.budget)}, exc
-    for idx, req, rid in commands:
-        item: dict[str, Any] = {"index": idx, "command": req.command, "request_id": rid or f"dry-step-{idx}"}
-        if first_err is not None:
-            item["status"] = "not_run"
-        else:
-            b_spent, b_us = dict(proj.spent), proj.time_us
-            try:
-                res = proj.step(req, in_batch=in_batch)
-                item.update(status="ok", result=res, budget_delta=_budget_delta_dict(b_spent, proj.spent, b_us, proj.time_us), budget_remaining=deepcopy(proj.budget))
-            except Exception as exc:
-                first_err = exc
-                item.update(status="failed", error=error_payload(exc)[1], state_after=deepcopy(_um.state_after(proj.state)))
-        items.append(item)
+    from .dryrun import project_unified_items
+    items, first_err = project_unified_items(proj, commands, in_batch, cached, outer_id)
     return {"dry_run": True, "world_backend": UNIFIED_WORLD_BACKEND, "unified_world_schema_version": UNIFIED_WORLD_SCHEMA_VERSION, "items": items, "state_after": deepcopy(_um.state_after(proj.state)), "budget_delta": _budget_delta_dict({k: 0 for k in COUNTERS}, proj.spent, start_us, proj.time_us), "budget_remaining": deepcopy(proj.budget)}, first_err
 
 
@@ -936,7 +929,11 @@ def dry_run_unified(session: Any, env: _UnifiedEnvelope, caller: str) -> Receipt
                 session.dry_request_ids[key] = text
             frames = _parse_batch_frames(snap, text)
             cmds = [(i, r, e.request_id) for i, (e, r) in enumerate(frames, 1)]
-            output["result"], error = simulate_unified(snap, cmds, time_limit=session.limits.get("time_s"), charge_batch=True, in_batch=True)
+            from .request_parse import _cached_batch_requests
+            output["result"], error = simulate_unified(
+                snap, cmds, time_limit=session.limits.get("time_s"), charge_batch=True, in_batch=True,
+                cached=_cached_batch_requests(session, caller), outer_id=env.request_id,
+            )
         else:
             if req.command == "submit":
                 raise UnsupportedAction("submit cannot be simulated with --dry-run", "run submit without --dry-run")

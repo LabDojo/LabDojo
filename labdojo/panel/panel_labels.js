@@ -1,6 +1,22 @@
 // Exact UI labels, keyed by their original Chinese display text.
 // Device identifiers, commands, units and source records are language-independent.
 export const labels = {
+  "移液实况": "Live pipetting",
+  "移液工作站列表": "Pipetting stations",
+  "工作站视图": "Station view",
+  "工作台": "Deck",
+  "全部工作台": "All stations",
+  "孔板对照": "Compare plates",
+  "3D 外观": "3D model",
+  "浏览历史步骤": "Browse recent steps",
+  "‹ 返回仪器总览": "‹ All instruments",
+  "孔板着色": "Plate colors",
+  "体积": "Volume",
+  "浓度": "Concentration",
+  "组分": "Composition",
+  "选择组分": "Select component",
+  "显示数值": "Show values",
+  "Agent 操作": "Agent actions",
   "实验室": "Lab",
   "仪器库": "Instruments",
   "搜索工作站、仪器或功能": "Search workcells, instruments or features",

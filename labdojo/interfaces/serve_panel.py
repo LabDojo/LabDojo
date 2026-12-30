@@ -564,8 +564,10 @@ class PanelHandler(SimpleHTTPRequestHandler):
         self.world_panels = world_panels
         super().__init__(*args, directory=str(ROOT / "panel"), **kwargs)
 
-    def send_json(self, body, status=200):
+    def send_json(self, body, status=200, *, etag=None):
         self.send_response(status)
+        if etag is not None:
+            self.send_header("ETag", etag)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
@@ -671,6 +673,30 @@ class PanelHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path == "/api/pipetting/state":
+            observer = getattr(self.server, "pipetting", None)
+            if observer is None:
+                self.send_json(b'{"error":"NotConnected"}', 404)
+                return
+            # Only the host's interactive, same-origin page can request this projection.
+            host = self.headers.get("Host")
+            port = self.server.server_port
+            if (host not in {f"127.0.0.1:{port}", f"localhost:{port}"}
+                    or self.headers.get("Origin", "http://" + host) != "http://" + host
+                    or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"
+                    or self.headers.get("X-LabDojo-Observer") != "1"):
+                self.send_error(403)
+                return
+            version, payload = observer.current
+            if payload is None:
+                self.send_json(b'{"error":"SnapshotUnavailable"}', 503)
+            elif self.headers.get("If-None-Match") == version:
+                self.send_response(304)
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+            else:
+                self.send_json(payload, etag=version)
+            return
         if path == "/replay.html":
             self.send_response(302)
             self.send_header("Location", "/?view=replay")
@@ -937,9 +963,19 @@ def main(argv=None):
     except PanelSlotMappingError as exc:
         parser.exit(2, f"World panel opt-in rejected [{exc.error_id}]: {exc}\n")
     try:
-        demos = {"/api": Demo(args.scenario), "/api/pipeline": WorkcellDemo(args.layout, args.workflow)}
+        server = make_panel_server(args, world_panels)
     except PanelInputError as error:
         parser.error(str(error))
+    with server:
+        print(f"Virtual lab panel at http://127.0.0.1:{server.server_port}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+def make_panel_server(args, world_panels=None):
+    demos = {"/api": Demo(args.scenario), "/api/pipeline": WorkcellDemo(args.layout, args.workflow)}
     demos.update({f"/api/flex/{asset}": FlexDemo(asset) for asset in FLEX_DEMOS})
     with (ROOT / "instrument_assets.toml").open("rb") as catalog:
         instruments = tomllib.load(catalog)["instruments"]
@@ -949,12 +985,7 @@ def main(argv=None):
                   "/api/protein-pipeline/agent": ProteinPipelineDemo("agent"),
                   "/api/protein-pipeline/review": ProteinPipelineDemo("agent", early_peak=True)})
     handler = partial(PanelHandler, demos=demos, world_panels=world_panels)
-    with PanelServer(("127.0.0.1", args.port), handler) as server:
-        print(f"Virtual lab panel at http://127.0.0.1:{server.server_port}", flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    return PanelServer(("127.0.0.1", args.port), handler)
 
 
 if __name__ == "__main__":

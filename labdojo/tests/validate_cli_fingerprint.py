@@ -18,8 +18,8 @@ from labdojo.cli.session import Session
 from labdojo.paths import ROOT
 
 # Freeze the research preview separately from official evaluations.
-PREVIEW_FILES = 464
-PREVIEW_SHA256 = "797d0938e1da6a07b336ae54d95a8d0e75cfbd456af2425a997c7842a282337b"
+PREVIEW_FILES = 472
+PREVIEW_SHA256 = "7cb296ac2161ba627736649d51758cfa8692d90ef76fbd150b691e578ab96fb5"
 DISPATCH_SHA256 = "27c8ad55938efa86b8054c65d0d2620846ad71535a10ded4bf5a705fa5f220db"
 
 
@@ -64,6 +64,15 @@ if not formats or formats != all_known_carrier_format_names():
             validate_release(files[1:], lambda name: (ROOT / name).read_bytes())
         with self.assertRaisesRegex(ValueError, "content"):
             validate_release(files, lambda name: b"changed" if name == "cli/core.py" else (ROOT / name).read_bytes())
+
+    def test_handoff_runner_includes_only_the_required_validate_modules(self):
+        files = cli_fingerprint_files()
+        self.assertEqual({name for name in files if name.startswith("validate/")},
+                         {"validate/__init__.py", "validate/contract.py", "validate/faults.py"})
+        self.assertTrue({"evalkit/world/faults.py", "evalkit/world/recovery.py"} <= set(files))
+        with self.assertRaisesRegex(ValueError, "content"):
+            validate_release(files, lambda name: b"changed" if name == "validate/faults.py"
+                             else (ROOT / name).read_bytes())
 
     def test_train_runtime_and_teaching_task(self):
         modules = {
@@ -118,16 +127,16 @@ if not formats or formats != all_known_carrier_format_names():
         for relative in ("simulator/parameters", "simulator/calibrated"):
             self.assertFalse((ROOT / relative).exists(), relative)
 
-    def test_validate_stays_on_host(self):
-        # Validate has its own contract and runs on the host. It is never part
-        # of an EvalKit sandbox or a training task.
+    def test_validate_scheduler_stays_on_host(self):
+        # The engine shares only the fault injector and its data contracts.
         files = sorted(path.relative_to(ROOT).as_posix()
                        for path in (ROOT / "validate").rglob("*")
                        if path.is_file() and "__pycache__" not in path.parts)
         self.assertEqual(len(files), 43)
         self.assertEqual(fingerprint_files(files),
                          "c2d0d908bbe87f0cddfc5e2d84b758ecf8b353135f1683e2e7d284667573ff4b")
-        self.assertTrue(set(files).isdisjoint(cli_fingerprint_files()))
+        self.assertEqual(set(files).intersection(cli_fingerprint_files()),
+                         {"validate/__init__.py", "validate/contract.py", "validate/faults.py"})
 
     def test_preview_inputs(self):
         for relative in ("cli/scenarios", "cli/layouts", "specs/task_briefs.json", "evaluation", "pilots", "task_plugins"):
@@ -140,7 +149,7 @@ if not formats or formats != all_known_carrier_format_names():
         from labdojo.labworld.named_commands import execute
 
         session = Session()
-        self.assertEqual(session.task_version, 9)
+        self.assertEqual(session.task_version, 10)
         self.assertEqual(len(session.unified_session.device_capabilities), 182)
         for cmd in ("task", "list --limit 2", "lab path --carrier P2 --to clariostar_2",
                     "transfer P2 --to clariostar_2"):

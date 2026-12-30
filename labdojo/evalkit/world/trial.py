@@ -15,7 +15,7 @@ from labdojo.simulator.lab_world import LabWorld
 from labdojo.simulator.unified_lab_clock import UnifiedLabClock
 
 from ..task import MAX_BYTES, canonical, clone, digest, parse
-from . import PROTOCOL, swatches
+from . import PROTOCOL, faults, recovery, swatches
 from .client import REQUEST_ID
 from .reference import judge
 from .runtime import runtime_id
@@ -51,6 +51,14 @@ def valid_argv(argv):
 
 
 def _commands(task):
+    if task.faults is not None:
+        menu = ["task", "budget", "time", "list [--kind devices|plates|ports|carriers] [--action NAME]",
+                "read ID [FIELD ...]", "describe ID", "lab stations", "lab path --carrier PLATE --to PORT|ID",
+                "transfer PLATE --to PORT|ID", "wait <seconds>s", "submit --answer JSON"]
+        if task.world["goal"] != "recovery":
+            menu += ["call ID open_tray|close_tray", "call ID read_absorbance --wavelength NM --wells A1,B1",
+                     "status [JOB]", "wait JOB", "result JOB", "cancel JOB"]
+        return menu
     if task.world["goal"] == "swatches":
         device = task.parameters["device"]
         action, _ = swatches.station(device)
@@ -103,6 +111,13 @@ def _route(argv, *, task):
         x.partition("=")[0] in ("--mode", "--transport-mode", "--transport_mode") for x in tokens
     ):
         return None
+    if task.faults is not None:
+        # Handoff scenarios have one metered write path. Manual hops would skip delivery checks.
+        if tokens[0] == "transfer" and tokens[1:2] != [task.parameters["plate"]]:
+            return None
+        if tokens[0] == "call" and (task.world["goal"] == "recovery" or len(tokens) < 3
+                                    or tokens[2] not in ("open_tray", "close_tray", "read_absorbance")):
+            return None
     if task.world["goal"] == "swatches":
         device = task.parameters["device"]
         if (tokens[0] in ("task", "time", "list", "submit") or tokens[:2] == ["instrument", "list"]
@@ -199,6 +214,7 @@ class Trial:
         self._seen = {}
         self.at_ms = 0
         self.native_jsonl = None
+        self.handoffs = faults.Handoffs(self.task, seed) if self.task.faults is not None else None
 
     def profile_info(self):
         return {key: self.task.world[key] for key in ("backend", "layout", "transport_mode")
@@ -211,8 +227,16 @@ class Trial:
         return {"limits": dict(self.limits), "remaining": remaining}
 
     def view(self):
-        return {**self.task.description(), "instructions": self.task.brief(self.identity["lang"]),
+        view = {**self.task.description(), "instructions": self.task.brief(self.identity["lang"]),
                 "status": self.status, "budget": self.budget(), "time_us": self.world.time_us}
+        if self.handoffs is not None:
+            # A hash of the private plan would label the episode. Do not give Train
+            # a free post-transfer clock/budget observation when delivery fails.
+            view.pop("task_sha256")
+            if self.handoffs.last_snapshot is not None:
+                view["time_us"], previous = self.handoffs.last_snapshot
+                view["budget"]["remaining"].update(previous)
+        return view
 
     def _time(self, replay_ms):
         at = max(self.at_ms, now_ms() - self.identity["started_ms"]) if replay_ms is None else replay_ms
@@ -247,6 +271,8 @@ class Trial:
             receipt, code = _reject("WallTimeExceeded"), 2
             self._seal("timeout")
         elif argv in (["budget"], ["--json", "budget"]):
+            if self.handoffs is not None:
+                self.handoffs.last_snapshot = None
             receipt, code = {"ok": True, "result": self.budget()}, 0
             receipt["result"]["remaining"]["requests"] -= 1
         elif argv in (["help"], ["--help"], ["-h"]):
@@ -260,8 +286,14 @@ class Trial:
                 execute = named_commands.execute
             else:
                 execute = Core.execute
-            result = execute(self.session, ["--request-id", "eval." + key, *tokens], interface="cli")
-            receipt, code = result.to_dict(), result.exit_code
+            def issue():
+                result = execute(self.session, ["--request-id", "eval." + key, *tokens], interface="cli")
+                return result.to_dict(), result.exit_code
+
+            if self.handoffs is None:
+                receipt, code = issue()
+            else:
+                receipt, code = self.handoffs.run(self.session, tokens, len(self.journal) + 1, issue)
             if receipt.get("error", {}).get("error_id") == "InternalError":
                 raise RuntimeError("native execution failed")
             if self.session.sealed:
@@ -278,14 +310,22 @@ class Trial:
         if self.status == "open":
             raise ValueError("cannot grade a live trial")
         answer = self.session.answer if self.status == "submitted" else None
-        if self.task.world["goal"] == "swatches":
+        if self.task.world["goal"] == "recovery":
+            ok, reason = recovery.judge(self.task.parameters, self.handoffs.arrivals,
+                                        self.handoffs.position(self.session), answer)
+        elif self.task.world["goal"] == "swatches":
             ok, reason = swatches.judge(self.world, self.journal, answer)
         else:
             ok, reason = judge(self.task, self.journal, answer)
+        details = {}
+        if self.handoffs is not None:
+            details["handoffs"] = self.handoffs.report()
+            if (failure := self.handoffs.verdict()) and (ok or failure != "required_fault_not_triggered"):
+                ok, reason = False, failure
         return dict(task=dict(self.task.info), mode=self.identity["mode"], model=self.identity["model"],
                     status=self.status, strict_pass=ok, score=float(ok), reason=reason,
                     requests=len(self.journal), time_us=self.world.time_us, budget=self.budget(),
-                    **self.profile_info())
+                    **self.profile_info(), **details)
 
     def record(self):
         data = dict(identity=self.identity, files=self.task.files, journal=self.journal,

@@ -35,7 +35,7 @@ class _Packages(unittest.TestCase):
     def v3(self):
         task = self.package("base")
         files = task.files.copy()
-        files["task.toml"] = files["task.toml"].replace('transport_mode = "auto"\n', "").replace("9.0.0", "3.0.0")
+        files["task.toml"] = files["task.toml"].replace('transport_mode = "auto"\n', "").replace("10.0.0", "3.0.0")
         return Task.load(files)
 
 
@@ -74,13 +74,13 @@ class AuthoringTests(_Packages):
                 self.assertEqual(rc, 0)
                 response = parse(output.getvalue())
                 task = Task.read(folder)
-                self.assertEqual(response["task"]["version"], "9.0.0")
+                self.assertEqual(response["task"]["version"], "10.0.0")
                 self.assertEqual(response["world"]["transport_mode"], mode)
                 self.assertEqual(response["task_sha256"], digest(task.files))
                 self.assertEqual(default.files == task.files, mode == "auto")
                 for lang in ("en", "zh"):
                     scenario = task.scenario(11, lang)
-                    self.assertEqual(scenario["public"]["version"], 9)
+                    self.assertEqual(scenario["public"]["version"], 10)
                     self.assertEqual(scenario["public"]["transport_mode"], mode)
                     self.assertIn(mode, scenario["public"]["brief"])
                     self.assertEqual(scenario["hidden"], default.scenario(11, lang)["hidden"])
@@ -102,13 +102,13 @@ class AuthoringTests(_Packages):
                 init(folder, transport_mode=mode)
         self.assertFalse(folder.exists())
         task = self.package("default")
-        for package in (task, *(_edit(task, "9.0.0", f"{n}.0.0") for n in (8, 7, 6, 5, 4))):
+        for package in (task, *(_edit(task, "10.0.0", f"{n}.0.0") for n in (9, 8, 7, 6, 5, 4))):
             for value in ("", "transport_mode = true", 'transport_mode = "other"', 'mode = "auto"'):
                 with self.subTest(version=package.info["version"], value=value), self.assertRaises(ValueError):
                     _edit(package, 'transport_mode = "auto"', value)
-        for version in ("1.0.1", "2.0.0", "3.0.0", "3.99.1", "10.0.0", "50.0.0"):
+        for version in ("1.0.1", "2.0.0", "3.0.0", "3.99.1", "11.0.0", "50.0.0"):
             with self.subTest(version=version), self.assertRaises(ValueError):
-                _edit(task, "9.0.0", version)
+                _edit(task, "10.0.0", version)
         for layout in ("catalog-98-v1", "dual-reader-v1", "full-v1"):
             with self.subTest(layout=layout):
                 with redirect_stdout(io.StringIO()):
@@ -122,13 +122,13 @@ class AuthoringTests(_Packages):
                 if layout == "catalog-98-v1":
                     old = _edit(old, "[world]", '[world]\nlayout = "catalog-98-v1"')
                 with self.assertRaisesRegex(ValueError, "version"):
-                    _edit(old, old.info["version"], "9.0.0")
+                    _edit(old, old.info["version"], "10.0.0")
                 with self.assertRaises(ValueError):
                     _edit(task, "full-v2", layout)
 
     def test_rack_permissions_require_v8(self):
         task = self.package("rack", transport_mode="direct")
-        prior = _edit(task, "9.0.0", "7.0.0")
+        prior = _edit(task, "10.0.0", "7.0.0")
         for name, action in (("arm_agilent_hplc1260", "pick_item"), ("arm_agilent_hplc1260", "return_item"),
                              ("agilent_hplc1260", "load_item"), ("agilent_hplc1260", "unload_item"),
                              ("kingfisher_flex", "load_special"), ("kingfisher_flex", "unload_special")):
@@ -196,7 +196,7 @@ class HopTests(_Packages):
     def test_v4_preserves_transport_and_original_names(self):
         for mode in ("auto", "explicit", "direct"):
             with self.subTest(mode=mode):
-                task = _edit(self.package(mode, transport_mode=mode), "9.0.0", "4.0.0")
+                task = _edit(self.package(mode, transport_mode=mode), "10.0.0", "4.0.0")
                 if mode == "auto":
                     # v4 的默认工单、双语终端说明和原生场景。
                     self.assertEqual(digest(task.files),

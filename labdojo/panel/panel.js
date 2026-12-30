@@ -8,6 +8,7 @@
 
 import { english, isEnglish, localize, onLanguageChange, setLabel, setText, textNode } from "./i18n.js";
 import { instrumentNotes } from "./instrument_notes.js";
+import { openPipetting, isPipette } from "./pipetting.js";
 import { Box3, Vector3 } from "three";
 import { ARM_PLAYBACK_MS, Scene, stageUrl } from "./scene.js";
 import { loadOverviewLayout } from "./instrument_overview.js";
@@ -405,6 +406,10 @@ function parseRoute(search) {
     };
   }
   if (rawView === "overview") return { view: "overview" };
+  if (rawView === "pipetting") {
+    const id = query.get("id");
+    return { view: "pipetting", id: isPipette(id) ? id : undefined };
+  }
   if (rawView === "world") {
     const rawId = query.get("id") || query.get("world");
     if (!rawId) return { view: "world" };
@@ -445,7 +450,7 @@ function routeUrl(route) {
 }
 
 function remember(route) {
-  if (route.view === "world") return;
+  if (route.view === "world" || route.view === "pipetting") return;
   if (route.view === "replay") {
     if (route.from === "lab") {
       const owner = replayOwner.get(route.id);
@@ -483,12 +488,14 @@ function firstItem(view) {
   return { view, id: catalogue ? orderedCatalogue()[0]?.id || roles[0][1][0] : roles[0][1][0] };
 }
 
-const resolve = (next) => next.id || next.view === "overview" || next.view === "world" ? next : remembered[next.view] || firstItem(next.view);
+const resolve = (next) => next.id || ["overview", "world", "pipetting"].includes(next.view)
+  ? next : remembered[next.view] || firstItem(next.view);
 
 // ---------------------------------------------------------------- view state
 
 let scene, sceneError, catalogue, route, staged, stagedKey = null;
 let worldController = null;
+let closePipetting;
 let overviewInput = null, pointerOrigin = null, locatedRow = null;
 const worldActive = () => staged?.view === "world" && Boolean(worldController?.isReady());
 let gen = 0; // view generation: every async continuation compares its captured value with this
@@ -607,6 +614,10 @@ function syncStageFooter() {
 // card, left of the detail card (or of nothing, while the detail card is folded to its title bar).
 // The device pills stop short of the widest capsule row; the detail card sits below the capsules.
 function updateInsets() {
+  if (staged?.view === "pipetting") {
+    scene?.setInsets({});
+    return;
+  }
   const gap = 12;
   const tools = byId("tools");
   // The detail card holds every control and starts at the top, so the quick-pick row stops at its left edge.
@@ -666,6 +677,8 @@ async function open(next) {
   const keepWorkcellView = staged?.view === "demo" && next.view === "demo"
     && staged.id === next.id && next.id === "protein-pipeline";
   const g = ++gen;
+  closePipetting?.();
+  closePipetting = null;
   if (archiveFrame && archiveFrame === trajectoryFrame) {
     archiveFrame.contentWindow?.pauseTrajectory?.();
     archiveFrame.hidden = true;
@@ -696,10 +709,19 @@ async function open(next) {
   document.body.toggleAttribute("data-hall", isWorkcell(staged) && WORKCELLS[staged.id].kind === "hall");
   if (staged.view === "world") document.body.dataset.worldView = "true";
   else delete document.body.dataset.worldView;
-  byId("detail").hidden = staged.view === "overview" || isWorkcell(staged) || inFrame(staged);
+  byId("detail").hidden = ["overview", "pipetting"].includes(staged.view) || isWorkcell(staged) || inFrame(staged);
   resetSheet();
   if (next.fallbackNotice) showError({ message: next.fallbackNotice }, { routeNotice: true });
   renderCard();
+  if (staged.view === "pipetting") {
+    closePipetting = openPipetting({ scene, loadCatalogue, asset: staged.id, selectRoute(id) {
+      route = staged = { view: "pipetting", id };
+      stagedKey = routeUrl(route);
+      history.replaceState(null, "", stageUrl(stagedKey));
+    } });
+    updateInsets();
+    return;
+  }
   if (isTrajectory(staged)) {
     showTrajectory();
     updateInsets();
@@ -790,7 +812,7 @@ function renderLabActions(selected, owner) {
   if (row) row.classList.remove("has-actions");
   if (!selected || !owner) return;
   const run = selected.dataset.instrument ? demoFor[owner] : cellDemoFor[owner];
-  if (!run && !recordingsFor[owner]) return;
+  if (!run && !recordingsFor[owner] && !isPipette(owner)) return;
   const actions = element("div", undefined, "lab-actions");
   const add = (target, label, en, active) => {
     const link = element("a");
@@ -806,6 +828,7 @@ function renderLabActions(selected, owner) {
     add(parseRoute(new URL(selected.href).search), label);
   }
   if (run) add(run, "交互运行", "Run", running);
+  if (isPipette(owner)) add({ view: "pipetting", id: owner }, "移液实况", "Live pipetting");
   for (const id of recordingsFor[owner] || []) {
     const title = byId("replay-list").querySelector(`[data-replay="${id}"] b`).textContent;
     add({ view: "replay", id, from: "lab" }, `回放 · ${title}`, `Replay · ${title}`,
@@ -818,15 +841,16 @@ function renderLabActions(selected, owner) {
 function renderCard() {
   const area = route.view;
   const worldState = area === "world" ? worldController?.getState() : null;
-  const lab = area !== "world" && (area !== "replay" || staged.from === "lab");
+  const lab = area !== "world" && area !== "pipetting" && (area !== "replay" || staged.from === "lab");
   const replay = area === "replay" && !lab;
   const owner = labOwner(staged);
   // Legacy line detail links keep their original scene and select the workcell row.
   const instrumentSelected = area === "instrument" ? roleOf(owner) !== "产线" : Boolean(demoFor[owner]);
   byId("card").dataset.area = lab ? "lab" : area;
-  byId("area-lab").setAttribute("aria-selected", String(lab));
+  byId("area-lab").setAttribute("aria-selected", String(lab || area === "pipetting"));
   byId("area-replay").setAttribute("aria-selected", String(replay));
   byId("lab-list").hidden = !lab;
+  byId("pipetting-list").hidden = area !== "pipetting";
   byId("replay-list").hidden = !replay;
   ensureWorldList().hidden = area !== "world";
   byId("search").hidden = !lab;
@@ -851,7 +875,7 @@ function renderCard() {
   }
   const withModels = catalogue?.filter((item) => item.view.model || item.view.assembly).length;
   const implemented = catalogue?.filter((item) => behaviourTone[item.implementation]).length;
-  byId("card-facts").hidden = lab && area !== "overview" && area !== "instrument";
+  byId("card-facts").hidden = area === "pipetting" || (lab && area !== "overview" && area !== "instrument");
   if (area === "replay") setText(byId("card-facts"), "本机示例 2 · 官网回放 7");
   else if (area === "world") {
     const count = worldState?.worlds?.length;
@@ -867,7 +891,7 @@ function renderCard() {
 // Rows of the list on show, in order (all rows, for a root other than the card's scroller).
 function listRows(root = byId(`${byId("card").dataset.area}-list`)) {
   if (!root) return [];
-  return [...root.querySelectorAll("#lab-overview, [data-demo], [data-replay], [data-instrument], [data-world]")]
+  return [...root.querySelectorAll("#lab-overview, #lab-pipetting, [data-demo], [data-replay], [data-instrument], [data-world]")]
     .filter(row => root === document || (!row.hidden && !row.closest("details:not([open]), [hidden]")));
 }
 
@@ -891,6 +915,7 @@ function reveal(row) {
 // The route a list row selects. The item already shown keeps its station or policy.
 function rowRoute(row) {
   if (row.id === "lab-overview") return { view: "overview" };
+  if (row.id === "lab-pipetting") return { view: "pipetting" };
   if (row.dataset.replay) return { view: "replay", id: row.dataset.replay };
   if (row.dataset.world) return { view: "world", id: row.dataset.world };
   const view = row.dataset.demo ? "demo" : "instrument";
@@ -988,6 +1013,7 @@ function renderInstrumentList() {
       .filter(([, items]) => items.length).map(([role, items]) => captioned(role, items)));
   }
   byId("lab-overview").hidden = Boolean(query);
+  byId("lab-pipetting").hidden = Boolean(query);
   let total = 0;
   for (const section of byId("lab-list").querySelectorAll("details")) {
     let count = 0;

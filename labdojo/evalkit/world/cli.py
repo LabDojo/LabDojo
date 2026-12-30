@@ -10,7 +10,7 @@ import sys
 from .. import driver, storage
 from ..task import canonical, parse
 from . import PROTOCOL
-from . import swatches
+from . import faults, recovery, swatches
 from .reference import play
 from .spec import GOALS, LAYOUTS, TRANSPORT_MODES, Task, init
 from .trial import Trial, render
@@ -29,6 +29,10 @@ def parser():
                         help="覆盖所生成题包的资源预算，每个资源只指定一次")
     create.add_argument("--goal", choices=GOALS, default=GOALS[0])
     create.add_argument("--device", help="为 swatches 指定工作站，默认 opentrons_flex")
+    create.add_argument("--fault", choices=faults.CHOICES,
+                        help="为 full-v2 自动或直达转运指定故障。recovery 默认 mixed，none 为无故障对照")
+    create.add_argument("--stop", action="append", dest="stops", metavar="PORT",
+                        help="recovery 的完整目标板位。按到达顺序重复指定")
     create.add_argument("--lang", choices=("zh", "en"), help="同时生成两种语言，按此语言预览工单")
     for op, help_text in (("check", "检查设备、参考解、无证据反例和原生复验"),
                           ("open", "创建本地开发会话"), ("run", "运行固定对照，不计入 Agent 成绩"),
@@ -75,7 +79,7 @@ def preflight(task, seed, lang):
     control = Trial(task, mode="reference", seed=seed, lang=lang)
     control.command(["submit", "--answer", canonical(verified.session.answer)], key="no.evidence")
     negative = Trial.replay(control.record(), task=task).grade()
-    missing = "missing_transfer" if task.world["goal"] == "swatches" else "missing_measurement"
+    missing = "missing_transfer" if task.world["goal"] in ("swatches", "recovery") else "missing_measurement"
     if (not verified.grade()["strict_pass"] or negative["status"] != "submitted"
             or negative["strict_pass"] or negative["reason"] != missing):
         raise ValueError("reference or missing-evidence control failed")
@@ -115,11 +119,12 @@ def dispatch(args):
     op = args.op
     if op == "list":
         return dict(protocol=PROTOCOL, backend="unified", layouts=LAYOUTS, goals=GOALS,
-                    transport_modes=TRANSPORT_MODES, fixtures=["inert-beads-v1", swatches.FIXTURE])
+                    transport_modes=TRANSPORT_MODES, fixtures=["inert-beads-v1", swatches.FIXTURE, recovery.FIXTURE],
+                    transfer_faults=faults.CHOICES)
     if op == "init":
         from ..cli import overrides
         result = init(args.folder, layout=args.layout, goal=args.goal, overrides=overrides(args.limit),
-                      transport_mode=args.transport_mode, device=args.device)
+                      transport_mode=args.transport_mode, device=args.device, fault=args.fault, stops=args.stops)
         if args.lang:
             result["instructions"] = Task.read(args.folder).brief(args.lang)
         return result
@@ -151,7 +156,10 @@ def dispatch(args):
             if args.model:
                 raise ValueError("--model requires --agent")
             trials = [load(f, task) for f in args.folders]
-        return {**driver.metrics(trials), "agent": args.agent, "blind": args.agent == "terminal"}
+        report = {**driver.metrics(trials), "agent": args.agent, "blind": args.agent == "terminal"}
+        if trials[0].handoffs is not None:
+            report["handoffs"] = faults.metrics([t.grade() for t in trials])
+        return report
     task = Task.read(args.folder)
     if op == "open":
         trial = Trial(task, seed=args.seed, lang=args.lang)

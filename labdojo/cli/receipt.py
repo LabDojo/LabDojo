@@ -60,6 +60,13 @@ def _table(headers, rows):
     return ["   ".join(v.ljust(w) for v, w in zip(row, widths)).rstrip() for row in cells]
 
 
+def _deck_choices(choices):
+    groups = {}
+    for slot, sites in choices.items():
+        groups.setdefault(tuple(sites), []).append(slot)
+    return ["  " + ", ".join(names) + "   " + " ".join(sites) for sites, names in groups.items()]
+
+
 def _carrier_stations(result, rows):
     selected = result["selected_carrier"]
     lines = [f"Carrier   {selected}"]
@@ -212,6 +219,10 @@ def format_receipt(payload):
                         [(".".join(p["source"]), ".".join(p["target"]), _number(p["set_volume_ul"])) for p in pairs])
         if "consumables_used" in r:
             lines.append(f'Used   {r["consumables_used"]} {r["consumable_kind"]}')
+    elif r.get("action") == "configure_deck" and "placements" in r:
+        lines = [f'{r["device"]}   {r["status"]}']
+        lines += _table(["Slot", "Before", "Site"],
+                        [(key, r["changed"].get(key, [site])[0], site) for key, site in r["placements"].items()])
     elif set(r) == {"device", "deck"}:
         deck = r["deck"]
         lines = [f'{r["device"]}   {deck["state"]}']
@@ -219,9 +230,19 @@ def format_receipt(payload):
             lines[0] += "   shield " + ("open" if deck["shield_open"] else "closed")
         if deck.get("consumable_remaining") is not None:
             lines[0] += f'   {deck["consumable_kind"]} {deck["consumable_remaining"]}'
-        lines += _table(["Slot", "Plate", "Role", "Position", "Blocked by"],
-                        [(name, s["carrier"] or "empty", s["role"], "confirmed" if s["confirmed"] else "uncertain",
+        layout = deck.get("layout")
+        lines += _table(["Slot", *(["Site"] if layout else []), "Plate", "Role", "Position", "Blocked by"],
+                        [(name, *([s["site"]] if layout else []), s["carrier"] or "empty", s["role"],
+                          "confirmed" if s["confirmed"] else "uncertain",
                           s["block_reason"] or "") for name, s in deck["slots"].items()])
+        if layout:
+            if layout["configurable"]:
+                lines.append(f'Allowed sites   describe {r["device"]} configure_deck')
+                lines += _deck_choices(layout["choices"])
+            else:
+                lines.append("Fixed platform")
+            if layout["extensions"]:
+                lines.append("Simulated extensions   " + ", ".join(layout["extensions"]))
         lines.append("Entries   " + ", ".join(p.split(".")[-1] for p in deck["entries"]))
         if len(deck["routes"]) == len(deck["slots"]) ** 2:
             lines.append("On deck   Any two slots or different wells on one plate")
@@ -282,8 +303,10 @@ def format_receipt(payload):
             kind = arg.get("type", "value")
             choices = " / ".join(map(str, arg.get("enum", ())))
             lines.append(f'  --{name}   {kind}   {requirement}   {choices} {arg.get("unit", "")}'.rstrip())
-            if name == "transfers" and arg.get("description"):
+            if name in ("transfers", "placements") and arg.get("description"):
                 lines.append("    " + arg["description"])
+        if r["action"] == "configure_deck":
+            lines += _deck_choices(r["choices"])
         if r.get("preconditions"):
             lines.append(str(r["preconditions"]))
     elif r.get("action") in ("move_carrier", "store_plate", "retrieve_plate", "load_plate", "unload_plate") and "to_port" in r:

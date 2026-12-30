@@ -11,7 +11,7 @@ Use Python 3.11 or later. Run `python -m pip install .` in the Research Preview 
 <a id="world-task"></a>
 ### Author a LabWorld task
 
-By default, `eval init` creates a declarative task. Edit `task.toml` to specify the objective, initial conditions, transport mode and budget. Write the prompts in `instruction.md` and `instruction.zh.md`. Choose `peak` to identify the highest reading, `screen` to apply a threshold or `swatches` for a virtual color task. LabWorld provides state transitions and scoring for each goal. The folder needs no Python executor. Version your changes and keep the original files for replay.
+By default, `eval init` creates a declarative task. Edit `task.toml` to specify the objective, initial conditions, transport mode and budget. Write the prompts in `instruction.md` and `instruction.zh.md`. Choose `peak` to identify the highest reading, `screen` to apply a threshold, `swatches` for a virtual color task or `recovery` to handle transfer faults. LabWorld provides state transitions and scoring for each goal. The folder needs no Python executor. Version your changes and keep the original files for replay.
 
 ```sh
 labdojo eval init screen-task --goal screen --lang en
@@ -40,6 +40,20 @@ labdojo eval verify-harbor ./jobs/screen-test/screen-harbor__*/ --task screen-ta
 ```
 
 `instruction.zh.md` is optional. For a task with only an English prompt, EvalKit and Train keep the same files and digest. Collect a fresh batch after editing either prompt.
+
+<a id="handoff-recovery"></a>
+#### Recover a plate after an interrupted transfer
+
+Deliver empty plate `P1` to `clariostar_2.tray` and then `bench.out`. A lost request and a lost receipt can produce the same alert. Check `labdojo list --kind plates` before taking another action. Retry only if the plate has yet to reach its destination. A blind retry fails the task even if the plate eventually arrives.
+
+```sh
+labdojo eval init delivery --goal recovery --fault mixed --lang en
+labdojo eval check delivery --seed 0 --lang en
+labdojo train collect --world-task delivery --policy reference --seeds 0 1 --group-size 2 --workers 2 --lang en --out delivery-batch
+labdojo eval export-harbor delivery --out delivery-oracle --seed 0 --lang en --agent oracle
+```
+
+`mixed` selects one of eight fault types by seed. Use `--fault none` for a control or select a specific fault such as `request_lost` or `receipt_lost` in a fresh task. See `eval init --help` for the full list. Transfer faults require the `full-v2` layout in `auto` or `direct` mode and also work with `peak` and `screen`. Keep the task files and oracle on the host. For a blind trial, use the terminal export below.
 
 #### Bring your own Harbor terminal
 

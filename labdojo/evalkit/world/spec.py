@@ -11,19 +11,20 @@ from labdojo.labworld.layout import full_scenario_path
 from labdojo.labworld import transport
 
 from ..task import MAX_BYTES, canonical, clone, digest, limits
-from . import PROTOCOL, swatches
+from . import PROTOCOL, faults, recovery, swatches
 
 HERE = Path(__file__).resolve().parent
 LEGACY_LAYOUTS = ("catalog-98-v1", "dual-reader-v1")
 LAYOUTS = (*FULL_LAYOUT_IDS, *LEGACY_LAYOUTS)
 _MINIMUM_VERSION = {FULL_LAYOUT_ID: 2, CONNECTED_LAYOUT_ID: 3}
 TRANSPORT_MODES = transport.MODES
-GOALS = ("peak", "screen", "swatches")
+GOALS = ("peak", "screen", "swatches", "recovery")
 FILES = ("task.toml", "instruction.md", "instruction.zh.md")
 DEFAULT_BUDGET = dict(actions=16, moves=4, reads=2, time_s=90, wall_s=900, requests=60)
 
 
-def init(folder, *, layout=DEFAULT_LAYOUT_ID, goal=GOALS[0], overrides=None, transport_mode=None, device=None):
+def init(folder, *, layout=DEFAULT_LAYOUT_ID, goal=GOALS[0], overrides=None, transport_mode=None, device=None,
+         fault=None, stops=None):
     if layout not in LAYOUTS or goal not in GOALS:
         raise ValueError("unknown installed layout or objective")
     if layout == CONNECTED_LAYOUT_ID:
@@ -40,6 +41,13 @@ def init(folder, *, layout=DEFAULT_LAYOUT_ID, goal=GOALS[0], overrides=None, tra
         ring = {"moves": 0, "reads": 0, "tips": 2, "actions": 2}
     elif device is not None:
         raise ValueError("device requires the swatches goal")
+    if stops is not None and goal != "recovery":
+        raise ValueError("stops require the recovery goal")
+    if goal == "recovery":
+        fault = "mixed" if fault is None else fault
+        ring = {"moves": 32, "actions": 32, "reads": 0}
+    if fault is not None and fault not in faults.CHOICES:
+        raise ValueError("unknown transfer fault")
     defaults = DEFAULT_BUDGET | ring
     if overrides is not None and (type(overrides) is not dict or overrides.keys() - defaults.keys()):
         raise ValueError("unknown resource in LabWorld budget")
@@ -56,6 +64,13 @@ def init(folder, *, layout=DEFAULT_LAYOUT_ID, goal=GOALS[0], overrides=None, tra
     if goal == "swatches":
         fixture, task_id = swatches.FIXTURE, "deck-swatches"
         parameters = f'device = "{device}"\n'
+    if fault is not None:
+        version = f"{transport.CURRENT_VERSION}.1.0"
+        task_id += "-handoff"
+    if goal == "recovery":
+        fixture, task_id = recovery.FIXTURE, "empty-delivery"
+        ports = list(recovery.STOPS) if stops is None else stops
+        parameters = f'plate = "P1"\nstops = {canonical(ports)}\n'
     text = f"""[task]
 id = "{task_id}"
 version = "{version}"
@@ -75,6 +90,10 @@ goal = "{goal}"
              "instruction.zh.md": "检验一块合成惰性标珠样品板，自行选择合适的读板仪。\n"}
     if goal == "swatches":
         files.update(swatches.INSTRUCTIONS)
+    if goal == "recovery":
+        files.update(recovery.INSTRUCTIONS)
+    if fault is not None:
+        files["task.toml"] += f'\n[[faults]]\nfault_type = "{fault}"\n'
     task = Task.load(files)
     folder = Path(folder)
     folder.mkdir(parents=True, mode=0o700, exist_ok=False)
@@ -90,6 +109,7 @@ class Task:
     world: dict
     parameters: dict
     budget: dict
+    faults: tuple | None = None
 
     @classmethod
     def read(cls, path):
@@ -111,6 +131,7 @@ class Task:
                        for t in files.values())):
             raise ValueError("invalid LabWorld task files")
         cfg = tomllib.loads(files["task.toml"])
+        rules = faults.check(cfg.pop("faults")) if "faults" in cfg else None
         if (cfg.keys() != {"task", "world", "budget", "parameters"}
                 or not all(type(v) is dict for v in cfg.values())):
             raise ValueError("expected task, world, parameters and budget tables")
@@ -126,8 +147,9 @@ class Task:
             world.setdefault("layout", LEGACY_LAYOUTS[0])
         if (world.keys() - {"transport_mode"} != {"backend", "layout", "fixture", "goal"}
                 or world["backend"] != "unified" or world["layout"] not in LAYOUTS
-                or world["goal"] not in GOALS or world["fixture"] != (
-                    swatches.FIXTURE if world["goal"] == "swatches" else "inert-beads-v1")):
+                or world["goal"] not in GOALS or world["fixture"] != {
+                    "swatches": swatches.FIXTURE, "recovery": recovery.FIXTURE
+                }.get(world["goal"], "inert-beads-v1")):
             raise ValueError("require backend=unified and a registered layout, fixture and goal")
         minimum = _MINIMUM_VERSION.get(world["layout"], 1)
         major = int(info["version"].split(".")[0])
@@ -146,6 +168,20 @@ class Task:
         budget = limits(cfg["budget"])
         if not 1 <= budget.get("requests", 0) <= 512:
             raise ValueError("expected 1 to 512 requests")
+        if rules is not None and (world["goal"] == "swatches"
+                                  or (major, int(info["version"].split(".")[1])) < (transport.DOCK_VERSION, 1)
+                                  or world.get("transport_mode") not in ("auto", "direct")):
+            raise ValueError("transfer faults require a full-v2 v9.1+ transfer task in auto or direct mode")
+        if world["goal"] == "recovery":
+            stops = p.get("stops")
+            if (rules is None or p.keys() != {"plate", "stops"} or p["plate"] != "P1"
+                    or type(stops) is not list or not 1 <= len(stops) <= 8
+                    or any(type(s) is not str or not re.fullmatch(r"[a-zA-Z][\w-]{0,79}\.[\w-]{1,80}", s, re.ASCII)
+                           for s in stops)
+                    or any(a == b for a, b in zip(["bench.start", *stops], stops))
+                    or budget.keys() != DEFAULT_BUDGET.keys() or budget["reads"] != 0):
+                raise ValueError("recovery requires P1, 1 to 8 distinct consecutive ports, no reads and a fault plan")
+            return cls(dict(files), info, world, p, budget, rules)
         if world["goal"] == "swatches":
             if (major < transport.DECK_VERSION or p.keys() != {"device"}
                     or budget.keys() != DEFAULT_BUDGET.keys() | {"tips"}):
@@ -166,7 +202,7 @@ class Task:
             raise ValueError("expected a plate, 2 to 8 distinct wells and 450 nm")
         if budget.keys() != DEFAULT_BUDGET.keys():
             raise ValueError("expected actions, moves, reads, time_s, wall_s and 1 to 512 requests")
-        return cls(dict(files), info, world, p, budget)
+        return cls(dict(files), info, world, p, budget, rules)
 
     def description(self):
         return clone(dict(protocol=PROTOCOL, task=self.info, world=self.world,
@@ -177,6 +213,10 @@ class Task:
         text = self.files.get("instruction.zh.md" if zh else "instruction.md", self.files["instruction.md"])
         if self.world["goal"] == "swatches":
             return text.strip() + "\n" + canonical(self.parameters)
+        if self.faults is not None:
+            text = text.strip() + "\n" + recovery.GUIDE[lang]
+        if self.world["goal"] == "recovery":
+            return text + "\n" + canonical(self.parameters) + "\ntransport_mode=" + self.world["transport_mode"]
         if self.world["goal"] == "peak":
             rule = ('找出 OD 最大的孔，提交 {"job":"作业号","well":"孔号","od":读数}。并列时任选其一。'
                     if zh else 'Report a highest OD well as {"job":"job id","well":"well id","od":number}.')
@@ -226,6 +266,10 @@ class Task:
                     public.pop("transport_mode", None)
             public.update(id=self.info["id"], brief=self.brief(lang), budget=budget)
             hidden["seed"] = seed
+            if self.world["goal"] == "recovery":
+                public["carriers"] = {"P1": public["carriers"]["P1"]}
+                hidden["carriers"] = {"P1": {**hidden["carriers"]["P1"], "wells": {}}}
+                return scenario
             if self.world["goal"] == "swatches":
                 # The public demo starts with a blank followed by a dye. The
                 # exercise labels the colour first. Only reorder the working copy.

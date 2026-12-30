@@ -496,7 +496,8 @@ class CheckRunnerTests(unittest.TestCase):
     def test_required_modules(self):
         expected = {
             "cli_core_split", "cli_fingerprint", "cli_guard", "preview", "calibrate", "reader_timing", "evalkit",
-            "evalkit_world", "evalkit_client", "evalkit_transport_modes", "train_world_task",
+            "evalkit_world", "evalkit_client", "evalkit_transport_modes", "handoff_faults", "train_world_task",
+            "deck_layout", "pipetting_panel",
             "labworld_docking", "named_commands", "insert_plan", "rack_host", "labworld_route_plan", "local_session", "transport_entry",
             "validate_adapter", "validate_archive", "validate_async_recovery", "validate_compare_cli",
             "validate_e2e", "validate_faults", "validate_pairing", "validate_report",

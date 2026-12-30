@@ -9,7 +9,7 @@ public service protocol have no access to these lifecycle operations.
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import fcntl
 from hashlib import sha256
 import json
@@ -55,12 +55,16 @@ def _options(command, args, prefix):
                                  "Use a host-assigned connection directly when provided.")
     parser.add_argument("--session", metavar="NAME", action="append", help="Local session name (default: default).")
     parser.add_argument("--json", action="store_true", help="Print a JSON receipt.")
-    parser.set_defaults(scenario=None, transport_mode=None)
+    parser.set_defaults(scenario=None, transport_mode=None, panel_port=None)
     if command == "start":
+        parser.add_argument("--panel-port", type=int, metavar="PORT",
+                            help="Show live well contents on this computer (interactive LabWorld only, never for blind runs).")
         source = parser.add_mutually_exclusive_group()
         source.add_argument("--scenario", metavar="TOML", help="Scenario file with its own transport policy.")
         source.add_argument("--transport-mode", choices=MODES, help="Transport policy for the full lab (default: auto).")
     options = parser.parse_args(args)
+    if options.panel_port is not None and not 1 <= options.panel_port <= 65535:
+        parser.error("invalid panel port")
     names = prefix + (options.session or [])
     if len(names) > 1:
         parser.error("duplicate session")
@@ -147,7 +151,7 @@ def _clean(path):
     path.rmdir()
 
 
-def _launch(path, lease, source, mode, config):
+def _launch(path, lease, source, mode, config, panel):
     # Pass the scenario privately. The child imports the same installation even
     # when the launcher is a source checkout and cwd is outside the repository.
     local, remote = socket.socketpair()
@@ -162,10 +166,13 @@ def _launch(path, lease, source, mode, config):
         remote.close()
         try:
             local.settimeout(60)
-            local.sendall(json.dumps([path.name, source, mode, config]).encode() + b"\n")
+            local.sendall(json.dumps([path.name, source, mode, config, panel]).encode() + b"\n")
             result = local.recv(1)
             if result == b"C":
                 raise _Error("InvalidScenario", "Check the scenario and its layout.", EXIT_VALIDATION_ERROR)
+            if result == b"P":
+                raise _Error("PanelUnavailable", "Choose an unused port and a full-v2 LabWorld with pipetting decks (v7 or newer).",
+                             EXIT_VALIDATION_ERROR)
             if result != b"R":
                 raise _Error("SessionStartupFailed", "The local simulation could not start.")
             local.sendall(b"K")
@@ -188,7 +195,9 @@ def _worker(lease, channel):
     os.umask(0o077)
     with socket.socket(fileno=channel) as control:
         with control.makefile("rb") as stream:
-            key, source, mode, config = json.loads(stream.readline())
+            key, source, mode, config, panel = json.loads(stream.readline())
+        if panel:
+            from .interfaces.pipetting_panel import ObservedService as Service
         try:
             service = Service("lab.sock", "token", source, transport_mode=mode, named_devices=True)
         except UnifiedWorldConfigError:
@@ -203,14 +212,20 @@ def _worker(lease, channel):
         for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             signal.signal(sig, stop)
         with service:
-            with Path("ready").open("x") as marker:
-                marker.write(_identity(Path("."), key) + " " + config)
-            control.sendall(b"R")
-            if control.recv(1) != b"K":
+            try:
+                viewer = service.panel(*panel) if panel else nullcontext()
+            except (OSError, ValueError):
+                control.sendall(b"P")
                 return
-            control.close()
-            while not closing and not Path("stop").exists():
-                time.sleep(0.1)
+            with viewer:
+                with Path("ready").open("x") as marker:
+                    marker.write(_identity(Path("."), key) + " " + config)
+                control.sendall(b"R")
+                if control.recv(1) != b"K":
+                    return
+                control.close()
+                while not closing and not Path("stop").exists():
+                    time.sleep(0.1)
 
 
 def _active(path, lease, command, requested):
@@ -243,13 +258,14 @@ def _operate(name, command, options=None):
         if options.scenario is not None:
             source = str(Path(options.scenario).absolute())
         mode = options.transport_mode
-    config = _digest((source, mode or DEFAULT_MODE))
+    panel = (name, options.panel_port) if command == "start" and options.panel_port else None
+    config = _digest((source, mode or DEFAULT_MODE, panel) if panel else (source, mode or DEFAULT_MODE))
     with _directory(root) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if path.exists() or path.is_symlink():
             with _directory(path) as lease:
                 if not _available(lease):
-                    return _active(path, lease, command, config if source or mode else None)
+                    return _active(path, lease, command, config if source or mode or panel else None)
                 _clean(path)  # A crashed worker has released its directory lock.
         if command == "connect":
             option = "" if name == "default" else f" --session {name}"
@@ -261,7 +277,7 @@ def _operate(name, command, options=None):
             if not _available(lease):
                 raise OSError("session directory in use")
             try:
-                _launch(path, lease, source, mode, config)
+                _launch(path, lease, source, mode, config, panel)
             except BaseException:
                 _clean(path)
                 raise
@@ -289,8 +305,12 @@ def main(argv):
                                local_connection=lambda: _operate(name, "connect"))
         name, options = _options(args[0], args[1:], prefix)
         status = _operate(name, args[0], options)
-        receipt = Receipt({"result": {"session": name, "status": status}}, 0)
-        print(receipt.to_json() if json_mode else f"Local session {name} {status.replace('_', ' ')}.")
+        result = {"session": name, "status": status}
+        message = f"Local session {name} {status.replace('_', ' ')}."
+        if options.panel_port:
+            result["panel_url"] = f"http://127.0.0.1:{options.panel_port}/?view=pipetting"
+            message += f"\nLive panel (local, non-blind) {result['panel_url']}"
+        print(Receipt({"result": result}, 0).to_json() if json_mode else message)
         return 0
     except _Error as error:
         failure = error

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from math import isfinite
 
-from labdojo.labworld.transport import LOCAL_ACTIONS, carriers_enabled, docking_enabled
+from labdojo.labworld import deck_layout
+from labdojo.labworld.transport import LOCAL_ACTIONS, carriers_enabled, deck_layout_enabled, docking_enabled
 from labdojo.simulator.device_commands import ValidationError
 from labdojo.simulator.lab_world import DeviceFault, SlotError
 
@@ -142,6 +143,11 @@ def bindings(inputs, port_to_slot, fail):
                     for _, pid in config["routes_by_action"]["store_plate"]
                 ):
                     fail("InvalidConfig", f"{dev.device_id} may only serve its own slots via {_HANDOFF}")
+            if "entries" in config and deck_layout_enabled(inputs.layout_id, inputs.task_version):
+                spec = deck_layout.DECKS.get(dev.asset)
+                if not spec or set(config["entries"]) != {f"{dev.device_id}.{s}" for s in spec.defaults}:
+                    fail("InvalidConfig", f"Deck sites do not match the installed ports on {dev.device_id}")
+                config["placements"] = dict(spec.defaults)
             result[dev.device_id] = config
     if carriers_enabled(inputs.layout_id, inputs.task_version):
         from labdojo.labworld.carrier_setup import assign_fixtures
@@ -185,7 +191,12 @@ def deck_view(snapshot, target):
                        "role": name.split("_")[0] if name.startswith(("source", "target", "destination")) else "plate"}
     routes = (deck_routes(entries) if "transfer_batch" in dev["call_actions"] else
               [pair for pair in config["routes"] if all(p in entries for p in pair)])
-    return {"state": dev["state"], "slots": slots, "entries": entries, "routes": routes,
+    layout = {}
+    if "placements" in config:
+        layout["layout"] = deck_layout.DECKS[dev["asset"]].public()
+        for key, site in config["placements"].items():
+            slots[key]["site"] = site
+    return {"state": dev["state"], "slots": slots, "entries": entries, "routes": routes, **layout,
             **{k: ps[k] for k in ("shield_open", "consumable_kind", "consumable_remaining") if k in ps}}
 
 
@@ -371,6 +382,8 @@ def admit_ports(state, ledger, config, src, dst):
 
 
 def _current_values(snapshot, action, values):
+    if action in MOVE_ACTIONS and "to" in values:
+        values = {**values, "to": deck_layout.resolve_site(snapshot, values["to"])}
     # Resolve a pocket only after request deduplication. Its occupant changes
     # during pick_item. The client's request identity must survive that move.
     if action != "pick_item":

@@ -29,10 +29,8 @@ def reference_policy(task):
     steps = reference.decisions(task)
 
     def decide(view, previous):
-        if previous is not None and not previous["ok"]:
-            raise ValueError("LabWorld reference command rejected under this budget")
         try:
-            argv = next(steps) if previous is None else steps.send(previous["result"])
+            argv = next(steps) if previous is None else steps.send(reference.feedback(previous))
         except StopIteration as exc:
             raise ValueError("LabWorld reference ended without submission") from exc
         return {"argv": argv}

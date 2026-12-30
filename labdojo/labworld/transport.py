@@ -15,7 +15,8 @@ R1_VERSION = 6
 DECK_VERSION = 7
 CARRIER_VERSION = 8
 DOCK_VERSION = 9
-CURRENT_VERSION = DOCK_VERSION
+DECK_LAYOUT_VERSION = 10
+CURRENT_VERSION = DECK_LAYOUT_VERSION
 USAGE = "transfer PLATE --to DEVICE|PORT"
 CARRIER_USAGE = "transfer CARRIER|RACK.SLOT --to DEVICE|PORT|home"
 
@@ -26,6 +27,10 @@ def usage(version):
 
 def carriers_enabled(layout_id, version):
     return layout_id == CONNECTED_LAYOUT_ID and type(version) is int and version >= CARRIER_VERSION
+
+
+def deck_layout_enabled(layout_id, version):
+    return layout_id == CONNECTED_LAYOUT_ID and type(version) is int and version >= DECK_LAYOUT_VERSION
 
 
 def docking_enabled(layout_id, version):
@@ -116,6 +121,8 @@ def destination(inventory, target, *, version=3):
 def trip(snapshot, carrier, target):
     """One public planning surface for discovery, projection and live execution."""
     from .catalog import _inventory
+    from .deck_layout import resolve_site
+    target = resolve_site(snapshot, target)
     inventory = _inventory(snapshot)
     multi = carriers_enabled(snapshot.get("layout_id"), snapshot.get("task_version"))
     if multi:

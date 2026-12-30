@@ -70,7 +70,16 @@ def instruction(task, lang):
         if task.world.get("transport_mode") == "explicit":
             transport += (" 用 labdojo call 逐段执行预览中的设备动作。" if lang == "zh" else
                           " Use labdojo call for the device action shown at each hop.")
-    if carriers_enabled(task.world["layout"], task.major_version) and task.world["goal"] != "swatches":
+    if task.world["goal"] == "recovery":
+        guide = (("实验室由宿主提供。每次输入一条 labdojo 命令，按公开回执决策。"
+                  "用 labdojo help 查看命令。每次请求都会计数，包括查询和被拒绝的命令。"
+                  + transport + " 用 labdojo submit --answer 'JSON' 提交一次。不得调用外部工具。")
+                 if lang == "zh" else
+                 ("Use the host terminal and issue one labdojo command per turn. Use labdojo help to see available "
+                  "commands. Queries and rejections also count. " + transport +
+                  " Submit once with labdojo submit --answer 'JSON'. Do not call external tools."))
+        return task.brief(lang) + "\n\n" + canonical(task.budget) + "\n\n" + guide + "\n"
+    if carriers_enabled(task.world["layout"], task.major_version) and task.faults is None:
         transport += (" 可用 labdojo list --kind carriers 找载具，labdojo lab stations --carrier ID 查目的地。"
                       "整架到站后，单件交接另行计时计费。单件归还原位后才能移走托架。"
                       if lang == "zh" else " Find carriers with labdojo list --kind carriers and destinations with "
@@ -105,7 +114,61 @@ def _runtime(engine, expected):
         raise ValueError("runtime changed during export")
 
 
+def _handoff_solution(reference):
+    """Build an observation-driven oracle, without copying the preflight recovery trace."""
+    import inspect
+    from .recovery import delivery
+
+    task = reference.task
+    goal = task.world["goal"]
+    plate = task.parameters["plate"]
+    if goal == "recovery":
+        stops = task.parameters["stops"]
+        setup = [["transfer", plate, "--to", port] for port in stops]
+        finish = "answer = " + repr({"plate": plate, "port": stops[-1]})
+    else:
+        # The reference picks a reader from the public layout before its first move.
+        # Reconstruct only that initial plan and the subsequent native read.
+        cmds = [r["argv"] for r in reference.journal[:-3]]
+        first = next(i for i, cmd in enumerate(cmds) if cmd[0] == "transfer")
+        setup = cmds[:first + 1] + [cmd for cmd in cmds[first+1:] if cmd[0] == "call"]
+        finish = ('job = last["job"]\nissue(["wait", job])\n'
+                  'rows = issue(["result", job])["measurements"]\n')
+        if goal == "peak":
+            finish += ('best = max(rows, key=lambda r: r["absorbance_od"])\n'
+                       'answer = dict(job=job, well=best["well"], od=best["absorbance_od"])')
+        else:
+            finish += ('answer = dict(job=job, hold=[r["well"] for r in rows if r["absorbance_od"] > '
+                       + repr(task.parameters["limit_od"]) + '])')
+    return "\n".join(["#!/bin/sh", "set -eu", "python3 -IB - <<'ORACLE'",
+                      "import json, subprocess", inspect.getsource(delivery),
+                      """def issue(args):
+    proc = subprocess.run(["labdojo", *args], stdout=subprocess.PIPE)
+    data = json.loads(proc.stdout)
+    if proc.returncode == 0 and data["ok"]:
+        return data["result"]
+    if data.get("error", {}).get("class") == "TransferAlert" and args[0] == "transfer":
+        return None
+    raise ValueError("oracle command rejected")
+""", "for cmd in " + repr(setup) + ":",
+                      """    if cmd[0] == "transfer":
+        policy = delivery(cmd[1], cmd[3])
+        command = next(policy)
+        while True:
+            delivered = issue(command)
+            try:
+                command = policy.send(delivered)
+            except StopIteration:
+                break
+    else:
+        last = issue(cmd)""", finish,
+                      'issue(["submit", "--answer", json.dumps(answer, sort_keys=True, separators=(",", ":"))])',
+                      "ORACLE", ""])
+
+
 def _solution(reference):
+    if reference.task.faults is not None:
+        return _handoff_solution(reference)
     if reference.task.world["goal"] == "swatches":
         # 同步动作没有异步作业号，提交的是工单公开的目标板号。
         commands = (shlex.join(["labdojo", *row["argv"]]) for row in reference.journal)

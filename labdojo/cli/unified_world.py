@@ -671,6 +671,10 @@ class UnifiedWorldSession:
         self.zones = {d.device_id: d.public_meta["zone"] for d in inputs.devices
                       if inputs.layout_id in FULL_LAYOUT_IDS and isinstance(d.public_meta.get("zone"), str)}
         self.transport = _freeze_value(bindings if bindings is not None else _um.metered.bindings(inputs, port_to_slot, _fail))
+        # Port IDs and movement routes stay fixed. Physical site assignments belong
+        # to this run, never to the shared model inventory or the input manifest.
+        self.deck_placements = {key: dict(plan["placements"]) for key, plan in self.transport.items()
+                                if "placements" in plan}
         opt_flags.update(transport_fields(inputs.public_extra_meta))
         if world.material_version == 2:
             opt_flags["material_version"] = 2
@@ -711,24 +715,12 @@ class UnifiedWorldSession:
     def public_snapshot(self, *, _view=None) -> dict[str, Any]:
         """S2-safe public snapshot for agent queries, dry-run inspection, and downstream CLI/MCP wiring."""
         w_view = self.world.inspect() if _view is None else _view
-        slots_public: dict[str, dict[str, Any]] = {}
-        for slot_key in sorted(self.world.slot_keys()):
-            owner, sid = slot_key
-            slot_view = w_view["slots"][owner][sid]
-            cap = self.world.slot_capability(slot_key)
-            default_bench = sorted(
-                _wp.allowed_empty_carrier_formats(
-                    SUPPORTED_EMPTY_CARRIER_FORMATS, allow_vial_2ml=self.hplc1260_empty_custody,
-                    allow_mya_10ml=self.mya4_empty_custody, allow_tzero_pan=self.dsc2500_empty_custody,
-                    allow_full_families=self.unified_full_families,
-                )
-            )
-            accepts = _gm.slot_public_accepts(owner, self.adapters, list(cap.accepted_formats) if cap is not None else list(self._bench_port_accepts.get(slot_key, default_bench)))
-            port_id = self.slot_to_port.get(slot_key, f"{owner}.{sid}")
-            slots_public[port_id] = {
-                "slot": [owner, sid], "port_id": port_id,
-                "available": bool(slot_view["available"]), "occupant": slot_view["occupant"], "accepts": accepts,
-            }
+        slots_public = _wp.public_slots(
+            self.world, w_view, self.adapters, self.slot_to_port, self._bench_port_accepts,
+            SUPPORTED_EMPTY_CARRIER_FORMATS, allow_vial_2ml=self.hplc1260_empty_custody,
+            allow_mya_10ml=self.mya4_empty_custody, allow_tzero_pan=self.dsc2500_empty_custody,
+            allow_full_families=self.unified_full_families,
+        )
         exposed = {k: v for k, v in w_view["devices"].items() if k in self.adapters}
         return {
             "schema_version": UNIFIED_WORLD_SCHEMA_VERSION, "world_backend": UNIFIED_WORLD_BACKEND,
@@ -737,6 +729,7 @@ class UnifiedWorldSession:
             "layout_id": self.layout_id, "families": list(self.families), **transport_fields(self.public_manifest),
             "time_s": w_view["time_s"], "time_us": w_view["time_us"],
             "locations": self.public_locations(), "slots": slots_public,
+            **({"deck_placements": _plain_copy(self.deck_placements)} if self.deck_placements else {}),
             "carriers": w_view["carriers"], "devices": _gm.project_world_devices(exposed, self.adapters, time_s=w_view["time_s"]),
             "device_capabilities": {dev_id: cap.to_public_dict() for dev_id, cap in sorted(self.device_capabilities.items())},
         }
@@ -754,7 +747,10 @@ class UnifiedWorldSession:
 
     def host_truth(self) -> dict[str, Any]:
         """Host-only evaluator truth combining ``LabWorld.truth()``, host replay binding, and hidden config."""
-        return {"session_id": self.session_id, "host_input_manifest": self.host_input_manifest, "public_manifest": _plain_copy(self.public_manifest), "hidden_config": self.host_hidden_config, "world_truth": self.world.truth()}
+        return {"session_id": self.session_id, "host_input_manifest": self.host_input_manifest,
+                "public_manifest": _plain_copy(self.public_manifest), "hidden_config": self.host_hidden_config,
+                **({"deck_placements": _plain_copy(self.deck_placements)} if self.deck_placements else {}),
+                "world_truth": self.world.truth()}
 
 
 def _summarize_adapter_capabilities(world: LabWorld, dev: _ParsedDeviceSpec, adapter: Any, binding) -> DeviceCapabilitySummary:

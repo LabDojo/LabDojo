@@ -89,6 +89,8 @@ labdojo stop
 
 并行实验可用 `labdojo start --session demo` 启动独立会话，用 `labdojo --session demo list` 查询，用 `labdojo stop --session demo` 结束。只停止自己创建的会话。详见 [Agent Skill](skills/labdojo/SKILL.md) 和[读板示例](skills/labdojo/references/reader.md)。
 
+本机非盲测时，用 `labdojo start --session viewer --panel-port 8767` 启动会话并打开终端给出的链接。Agent 用 `labdojo --session viewer` 作为命令前缀。「移液实况」可跟随九款工作站的操作，逐孔显示仿真体积、各组分含量和平均浓度。启用后本机进程也能读取样品内容。用 `labdojo stop --session viewer` 关闭会话和面板。
+
 ### 评测智能体
 
 在 LabWorld 中自建工单，只需编辑 `task.toml` 和中英文题面。用同一份工单进行本地复验、导出 Harbor 任务、采集训练轨迹和生成示范数据。可用目标和完整命令见[工单指南](labdojo/evalkit/README.zh.md#world-task)。
@@ -97,6 +99,8 @@ labdojo stop
 labdojo eval init screen-task --goal screen --lang zh
 labdojo eval check screen-task --seed 11 --lang zh
 ```
+
+转运超时了，板可能已经送到。用 `labdojo eval init delivery --goal recovery --fault mixed` [创建交接恢复工单](labdojo/evalkit/README.zh.md#handoff-recovery)，让智能体查清板位再决定是否重试。EvalKit、Train 和 Harbor 可以共用这份工单。
 
 使用 **LabDojo Eval** 创建可编辑的任务，运行参考策略，并从初始状态回放运行过程以复验结果。独立运行器无需 Docker 或模型账户。
 

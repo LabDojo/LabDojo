@@ -11,7 +11,7 @@
 <a id="world-task"></a>
 ### 自建 LabWorld 工单
 
-`eval init` 默认创建一份声明式工单。`task.toml` 指定目标、初态、转运模式和预算。`instruction.md` 与 `instruction.zh.md` 写给智能体。可选目标有 `peak`（找出读数最高的孔）、`screen`（按阈值筛选）和 `swatches`（虚拟色样操作）。这些目标使用 LabWorld 内置的状态和评分逻辑。新工单无需提供 Python 执行器。修改工单后请更新任务版本，保留原文件以便复验。
+`eval init` 默认创建一份声明式工单。`task.toml` 指定目标、初态、转运模式和预算。`instruction.md` 与 `instruction.zh.md` 写给智能体。可选目标有 `peak`（找出读数最高的孔）、`screen`（按阈值筛选）、`swatches`（虚拟色样操作）和 `recovery`（处理转运故障）。这些目标使用 LabWorld 内置的状态和评分逻辑。新工单无需提供 Python 执行器。修改工单后请更新任务版本，保留原文件以便复验。
 
 ```sh
 labdojo eval init screen-task --goal screen --lang zh
@@ -40,6 +40,20 @@ labdojo eval verify-harbor ./jobs/screen-test/screen-harbor__*/ --task screen-ta
 ```
 
 `instruction.zh.md` 可选。只有英文题面时，EvalKit 和 Train 使用同一份原文，保留对应的工单摘要。修改任何题面后须重新采集。
+
+<a id="handoff-recovery"></a>
+#### 转运中断后如何恢复
+
+按顺序把空板 `P1` 送到 `clariostar_2.tray` 和 `bench.out`。请求丢失和回执丢失可能产生相同的提示。收到异常后，先用 `labdojo list --kind plates` 核对板位。如果板已到达就继续，没到才重试。未经确认就重试，即使最终送到也无法通过。
+
+```sh
+labdojo eval init delivery --goal recovery --fault mixed --lang zh
+labdojo eval check delivery --seed 0 --lang zh
+labdojo train collect --world-task delivery --policy reference --seeds 0 1 --group-size 2 --workers 2 --lang zh --out delivery-batch
+labdojo eval export-harbor delivery --out delivery-oracle --seed 0 --lang zh --agent oracle
+```
+
+`mixed` 按种子从八类故障中选取一类。另建工单时，可用 `--fault none` 做无故障对照，也可指定 `request_lost` 或 `receipt_lost`。完整选项见 `eval init --help`。转运故障适用于 `full-v2` 布局的 `auto` 或 `direct` 模式，也可用于 `peak` 和 `screen`。工单文件和参考解留在宿主端。盲测请使用下方的终端导出方式。
 
 #### 接入自己的 Harbor 终端
 

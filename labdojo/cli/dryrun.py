@@ -902,10 +902,53 @@ def simulate(snapshot: dict, commands, *, catalog, cached, outer_id, exact_time,
     return {"items": items, "state_after": projection.state_after()}, error
 
 
-def simulate_unified(snapshot, commands, *, time_limit=None, charge_batch=False, in_batch=False):
+def project_unified_items(proj, commands, in_batch, cached, outer_id):
+    """Simulate each batch child once without exposing previously delivered receipts."""
+    from labdojo.labworld.transport import deck_layout_enabled
+    from .unified_material import state_after
+    from .unified_reader_blank import budget_delta_dict
+
+    items, first_err = [], None
+    deduplicate = in_batch and deck_layout_enabled(proj.state.get("layout_id"), proj.state.get("task_version"))
+    identities = dict(cached or {}) if deduplicate else {}
+    if outer_id is not None:
+        identities[outer_id] = (None, None)
+    for idx, req, rid in commands:
+        item = {"index": idx, "command": req.command, "request_id": rid or f"dry-step-{idx}"}
+        if first_err is not None:
+            item["status"] = "not_run"
+        else:
+            b_spent, b_us = dict(proj.spent), proj.time_us
+            try:
+                prior = identities.get(rid) if deduplicate and rid is not None else None
+                if prior is not None:
+                    identity, failure = prior
+                    if identity != req.canonical:
+                        raise ValidationError("request_id", "Request ID already belongs to another request",
+                                              "use the original content or a new ID")
+                    # Never re-raise an exception owned by the live request cache.
+                    first_err = failure
+                    res = {"replayed": True}
+                else:
+                    res = proj.step(req, in_batch=in_batch)
+                    if deduplicate and rid is not None:
+                        identities[rid] = (req.canonical, None)
+                if first_err is None:
+                    item.update(status="ok", result=res, budget_remaining=deepcopy(proj.budget),
+                                budget_delta=budget_delta_dict(b_spent, proj.spent, b_us, proj.time_us))
+            except Exception as exc:
+                first_err = exc
+            if first_err is not None:
+                item.update(status="failed", error=error_payload(first_err)[1], state_after=deepcopy(state_after(proj.state)))
+        items.append(item)
+    return items, first_err
+
+
+def simulate_unified(snapshot, commands, *, time_limit=None, charge_batch=False, in_batch=False, cached=None, outer_id=None):
     """Pure public-state dry-run projection for unified ``LabWorld`` empty-carrier, custody, reader blank, and KBF sessions."""
     from .unified_routing import simulate_unified_projection
 
     return simulate_unified_projection(
         snapshot, commands, time_limit=time_limit, charge_batch=charge_batch, in_batch=in_batch,
+        cached=cached, outer_id=outer_id,
     )

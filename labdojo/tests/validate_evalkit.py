@@ -52,7 +52,7 @@ class Evaluation(unittest.TestCase):
         expected |= {f"examples/{name}/{file}" for name in entries for file in
                      ("task.py", "task.toml", "instruction.md", "instruction.zh.md")}
         expected |= {f"world/{m}.py" for m in (
-            "__init__", "audit", "cli", "client", "harbor", "reference", "runtime", "server",
+            "__init__", "audit", "cli", "client", "faults", "harbor", "recovery", "reference", "runtime", "server",
             "spec", "swatches", "trial",
         )} | {"world/dual-reader-v1.toml", "world/catalog-98-v1.toml"}
         actual = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*")

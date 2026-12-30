@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="pipetting.css">
   <!-- serve_panel.py adds ?v=<content hash> to every local stylesheet, script and import map value -->
   <script type="importmap">{"imports":{
     "./i18n.js":"./i18n.js",
@@ -41,6 +42,12 @@
     "./adaptive_render.js":"./adaptive_render.js",
     "./workcell_lighting.js":"./workcell_lighting.js",
     "./flex_station.js":"./flex_station.js",
+    "./pipetting.js":"./pipetting.js",
+    "./pipetting_record.js":"./pipetting_record.js",
+    "./replay-commands.js":"./replay-commands.js",
+    "./pipetting_deck.js":"./pipetting_deck.js",
+    "./pipetting_layout.js":"./pipetting_layout.js",
+    "./pipetting_plan.js":"./pipetting_plan.js",
     "./official_ops_bindings.js":"./official_ops_bindings.js",
     "./pf400_fine_replay.js":"./pf400_fine_replay.js",
     "./world_stage.js":"./world_stage.js",
@@ -109,6 +116,16 @@
     <!-- the list; up and down arrow keys move the selection while focus is in it -->
     <div class="scroll" id="scroll">
       <div id="lists" class="tab">
+        <div id="pipetting-list" hidden>
+          <details open>
+            <summary class="caption"><span>移液工作站列表</span><span class="count" id="pipe-total"></span></summary>
+            <div id="pipe-stations"></div>
+          </details>
+          <section class="pipe-activity">
+            <header class="caption"><span>Agent 操作</span><span class="count" id="pipe-count"></span></header>
+            <div id="pipe-events"></div>
+          </section>
+        </div>
         <div id="lab-list" class="list" hidden>
           <a id="lab-overview" class="row-link" data-route href="/?view=overview">
             <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
@@ -116,6 +133,11 @@
               <rect x="1" y="9.5" width="5.5" height="5.5" rx="1"/><rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1"/>
             </svg>
             <b>仪器总览</b>
+          </a>
+          <a id="lab-pipetting" class="row-link" href="/?view=pipetting" data-route>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="1" y="2" width="14" height="12" rx="2.5"/><path d="M4 6h2m1 0h2m1 0h2M4 10h2m1 0h2m1 0h2"/>
+            </svg><b>移液实况</b>
           </a>
           <details id="lab-instruments">
             <summary class="caption"><span>仪器库</span><span class="count" id="instrument-count"></span></summary>
@@ -259,5 +281,94 @@
       </div>
     </aside>
   </div>
+  <section id="pipetting" aria-labelledby="pipe-title" hidden>
+    <div id="pipe-notice" role="status" hidden></div>
+    <div id="pipe-tip" aria-hidden="true" hidden></div>
+    <div id="pipe-content" hidden>
+      <div class="pipe-stage">
+        <header class="pipe-header">
+          <div id="pipe-views" role="group" aria-label="工作站视图">
+            <button type="button" data-mode="deck">工作台</button>
+            <button type="button" data-mode="all">全部工作台</button>
+            <button type="button" data-mode="compare">孔板对照</button>
+            <button type="button" data-mode="model">3D 外观</button>
+          </div>
+          <div class="pipe-session material-thin"><span id="pipe-status" role="status"></span><span id="pipe-session"></span></div>
+        </header>
+        <div id="pipe-transfer" class="material-thin" hidden></div>
+        <div id="pipe-view">
+          <div id="pipe-deck" class="material"></div>
+          <div id="pipe-layout-max" class="material" hidden></div>
+          <div id="pipe-all" hidden></div>
+          <div id="pipe-model" hidden>
+            <span role="status"></span>
+            <button type="button" class="gh" title="复位视角" aria-label="复位视角">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3v4h4M2 7a6 6 0 1 1 1.5 5"/></svg>
+            </button>
+          </div>
+          <div id="pipe-large" class="material" hidden></div>
+        </div>
+        <div id="pipe-transport" class="material">
+          <div id="pipe-step"></div>
+          <div class="pipe-controls">
+            <button type="button" class="gh" id="pipe-prev" title="上一步" aria-label="上一步"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg></button>
+            <button type="button" class="gh" id="pipe-play"></button>
+            <button type="button" class="gh" id="pipe-next" title="下一步" aria-label="下一步"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+            <input type="range" id="pipe-scrub" min="0" max="0" aria-label="浏览历史步骤">
+            <span id="pipe-position"></span>
+            <button type="button" id="pipe-follow" class="gh"></button>
+          </div>
+        </div>
+      </div>
+      <aside class="pipe-card material">
+        <header><h2 id="pipe-title">移液实况</h2><a id="pipe-instrument" class="gh" data-route></a></header>
+        <section id="pipe-record" aria-labelledby="pipe-record-title" hidden></section>
+        <div id="pipe-summary"></div>
+        <div id="pipe-layout-home">
+          <section id="pipe-layout" hidden>
+            <header>
+              <h3></h3>
+              <button type="button" class="gh" id="pipe-layout-zoom"></button>
+            </header>
+            <div id="pipe-plan-field">
+              <button type="button" id="pipe-plan">
+                <span></span>
+              </button>
+              <div class="pipe-pin-box"><div id="pipe-pins"></div></div>
+            </div>
+            <p id="pipe-model-note"></p>
+            <div id="pipe-loaded"></div>
+            <details id="pipe-vacant"><summary></summary><div></div></details>
+          </section>
+        </div>
+        <div id="pipe-small">
+          <section class="pipe-map">
+            <header>
+              <div class="pipe-options">
+                <div id="pipe-modes" class="segmented" role="group" aria-label="孔板着色">
+                  <button type="button" data-metric="volume">体积</button>
+                  <button type="button" data-metric="concentration">浓度</button>
+                  <button type="button" data-metric="composition">组分</button>
+                </div>
+                <select id="pipe-component" aria-label="选择组分" hidden></select>
+                <label class="pipe-values"><input id="pipe-values" type="checkbox"><span>显示数值</span></label>
+                <button type="button" id="pipe-zoom" class="gh">
+                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+                  <span></span>
+                </button>
+              </div>
+              <div id="pipe-scale"></div>
+            </header>
+            <div id="pipe-plates"></div>
+            <div id="pipe-legend"></div>
+          </section>
+        </div>
+        <section class="pipe-inspector">
+          <header><h3 id="pipe-well-title"></h3><span id="pipe-well-status"></span></header>
+          <div id="pipe-detail"></div>
+        </section>
+      </aside>
+    </div>
+  </section>
 </body>
 </html>

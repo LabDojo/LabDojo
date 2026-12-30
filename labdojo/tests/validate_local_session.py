@@ -2,10 +2,13 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
+from http.client import HTTPConnection
 from io import StringIO
 import json
 import os
 from pathlib import Path
+import shlex
+import socket
 import stat
 import subprocess
 import sys
@@ -62,6 +65,61 @@ class LocalSessions(unittest.TestCase):
     def simultaneous(self, action):
         with ThreadPoolExecutor(2) as pool:
             return sorted(pool.map(lambda _: self.lab(action)["status"], range(2)))
+
+    def test_opt_in_live_panel_belongs_to_one_local_session(self):
+        self.lab("start", "--panel-port", "0", error=(2, "InvalidSessionOptions"))
+        with socket.socket() as reserved:
+            reserved.bind(("127.0.0.1", 0))
+            reserved.listen()
+            port = reserved.getsockname()[1]
+            options = ("--panel-port", str(port))
+            self.lab("start", *options, error=(2, "PanelUnavailable"))
+            self.assertFalse(list(self.root.iterdir()))
+        started = self.lab("start", *options)
+        self.assertEqual(started["panel_url"], f"http://127.0.0.1:{port}/?view=pipetting")
+        self.assertEqual(self.lab("start", *options)["status"], "already_running")
+        self.lab("start", *options, env={"LAB_SOCKET": "assigned"}, error=(2, "AssignedConnection"))
+        self.lab("start", "--session", "control")
+        self.lab("start", "--session", "control", *options, error=(2, "SessionConflict"))
+        self.lab("--session", "control", "list")
+        self.lab("read", "opentrons_flex", "deck")
+        conn = HTTPConnection("127.0.0.1", port, timeout=3)
+        try:
+            conn.request("GET", "/api/pipetting/state", headers={"X-LabDojo-Observer": "1"})
+            state = json.loads(conn.getresponse().read())
+        finally:
+            conn.close()
+        self.assertEqual((state["session"], state["revision"]), ("default", 1))
+        self.assertEqual(state["events"][0]["operations"][0]["action"], "read deck")
+        self.assertEqual(self.lab("stop")["status"], "stopped")
+        with self.assertRaises(ConnectionRefusedError):
+            socket.create_connection(("127.0.0.1", port), timeout=2)
+
+    def test_copied_command_targets_observed_session(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        self.lab("start")
+        other = ("--session", "control")
+        self.lab("start", *other, "--panel-port", str(port))
+        action = ("call", "opentrons_flex", "configure_deck")
+        self.lab(*other, *action, "--placements", '{"source":"C2"}')
+        conn = HTTPConnection("127.0.0.1", port, timeout=3)
+        try:
+            conn.request("GET", "/api/pipetting/state", headers={"X-LabDojo-Observer": "1"})
+            state = json.loads(conn.getresponse().read())
+        finally:
+            conn.close()
+        command = state["events"][0]["operations"][0]["exchange"]
+        self.assertFalse(command["partial"])
+        args = shlex.split(command["cli"])
+        self.assertEqual(args[:3], ["labdojo", *other])
+        self.lab(*other, *action, "--preset", "default")
+        self.lab(*args[1:], env={"LAB_SOCKET": "assigned"}, error=(2, "AssignedConnection"))
+        self.lab(*args[1:])
+        for prefix, site in ((other, "C2"), ((), "D2")):
+            deck = self.lab(*prefix, "read", "opentrons_flex", "deck")["deck"]
+            self.assertEqual(deck["slots"]["source"]["site"], site)
 
     def test_cross_process_experiment_and_host_protection(self):
         self.assertEqual(self.simultaneous("start"), ["already_running", "started"])

@@ -55,6 +55,8 @@ def cli_fingerprint_files():
     # Freeze the runner with the CLI. Individual tasks carry their own content digest.
     paths.extend((ROOT / "evalkit").glob("*.py"))
     paths.extend(p for p in (ROOT / "evalkit/world").glob("*") if p.suffix in {".py", ".toml"})
+    # A Harbor engine needs the same transfer fault rules as the local runner.
+    paths.extend(ROOT / "validate" / name for name in ("__init__.py", "contract.py", "faults.py"))
     for folder in ("train", "train/adapters"):
         paths.extend((ROOT / folder).glob("*.py"))
     paths.extend(WORKCELLS.glob("*/*.toml"))

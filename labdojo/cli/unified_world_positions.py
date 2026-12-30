@@ -457,6 +457,24 @@ def sync_dry_kbf_tray_state(state: Mapping[str, Any], slot_view: Mapping[str, An
         ps["tray"] = {sid: occ for sid, occ in ps["positions"].items() if occ is not None}
 
 
+def public_slots(world, view, adapters, slot_to_port, bench_accepts, base_formats, **options):
+    """Present the installed ports independently of their mutable site bindings."""
+    default_bench = sorted(allowed_empty_carrier_formats(base_formats, **options))
+    result = {}
+    for key in sorted(world.slot_keys()):
+        owner, sid = key
+        slot = view["slots"][owner][sid]
+        cap = world.slot_capability(key)
+        formats = cap.accepted_formats if cap is not None else bench_accepts.get(key, default_bench)
+        port = slot_to_port.get(key, f"{owner}.{sid}")
+        result[port] = {
+            "slot": [owner, sid], "port_id": port,
+            "available": bool(slot["available"]), "occupant": slot["occupant"],
+            "accepts": _gm.slot_public_accepts(owner, adapters, list(formats)),
+        }
+    return result
+
+
 def public_host_slot_observation(
     state: Mapping[str, Any],
     slot_view: Mapping[str, Any],
