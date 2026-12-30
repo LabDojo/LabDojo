@@ -126,7 +126,7 @@ if not formats or formats != all_known_carrier_format_names():
                        if path.is_file() and "__pycache__" not in path.parts)
         self.assertEqual(len(files), 43)
         self.assertEqual(fingerprint_files(files),
-                         "b03b9beae5367101d05f1a145c7f217d9f6aba5337ea862d059cdda8adeed32a")
+                         "308bd61b71dab3b60a3ebed4bca6836c09a63abb2cb78032b7a5877631a16425")
         self.assertTrue(set(files).isdisjoint(cli_fingerprint_files()))
 
     def test_preview_inputs(self):

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -454,6 +455,57 @@ class ValidateReportSchemaAndHtmlTest(unittest.TestCase):
             normalize_report_payload(bad_nan)
         with self.assertRaises(TypeError):
             normalize_report_payload("not-a-report")  # type: ignore[arg-type]
+
+    def test_schema_rejects_malformed_run_summary_counts(self) -> None:
+        fields = ("total_cases", "passed_cases", "failed_cases", "inconclusive_cases")
+        for field in fields:
+            for invalid in (True, False, 1.9, -0.5, "2", -1, None):
+                with self.subTest(field=field, invalid=invalid):
+                    raw = _make_sample_run_report().to_dict()
+                    raw["summary"][field] = invalid
+                    # Check with and without the optional derived pass rate.
+                    for include_rate in (True, False):
+                        with self.subTest(include_rate=include_rate):
+                            if not include_rate:
+                                raw["summary"].pop("pass_rate", None)
+                            with self.assertRaisesRegex(ValueError, rf"summary\.{field}"):
+                                validate_report_payload(raw)
+
+        for invalid in (None, [], "summary"):
+            with self.subTest(summary=invalid):
+                raw = _make_sample_run_report().to_dict()
+                raw["summary"] = invalid
+                with self.assertRaisesRegex(ValueError, "summary must be a mapping"):
+                    validate_report_payload(raw)
+
+        for side in ("baseline", "candidate"):
+            with self.subTest(side=side):
+                raw = _make_sample_comparison_report().to_dict()
+                raw[side]["summary"]["failed_cases"] = -0.5
+                with self.assertRaisesRegex(ValueError, r"summary\.failed_cases"):
+                    normalize_report_payload(raw)
+
+    def test_report_cli_rejects_malformed_summary_without_writing_html(self) -> None:
+        raw = _make_sample_run_report().to_dict()
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "run.json"
+            html_path = Path(tmp) / "report.html"
+            command = [
+                sys.executable, "-m", "labdojo", "validate", "report",
+                "--input", str(source), "--html", str(html_path), "--json-stdout",
+            ]
+            source.write_text(json.dumps(raw), encoding="utf-8")
+            good = subprocess.run(command, capture_output=True, text=True, check=False)
+            self.assertEqual(good.returncode, EXIT_PASS, good.stderr)
+            self.assertTrue(html_path.is_file())
+            html_path.unlink()
+
+            raw["summary"]["failed_cases"] = -0.5
+            source.write_text(json.dumps(raw), encoding="utf-8")
+            bad = subprocess.run(command, capture_output=True, text=True, check=False)
+            self.assertEqual(bad.returncode, EXIT_INCONCLUSIVE, bad.stderr)
+            self.assertIn("summary.failed_cases", bad.stderr)
+            self.assertFalse(html_path.exists())
 
     def test_view_model_lifecycle_and_all_8_faults(self) -> None:
         vm = build_report_view_model(_make_sample_run_report())

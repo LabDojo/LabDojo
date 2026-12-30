@@ -161,7 +161,7 @@ def _normalize_run_dict(raw: Mapping[str, Any]) -> dict[str, Any]:
         data["cases"] = normalized_cases
 
     cases_list = data.get("cases") if isinstance(data.get("cases"), list) else []
-    if "summary" not in data or not isinstance(data.get("summary"), dict):
+    if "summary" not in data:
         total = len(cases_list)
         passed = sum(1 for c in cases_list if isinstance(c, dict) and c.get("verdict") == "PASS")
         failed = sum(1 for c in cases_list if isinstance(c, dict) and c.get("verdict") == "FAIL")
@@ -174,15 +174,23 @@ def _normalize_run_dict(raw: Mapping[str, Any]) -> dict[str, Any]:
             "pass_rate": (passed / total) if total else 0.0,
         }
     else:
+        if not isinstance(data["summary"], dict):
+            raise ValueError("summary must be a mapping")
         summary = dict(data["summary"])
-        total = int(summary.get("total_cases", len(cases_list)))
-        passed = int(summary.get("passed_cases", 0))
-        failed = int(summary.get("failed_cases", 0))
-        inconclusive = int(summary.get("inconclusive_cases", 0))
-        summary["total_cases"] = total
-        summary["passed_cases"] = passed
-        summary["failed_cases"] = failed
-        summary["inconclusive_cases"] = inconclusive
+        for count_key, default in (
+            ("total_cases", len(cases_list)),
+            ("passed_cases", 0),
+            ("failed_cases", 0),
+            ("inconclusive_cases", 0),
+        ):
+            val = summary.get(count_key, default)
+            # Validate before deriving the pass rate; int() would silently
+            # truncate fractions and accept booleans or numeric strings.
+            if not _is_int(val) or val < 0:
+                raise ValueError(f"summary.{count_key} must be a non-negative integer")
+            summary[count_key] = val
+        total = summary["total_cases"]
+        passed = summary["passed_cases"]
         if "pass_rate" not in summary or summary["pass_rate"] is None:
             summary["pass_rate"] = (passed / total) if total else 0.0
         data["summary"] = summary
