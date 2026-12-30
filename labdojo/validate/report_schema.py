@@ -191,8 +191,19 @@ def _normalize_run_dict(raw: Mapping[str, Any]) -> dict[str, Any]:
             summary[count_key] = val
         total = summary["total_cases"]
         passed = summary["passed_cases"]
-        if "pass_rate" not in summary or summary["pass_rate"] is None:
-            summary["pass_rate"] = (passed / total) if total else 0.0
+        if passed + summary["failed_cases"] + summary["inconclusive_cases"] > total:
+            raise ValueError(
+                "summary.passed_cases + summary.failed_cases + summary.inconclusive_cases "
+                "cannot exceed summary.total_cases"
+            )
+        expected_rate = (passed / total) if total else 0.0
+        rate = summary.get("pass_rate")
+        if rate is not None:
+            if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not 0 <= rate <= 1:
+                raise ValueError("summary.pass_rate must be a number between 0 and 1")
+            if not math.isclose(rate, expected_rate):
+                raise ValueError("summary.pass_rate must match summary.passed_cases / summary.total_cases")
+        summary["pass_rate"] = expected_rate
         data["summary"] = summary
 
     if "expected_case_ids" not in data:

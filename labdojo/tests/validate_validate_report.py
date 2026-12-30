@@ -485,6 +485,51 @@ class ValidateReportSchemaAndHtmlTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, r"summary\.failed_cases"):
                     normalize_report_payload(raw)
 
+    def test_summary_pass_rate_is_bounded_and_consistent(self) -> None:
+        for rate in (True, False, "0.5", [], {}, -0.1, 1.75, 10**400, 0.75):
+            with self.subTest(rate=rate):
+                raw = _make_sample_run_report().to_dict()
+                raw["summary"]["pass_rate"] = rate
+                with self.assertRaisesRegex(ValueError, r"summary\.pass_rate"):
+                    validate_report_payload(raw)
+
+        for side in ("baseline", "candidate"):
+            with self.subTest(side=side):
+                raw = _make_sample_comparison_report().to_dict()
+                raw[side]["summary"]["pass_rate"] = 1.75
+                with self.assertRaisesRegex(ValueError, r"summary\.pass_rate"):
+                    normalize_report_payload(raw)
+
+    def test_summary_outcomes_cannot_exceed_total(self) -> None:
+        for counts in (
+            {"total_cases": 0, "passed_cases": 1},
+            {"total_cases": 2, "passed_cases": 3},
+            {"total_cases": 2, "failed_cases": 10**400},
+            {"total_cases": 2, "inconclusive_cases": 10**400},
+            {"total_cases": 2, "passed_cases": 1, "failed_cases": 1, "inconclusive_cases": 1},
+        ):
+            with self.subTest(counts=counts):
+                raw = _make_sample_run_report().to_dict()
+                raw["summary"] = counts
+                with self.assertRaisesRegex(ValueError, r"cannot exceed summary\.total_cases"):
+                    validate_report_payload(raw)
+
+    def test_summary_pass_rate_defaults_and_boundaries(self) -> None:
+        raw = _make_sample_run_report().to_dict()
+        raw["summary"].pop("pass_rate")
+        self.assertEqual(validate_report_payload(raw)["summary"]["pass_rate"], 0.5)
+        raw["summary"]["pass_rate"] = None
+        self.assertEqual(validate_report_payload(raw)["summary"]["pass_rate"], 0.5)
+        raw["summary"] = {"passed_cases": 1}
+        self.assertEqual(validate_report_payload(raw)["summary"]["pass_rate"], 0.5)
+        for total, passed, rate in ((0, 0, 0), (2, 0, 0), (2, 2, 1)):
+            with self.subTest(total=total, passed=passed):
+                raw["summary"] = {
+                    "total_cases": total, "passed_cases": passed,
+                    "failed_cases": total - passed, "pass_rate": rate,
+                }
+                self.assertEqual(normalize_report_payload(raw)["summary"]["pass_rate"], rate)
+
     def test_report_cli_rejects_malformed_summary_without_writing_html(self) -> None:
         raw = _make_sample_run_report().to_dict()
         with tempfile.TemporaryDirectory() as tmp:
@@ -500,12 +545,15 @@ class ValidateReportSchemaAndHtmlTest(unittest.TestCase):
             self.assertTrue(html_path.is_file())
             html_path.unlink()
 
-            raw["summary"]["failed_cases"] = -0.5
-            source.write_text(json.dumps(raw), encoding="utf-8")
-            bad = subprocess.run(command, capture_output=True, text=True, check=False)
-            self.assertEqual(bad.returncode, EXIT_INCONCLUSIVE, bad.stderr)
-            self.assertIn("summary.failed_cases", bad.stderr)
-            self.assertFalse(html_path.exists())
+            for field, value in (("failed_cases", -0.5), ("pass_rate", 1.75)):
+                with self.subTest(field=field):
+                    invalid = _make_sample_run_report().to_dict()
+                    invalid["summary"][field] = value
+                    source.write_text(json.dumps(invalid), encoding="utf-8")
+                    bad = subprocess.run(command, capture_output=True, text=True, check=False)
+                    self.assertEqual(bad.returncode, EXIT_INCONCLUSIVE, bad.stderr)
+                    self.assertIn(f"summary.{field}", bad.stderr)
+                    self.assertFalse(html_path.exists())
 
     def test_view_model_lifecycle_and_all_8_faults(self) -> None:
         vm = build_report_view_model(_make_sample_run_report())
